@@ -17,6 +17,7 @@ from app.services.invites import is_invite_valid
 
 from .client_base import (
     EMAIL_RE,
+    ClientCapabilities,
     RestApiMixin,
     get_http_session,
     register_media_client,
@@ -50,6 +51,8 @@ needs:
 @register_media_client("romm")
 class RommClient(RestApiMixin):
     """Very small wrapper around the RomM REST API."""
+
+    capabilities = ClientCapabilities(disable=True)
 
     @classmethod
     def check_connection(cls, url: str, token: str) -> tuple[bool, str]:
