@@ -207,11 +207,14 @@ class InvitationWorkflow(ABC):
         validated_data = dict(form_data)
         validated_data.update(
             {
-                "username": form.username.data or "",
-                "email": form.data.get("email") or "",
-                "password": form.password.data or "",
-                "confirm_password": form.confirm_password.data or "",
-                "code": form.code.data or "",
+                name: form.data.get(name) or ""
+                for name in (
+                    "username",
+                    "email",
+                    "password",
+                    "confirm_password",
+                    "code",
+                )
             }
         )
         return True, validated_data, form

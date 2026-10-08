@@ -22,7 +22,7 @@ from app.models import (
     User,
     WebAuthnCredential,
 )
-from app.services.expiry import get_server_disable_capabilities
+from app.services.expiry import server_supports_disable
 from app.services.invites import create_invite, parse_max_people, places_used
 from app.services.media.service import (
     delete_user,
@@ -552,7 +552,7 @@ class UserDisableResource(Resource):
             username = user.username
             # The server type decides, as in the expiry job. A failed disable
             # does not: the server can be offline for a moment only.
-            if get_server_disable_capabilities().get(server.server_type, False):
+            if server_supports_disable(server.server_type):
                 if not disable_user(user.id):
                     return _not_confirmed("disable", username)
                 return {"message": f"User {username} disabled successfully"}

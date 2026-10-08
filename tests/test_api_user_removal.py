@@ -16,18 +16,17 @@ from sqlalchemy.exc import OperationalError
 from app.blueprints.api import api_routes
 from app.extensions import db
 from app.models import MediaServer, User
-from app.services.expiry import get_server_disable_capabilities
+from app.services.expiry import server_supports_disable
 from app.services.media import service
+from app.services.media.client_base import CLIENTS
 from tests.test_api_restx import _add_api_key
 
 # Not "api_key" in the name: CodeQL reads its hash as a password hash.
 RAW_KEY = "wizarr-test-key"
 HEADERS = {"X-API-Key": RAW_KEY}
 
-CAN_DISABLE = sorted(t for t, can in get_server_disable_capabilities().items() if can)
-CANNOT_DISABLE = sorted(
-    t for t, can in get_server_disable_capabilities().items() if not can
-)
+CAN_DISABLE = sorted(t for t in CLIENTS if server_supports_disable(t))
+CANNOT_DISABLE = sorted(t for t in CLIENTS if not server_supports_disable(t))
 
 
 @pytest.fixture
@@ -188,5 +187,5 @@ def test_the_api_docs_name_the_502(client):
     assert "never deletes" in disable["description"]
 
 
-def test_the_api_uses_the_list_of_the_expiry_job():
-    assert api_routes.get_server_disable_capabilities is get_server_disable_capabilities
+def test_the_api_uses_the_capability_of_the_expiry_job():
+    assert api_routes.server_supports_disable is server_supports_disable
