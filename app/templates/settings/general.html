@@ -26,13 +26,13 @@
   {% call card(_("Access Control"), _("Manage user access and permissions")) %}
     {{ toggle("wizard_acl_enabled", _("Protect Wizard Access"), checked=form.wizard_acl_enabled.data, help=_("Control access to the wizard setup process")) }}
   {% endcall %}
-  {% call card(_("User Management"), _("Configure how users are managed when invitations expire")) %}
+  {% call card(_("User Management"), _("Configure what happens to users when their access expires")) %}
     <div class="space-y-4">
       {% set expiry_options = [] %}
       {% for value, text in form.expiry_action.choices %}
         {% set ignored = expiry_options.append((value, expiry_labels.get(value, text))) %}
       {% endfor %}
-      {{ select("expiry_action", _("Expiry Action"), expiry_options, selected=form.expiry_action.data, help=_("Choose what happens to users when their invitation expires"), error=form.expiry_action.errors|first) }}
+      {{ select("expiry_action", _("Expiry Action"), expiry_options, selected=form.expiry_action.data, help=_("Choose what happens to users when their expiry date passes. Users only have an expiry date if they joined with an invitation that has a Duration, or if you set one for them."), error=form.expiry_action.errors|first) }}
       <div x-data="disclosure">
         <button type="button" class="btn btn-ghost -ms-4" x-bind="trigger">
           {{ icon("question-mark-circle") }}
