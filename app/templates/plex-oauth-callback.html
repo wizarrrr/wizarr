@@ -29,6 +29,7 @@
         action="{{ url_for('public.join') }}"
         method="post"
         class="hidden">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="code" id="plex-callback-code">
     <input type="hidden" name="token" id="plex-callback-token">
   </form>

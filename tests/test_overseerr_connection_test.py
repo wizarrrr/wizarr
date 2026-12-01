@@ -57,9 +57,7 @@ def _overseerr(status=None, logout=None, settings=None, xsrf="csrf-token-value")
     session.get.side_effect = lambda url, **_: status if url == STATUS_URL else settings
     session.post.return_value = logout
 
-    with patch(
-        "app.services.companions.overseerr.requests.Session", return_value=session
-    ):
+    with patch("app.services.outbound.guarded_session", return_value=session):
         yield session
 
 

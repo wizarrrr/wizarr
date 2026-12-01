@@ -1,9 +1,23 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from typing import cast
+
+from flask import (
+    Blueprint,
+    flash,
+    make_response,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from flask_babel import _
-from flask_login import current_user, login_required
+from flask_login import current_user, login_required, logout_user
+from sqlalchemy import delete, func, select
+from sqlalchemy.engine import CursorResult
+from sqlalchemy.exc import IntegrityError
 
 from app.blueprints.admin.routes import admin_bp
-from app.extensions import db
+from app.blueprints.auth.sessions import is_current_admin, keep_signed_in
+from app.extensions import db, limiter
 from app.forms.admin import AdminCreateForm, AdminUpdateForm
 from app.models import AdminAccount, WebAuthnCredential
 
@@ -65,6 +79,9 @@ def edit_admin(admin_id):
             if form.password.data:
                 acc.set_password(form.password.data)
             db.session.commit()
+            # A new password ends the other sessions of the account.
+            if form.password.data and is_current_admin(acc):
+                keep_signed_in()
             flash(_("Admin updated"), "success")
             return redirect(url_for("admin_accounts.list_admins"))
     if request.headers.get("HX-Request"):
@@ -76,19 +93,73 @@ def edit_admin(admin_id):
 @admin_accounts_bp.route("/", methods=["DELETE"])
 @login_required
 def delete_admin():
-    """Delete an admin account and return updated list for HTMX requests."""
-    admin_id = request.args.get("delete")
+    """Delete an admin account and return updated list for HTMX requests.
 
-    if admin_id:
-        # Use synchronize_session=False for performance; no loaded objects are in session
-        AdminAccount.query.filter_by(id=int(admin_id)).delete(synchronize_session=False)
-        db.session.commit()
+    The last admin account stays: without it, only the recovery tool on the
+    server can add an admin again.
+    """
+    admin_id = request.args.get("delete", "")
+    error = None
+    signed_out = False
+
+    account = (
+        db.session.get(AdminAccount, int(admin_id)) if admin_id.isdigit() else None
+    )
+    if account is not None:
+        deleting_self = is_current_admin(account)
+        account_id = account.id
+        try:
+            # The passkeys of the account go with it, in the same transaction.
+            db.session.execute(
+                delete(WebAuthnCredential)
+                .where(WebAuthnCredential.admin_account_id == account_id)
+                .execution_options(synchronize_session=False)
+            )
+            # One statement, so that two admins cannot delete the last two
+            # accounts at the same time.
+            result = cast(
+                CursorResult,
+                db.session.execute(
+                    delete(AdminAccount)
+                    .where(
+                        AdminAccount.id == account_id,
+                        select(func.count(AdminAccount.id)).scalar_subquery() > 1,
+                    )
+                    .execution_options(synchronize_session=False)
+                ),
+            )
+            if result.rowcount == 0:
+                db.session.rollback()
+                error = _("You cannot delete the last admin account.")
+            else:
+                db.session.commit()
+                if deleting_self:
+                    logout_user()
+                    signed_out = True
+        except IntegrityError:
+            # Other rows (such as API keys) still belong to the account.
+            db.session.rollback()
+            error = _(
+                "Other data, such as API keys, still belongs to this admin "
+                "account. Remove it first, then delete the account."
+            )
+
+    if signed_out:
+        if request.headers.get("HX-Request"):
+            response = make_response("")
+            response.headers["HX-Redirect"] = url_for("auth.login")
+            return response
+        return redirect(url_for("auth.login"))
 
     # If the request came from HTMX, send back the refreshed admins partial so the
     # client can swap it in seamlessly (keeping the UI in sync without a full page reload).
     if request.headers.get("HX-Request"):
         admins = AdminAccount.query.order_by(AdminAccount.username).all()
-        return render_template("settings/admins.html", admins=admins)
+        return render_template("settings/admins.html", admins=admins, error=error)
+
+    if error:
+        admins = AdminAccount.query.order_by(AdminAccount.username).all()
+        return render_template("settings/admins.html", admins=admins, error=error), 400
 
     # Non-HTMX fall-back: redirect back to the list page
     return redirect(url_for("admin_accounts.list_admins"))
@@ -106,6 +177,7 @@ def user_profile():
 
 @admin_bp.route("/profile/change-password", methods=["POST"])
 @login_required
+@limiter.limit("10 per minute;50 per hour")
 def change_password():
     """Change user password with HTMX response."""
 
@@ -144,6 +216,8 @@ def change_password():
     try:
         current_user.set_password(new_password)
         db.session.commit()
+        # The new password ends the other sessions of the account.
+        keep_signed_in()
         return render_template(
             "components/password_result.html", success="Password changed successfully"
         )
@@ -161,9 +235,12 @@ def reset_passkeys(admin_id):
     admin = db.get_or_404(AdminAccount, admin_id)
 
     try:
-        # Delete all passkeys for this admin
+        # Delete all passkeys for this admin and end their other sessions
         WebAuthnCredential.query.filter_by(admin_account_id=admin_id).delete()
+        admin.rotate_session_token()
         db.session.commit()
+        if is_current_admin(admin):
+            keep_signed_in()
         flash(
             _("All passkeys for {} have been reset").format(admin.username), "success"
         )

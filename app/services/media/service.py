@@ -19,6 +19,7 @@ from flask import current_app
 
 from app.extensions import db
 from app.models import Identity, MediaServer, Settings, User
+from app.services import outbound
 
 from .client_base import CLIENTS, EMAIL_RE
 
@@ -261,6 +262,8 @@ def check_server_connection(server_type: str, url: str, token: str) -> tuple[boo
     client_class = CLIENTS.get(server_type)
     if client_class is None:
         return False, f"Unknown server type '{server_type}'"
+    if problem := outbound.url_error(url):
+        return False, problem
     return client_class.check_connection(url, token)
 
 

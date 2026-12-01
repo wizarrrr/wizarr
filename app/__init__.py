@@ -8,6 +8,7 @@ from .error_handlers import register_error_handlers
 from .extensions import init_extensions
 from .logging_config import configure_logging
 from .middleware import require_onboarding
+from .security import init_security
 
 
 def create_app(config_object=DevelopmentConfig):
@@ -48,6 +49,7 @@ def create_app(config_object=DevelopmentConfig):
     if show_startup:
         logger.step("Initializing extensions", "🔧")
     init_extensions(app)
+    init_security(app)
 
     # Step 4: Register blueprints
     if show_startup:

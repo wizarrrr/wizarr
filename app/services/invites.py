@@ -350,3 +350,159 @@ def mark_server_used(
         inv.used_at = datetime.datetime.now(datetime.UTC)
 
     db.session.commit()
+
+
+# ─── One redemption at a time for limited invitations ──────────────────────
+
+# A claim from claim_invitation() blocks other redemptions for this long. A
+# request that stops before release_invitation() leaves its claim; after this
+# time, a new redemption can take it. Gunicorn stops a request after 120 s.
+INVITATION_CLAIM_TIMEOUT = datetime.timedelta(minutes=10)
+
+
+def _utc_now_naive() -> datetime.datetime:
+    # The DateTime columns have no time zone. Naive UTC values compare the
+    # same way on SQLite and on PostgreSQL, whatever the session time zone.
+    return datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
+
+
+def claim_invitation(
+    inv: Invitation, server_ids: list[int]
+) -> datetime.datetime | None:
+    """Reserve a limited invitation for one redemption, before any account exists.
+
+    Only one caller at a time gets a claim for a server. That caller makes
+    the accounts, records each server that succeeds with mark_server_used(),
+    and then calls release_invitation() with the returned claim time, also
+    after a failure. A caller that gets None must not make accounts.
+
+    A conditional UPDATE sets ``used_at`` on the free invitation_server rows
+    of ``server_ids`` and leaves ``used`` false. The claim succeeds only if it
+    got all the unused rows. Because ``used`` does not change,
+    is_invite_valid() in the join() of the media clients still accepts the
+    code for the caller that won.
+
+    Unlimited invitations are never claimed: many people can redeem them at
+    the same time. Both functions commit or roll back the session, so call
+    them when the session has no pending changes.
+    """
+    now = _utc_now_naive()
+    if inv.unlimited or not server_ids:
+        return now
+
+    from sqlalchemy.exc import IntegrityError
+
+    invite_id = inv.id
+    pairs = invitation_servers.c
+    of_servers = and_(pairs.invite_id == invite_id, pairs.server_id.in_(server_ids))
+
+    claimed = db.session.execute(
+        invitation_servers.update()
+        .where(
+            of_servers,
+            pairs.used.is_(False),
+            or_(
+                pairs.used_at.is_(None),
+                pairs.used_at < now - INVITATION_CLAIM_TIMEOUT,
+            ),
+        )
+        .values(used_at=now)
+    ).rowcount
+    unused = db.session.execute(
+        db.select(db.func.count())
+        .select_from(invitation_servers)
+        .where(of_servers, pairs.used.is_(False))
+    ).scalar_one()
+    if claimed and claimed == unused:
+        db.session.commit()
+        return now
+
+    db.session.rollback()
+    if claimed or unused:
+        # Another redemption holds the claim for some of these servers.
+        return None
+    if db.session.execute(db.select(pairs.invite_id).where(of_servers)).first():
+        # The invitation is used on all of these servers.
+        return None
+
+    # An old invitation without invitation_server rows. Add them as claimed:
+    # the primary key lets only one redemption add them, and
+    # mark_server_used() can then record the use.
+    try:
+        db.session.execute(
+            invitation_servers.insert(),
+            [
+                {
+                    "invite_id": invite_id,
+                    "server_id": sid,
+                    "used": False,
+                    "used_at": now,
+                }
+                for sid in server_ids
+            ],
+        )
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return None
+    return now
+
+
+def release_invitation(
+    inv: Invitation, server_ids: list[int], claimed_at: datetime.datetime | None
+) -> None:
+    """End a claim from claim_invitation() for the same servers.
+
+    ``claimed_at`` is the value that claim_invitation() returned. Only the
+    rows that still hold that claim become free: after INVITATION_CLAIM_TIMEOUT
+    another redemption can take the claim, and this release must not end it.
+    Servers that mark_server_used() recorded stay used. The other servers
+    become free again, so the invitee can try again after a failure. This
+    function does not raise: if the release fails, the claim expires after
+    INVITATION_CLAIM_TIMEOUT.
+    """
+    from sqlalchemy.exc import SQLAlchemyError
+
+    invite_id = None
+    try:
+        if not db.session.is_active:
+            # A failed statement during provisioning left the transaction open.
+            db.session.rollback()
+        invite_id = inv.id
+        if inv.unlimited or not server_ids or claimed_at is None:
+            return
+
+        pairs = invitation_servers.c
+        db.session.execute(
+            invitation_servers.update()
+            .where(
+                pairs.invite_id == invite_id,
+                pairs.server_id.in_(server_ids),
+                pairs.used.is_(False),
+                pairs.used_at == claimed_at,
+            )
+            .values(used_at=None)
+        )
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        logging.exception("Could not release the claim on invitation %s", invite_id)
+
+
+def unused_servers(inv: Invitation, servers: list) -> list:
+    """The servers of a limited invitation that no redemption has used yet.
+
+    An unlimited invitation keeps all its servers. Call this after
+    claim_invitation(), so that no other redemption changes the rows.
+    """
+    if inv.unlimited:
+        return list(servers)
+    used = set(
+        db.session.execute(
+            db.select(invitation_servers.c.server_id).where(
+                invitation_servers.c.invite_id == inv.id,
+                invitation_servers.c.used.is_(True),
+            )
+        ).scalars()
+    )
+    return [server for server in servers if server and server.id not in used]

@@ -2,6 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    {# request-guard.js sends this token with each htmx and fetch() POST. #}
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script src="{{ url_for('static', filename='js/request-guard.js', v=app_version) }}"></script>
     {# url_for('static') adds a content hash as "v" (app/static_assets.py). #}
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/main.css', v=app_version) }}" />

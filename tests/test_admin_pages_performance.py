@@ -259,7 +259,7 @@ def test_users_page_refreshes_table_from_body_and_lists_expired_once(app, admin_
     assert "Recently Expired Users" not in body
     assert 'hx-get="/expired-users/table"' in body
     # The manual sync button forces a sync.
-    assert 'hx-get="/hx/users/sync?force=1"' in body
+    assert 'hx-post="/hx/users/sync?force=1"' in body
 
 
 # ─── /hx/users/sync ────────────────────────────────────────────────────────
@@ -275,22 +275,23 @@ def test_sync_route_triggers_refresh_only_when_sync_ran(app, admin_client, monke
 
     monkeypatch.setattr(f"{SERVICE}.sync_users", fake_sync_users, raising=False)
 
-    response = admin_client.get("/hx/users/sync", query_string={"server": ""})
+    response = admin_client.post("/hx/users/sync", data={"server": ""})
     assert response.status_code == 200
     assert "HX-Trigger" not in response.headers
     assert calls[-1] == (None, False)
 
     result["value"] = True
-    response = admin_client.get("/hx/users/sync")
+    response = admin_client.post("/hx/users/sync")
     assert response.headers.get("HX-Trigger") == "refreshUserTable"
 
-    response = admin_client.get("/hx/users/sync", query_string={"force": "1"})
+    response = admin_client.post("/hx/users/sync", query_string={"force": "1"})
     assert calls[-1] == (None, True)
     assert response.headers.get("HX-Trigger") == "refreshUserTable"
 
     with app.app_context():
         server_id = _server().id
-    admin_client.get("/hx/users/sync", query_string={"server": server_id})
+    # htmx sends the included server filter in the body of the POST
+    admin_client.post("/hx/users/sync", data={"server": server_id})
     assert calls[-1][0].id == server_id
     assert calls[-1][1] is False
 

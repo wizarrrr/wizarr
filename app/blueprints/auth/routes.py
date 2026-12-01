@@ -1,20 +1,84 @@
 import logging
 import os
 
-from flask import Blueprint, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    current_app,
+    g,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from flask_babel import _
+from flask_limiter.util import get_remote_address
 from flask_login import login_required, login_user, logout_user
-from werkzeug.security import check_password_hash
 
 from app.extensions import db, limiter
-from app.models import AdminAccount, AdminUser, Settings
+from app.models import AdminAccount, AdminUser
+from app.security.rate_limits import untrusted_proxy_request
 from app.services import cloudflare_access
+
+from . import two_factor
 
 auth_bp = Blueprint("auth", __name__)
 
 
+def _client_ip() -> str:
+    """Prefer Cloudflare's header, then X-Forwarded-For, then remote_addr."""
+    return (
+        request.headers.get("CF-Connecting-IP")
+        or (request.headers.get("X-Forwarded-For") or request.remote_addr or "")
+        .split(",")[0]
+        .strip()
+    )
+
+
+def _sign_in_key() -> str:
+    """Rate limit key of a sign-in: the client IP and the username as typed.
+
+    Failed attempts for one username do not block the other admins, also
+    when all visitors share one IP (a reverse proxy without
+    TRUST_PROXY_HEADERS).
+    """
+    username = (request.form.get("username") or "").strip().lower()[:150]
+    return f"{get_remote_address()}|{username}"
+
+
+def _two_factor_key() -> str:
+    """Rate limit key of /complete-2fa: the account that waits for its passkey."""
+    pending = two_factor.pending_user_id()
+    if pending is None:
+        return f"{get_remote_address()}|no-pending-sign-in"
+    return f"account|{pending}"
+
+
+def _not_signed_in(_response) -> bool:
+    """Count only the attempts that did not sign in (deduct_when)."""
+    return not g.get("sign_in_ok")
+
+
+def _sign_in_ok() -> None:
+    """Mark the request as a correct sign-in, so that no limit counts it."""
+    g.sign_in_ok = True
+
+
 @auth_bp.route("/login", methods=["GET", "POST"])
-@limiter.limit("10 per minute")
+@limiter.limit(
+    "10 per minute;50 per hour",
+    methods=["POST"],
+    key_func=_sign_in_key,
+    deduct_when=_not_signed_in,
+)
+# All usernames together, for each client IP. Behind a proxy that Wizarr does
+# not trust, all visitors have the IP of the proxy, so this limit is off there.
+@limiter.limit(
+    "100 per hour",
+    methods=["POST"],
+    deduct_when=_not_signed_in,
+    exempt_when=untrusted_proxy_request,
+)
 def login():
     # Cloudflare Access mode takes precedence over every other login method,
     # including DISABLE_BUILTIN_AUTH: no valid Access token, no admin session.
@@ -30,11 +94,16 @@ def login():
             claims.get("email") or claims.get("common_name") or "unknown",
         )
         login_user(AdminUser())
+        _sign_in_ok()
         return redirect("/")
 
     if os.getenv("DISABLE_BUILTIN_AUTH", "").lower() == "true":
         login_user(AdminUser(), remember=bool(request.form.get("remember")))
+        _sign_in_ok()
         return redirect("/")
+
+    # A new visit or a new attempt ends any earlier 2FA sign-in.
+    two_factor.clear()
 
     # Pre-compute shared template context
     from app.models import LDAPConfiguration, WebAuthnCredential
@@ -63,7 +132,16 @@ def login():
     if auth_method == "ldap":
         from .ldap_auth import handle_ldap_login
 
-        success, message = handle_ldap_login(username, password)
+        success, message = handle_ldap_login(
+            username, password, bool(request.form.get("remember"))
+        )
+        if success:
+            _sign_in_ok()
+        if success and two_factor.pending_user_id() is not None:
+            # The account has a passkey. A passkey assertion must follow.
+            return render_template(
+                "login.html", show_2fa=True, username=username, has_passkeys=True
+            )
         if success:
             return redirect("/")
 
@@ -83,12 +161,10 @@ def login():
         # Check if this account has passkeys registered - if so, require 2FA
         from app.models import WebAuthnCredential
 
+        _sign_in_ok()
         if WebAuthnCredential.query.filter_by(admin_account_id=account.id).first():
-            # Store user in session for 2FA verification
-            from flask import session
-
-            session["pending_2fa_user_id"] = account.id
-            session["pending_2fa_remember"] = bool(request.form.get("remember"))
+            # The password is correct. A passkey assertion must follow.
+            two_factor.start(account.id, bool(request.form.get("remember")))
             return render_template(
                 "login.html", show_2fa=True, username=username, has_passkeys=True
             )
@@ -96,33 +172,10 @@ def login():
         login_user(account, remember=bool(request.form.get("remember")))
         return redirect("/")
 
-    # fetch the stored admin credentials
-    admin_username = (
-        db.session.query(Settings.value).filter_by(key="admin_username").scalar()
-    )
-    admin_password_hash = (
-        db.session.query(Settings.value).filter_by(key="admin_password").scalar()
-    )
-
-    if (
-        username == admin_username
-        and password
-        and check_password_hash(admin_password_hash, password)
-    ):
-        # Legacy single-admin (Settings table)
-        login_user(AdminUser(), remember=bool(request.form.get("remember")))
-        return redirect("/")
-
-    # Get IP address: prefer Cloudflare's header, then X-Forwarded-For, then remote_addr
-    client_ip = (
-        request.headers.get("CF-Connecting-IP")
-        or (request.headers.get("X-Forwarded-For") or request.remote_addr or "")
-        .split(",")[0]
-        .strip()
-    )
-
     # Log failed login with IP
-    logging.warning(f"AUTH FAIL: Failed login for user '{username}' from {client_ip}")
+    logging.warning(
+        "AUTH FAIL: Failed login for user %r from %s", username, _client_ip()
+    )
 
     return render_template(
         "login.html",
@@ -135,44 +188,38 @@ def login():
 
 
 @auth_bp.route("/complete-2fa", methods=["POST"])
-@limiter.limit("10 per minute")
+@limiter.limit(
+    "10 per minute;50 per hour", key_func=_two_factor_key, deduct_when=_not_signed_in
+)
+@limiter.limit("100 per hour", deduct_when=_not_signed_in)
 def complete_2fa():
-    """Complete 2FA authentication with passkey."""
-    from flask import session
+    """Sign in an admin after the password check and a verified passkey."""
+    user_id, remember = two_factor.consume()
+    account = db.session.get(AdminAccount, user_id) if user_id else None
 
-    user_id = session.get("pending_2fa_user_id")
-    remember = session.get("pending_2fa_remember", False)
-
-    if not user_id:
-        # Check if there are any passkeys registered for error page
+    if account is None:
         from app.models import WebAuthnCredential
 
+        logging.warning(
+            f"AUTH FAIL: 2FA sign-in without a verified passkey from {_client_ip()}"
+        )
         has_passkeys = WebAuthnCredential.query.first() is not None
-        return render_template(
-            "login.html",
-            error=_("No pending 2FA authentication"),
-            has_passkeys=has_passkeys,
+        return (
+            render_template(
+                "login.html",
+                error=_("Authentication failed"),
+                has_passkeys=has_passkeys,
+            ),
+            401,
         )
 
-    # Get the user account
-    account = db.session.get(AdminAccount, user_id)
-    if not account:
-        session.pop("pending_2fa_user_id", None)
-        session.pop("pending_2fa_remember", None)
-        # Check if there are any passkeys registered for error page
-        from app.models import WebAuthnCredential
-
-        has_passkeys = WebAuthnCredential.query.first() is not None
-        return render_template(
-            "login.html", error=_("Authentication failed"), has_passkeys=has_passkeys
-        )
-
-    # The actual WebAuthn verification will be handled by the existing WebAuthn route
-    # This route is called after successful WebAuthn authentication
-    session.pop("pending_2fa_user_id", None)
-    session.pop("pending_2fa_remember", None)
+    # Give the signed-in admin a new session id.
+    regenerate = getattr(current_app.session_interface, "regenerate", None)
+    if regenerate is not None:
+        regenerate(session)
 
     login_user(account, remember=remember)
+    _sign_in_ok()
     return redirect("/")
 
 
@@ -184,4 +231,6 @@ def complete_2fa():
 def logout():
     """Terminate session and redirect to login page."""
     logout_user()
+    # The CSRF token and any pending sign-in state end with the session.
+    session.clear()
     return redirect(url_for("auth.login"))

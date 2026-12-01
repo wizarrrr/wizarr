@@ -11,6 +11,7 @@ from flask_migrate import upgrade
 from app import create_app
 from app.config import BaseConfig
 from app.extensions import db
+from app.utils.session_cache import RobustFileSystemCache
 
 # Workaround for Python 3.13 macOS proxy detection bug
 # https://github.com/python/cpython/issues/112509
@@ -27,9 +28,16 @@ atexit.register(shutil.rmtree, _TEST_DB_DIR, ignore_errors=True)
 class TestConfig(BaseConfig):
     TESTING = True
     WTF_CSRF_ENABLED = False
+    RATELIMIT_ENABLED = False
     # Use a temporary file database for better migration compatibility
     _temp_db_path = os.path.join(_TEST_DB_DIR, "wizarr_test.db")
     SQLALCHEMY_DATABASE_URI = f"sqlite:///{_temp_db_path}"
+    # Sessions also go in the directory of this test process, with no file
+    # limit. Over its limit, the store deletes sessions, also the session
+    # that a test made a moment before.
+    SESSION_CACHELIB = RobustFileSystemCache(
+        os.path.join(_TEST_DB_DIR, "sessions"), threshold=0, mode=0o600
+    )
 
 
 @pytest.fixture(scope="session")
@@ -163,7 +171,7 @@ def admin_user(session, _admin_password_hash):
 def admin_client(client, admin_user):
     """A test client with a logged-in admin session."""
     with client.session_transaction() as sess:
-        sess["_user_id"] = str(admin_user.id)
+        sess["_user_id"] = admin_user.get_id()
         sess["_fresh"] = True
     return client
 

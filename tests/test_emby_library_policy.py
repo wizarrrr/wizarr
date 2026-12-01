@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 from app.services.media.emby import EmbyClient
 
 EMBY_LIBRARIES = [
@@ -61,7 +63,10 @@ def test_emby_scan_libraries_uses_guid_for_external_id(monkeypatch):
         captured["timeout"] = timeout
         return _Response({"Items": EMBY_LIBRARIES})
 
-    monkeypatch.setattr("app.services.media.emby.requests.get", fake_get)
+    monkeypatch.setattr(
+        "app.services.media.emby.get_http_session",
+        lambda: SimpleNamespace(get=fake_get),
+    )
 
     assert EmbyClient().scan_libraries("http://emby.local", "test-token") == {
         "Movies": "2a97f52972644bc2b7b52b0c9c0e9053",

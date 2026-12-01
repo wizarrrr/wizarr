@@ -6,11 +6,13 @@ API, so this client also works with an instance that still runs either one.
 """
 
 import logging
+import re
 import time
 
 import requests
 
 from app.models import Connection
+from app.services import outbound
 
 from .base import CompanionClient
 
@@ -38,7 +40,7 @@ def _open_session(
         The session to post with, the headers it needs, and the status
         response, which the caller may want for its own reasons
     """
-    session = requests.Session()
+    session = outbound.guarded_session()
     headers: dict[str, str] = {}
 
     try:
@@ -228,6 +230,10 @@ class OverseerrClient(CompanionClient):
 
         try:
             version = str(status.json()["version"])
+            # The version goes into the message, so accept only a version
+            # string, never other text from the reply.
+            if not re.fullmatch(r"[\w.+-]{1,32}", version):
+                raise ValueError(version)
         except Exception:
             return {
                 "status": "error",

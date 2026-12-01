@@ -2,7 +2,7 @@ import logging
 import ssl
 from typing import Any
 
-from ldap3 import ALL, BASE, MODIFY_REPLACE, SUBTREE, Connection, Server, Tls
+from ldap3 import ALL, BASE, SUBTREE, Connection, Server, Tls
 from ldap3.core.exceptions import (
     LDAPBindError,
     LDAPException,
@@ -114,10 +114,10 @@ class LDAPClient:
             return True, attrs
 
         except LDAPBindError:
-            logger.info("LDAP authentication failed for user: %s", username)
+            logger.info("LDAP authentication failed for user: %r", username)
             return False, {}
         except LDAPException:
-            logger.exception("LDAP authentication error for user: %s", username)
+            logger.exception("LDAP authentication error for user: %r", username)
             return False, {}
         finally:
             if conn:
@@ -183,77 +183,85 @@ class LDAPClient:
 
         return attrs
 
+    def existing_user_dn(self, username: str) -> str | None:
+        """Return the DN of the entry that already has this username, or None.
+
+        Raise LDAPException if the directory cannot be searched, so that a
+        caller cannot mistake an unknown result for "no such user".
+        """
+        conn = self.service_connection()
+        if not conn:
+            raise LDAPException("Cannot connect to LDAP server")
+        try:
+            return self._existing_user_dn(conn, username)
+        finally:
+            conn.unbind()
+
+    def _existing_user_dn(self, conn: Connection, username: str) -> str | None:
+        """Search the whole user base for an entry that has this username.
+
+        The filter matches the username attribute and the login search
+        filter, for the name as given and in lowercase. So an entry in a
+        branch below the base DN, or with other letter case, also matches.
+        """
+        terms = []
+        for name in sorted({ldap_username(username), username}):
+            escaped = escape_filter_chars(name)
+            terms.append(f"({self.config.username_attribute}={escaped})")
+            if self.config.user_search_filter:
+                terms.append(
+                    self.config.user_search_filter.replace("{username}", escaped)
+                )
+
+        conn.search(
+            search_base=self.config.user_base_dn,
+            search_filter=f"(|{''.join(terms)})",
+            search_scope=SUBTREE,
+            attributes=[self.config.username_attribute],
+        )
+        if conn.entries:
+            return str(conn.entries[0].entry_dn)
+        if conn.result.get("result") != 0:
+            raise LDAPException(f"User search failed: {conn.result.get('description')}")
+        return None
+
     def create_user(
         self,
         username: str,
         email: str,
         password: str,
     ) -> tuple[bool, str]:
+        """Create a new directory entry with this password.
+
+        Never change an entry that exists: this method only adds new entries.
+        """
         conn = None
         try:
             conn = self.service_connection()
             if not conn:
                 return False, "Cannot connect to LDAP server"
 
+            existing_dn = self._existing_user_dn(conn, username)
+            if existing_dn:
+                logger.warning(
+                    "Not creating LDAP user %s: entry %s already exists",
+                    username,
+                    existing_dn,
+                )
+                return False, f"An LDAP user named {username} already exists"
+
             user_dn = self.build_user_dn(username)
-
-            # Check if user already exists
-            conn.search(
-                search_base=user_dn,
-                search_filter="(objectClass=*)",
-                search_scope=BASE,
-            )
-
-            if conn.entries:
-                return self._update_existing_user(conn, user_dn, email, password)
-
             return self._create_new_user(conn, user_dn, username, email, password)
 
         except LDAPInvalidDnError as e:
-            logger.exception("Invalid DN when creating/updating user")
+            logger.exception("Invalid DN when creating user")
             return False, f"Invalid DN: {e}"
         except LDAPException as e:
-            logger.exception("Error creating/updating LDAP user")
+            logger.exception("Error creating LDAP user")
             return False, f"LDAP error: {e}"
         finally:
             if conn:
                 conn.unbind()
-
-    def _update_existing_user(
-        self,
-        conn: Connection,
-        user_dn: str,
-        email: str,
-        password: str,
-    ) -> tuple[bool, str]:
-        logger.info("User %s already exists, updating attributes", user_dn)
-
-        changes = {
-            self.config.email_attribute: [(MODIFY_REPLACE, [email])],
-        }
-        success = conn.modify(user_dn, changes)
-        if not success:
-            return False, f"Failed to update user attributes: {conn.result}"
-
-        # Update password via RFC 3062 extended operation
-        try:
-            password_success = conn.extend.standard.modify_password(
-                user_dn, None, password
-            )
-            if password_success:
-                logger.info("Updated LDAP user password: %s", user_dn)
-            else:
-                error_msg = (
-                    f"Failed to update password for {user_dn}. "
-                    f"Ensure service account is in lldap_password_manager group. Result: {conn.result}"
-                )
-                logger.error(error_msg)
-                return False, error_msg
-        except Exception as e:
-            logger.exception("Password update failed for %s", user_dn)
-            return False, f"Password update failed: {e}"
-
-        return True, user_dn
 
     def _create_new_user(
         self,
@@ -438,7 +446,9 @@ class LDAPClient:
             if not conn:
                 return []
 
-            member_filter = f"({self.config.group_member_attribute}={user_dn})"
+            # The DN is a value in the filter: escape it like any other value.
+            member = escape_filter_chars(user_dn)
+            member_filter = f"({self.config.group_member_attribute}={member})"
             object_class_filter = f"(objectClass={self.config.group_object_class})"
             search_filter = f"(&{object_class_filter}{member_filter})"
 

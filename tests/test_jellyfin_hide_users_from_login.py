@@ -14,6 +14,7 @@ from flask_migrate import downgrade, upgrade
 from sqlalchemy import create_engine, text
 
 from app import create_app
+from app.blueprints.public.routes import PLEX_JOIN_SESSION_KEY
 from app.config import BaseConfig
 from app.extensions import db
 from app.models import (
@@ -105,14 +106,34 @@ def test_jellyfin_join_sends_the_option(session, hidden):
 
 
 def test_password_prompt_sends_the_option(client, session):
+    plex = _server("plex")
     server = _server(hide_users_from_login=False)
     invitation = Invitation(code="HIDEPROMPT", used=False, unlimited=True)
     db.session.add(invitation)
     db.session.commit()
-    db.session.execute(
-        invitation_servers.insert().values(invite_id=invitation.id, server_id=server.id)
+    for invited in (plex, server):
+        db.session.execute(
+            invitation_servers.insert().values(
+                invite_id=invitation.id, server_id=invited.id
+            )
+        )
+    # The Plex step of the invite created this user in this browser session.
+    plex_user = User(
+        token="plex-user-token",
+        username="viewer",
+        email="viewer@example.com",
+        code="HIDEPROMPT",
+        server_id=plex.id,
     )
+    db.session.add(plex_user)
     db.session.commit()
+    with client.session_transaction() as sess:
+        sess[PLEX_JOIN_SESSION_KEY] = {
+            "code": "HIDEPROMPT",
+            "user_id": plex_user.id,
+            "username": "viewer",
+            "email": "viewer@example.com",
+        }
     media_client = _CapturingJellyfin(server)
 
     with patch(
@@ -121,11 +142,7 @@ def test_password_prompt_sends_the_option(client, session):
     ):
         client.post(
             "/j/HIDEPROMPT/password",
-            data={
-                "username": "viewer",
-                "password": "password123",
-                "confirm": "password123",
-            },
+            data={"password": "password123", "confirm": "password123"},
         )
 
     assert media_client.policy_updates[-1]["IsHidden"] is False

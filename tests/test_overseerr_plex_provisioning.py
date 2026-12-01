@@ -57,7 +57,7 @@ def _seerr(xsrf="csrf-token-value"):
 
     with (
         patch(
-            "app.services.companions.overseerr.requests.Session",
+            "app.services.outbound.guarded_session",
             return_value=session,
         ),
         patch("app.services.companions.overseerr.time.sleep") as sleep,

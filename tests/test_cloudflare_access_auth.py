@@ -1,7 +1,7 @@
 """
 With CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD set, admin access needs a valid
 Cloudflare Access token in Cf-Access-Jwt-Assertion on every request. A session
-cookie alone, a token for another app, an expired or forged token, or a request
+cookie alone, a token for another app, an expired token, a token with a wrong signature, or a request
 that never went through Access must not reach the admin pages.
 """
 
@@ -109,7 +109,7 @@ def test_login_without_token_is_refused(client, session, access_mode):
             ),
             id="expired",
         ),
-        pytest.param(_token(key=OTHER_KEY), id="forged signature"),
+        pytest.param(_token(key=OTHER_KEY), id="wrong signature"),
         pytest.param(_token(exp=None), id="no expiry"),
         pytest.param("not-a-jwt", id="garbage"),
     ],

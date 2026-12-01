@@ -1,11 +1,12 @@
 import logging
+import re
 
-import requests
 from flask_babel import _
 from plexapi.exceptions import PlexApiException
 from plexapi.server import PlexServer
 from requests import exceptions as req_exc
 
+from app.services import outbound
 from app.services.media.auth_headers import media_browser_auth_headers
 
 
@@ -25,12 +26,18 @@ def handle_connection_error(e: Exception, server_type: str) -> tuple[bool, str]:
         error_msg = str(e)
         logging.error("%s check failed: %s → %s", server_type, e.url, e.status_code)
     elif isinstance(e, PlexApiException):
+        # plexapi puts the body of the reply in the message. Show only the
+        # status code, so that the admin never sees the body of a reply.
+        status = re.match(r"\((\d{3})\)", str(e))
         error_msg = _(
             "%(server_type)s server returned an error: %(error)s",
             server_type=server_type,
-            error=str(e),
+            error=f"HTTP {status.group(1)}" if status else type(e).__name__,
         )
         logging.error("%s API error: %s", server_type, str(e))
+    elif isinstance(e, outbound.BlockedURLError):
+        error_msg = str(e)
+        logging.error("%s check refused: %s", server_type, str(e))
     elif isinstance(e, req_exc.ConnectionError):
         error_msg = _(
             "Could not connect to the %(server_type)s server. Please check if the server is running and the URL is correct.",
@@ -67,7 +74,12 @@ PLEX_CHECK_TIMEOUT: tuple[float, float] = (5, 30)
 
 def check_plex(url: str, token: str) -> tuple[bool, str]:
     try:
-        PlexServer(url, token=token, timeout=PLEX_CHECK_TIMEOUT)
+        PlexServer(
+            url,
+            token=token,
+            session=outbound.guarded_session(),
+            timeout=PLEX_CHECK_TIMEOUT,
+        )
         return True, ""
     except Exception as e:
         return handle_connection_error(e, _("Plex"))
@@ -77,7 +89,7 @@ def check_jellyfin_or_emby_internal(url: str, token: str) -> tuple[bool, str]:
     # /System/Info needs a valid token, so it checks the token. It returns a
     # small object. /Users also checks the token, but it returns all users
     # with their policies, which is several MB on a large server.
-    resp = requests.get(
+    resp = outbound.get(
         f"{url.rstrip('/')}/System/Info",
         headers=media_browser_auth_headers(token),
         timeout=10,
@@ -111,13 +123,13 @@ def check_audiobookshelf(url: str, token: str) -> tuple[bool, str]:
     """
     try:
         # 1) base connectivity – even works on brand-new instances
-        resp = requests.get(f"{url.rstrip('/')}/ping", timeout=10)
+        resp = outbound.get(f"{url.rstrip('/')}/ping", timeout=10)
         if resp.status_code != 200:
             raise ServerResponseError(resp.status_code, resp.url)
 
         if token:
             headers = {"Authorization": f"Bearer {token}"}
-            lib_resp = requests.get(
+            lib_resp = outbound.get(
                 f"{url.rstrip('/')}/api/libraries", headers=headers, timeout=10
             )
             if lib_resp.status_code != 200:
@@ -144,7 +156,7 @@ def check_romm(url: str, token: str) -> tuple[bool, str]:
         if token:
             headers["Authorization"] = f"Basic {token}"
 
-        resp = requests.get(
+        resp = outbound.get(
             f"{url.rstrip('/')}/api/platforms", headers=headers, timeout=10
         )
         if resp.status_code != 200:
@@ -169,7 +181,7 @@ def check_komga(url: str, token: str) -> tuple[bool, str]:
         if token:
             headers["X-API-Key"] = token
 
-        resp = requests.get(
+        resp = outbound.get(
             f"{url.rstrip('/')}/api/v1/libraries", headers=headers, timeout=10
         )
         if resp.status_code != 200:
@@ -193,7 +205,7 @@ def check_kavita(url: str, token: str) -> tuple[bool, str]:
         headers = {"Accept": "application/json", "Content-Type": "application/json"}
 
         # First check health endpoint (no auth required)
-        resp = requests.get(
+        resp = outbound.get(
             f"{url.rstrip('/')}/api/Health", headers=headers, timeout=10
         )
         if resp.status_code != 200:
@@ -204,7 +216,7 @@ def check_kavita(url: str, token: str) -> tuple[bool, str]:
             # Step 1: Use API key to get JWT token
             auth_url = f"{url.rstrip('/')}/api/Plugin/authenticate"
             auth_params = {"apiKey": token, "pluginName": "Wizarr"}
-            auth_resp = requests.post(
+            auth_resp = outbound.post(
                 auth_url, params=auth_params, headers=headers, timeout=10
             )
             if auth_resp.status_code != 200:
@@ -217,7 +229,7 @@ def check_kavita(url: str, token: str) -> tuple[bool, str]:
 
             # Step 2: Use JWT token to test library access
             jwt_headers = {**headers, "Authorization": f"Bearer {jwt_token}"}
-            lib_resp = requests.get(
+            lib_resp = outbound.get(
                 f"{url.rstrip('/')}/api/Library/libraries",
                 headers=jwt_headers,
                 timeout=10,
@@ -271,7 +283,7 @@ def check_navidrome(url: str, token: str) -> tuple[bool, str]:
             # If no token provided, try without authentication (some endpoints allow this)
             params["p"] = ""
 
-        resp = requests.get(f"{url.rstrip('/')}/rest/ping", params=params, timeout=10)
+        resp = outbound.get(f"{url.rstrip('/')}/rest/ping", params=params, timeout=10)
         if resp.status_code != 200:
             raise ServerResponseError(resp.status_code, resp.url)
 
@@ -279,9 +291,10 @@ def check_navidrome(url: str, token: str) -> tuple[bool, str]:
         data = resp.json()
         subsonic_response = data.get("subsonic-response", {})
         if subsonic_response.get("status") != "ok":
-            error = subsonic_response.get("error", {})
+            # Show only the numeric code, not the message text of the reply.
+            code = subsonic_response.get("error", {}).get("code")
             raise ValueError(
-                f"Navidrome API error: {error.get('message', 'Unknown error')}"
+                f"Navidrome API error (code {code if isinstance(code, int) else '?'})"
             )
 
         return True, ""
@@ -300,7 +313,7 @@ def check_drop(url: str, token: str) -> tuple[bool, str]:
         # Build request to Drop API
         headers = {"Accept": "application/json", "Authorization": f"Bearer {token}"}
 
-        response = requests.get(
+        response = outbound.get(
             f"{url.rstrip('/')}/api/v1/admin/users", headers=headers, timeout=10
         )
 

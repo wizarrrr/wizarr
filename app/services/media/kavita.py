@@ -204,13 +204,11 @@ class KavitaClient(RestApiMixin):
         Returns:
             dict: Library name -> library ID mapping
         """
-        import requests
-
         if url and token:
             try:
                 auth_url = f"{url.rstrip('/')}/api/Plugin/authenticate"
                 params = {"apiKey": token, "pluginName": "Wizarr"}
-                auth_response = requests.post(
+                auth_response = get_http_session().post(
                     auth_url,
                     params=params,
                     headers={"Content-Type": "application/json"},
@@ -223,7 +221,7 @@ class KavitaClient(RestApiMixin):
                     "Authorization": f"Bearer {jwt_token}",
                     "Content-Type": "application/json",
                 }
-                response = requests.get(
+                response = get_http_session().get(
                     f"{url.rstrip('/')}/api/Library/libraries",
                     headers=headers,
                     timeout=10,

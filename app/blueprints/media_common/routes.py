@@ -7,8 +7,10 @@ different media server types, eliminating code duplication.
 from flask import Blueprint, abort, jsonify, redirect, render_template, request
 from flask_login import login_required
 
+from app.extensions import limiter
 from app.forms.join import JoinForm
 from app.models import Invitation, MediaServer
+from app.services import outbound
 from app.services.invitation_flow.workflows import _get_server_colors
 from app.services.invitation_manager import InvitationManager, LibraryScanner
 from app.services.server_name_resolver import resolve_invitation_server_name
@@ -70,7 +72,7 @@ def create_media_blueprint(server_type: str, url_prefix: str) -> Blueprint:
         url = request.args.get("url") or request.args.get(f"{server_type}_url")
         key = request.args.get("api_key") or request.args.get(f"{server_type}_api_key")
 
-        if not url or not key:
+        if not url or not key or outbound.url_error(url):
             abort(400)
 
         success, libraries = LibraryScanner.scan_with_credentials(server_type, url, key)
@@ -92,6 +94,7 @@ def create_media_blueprint(server_type: str, url_prefix: str) -> Blueprint:
         return None
 
     @bp.route("/join", methods=["POST"])
+    @limiter.limit("20 per minute")
     def public_join():
         """Public join endpoint called from the wizard form."""
         form = JoinForm()

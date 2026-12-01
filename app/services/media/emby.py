@@ -1,7 +1,6 @@
 import logging
 from typing import TYPE_CHECKING
 
-import requests
 import structlog
 from sqlalchemy import or_
 
@@ -9,7 +8,7 @@ from app.extensions import db
 from app.models import Invitation, MediaServer, User
 
 from .auth_headers import media_browser_auth_headers
-from .client_base import register_media_client
+from .client_base import get_http_session, register_media_client
 from .jellyfin import POSTER_IMAGE_PARAMS, JellyfinClient
 
 if TYPE_CHECKING:
@@ -62,7 +61,7 @@ class EmbyClient(JellyfinClient):
         """
         try:
             if url and token:
-                response = requests.get(
+                response = get_http_session().get(
                     f"{url.rstrip('/')}/Library/MediaFolders",
                     headers=media_browser_auth_headers(token),
                     timeout=10,

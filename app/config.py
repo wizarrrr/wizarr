@@ -1,5 +1,6 @@
 # config.py
 import json
+import logging
 import os
 import secrets
 from pathlib import Path
@@ -32,6 +33,32 @@ def env_int(key: str, default: int) -> int:
         return default
 
 
+def env_cookie_secure(key: str) -> tuple[bool, bool]:
+    """Read a *_COOKIE_SECURE variable: "auto" (default), true or false.
+
+    Returns (secure, auto). With "auto", app/security/cookies.py adds the
+    Secure attribute on each HTTPS request (request.is_secure), so plain-HTTP
+    installs keep working.
+    """
+    value = os.getenv(key, "auto").strip().lower()
+    if value == "auto":
+        return False, True
+    return value in {"1", "true", "yes", "on"}, False
+
+
+def session_file_threshold() -> int:
+    """Read SESSION_FILE_THRESHOLD: 0 is no limit, a value below 100 is 100."""
+    value = env_int("SESSION_FILE_THRESHOLD", 10000)
+    if value == 0:
+        return 0
+    if value < 100:
+        logging.getLogger(__name__).warning(
+            "SESSION_FILE_THRESHOLD=%s is below 100; Wizarr uses 100.", value
+        )
+        return 100
+    return value
+
+
 # Initialize session cache at module level so Flask-Session can access it
 
 # Ensure database directory exists
@@ -44,10 +71,17 @@ else:
     DATABASE_DIR = BASE_DIR / "database"
 DATABASE_DIR.mkdir(exist_ok=True)
 
+# Seconds without activity before a session ends. Flask-Session gives each
+# session file this timeout (app.permanent_session_lifetime); default_timeout
+# below applies only to a value stored without a timeout.
+SESSION_LIFETIME = env_int("PERMANENT_SESSION_LIFETIME", 7 * 86400)
+
 SESSION_CACHELIB = RobustFileSystemCache(
     str(DATABASE_DIR / "sessions"),
-    threshold=1000,  # Max files before cleanup
-    default_timeout=86400,  # 24 hours
+    # Above this number of files, the expired sessions go first, then the
+    # sessions of visitors who are not signed in. 0: no limit.
+    threshold=session_file_threshold(),
+    default_timeout=SESSION_LIFETIME,
     mode=0o600,  # Restrict file permissions
 )
 
@@ -106,6 +140,38 @@ class BaseConfig:
     PROXY_FIX_X_HOST = env_int("PROXY_FIX_X_HOST", 1)
     PROXY_FIX_X_PORT = env_int("PROXY_FIX_X_PORT", 1)
     PROXY_FIX_X_PREFIX = env_int("PROXY_FIX_X_PREFIX", 1)
+
+    # Cookies. SameSite=Lax: the browser does not send the cookies with a
+    # POST from another site. Top-level GET returns (Plex sign-in, Cloudflare
+    # Access, forward auth) still send them. Durations are in seconds.
+    SESSION_COOKIE_SAMESITE = os.getenv("SESSION_COOKIE_SAMESITE", "Lax") or None
+    SESSION_COOKIE_HTTPONLY = env_bool("SESSION_COOKIE_HTTPONLY", True)
+    SESSION_COOKIE_SECURE, SESSION_COOKIE_SECURE_AUTO = env_cookie_secure(
+        "SESSION_COOKIE_SECURE"
+    )
+    REMEMBER_COOKIE_SAMESITE = os.getenv("REMEMBER_COOKIE_SAMESITE", "Lax") or None
+    REMEMBER_COOKIE_HTTPONLY = env_bool("REMEMBER_COOKIE_HTTPONLY", True)
+    REMEMBER_COOKIE_SECURE, REMEMBER_COOKIE_SECURE_AUTO = env_cookie_secure(
+        "REMEMBER_COOKIE_SECURE"
+    )
+    REMEMBER_COOKIE_DURATION = env_int("REMEMBER_COOKIE_DURATION", 30 * 86400)
+    PERMANENT_SESSION_LIFETIME = SESSION_LIFETIME
+
+    # CSRF (Flask-WTF). app/security/csrf.py checks each POST, PUT, PATCH and
+    # DELETE request. A token stays valid for the life of the session
+    # (WTF_CSRF_TIME_LIMIT=0), so an open tab does not go stale after an hour.
+    # The referrer check is off by default: many reverse proxies change the
+    # Host header, and the token check alone stops cross-site requests.
+    WTF_CSRF_ENABLED = env_bool("WTF_CSRF_ENABLED", True)
+    WTF_CSRF_TIME_LIMIT = env_int("WTF_CSRF_TIME_LIMIT", 0) or None
+    WTF_CSRF_SSL_STRICT = env_bool("WTF_CSRF_SSL_STRICT", False)
+
+    # Rate limits (Flask-Limiter). The key is the client IP that Flask sees,
+    # so set TRUST_PROXY_HEADERS behind a reverse proxy. The in-memory storage
+    # counts per process (each of GUNICORN_WORKERS). Other storages, such as
+    # redis://, need a client library that the image does not include.
+    RATELIMIT_ENABLED = env_bool("RATELIMIT_ENABLED", True)
+    RATELIMIT_STORAGE_URI = os.getenv("RATELIMIT_STORAGE_URI", "memory://")
 
     # Babel / i18n
     LANGUAGES: ClassVar[dict[str, str]] = {
