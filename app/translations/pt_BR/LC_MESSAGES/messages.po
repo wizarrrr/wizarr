@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-30 13:41+0000\n"
+"POT-Creation-Date: 2026-12-01 21:04+0000\n"
 "PO-Revision-Date: 2026-11-17 11:53+0000\n"
 "Last-Translator: Kauê <kauezatarin@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/"
@@ -165,6 +165,14 @@ msgstr "Administrador criado"
 msgid "Admin updated"
 msgstr "Administrador atualizado"
 
+msgid "You cannot delete the last admin account."
+msgstr ""
+
+msgid ""
+"Other data, such as API keys, still belongs to this admin account. Remove it "
+"first, then delete the account."
+msgstr ""
+
 #, python-brace-format
 msgid "All passkeys for {} have been reset"
 msgstr "Todas as chaves de acesso de {} foram redefinidas"
@@ -198,6 +206,11 @@ msgstr "A autenticação LDAP não está habilitada"
 msgid "LDAP admin authentication is not allowed"
 msgstr "A autenticação de administrador via LDAP não é permitida"
 
+msgid ""
+"LDAP admin sign-in needs an admin group. Set the Admin Group DN in the LDAP "
+"settings."
+msgstr ""
+
 msgid "Invalid LDAP credentials"
 msgstr "Credenciais LDAP inválidas"
 
@@ -206,6 +219,9 @@ msgstr "DN do usuário não encontrado na resposta do LDAP"
 
 msgid "User is not authorized as an administrator"
 msgstr "O usuário não está autorizado como administrador"
+
+msgid "Passkey required"
+msgstr ""
 
 msgid "Login successful"
 msgstr "Login realizado com sucesso"
@@ -219,9 +235,6 @@ msgstr ""
 
 msgid "Invalid username or password"
 msgstr "Nome de usuário ou senha inválidos"
-
-msgid "No pending 2FA authentication"
-msgstr "Nenhuma autenticação 2FA pendente"
 
 msgid "Authentication failed"
 msgstr "Falha na autenticação"
@@ -260,6 +273,24 @@ msgid ""
 msgstr ""
 "Houve um problema ao configurar seu acesso. Por favor, entre em contato com "
 "o administrador do servidor."
+
+msgid "This invitation has already been used."
+msgstr ""
+
+msgid "This invitation is being used right now. Try again later."
+msgstr ""
+
+msgid ""
+"Your Plex username is already used by another account on this server. Ask "
+"the server admin for help."
+msgstr ""
+
+msgid "Your account could not be created. Contact the server administrator."
+msgstr ""
+
+#, python-format
+msgid "Wizarr could not create your account on %(servers)s. Try again."
+msgstr ""
 
 msgid "Settings saved successfully!"
 msgstr "Configurações salvas com sucesso!"
@@ -319,6 +350,11 @@ msgstr "O LDAP não está configurado"
 #, python-format
 msgid "Failed to list LDAP users: %(error)s"
 msgstr "Falha ao listar usuários do LDAP: %(error)s"
+
+msgid ""
+"This Wizarr instance has no admin account. On the server, run the recovery "
+"tool and choose option 4 to create one."
+msgstr ""
 
 msgid "Admin account created – welcome!"
 msgstr "Conta de administrador criada – bem-vindo!"
@@ -496,6 +532,9 @@ msgstr ""
 msgid "User Sync Filter"
 msgstr "Filtro de sincronização de usuários"
 
+msgid "Choose an admin group to allow admin login via LDAP."
+msgstr ""
+
 msgid "Server Type"
 msgstr "Tipo de servidor"
 
@@ -528,6 +567,35 @@ msgstr "ID do Discord"
 
 msgid "External URL"
 msgstr "URL Externa"
+
+msgid ""
+"This page is out of date or your session expired. Reload the page and try "
+"again."
+msgstr ""
+
+#, python-format
+msgid "Too many attempts. Wait %(seconds)s seconds and try again."
+msgstr ""
+
+msgid ""
+"Wizarr does not connect to link-local or cloud metadata addresses "
+"(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
+"address or the host name of the server."
+msgstr ""
+
+msgid "The URL is not valid."
+msgstr ""
+
+msgid "The URL must start with http:// or https://."
+msgstr ""
+
+msgid "The URL must include a host name or an IP address."
+msgstr ""
+
+msgid ""
+"The server redirected to a different host or port. Wizarr does not follow "
+"it. Enter the address that the server redirects to."
+msgstr ""
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
@@ -608,8 +676,26 @@ msgstr "Drop"
 msgid "No default steps found for server type: {}"
 msgstr "Nenhuma etapa padrão encontrada para o tipo de servidor: {}"
 
+msgid "This username is already taken. Choose another username."
+msgstr ""
+
+msgid "Please correct the highlighted fields."
+msgstr ""
+
 msgid "Admin"
 msgstr "Administrador"
+
+msgid ""
+"Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
+"off. The rate limits then count all visitors together. Set "
+"TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
+msgstr ""
+
+msgid "Read more"
+msgstr ""
+
+msgid "Close"
+msgstr "Fechar"
 
 msgid "Profile"
 msgstr "Perfil"
@@ -1162,9 +1248,6 @@ msgstr "Upload de Câmera"
 msgid "Basic Access"
 msgstr "Acesso Básico"
 
-msgid "Close"
-msgstr "Fechar"
-
 msgid "Edit User"
 msgstr "Editar usuário"
 
@@ -1353,6 +1436,12 @@ msgstr "Falha ao registrar chave de acesso"
 msgid "Failed to complete passkey registration"
 msgstr "Falha ao concluir o registro da chave de acesso"
 
+msgid "Request refused."
+msgstr ""
+
+msgid "Go back"
+msgstr ""
+
 msgid "Permission denied."
 msgstr "Permissão negada."
 
@@ -1364,6 +1453,9 @@ msgstr "Algo está faltando."
 
 msgid "Sorry, we can't find that page. It doesn't seem to exist!"
 msgstr "Desculpe, não podemos encontrar essa página. Parece que não existe!"
+
+msgid "Slow down."
+msgstr ""
 
 msgid "Internal Server Error."
 msgstr "Erro interno do servidor."
@@ -2144,9 +2236,10 @@ msgstr "Permitir login de administrador via LDAP"
 msgid "Enable admin login using LDAP credentials"
 msgstr "Habilitar login de administrador usando credenciais LDAP"
 
-msgid "Optional: Restrict admin access to members of this LDAP group"
+msgid ""
+"Required for admin login via LDAP: only members of this LDAP group can sign "
+"in as admins"
 msgstr ""
-"Opcional: Restringir acesso de administrador a membros deste grupo LDAP"
 
 msgid "Notification Agents"
 msgstr "Agentes de Notificação"
@@ -3224,6 +3317,13 @@ msgstr "Ótima notícia! Agora você tem acesso à nossa coleção de jogos."
 
 msgid "Open RomM"
 msgstr "Abrir o RomM"
+
+#~ msgid "No pending 2FA authentication"
+#~ msgstr "Nenhuma autenticação 2FA pendente"
+
+#~ msgid "Optional: Restrict admin access to members of this LDAP group"
+#~ msgstr ""
+#~ "Opcional: Restringir acesso de administrador a membros deste grupo LDAP"
 
 #~ msgid "Show Information"
 #~ msgstr "Mostrar Informação"

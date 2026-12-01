@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-30 13:41+0000\n"
+"POT-Creation-Date: 2026-12-01 21:04+0000\n"
 "PO-Revision-Date: 2026-09-25 07:09+0000\n"
 "Last-Translator: Jelmer Houtman <jelmerhout15@gmail.com>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/wizarr/wizarr-"
@@ -165,6 +165,14 @@ msgstr "Beheerder aangemaakt"
 msgid "Admin updated"
 msgstr "Beheerder bijgewerkt"
 
+msgid "You cannot delete the last admin account."
+msgstr ""
+
+msgid ""
+"Other data, such as API keys, still belongs to this admin account. Remove it "
+"first, then delete the account."
+msgstr ""
+
 #, python-brace-format
 msgid "All passkeys for {} have been reset"
 msgstr "Alle passkeys voor {} zijn gereset"
@@ -198,6 +206,11 @@ msgstr "LDAP-authenticatie is niet geactiveerd"
 msgid "LDAP admin authentication is not allowed"
 msgstr "LDAP-administrator-authenticatie is niet toegestaan"
 
+msgid ""
+"LDAP admin sign-in needs an admin group. Set the Admin Group DN in the LDAP "
+"settings."
+msgstr ""
+
 msgid "Invalid LDAP credentials"
 msgstr "Ongeldige LDAP-inloggegevens"
 
@@ -206,6 +219,9 @@ msgstr "Gebruikers-DN niet gevonden in LDAP-response"
 
 msgid "User is not authorized as an administrator"
 msgstr "Gebruiker is niet gemachtigd als beheerder"
+
+msgid "Passkey required"
+msgstr ""
 
 msgid "Login successful"
 msgstr "Succesvol ingelogd!"
@@ -218,9 +234,6 @@ msgstr ""
 
 msgid "Invalid username or password"
 msgstr "Ongeldige gebruikersnaam of wachtwoord"
-
-msgid "No pending 2FA authentication"
-msgstr "Geen openstaande 2FA authenicatie"
 
 msgid "Authentication failed"
 msgstr "Authenticatie gefaald"
@@ -259,6 +272,24 @@ msgid ""
 msgstr ""
 "Er is een probleem opgetreden bij het instellen van je toegang. Neem contact "
 "op met je serverbeheerder."
+
+msgid "This invitation has already been used."
+msgstr ""
+
+msgid "This invitation is being used right now. Try again later."
+msgstr ""
+
+msgid ""
+"Your Plex username is already used by another account on this server. Ask "
+"the server admin for help."
+msgstr ""
+
+msgid "Your account could not be created. Contact the server administrator."
+msgstr ""
+
+#, python-format
+msgid "Wizarr could not create your account on %(servers)s. Try again."
+msgstr ""
 
 msgid "Settings saved successfully!"
 msgstr "Instellingen succesvol opgeslagen!"
@@ -318,6 +349,11 @@ msgstr "LDAP is niet ingesteld"
 #, fuzzy, python-format
 msgid "Failed to list LDAP users: %(error)s"
 msgstr "Niet gelukt om de passkeys voor {} opnieuw in te stellen"
+
+msgid ""
+"This Wizarr instance has no admin account. On the server, run the recovery "
+"tool and choose option 4 to create one."
+msgstr ""
 
 msgid "Admin account created – welcome!"
 msgstr "Beheerder account aangemaakt - welkom!"
@@ -491,6 +527,9 @@ msgstr ""
 msgid "User Sync Filter"
 msgstr ""
 
+msgid "Choose an admin group to allow admin login via LDAP."
+msgstr ""
+
 #, fuzzy
 msgid "Server Type"
 msgstr "Server"
@@ -530,6 +569,35 @@ msgstr "Je Discord server ID"
 
 msgid "External URL"
 msgstr "Externe URL"
+
+msgid ""
+"This page is out of date or your session expired. Reload the page and try "
+"again."
+msgstr ""
+
+#, python-format
+msgid "Too many attempts. Wait %(seconds)s seconds and try again."
+msgstr ""
+
+msgid ""
+"Wizarr does not connect to link-local or cloud metadata addresses "
+"(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
+"address or the host name of the server."
+msgstr ""
+
+msgid "The URL is not valid."
+msgstr ""
+
+msgid "The URL must start with http:// or https://."
+msgstr ""
+
+msgid "The URL must include a host name or an IP address."
+msgstr ""
+
+msgid ""
+"The server redirected to a different host or port. Wizarr does not follow "
+"it. Enter the address that the server redirects to."
+msgstr ""
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
@@ -613,8 +681,26 @@ msgstr "Drop"
 msgid "No default steps found for server type: {}"
 msgstr "Geen stappen gevonden voor server type: {}"
 
+msgid "This username is already taken. Choose another username."
+msgstr ""
+
+msgid "Please correct the highlighted fields."
+msgstr ""
+
 msgid "Admin"
 msgstr "Administrator"
+
+msgid ""
+"Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
+"off. The rate limits then count all visitors together. Set "
+"TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
+msgstr ""
+
+msgid "Read more"
+msgstr ""
+
+msgid "Close"
+msgstr "Sluiten"
 
 msgid "Profile"
 msgstr "Profiel"
@@ -1184,9 +1270,6 @@ msgstr "Camera Upload"
 msgid "Basic Access"
 msgstr "Basis toegang"
 
-msgid "Close"
-msgstr "Sluiten"
-
 #, fuzzy
 msgid "Edit User"
 msgstr "Wijzig Server"
@@ -1380,6 +1463,12 @@ msgstr "Mislukt om passkey te registreren"
 msgid "Failed to complete passkey registration"
 msgstr "Registratie van passkey is mislukt"
 
+msgid "Request refused."
+msgstr ""
+
+msgid "Go back"
+msgstr ""
+
 msgid "Permission denied."
 msgstr "Toegang geweigerd."
 
@@ -1391,6 +1480,9 @@ msgstr "Er ontbreekt iets."
 
 msgid "Sorry, we can't find that page. It doesn't seem to exist!"
 msgstr "Sorry, we kunnen deze pagina niet vinden. Deze lijkt niet te bestaan!"
+
+msgid "Slow down."
+msgstr ""
 
 msgid "Internal Server Error."
 msgstr "Interne serverfout."
@@ -2191,8 +2283,10 @@ msgstr "Beheerderslogin via LDAP toestaan"
 msgid "Enable admin login using LDAP credentials"
 msgstr "Inloggen als beheerder met LDAP-inloggegevens inschakelen"
 
-msgid "Optional: Restrict admin access to members of this LDAP group"
-msgstr "Optioneel: beperk beheerderstoegang tot leden van deze LDAP-groep"
+msgid ""
+"Required for admin login via LDAP: only members of this LDAP group can sign "
+"in as admins"
+msgstr ""
 
 msgid "Notification Agents"
 msgstr "Meldings Agents"
@@ -3213,6 +3307,12 @@ msgstr ""
 
 msgid "Open RomM"
 msgstr ""
+
+#~ msgid "No pending 2FA authentication"
+#~ msgstr "Geen openstaande 2FA authenicatie"
+
+#~ msgid "Optional: Restrict admin access to members of this LDAP group"
+#~ msgstr "Optioneel: beperk beheerderstoegang tot leden van deze LDAP-groep"
 
 #~ msgid "Show Information"
 #~ msgstr "Toon Informatie"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-30 13:41+0000\n"
+"POT-Creation-Date: 2026-12-01 21:04+0000\n"
 "PO-Revision-Date: 2025-11-03 20:04+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/wizarr/wizarr-"
@@ -172,6 +172,14 @@ msgstr "Oprettet af admin"
 msgid "Admin updated"
 msgstr "Opdateret af admin"
 
+msgid "You cannot delete the last admin account."
+msgstr ""
+
+msgid ""
+"Other data, such as API keys, still belongs to this admin account. Remove it "
+"first, then delete the account."
+msgstr ""
+
 #, python-brace-format
 msgid "All passkeys for {} have been reset"
 msgstr "Alle adgangsnøgler for {} er blevet nulstillet"
@@ -204,6 +212,11 @@ msgstr "Godkendelse mislykkedes"
 msgid "LDAP admin authentication is not allowed"
 msgstr "Godkendelse mislykkedes"
 
+msgid ""
+"LDAP admin sign-in needs an admin group. Set the Admin Group DN in the LDAP "
+"settings."
+msgstr ""
+
 msgid "Invalid LDAP credentials"
 msgstr ""
 
@@ -211,6 +224,9 @@ msgid "User DN not found in LDAP response"
 msgstr ""
 
 msgid "User is not authorized as an administrator"
+msgstr ""
+
+msgid "Passkey required"
 msgstr ""
 
 #, fuzzy
@@ -226,9 +242,6 @@ msgstr ""
 
 msgid "Invalid username or password"
 msgstr "Ugyldigt brugernavn eller adgangskode"
-
-msgid "No pending 2FA authentication"
-msgstr "Ingen af 2FA-godkendelse"
 
 msgid "Authentication failed"
 msgstr "Godkendelse mislykkedes"
@@ -264,6 +277,24 @@ msgstr "Ugyldige formulardata: %(errors)s"
 
 msgid ""
 "There was an issue setting up your access. Please contact your server admin."
+msgstr ""
+
+msgid "This invitation has already been used."
+msgstr ""
+
+msgid "This invitation is being used right now. Try again later."
+msgstr ""
+
+msgid ""
+"Your Plex username is already used by another account on this server. Ask "
+"the server admin for help."
+msgstr ""
+
+msgid "Your account could not be created. Contact the server administrator."
+msgstr ""
+
+#, python-format
+msgid "Wizarr could not create your account on %(servers)s. Try again."
 msgstr ""
 
 msgid "Settings saved successfully!"
@@ -326,6 +357,11 @@ msgstr "trin konfigureret"
 #, fuzzy, python-format
 msgid "Failed to list LDAP users: %(error)s"
 msgstr "Nulstilling af adgangsnøgler for {} fejlede"
+
+msgid ""
+"This Wizarr instance has no admin account. On the server, run the recovery "
+"tool and choose option 4 to create one."
+msgstr ""
 
 msgid "Admin account created – welcome!"
 msgstr "Admin konto oprettet – velkommen!"
@@ -490,6 +526,9 @@ msgstr ""
 msgid "User Sync Filter"
 msgstr ""
 
+msgid "Choose an admin group to allow admin login via LDAP."
+msgstr ""
+
 #, fuzzy
 msgid "Server Type"
 msgstr "Server"
@@ -528,6 +567,35 @@ msgid "Discord ID"
 msgstr "Din Discord server ID"
 
 msgid "External URL"
+msgstr ""
+
+msgid ""
+"This page is out of date or your session expired. Reload the page and try "
+"again."
+msgstr ""
+
+#, python-format
+msgid "Too many attempts. Wait %(seconds)s seconds and try again."
+msgstr ""
+
+msgid ""
+"Wizarr does not connect to link-local or cloud metadata addresses "
+"(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
+"address or the host name of the server."
+msgstr ""
+
+msgid "The URL is not valid."
+msgstr ""
+
+msgid "The URL must start with http:// or https://."
+msgstr ""
+
+msgid "The URL must include a host name or an IP address."
+msgstr ""
+
+msgid ""
+"The server redirected to a different host or port. Wizarr does not follow "
+"it. Enter the address that the server redirects to."
 msgstr ""
 
 #, python-format
@@ -611,8 +679,26 @@ msgstr "Drop"
 msgid "No default steps found for server type: {}"
 msgstr "Ingen trin fundet for servertype: {}"
 
+msgid "This username is already taken. Choose another username."
+msgstr ""
+
+msgid "Please correct the highlighted fields."
+msgstr ""
+
 msgid "Admin"
 msgstr "Admin"
+
+msgid ""
+"Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
+"off. The rate limits then count all visitors together. Set "
+"TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
+msgstr ""
+
+msgid "Read more"
+msgstr ""
+
+msgid "Close"
+msgstr "Luk"
 
 msgid "Profile"
 msgstr "Profil"
@@ -1192,9 +1278,6 @@ msgstr "Kamera Upload"
 msgid "Basic Access"
 msgstr "Grundlæggende adgang"
 
-msgid "Close"
-msgstr "Luk"
-
 #, fuzzy
 msgid "Edit User"
 msgstr "Ændre Server"
@@ -1384,6 +1467,12 @@ msgstr "Registrering af adgangsnøgle fejlet"
 msgid "Failed to complete passkey registration"
 msgstr "Færdiggørelse af adgangsnøgle registrering fejlede"
 
+msgid "Request refused."
+msgstr ""
+
+msgid "Go back"
+msgstr ""
+
 msgid "Permission denied."
 msgstr "Tilladelse nægtet."
 
@@ -1396,6 +1485,9 @@ msgstr "Der er noget, der mangler."
 msgid "Sorry, we can't find that page. It doesn't seem to exist!"
 msgstr ""
 "Vi kan desværre ikke finde den side. Den eksisterer tilsyneladende ikke!"
+
+msgid "Slow down."
+msgstr ""
 
 msgid "Internal Server Error."
 msgstr "Intern serverfejl."
@@ -2193,7 +2285,9 @@ msgstr ""
 msgid "Enable admin login using LDAP credentials"
 msgstr ""
 
-msgid "Optional: Restrict admin access to members of this LDAP group"
+msgid ""
+"Required for admin login via LDAP: only members of this LDAP group can sign "
+"in as admins"
 msgstr ""
 
 msgid "Notification Agents"
@@ -3204,6 +3298,9 @@ msgstr ""
 
 msgid "Open RomM"
 msgstr ""
+
+#~ msgid "No pending 2FA authentication"
+#~ msgstr "Ingen af 2FA-godkendelse"
 
 #~ msgid "Show Information"
 #~ msgstr "Vis oplysninger"
