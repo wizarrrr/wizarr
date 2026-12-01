@@ -12,7 +12,7 @@ def test_pushover_posts_token_user_title_and_message(monkeypatch):
         captured["headers"] = headers
         return type("Resp", (), {"status_code": 200, "text": ""})()
 
-    monkeypatch.setattr(notifications.requests, "post", fake_post)
+    monkeypatch.setattr(notifications.outbound, "post", fake_post)
 
     ok = notifications._pushover(
         "hello world", "My Title", user_key="uKey123", api_token="aToken456"

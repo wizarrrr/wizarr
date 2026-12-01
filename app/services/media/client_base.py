@@ -19,10 +19,10 @@ from http.cookiejar import DefaultCookiePolicy
 from typing import TYPE_CHECKING
 
 import requests
-from requests.adapters import HTTPAdapter
 
 from app.extensions import db
 from app.models import MediaServer, Settings, User
+from app.services import outbound
 from app.services.notifications import notify
 
 if TYPE_CHECKING:
@@ -61,6 +61,10 @@ def get_http_session() -> requests.Session:
     no cookie went from one call to the next. This keeps that behavior and
     prevents cookies from one server going to another.
 
+    The Session applies the checks of ``outbound.guarded_session``: it does
+    not connect to link-local or cloud metadata addresses, and it does not
+    follow a redirect to another host or port.
+
     The Session is made again after a fork, so that a gunicorn worker never
     uses sockets that its parent process opened.
     """
@@ -73,13 +77,10 @@ def get_http_session() -> requests.Session:
 
     with _http_session_lock:
         if _http_session is None or _http_session_pid != pid:
-            new_session = requests.Session()
-            adapter = HTTPAdapter(
+            new_session = outbound.guarded_session(
                 pool_connections=_POOL_HOSTS,
                 pool_maxsize=_POOL_CONNECTIONS_PER_HOST,
             )
-            new_session.mount("http://", adapter)
-            new_session.mount("https://", adapter)
             new_session.cookies.set_policy(DefaultCookiePolicy(allowed_domains=[]))
             _http_session = new_session
             _http_session_pid = pid

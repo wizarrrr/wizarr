@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from app.services.media.user_details import MediaUserDetails
 
-import requests
 import structlog
 from sqlalchemy import or_
 
@@ -13,7 +12,12 @@ from app.extensions import db
 from app.models import Invitation, Library, User
 from app.services.invites import is_invite_valid
 
-from .client_base import EMAIL_RE, RestApiMixin, register_media_client
+from .client_base import (
+    EMAIL_RE,
+    RestApiMixin,
+    get_http_session,
+    register_media_client,
+)
 from .utils import library_name_selected
 
 # Number of latest books to read when the widget shows only some libraries.
@@ -66,7 +70,7 @@ class KomgaClient(RestApiMixin):
         try:
             if url and token:
                 headers = {"X-API-Key": token}
-                response = requests.get(
+                response = get_http_session().get(
                     f"{url.rstrip('/')}/api/v1/libraries", headers=headers, timeout=10
                 )
                 response.raise_for_status()

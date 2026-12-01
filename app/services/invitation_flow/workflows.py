@@ -7,6 +7,7 @@ from abc import ABC, abstractmethod
 from typing import Any
 
 from flask import session, url_for
+from flask_babel import gettext as _
 
 from app.models import Invitation, MediaServer
 from app.services.media.service import get_client_for_media_server
@@ -188,7 +189,9 @@ class InvitationWorkflow(ABC):
                         for conn_result in connection_results:
                             if conn_result["status"] == "success":
                                 self.logger.info(
-                                    f"User {form_data.get('username')} invited to {conn_result['connection_name']}"
+                                    "User %r invited to %s",
+                                    form_data.get("username"),
+                                    conn_result["connection_name"],
                                 )
                             elif conn_result["status"] == "error":
                                 self.logger.warning(
@@ -326,6 +329,18 @@ class FormBasedWorkflow(InvitationWorkflow):
         ldap_handler = InvitationLDAPHandler(invitation)
 
         if ldap_handler.should_create_ldap_user():
+            # An existing directory account stays as it is.
+            if ldap_handler.user_exists(form_data.get("username", "")):
+                form.username.errors.append(
+                    _("This username is already taken. Choose another username.")
+                )
+                return self._create_auth_error_result(
+                    invitation,
+                    servers,
+                    _("Please correct the highlighted fields."),
+                    form=form,
+                )
+
             ldap_success, ldap_result = ldap_handler.create_ldap_user(
                 username=form_data.get("username", ""),
                 email=form_data.get("email", ""),
@@ -333,12 +348,29 @@ class FormBasedWorkflow(InvitationWorkflow):
             )
 
             if not ldap_success:
+                # The details can hold DNs and directory errors: log them for
+                # the admin, and show the invitee a general message.
+                self.logger.error(
+                    "LDAP user creation failed for invitation %s: %s",
+                    invitation.code,
+                    ldap_result,
+                )
                 return self._create_auth_error_result(
-                    invitation, servers, f"Failed to create LDAP user: {ldap_result}"
+                    invitation,
+                    servers,
+                    _(
+                        "Your account could not be created. "
+                        "Contact the server administrator."
+                    ),
                 )
 
         # Process servers
         successful, failed = self._process_servers(servers, form_data, invitation.code)
+
+        # No media account was made: remove the directory user of this signup,
+        # so that a retry can use the same username.
+        if not successful:
+            ldap_handler.remove_created_user()
 
         # Mark newly created users as LDAP users if LDAP user was created
         if successful and ldap_handler.should_create_ldap_user():
@@ -436,14 +468,12 @@ class PlexOAuthWorkflow(InvitationWorkflow):
         form_data: dict[str, Any],
     ) -> InvitationResult:
         """Process OAuth submission."""
-        # Check if we have OAuth token
-        oauth_token = form_data.get("oauth_token") or session.get("plex_oauth_token")
+        # Check if we have OAuth token. The session does not keep it: nothing
+        # has checked it with Plex here.
+        oauth_token = form_data.get("oauth_token")
 
         if not oauth_token:
             return self.show_initial_form(invitation, servers)
-
-        # Store token in session for server processing
-        session["plex_oauth_token"] = oauth_token
 
         # Process servers
         successful, failed = self._process_servers(servers, form_data, invitation.code)
@@ -488,181 +518,62 @@ class PlexOAuthWorkflow(InvitationWorkflow):
 
 
 class MixedWorkflow(InvitationWorkflow):
-    """Workflow for mixed Plex + other server authentication."""
+    """Workflow for mixed Plex + other server authentication.
+
+    The Plex sign-in (POST /join) shares the Plex servers and records the Plex
+    user of this browser (app/services/plex_join.py). Then the password step
+    (/j/<code>/password) makes the accounts on the other servers with the
+    name of that Plex user. This workflow makes no account itself.
+    """
 
     def show_initial_form(
         self, invitation: Invitation, servers: list[MediaServer]
     ) -> InvitationResult:
-        """Show initial form based on authentication state."""
-        plex_token = session.get("plex_oauth_token")
-        other_servers = [s for s in servers if s.server_type != "plex"]
+        """Show the Plex sign-in, or go to the password step after it."""
+        from app.services import plex_join
 
-        if not plex_token:
-            # Start with Plex OAuth
-            from app.services.server_name_resolver import resolve_invitation_server_name
-
-            # Resolve the server name to display
-            server_name = resolve_invitation_server_name(servers)
-
-            # Get server-specific color scheme for theming (Plex for mixed workflow)
-            colors = _get_server_colors("plex")
-
+        if plex_join.recorded_user(invitation) is not None:
             return InvitationResult(
-                status=ProcessingStatus.OAUTH_PENDING,
-                message="Plex OAuth authentication required",
+                status=ProcessingStatus.REDIRECT_REQUIRED,
+                message="Plex sign-in done",
                 successful_servers=[],
                 failed_servers=[],
-                template_data={
-                    "template_name": "user-plex-login.html",
-                    "code": invitation.code,
-                    "oauth_url": f"/oauth/plex?code={invitation.code}",
-                    "server_name": server_name,
-                    "gradient_start": colors["gradient_start"],
-                    "gradient_end": colors["gradient_end"],
-                    "shadow_color": colors["shadow_color"],
-                },
-                session_data={"invitation_in_progress": True},
+                redirect_url=url_for("public.password_prompt", code=invitation.code),
             )
 
-        if other_servers:
-            from app.forms.join import JoinForm
+        from app.services.server_name_resolver import resolve_invitation_server_name
 
-            # Show password form for local servers
-            # Use first local server's colors
-            local_server_type = other_servers[0].server_type if other_servers else None
-            colors = _get_server_colors(local_server_type)
-            form = JoinForm()
-            form.code.data = invitation.code
+        # Resolve the server name to display
+        server_name = resolve_invitation_server_name(servers)
 
-            return InvitationResult(
-                status=ProcessingStatus.AUTHENTICATION_REQUIRED,
-                message="Password required for local servers",
-                successful_servers=[],
-                failed_servers=[],
-                template_data={
-                    "template_name": "hybrid-password-form.html",
-                    "form": form,
-                    "code": invitation.code,
-                    "plex_authenticated": True,
-                    "plex_token": plex_token,
-                    "local_servers": other_servers,
-                    "gradient_start": colors["gradient_start"],
-                    "gradient_end": colors["gradient_end"],
-                    "shadow_color": colors["shadow_color"],
-                },
-                session_data={"invitation_in_progress": True},
-            )
+        # Get server-specific color scheme for theming (Plex for mixed workflow)
+        colors = _get_server_colors("plex")
 
-        # Only Plex servers, proceed with processing
-        return self.process_submission(invitation, servers, {})
+        return InvitationResult(
+            status=ProcessingStatus.OAUTH_PENDING,
+            message="Plex OAuth authentication required",
+            successful_servers=[],
+            failed_servers=[],
+            template_data={
+                "template_name": "user-plex-login.html",
+                "code": invitation.code,
+                "oauth_url": f"/oauth/plex?code={invitation.code}",
+                "server_name": server_name,
+                "gradient_start": colors["gradient_start"],
+                "gradient_end": colors["gradient_end"],
+                "shadow_color": colors["shadow_color"],
+            },
+            session_data={"invitation_in_progress": True},
+        )
 
     def process_submission(
         self,
         invitation: Invitation,
         servers: list[MediaServer],
-        form_data: dict[str, Any],
+        form_data: dict[str, Any],  # noqa: ARG002
     ) -> InvitationResult:
-        """Process mixed submission."""
-        plex_servers = [s for s in servers if s.server_type == "plex"]
-        other_servers = [s for s in servers if s.server_type != "plex"]
-
-        # Check authentication state
-        plex_token = session.get("plex_oauth_token")
-
-        if not plex_token:
-            # Need Plex OAuth first
-            return self.show_initial_form(invitation, servers)
-
-        if other_servers and not form_data.get("password"):
-            # Need password for local servers
-            return self.show_initial_form(invitation, servers)
-
-        if other_servers:
-            form_valid, validated_data, form = self._validate_join_form(form_data)
-            if not form_valid:
-                return self._create_local_form_error_result(
-                    invitation,
-                    other_servers,
-                    "Please correct the highlighted fields.",
-                    form,
-                )
-            form_data = validated_data
-
-        # Process all servers
-        all_successful = []
-        all_failed = []
-
-        # Process Plex servers with OAuth token
-        if plex_servers:
-            plex_data = dict(form_data)
-            plex_data["oauth_token"] = plex_token
-
-            plex_successful, plex_failed = self._process_servers(
-                plex_servers, plex_data, invitation.code
-            )
-            all_successful.extend(plex_successful)
-            all_failed.extend(plex_failed)
-
-        # Process other servers with form data
-        if other_servers:
-            other_successful, other_failed = self._process_servers(
-                other_servers, form_data, invitation.code
-            )
-            all_successful.extend(other_successful)
-            all_failed.extend(other_failed)
-
-        if all_successful:
-            return self._create_success_result(invitation, all_successful, all_failed)
-        return self._create_mixed_error_result(
-            invitation, "Failed to create accounts on any server"
-        )
-
-    def _create_local_form_error_result(
-        self,
-        invitation: Invitation,
-        local_servers: list[MediaServer],
-        error_message: str,
-        form: Any,
-    ) -> InvitationResult:
-        """Create result for local account form validation errors."""
-        plex_token = session.get("plex_oauth_token")
-        local_server_type = local_servers[0].server_type if local_servers else None
-        colors = _get_server_colors(local_server_type)
-
-        return InvitationResult(
-            status=ProcessingStatus.FAILURE,
-            message=error_message,
-            successful_servers=[],
-            failed_servers=[],
-            template_data={
-                "template_name": "hybrid-password-form.html",
-                "form": form,
-                "code": invitation.code,
-                "plex_authenticated": True,
-                "plex_token": plex_token,
-                "local_servers": local_servers,
-                "gradient_start": colors["gradient_start"],
-                "gradient_end": colors["gradient_end"],
-                "shadow_color": colors["shadow_color"],
-                "error": error_message,
-            },
-            session_data={"invitation_in_progress": True},
-        )
-
-    def _create_mixed_error_result(
-        self, _invitation: Invitation, error_message: str
-    ) -> InvitationResult:
-        """Create result for mixed workflow errors."""
-        return InvitationResult(
-            status=ProcessingStatus.FAILURE,
-            message=error_message,
-            successful_servers=[],
-            failed_servers=[],
-            template_data={
-                "template_name": "invalid-invite.html",
-                "error": error_message,
-            },
-        )
+        """Make no account here: the Plex sign-in and the password step do."""
+        return self.show_initial_form(invitation, servers)
 
 
 class WorkflowFactory:

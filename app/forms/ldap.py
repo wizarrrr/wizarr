@@ -112,3 +112,14 @@ class LDAPSettingsForm(FlaskForm):
         validators=[Optional()],
         coerce=lambda x: x or None,
     )
+
+    def validate(self, extra_validators=None) -> bool:
+        valid = super().validate(extra_validators)
+        # LDAP admin sign-in needs an admin group: only its members are admins.
+        if self.allow_admin_bind.data and not self.admin_group_dn.data:
+            self.admin_group_dn.errors = [
+                *self.admin_group_dn.errors,
+                _("Choose an admin group to allow admin login via LDAP."),
+            ]
+            valid = False
+        return valid

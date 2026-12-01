@@ -71,16 +71,22 @@ def restrict_wizard():
                 InviteCodeManager.clear_invite_data()
                 return redirect(url_for("public.root"))
 
-    if not session.get("wizard_access"):
-        # Check if this is coming from an invitation process
-        # Allow access if they have recently used an invitation
-        if session.get("invitation_in_progress") or (
-            request.referrer and "/j/" in request.referrer
-        ):
+    # Set by the server after a successful signup.
+    if session.get("wizard_access"):
+        return None
+
+    # The invitation page (/j/<code>) stores the code in the session. Only a
+    # code that is still valid gives access; request headers such as Referer
+    # do not.
+    invite_code = InviteCodeManager.get_invite_code()
+    if invite_code:
+        is_valid, _invitation = InviteCodeManager.validate_invite_code(invite_code)
+        if is_valid:
             return None
-        # Show the help page, not the admin login (#997).
-        return redirect(url_for("wizard.no_access"))
-    return None
+        InviteCodeManager.clear_invite_data()
+
+    # Show the help page, not the admin login (#997).
+    return redirect(url_for("wizard.no_access"))
 
 
 # ─── helpers ────────────────────────────────────────────────────
@@ -879,7 +885,9 @@ def start():
     - Others → a help page. If the wizard is public, the page links to the
       wizard steps. It does not send users to the admin login (#997).
     """
-    run_all_importers()
+    # Right after a signup, the legacy Ombi user importer adds the new account.
+    if session.get("wizard_access"):
+        run_all_importers()
 
     # Priority 1: Check if user is authenticated or has wizard_access session
     # These users should see post-wizard steps

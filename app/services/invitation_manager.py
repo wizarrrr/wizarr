@@ -5,9 +5,16 @@ all media server types, eliminating code duplication in blueprints.
 """
 
 from flask import session
+from flask_babel import gettext as _
 
 from app.extensions import db
 from app.models import Identity, Invitation, MediaServer, User
+from app.services.invites import (
+    claim_invitation,
+    is_invite_valid,
+    release_invitation,
+    unused_servers,
+)
 from app.services.media.service import get_client_for_media_server
 
 
@@ -120,6 +127,45 @@ class InvitationManager:
             else [MediaServer.query.first()]
         )
 
+        valid, message = is_invite_valid(code)
+        if not valid:
+            return False, None, [message]
+
+        # Only one redemption of a limited invitation may make accounts.
+        server_ids = [server.id for server in servers_to_process if server]
+        claim = claim_invitation(inv, server_ids)
+        if claim is None:
+            return (
+                False,
+                None,
+                [_("This invitation is being used right now. Try again later.")],
+            )
+        try:
+            # Accounts only on the servers that no redemption used yet.
+            servers_to_process = unused_servers(inv, servers_to_process)
+            if not servers_to_process:
+                return False, None, [_("This invitation has already been used.")]
+            return InvitationManager._join_servers(
+                servers_to_process,
+                code,
+                username,
+                password,
+                confirm_password,
+                email,
+            )
+        finally:
+            release_invitation(inv, server_ids, claim)
+
+    @staticmethod
+    def _join_servers(
+        servers_to_process: list,
+        code: str,
+        username: str,
+        password: str,
+        confirm_password: str,
+        email: str,
+    ) -> tuple[bool, str | None, list[str]]:
+        """Make the accounts on each server. The caller holds the claim."""
         # Pre-create shared identity for multi-server invitations
         # Only create if the invitation type supports it (limited invites always, unlimited only with same email)
         if len(servers_to_process) > 1:

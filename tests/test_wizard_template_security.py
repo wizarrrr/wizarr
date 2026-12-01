@@ -94,7 +94,7 @@ def test_title_is_plain_text(render_app):
     assert "<img" not in output
 
 
-def test_third_party_bundle_import_stays_available(app, client, session):
+def test_third_party_bundle_import_stays_available(app, client, admin_user):
     bundle = {
         "export_type": "bundle",
         "version": "1.0",
@@ -112,7 +112,7 @@ def test_third_party_bundle_import_stays_available(app, client, session):
         },
     }
     with client.session_transaction() as login_session:
-        login_session["_user_id"] = "admin"
+        login_session["_user_id"] = admin_user.get_id()
         login_session["_fresh"] = True
     with patch("os.popen", return_value=StringIO("command-result")) as command:
         response = client.post(
@@ -341,7 +341,7 @@ def test_button_can_use_a_setting_url(render_app):
     assert 'href="https://requests.test"' in output
 
 
-def test_imported_title_is_safe_in_settings(app, client, session):
+def test_imported_title_is_safe_in_settings(app, client, session, admin_user):
     session.add(
         MediaServer(name="Media", server_type="plex", url="https://example.com")
     )
@@ -356,7 +356,7 @@ def test_imported_title_is_safe_in_settings(app, client, session):
     )
     session.commit()
     with client.session_transaction() as login_session:
-        login_session["_user_id"] = "admin"
+        login_session["_user_id"] = admin_user.get_id()
         login_session["_fresh"] = True
     with patch("os.popen") as command:
         response = client.get("/settings/wizard/", headers={"HX-Request": "true"})
@@ -364,9 +364,9 @@ def test_imported_title_is_safe_in_settings(app, client, session):
     command.assert_not_called()
 
 
-def test_markdown_preview_keeps_html(app, client):
+def test_markdown_preview_keeps_html(app, client, admin_user):
     with client.session_transaction() as login_session:
-        login_session["_user_id"] = "admin"
+        login_session["_user_id"] = admin_user.get_id()
         login_session["_fresh"] = True
     source = '<div style="display: flex">Apps</div>'
     response = client.post("/settings/wizard/preview", data={"markdown": source})

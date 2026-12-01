@@ -77,40 +77,9 @@ def reset_admin_password():
             db.session.query(Settings.value).filter_by(key="admin_username").scalar()
         )
         if legacy_username:
+            # The legacy Settings password no longer signs anyone in.
             print(f"Found legacy admin: {legacy_username}")
-            choice = input("Reset legacy admin password? (y/N): ").lower()
-            if choice == "y":
-                new_password = getpass.getpass("Enter new password: ")
-                confirm_password = getpass.getpass("Confirm new password: ")
-
-                if new_password != confirm_password:
-                    print("❌ Passwords do not match.")
-                    return
-
-                if len(new_password) < 6:
-                    print("❌ Password must be at least 6 characters long.")
-                    return
-
-                from werkzeug.security import generate_password_hash
-
-                password_hash = generate_password_hash(new_password)
-
-                # Update legacy admin password
-                admin_password_setting = Settings.query.filter_by(
-                    key="admin_password"
-                ).first()
-                if admin_password_setting:
-                    admin_password_setting.value = password_hash
-                else:
-                    admin_password_setting = Settings(
-                        key="admin_password", value=password_hash
-                    )
-                    db.session.add(admin_password_setting)
-
-                db.session.commit()
-                print("✅ Legacy admin password reset successfully.")
-        else:
-            print("No admin accounts found.")
+        print("Use option 4 to create an admin account.")
         return
 
     # Show admin options
@@ -196,6 +165,8 @@ def remove_all_passkeys():
             WebAuthnCredential.query.filter_by(
                 admin_account_id=selected_admin.id
             ).delete()
+            # Also end the sessions of the account
+            selected_admin.rotate_session_token()
             db.session.commit()
             print(f"✅ All passkeys for {selected_admin.username} have been removed.")
         else:

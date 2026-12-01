@@ -1,3 +1,5 @@
+import re
+
 from flask import (
     Blueprint,
     make_response,
@@ -18,8 +20,25 @@ from app.services.notifications import (  # your existing helpers
     _pushover,
     _telegram,
 )
+from app.services.outbound import url_error
 
 notify_bp = Blueprint("notify", __name__, url_prefix="/settings/notifications")
+
+# Agent types whose "url" field is an http(s) URL. An Apprise URL has its own
+# schemes (discord://, json://, ...), so only its hosts are checked.
+_HTTP_URL_TYPES = {"discord", "ntfy", "notifiarr", "telegram"}
+
+
+def _url_error(form: dict) -> str | None:
+    """Return the reason the agent URL is refused, or None if it is allowed."""
+    url = form.get("url") or ""
+    if form["type"] in _HTTP_URL_TYPES and url:
+        return url_error(url)
+    if form["type"] == "apprise":
+        for apprise_url in re.split(r"[\s,]+", url.strip()):
+            if apprise_url and (problem := url_error(apprise_url, check_scheme=False)):
+                return problem
+    return None
 
 
 @notify_bp.route("/", methods=["GET"])
@@ -56,6 +75,13 @@ def create():
             if events
             else "user_joined,update_available",
         }
+
+        if problem := _url_error(form):
+            resp = make_response(
+                render_template("modals/create-notification-agent.html", error=problem)
+            )
+            resp.headers["HX-Retarget"] = "#create-modal"
+            return resp
 
         # test the connection
         ok = False
@@ -164,6 +190,15 @@ def edit(agent_id):
             if events
             else "user_joined,update_available",
         }
+
+        if problem := _url_error(form):
+            resp = make_response(
+                render_template(
+                    "modals/edit-notification-agent.html", agent=agent, error=problem
+                )
+            )
+            resp.headers["HX-Retarget"] = "#create-modal"
+            return resp
 
         # test the connection
         ok = False

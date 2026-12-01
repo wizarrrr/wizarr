@@ -4,14 +4,41 @@ Robust session cache wrapper that handles corrupt and stale session files gracef
 Addresses:
 - 0-byte cache files left by interrupted container restarts (GitHub #1180)
 - Stale file handle errors (errno 116) from network storage / container restarts
+- The order of removal when there are more files than the threshold:
+  expired files, then sessions without a sign-in or a step in progress, then
+  sessions with an invitation or sign-in step in progress, and signed-in
+  sessions last
 """
 
 import contextlib
 import logging
 import struct
+import time
 from pathlib import Path
 
 from cachelib.file import FileSystemCache
+
+# A session with one of these keys has an invitation or sign-in step in
+# progress: an invite page, the Plex step, the wizard after a signup, or a
+# password that waits for its passkey.
+IN_PROGRESS_KEYS = frozenset(
+    {
+        "wizarr_invite_code",
+        "invitation_in_progress",
+        "invite_plex_user",
+        "wizard_access",
+        "pending_2fa_user_id",
+    }
+)
+SIGNED_IN_KEY = "_user_id"
+
+# A prune removes files until this part of the threshold is left, so that
+# the next prune comes only after many new sessions. Signed-in sessions go
+# only as far as the threshold itself.
+PRUNE_TO = 0.9
+
+# A smaller positive threshold is kept as it is; a negative one becomes this.
+DEFAULT_THRESHOLD = 100
 
 
 class RobustFileSystemCache(FileSystemCache):
@@ -22,6 +49,14 @@ class RobustFileSystemCache(FileSystemCache):
 
     def __init__(self, cache_dir, **kwargs):
         self.cache_dir = cache_dir
+        threshold = kwargs.get("threshold")
+        if threshold is not None and threshold < 0:
+            logging.warning(
+                "Session file threshold %s is negative; using %s",
+                threshold,
+                DEFAULT_THRESHOLD,
+            )
+            kwargs["threshold"] = DEFAULT_THRESHOLD
         super().__init__(cache_dir, **kwargs)
         self._cleanup_stale_files()
 
@@ -117,6 +152,78 @@ class RobustFileSystemCache(FileSystemCache):
             except (EOFError, struct.error):
                 # Corrupt file — remove it
                 self._try_remove(fname)
+
+    def _list_dir(self):
+        """The session files: other entries, such as directories, are skipped."""
+        return (fname for fname in super()._list_dir() if Path(fname).is_file())
+
+    def _prune(self) -> None:
+        """Make room when there are more files than the threshold.
+
+        The files go in this order, the file that expires first first in each
+        group: expired files; sessions without a sign-in or a step in
+        progress; sessions with a step in progress (IN_PROGRESS_KEYS); and
+        signed-in sessions last, only as far as the threshold.
+        """
+        if not self._over_threshold():
+            return
+        self._remove_expired(time.time())
+        if not self._over_threshold():
+            return
+
+        count = self._file_count
+        prune_to = int(self._threshold * PRUNE_TO)
+        anonymous, protected, removed = self._sessions_by_kind()
+        # (number of files to keep, filename), in the order of removal
+        order = [(prune_to, fname) for _expires, fname in sorted(anonymous)]
+        order += [
+            (self._threshold if group == 1 else prune_to, fname)
+            for group, _expires, fname in sorted(protected)
+        ]
+        for keep, fname in order:
+            if count - removed <= keep:
+                break
+            self._try_remove(fname)
+            removed += 1
+        if removed:  # _update_count(delta=0) would set the count to 0
+            self._update_count(delta=-removed)
+
+    def _sessions_by_kind(self) -> tuple[list, list, int]:
+        """Sort the files into anonymous and protected sessions.
+
+        Returns (anonymous, protected, removed). anonymous holds
+        (expiry, filename) pairs. protected holds (group, expiry, filename):
+        group 0 for a step in progress, 1 for a signed-in session. removed is
+        the number of corrupt files that this method removed.
+        """
+        anonymous: list[tuple[int, str]] = []
+        protected: list[tuple[int, int, str]] = []
+        removed = 0
+        for fname in self._list_dir():
+            try:
+                with self._safe_stream_open(fname, "rb") as f:
+                    expires = struct.unpack("I", f.read(4))[0]
+                    data = self.serializer.load(f)
+            except FileNotFoundError:
+                continue
+            except OSError as e:
+                if e.errno == 116:  # Stale file handle
+                    self._try_remove(fname)
+                    removed += 1
+                continue
+            except Exception:
+                # Corrupt file
+                self._try_remove(fname)
+                removed += 1
+                continue
+            keys = data.keys() if isinstance(data, dict) else set()
+            if SIGNED_IN_KEY in keys:
+                protected.append((1, expires, fname))
+            elif IN_PROGRESS_KEYS & keys:
+                protected.append((0, expires, fname))
+            else:
+                anonymous.append((expires, fname))
+        return anonymous, protected, removed
 
     @staticmethod
     def _try_remove(fname: str) -> None:

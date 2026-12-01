@@ -1,4 +1,5 @@
 import base64
+import logging
 
 from flask import (
     Blueprint,
@@ -161,8 +162,11 @@ def scan_server_libraries(server_id):
     try:
         items, authoritative = scan_libraries_for_server(server)
     except Exception as exc:
-        error_message = str(exc) if str(exc) else "Library scan failed"
-        flash(f"Library scan failed: {exc}", "error")
+        # The error text can contain text from the upstream reply, so it goes
+        # to the log only.
+        logging.warning("Library scan failed for server %s: %s", server.id, exc)
+        error_message = "Library scan failed. Check the server URL and API key."
+        flash(error_message, "error")
         return (
             f"<div class='text-red-500 p-3 border border-red-300 rounded-lg bg-red-50 dark:bg-red-900 dark:border-red-700'><strong>Error:</strong> {error_message}</div>",
             500,

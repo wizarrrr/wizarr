@@ -3,7 +3,7 @@ from flask import Blueprint, flash, redirect, render_template, session, url_for
 from flask_babel import _
 from flask_login import login_user
 
-from ...extensions import db
+from ...extensions import db, limiter
 from ...forms.setup import AdminAccountForm
 from ...models import AdminAccount, MediaServer, Settings
 
@@ -20,7 +20,6 @@ def _ensure_keys_exist():
     default_keys = [
         "server_type",
         "admin_username",
-        "admin_password",
         "server_verified",
         "server_url",
         "api_key",
@@ -41,12 +40,27 @@ def _ensure_keys_exist():
 
 
 @setup_bp.route("/", methods=["GET", "POST"])
+@limiter.limit("10 per minute", methods=["POST"])
 def onboarding():
     _ensure_keys_exist()
     s = _settings_as_dict()
 
     # ── Step 1: create admin account ───────────────────────────
     if not AdminAccount.query.first():
+        if s["admin_username"].value:
+            # Onboarding finished before, and the admin accounts were removed
+            # later. Only someone with access to the server may add one.
+            return (
+                render_template(
+                    "login.html",
+                    error=_(
+                        "This Wizarr instance has no admin account. On the server, "
+                        "run the recovery tool and choose option 4 to create one."
+                    ),
+                    has_passkeys=False,
+                ),
+                403,
+            )
         form = AdminAccountForm()
         if form.validate_on_submit():
             # Store credentials in new AdminAccount model
@@ -56,11 +70,9 @@ def onboarding():
                 account.set_password(form.password.data)
             db.session.add(account)
 
-            # Also persist username/password to Settings for backward
-            # compatibility – this will be removed in a future release once
-            # the entire codebase migrates.
+            # The onboarding check reads this setting. Only AdminAccount keeps
+            # the password.
             s["admin_username"].value = form.username.data
-            s["admin_password"].value = account.password_hash
 
             db.session.commit()
 

@@ -23,6 +23,71 @@ Only enable `TRUST_PROXY_HEADERS` when Wizarr is reachable only through your tru
 
 If Wizarr is behind multiple trusted proxy hops, increase the relevant `PROXY_FIX_*` value to match the number of trusted proxies.
 
+## Passkeys
+
+A passkey works at one address only. Passkeys need HTTPS and a domain name. Wizarr gets the passkey address (the WebAuthn RP ID and origin) as follows:
+
+1. When you set both `WEBAUTHN_RP_ID` and `WEBAUTHN_ORIGIN`, Wizarr uses these values:
+
+   ```env
+   WEBAUTHN_RP_ID=wizarr.example.com
+   WEBAUTHN_ORIGIN=https://wizarr.example.com
+   ```
+
+2. When you do not set them, Wizarr uses the address of the request. The first passkey registration keeps this address. On an instance that already has passkeys, the first passkey sign-in keeps it. While passkeys exist, Wizarr refuses passkey requests from a different address.
+
+To move Wizarr to a new address, set the two environment variables. Or remove all passkeys (in the admin settings or with the recovery tool), then register the passkeys again at the new address.
+
+We recommend that you set both variables when Wizarr is behind a reverse proxy.
+
+## Rate limits
+
+Wizarr limits the number of requests that one client IP can send to the sign-in, two-factor, password and invitation pages. A client that sends too many requests gets a "429 Too Many Requests" page with a `Retry-After` header.
+
+| Route | Limit |
+| --- | --- |
+| Sign-in (`POST /login`, also LDAP) | Failed attempts only: 10 per minute and 50 per hour for each client IP and username, and 100 per hour for each client IP |
+| `/complete-2fa` | Failed attempts only: 10 per minute and 50 per hour for each pending sign-in, and 100 per hour for each client IP |
+| Passkey sign-in (complete), change password | 10 per minute and 50 per hour for each client IP |
+| Passkey sign-in (begin) | 20 per minute and 100 per hour |
+| Password reset link (`/reset/<code>`) | 10 per minute and 50 per hour |
+| Invite page (`/j/<code>`), Plex sign-in return page | 50 per minute |
+| Invite code page (`/join`), join forms, `/j/<code>/password` | 20 per minute |
+| First admin account (`POST /setup/`) | 10 per minute |
+| Create an invitation (admin) | 30 per minute |
+
+The limits use the client IP that Wizarr sees. Behind a reverse proxy, set `TRUST_PROXY_HEADERS=true` (see above), so that the limits apply to each visitor. Without it, Wizarr sees the IP of the proxy for every visitor and counts all visitors together. Wizarr then logs a warning and shows a notice on the admin dashboard.
+
+```env
+RATELIMIT_ENABLED=true            # Set to false to turn off all rate limits
+RATELIMIT_STORAGE_URI=memory://   # Where Wizarr keeps the counters
+```
+
+The default storage keeps the counters in memory, in each Wizarr process. The counters start again at zero when Wizarr restarts. If you set `GUNICORN_WORKERS` to more than 1, each worker has its own counters, so a client can send up to that number of times more requests. Other storages (`redis://`, `memcached://`, `mongodb://`) need a Python client library that the Wizarr image does not include. If the library is not installed, Wizarr does not start.
+
+## Cookies and CSRF protection
+
+Each form and each request that changes data must send a CSRF token. Wizarr adds the token to its pages, so you do not have to do anything. After an upgrade, reload the admin pages that were open before the upgrade.
+
+For an uptime check, use `/health`. It does not make a session.
+
+The session cookie and the "remember me" cookie have the `SameSite=Lax` and `HttpOnly` attributes. You can change these values:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SESSION_COOKIE_SAMESITE`, `REMEMBER_COOKIE_SAMESITE` | `Lax` | `Lax`, `Strict` or `None` |
+| `SESSION_COOKIE_SECURE`, `REMEMBER_COOKIE_SECURE` | `auto` | Send the cookies only over HTTPS. `auto`: on each HTTPS request (behind a reverse proxy, this needs `TRUST_PROXY_HEADERS=true`). `true` or `false` sets the value for all requests |
+| `SESSION_COOKIE_HTTPONLY`, `REMEMBER_COOKIE_HTTPONLY` | `true` | Do not let scripts read the cookies |
+| `PERMANENT_SESSION_LIFETIME` | `604800` (7 days) | Seconds without activity before the session ends |
+| `SESSION_FILE_THRESHOLD` | `10000` | Number of session files before Wizarr removes some. It removes the expired sessions first, then the oldest sessions without a sign-in or a step in progress, then sessions with an invitation or sign-in step in progress, and signed-in sessions last. `0`: no limit. A value below 100 is 100 |
+| `REMEMBER_COOKIE_DURATION` | `2592000` (30 days) | Seconds that "Remember me" keeps you signed in |
+| `WTF_CSRF_TIME_LIMIT` | `0` | Seconds that a CSRF token is valid. `0`: for the life of the session |
+| `WTF_CSRF_SSL_STRICT` | `false` | On HTTPS, also require a `Referer` header from the same host |
+
+With `SameSite=Lax`, the browser does not send the Wizarr cookies when a page on a different site shows Wizarr in a frame (for example a dashboard on a different domain). Subdomains of one domain are the same site. To show the admin pages in a frame from a different site, use HTTPS and set `SESSION_COOKIE_SAMESITE=None`, `SESSION_COOKIE_SECURE=true`, `REMEMBER_COOKIE_SAMESITE=None` and `REMEMBER_COOKIE_SECURE=true`.
+
+The REST API (`/api`) does not need a CSRF token when the request has an `X-API-Key` header.
+
 ## Nginx
 
 {% tabs %}

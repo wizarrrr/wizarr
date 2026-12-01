@@ -30,7 +30,7 @@ JPEG = b"\xff\xd8\xff\xe0-jpeg-bytes"
 
 
 def _decode(token: str) -> bytes:
-    """Base64url-decode a token the way an attacker with the HTML would."""
+    """Base64url-decode a token as anyone who reads the HTML can."""
     padding = (4 - len(token) % 4) % 4
     return base64.urlsafe_b64decode(token + ("=" * padding))
 
@@ -219,7 +219,7 @@ def test_tampered_token_rejected(app):
 
 
 def test_hand_crafted_payload_rejected(app):
-    """An attacker cannot mint a token for an arbitrary URL (SSRF)."""
+    """A token made up for an arbitrary URL is refused."""
     payload = json.dumps(
         {
             "url": "http://169.254.169.254/latest/meta-data/",
@@ -227,10 +227,10 @@ def test_hand_crafted_payload_rejected(app):
             "bucket": 0,
         }
     )
-    forged = base64.urlsafe_b64encode(payload.encode()).decode().rstrip("=")
+    unsigned = base64.urlsafe_b64encode(payload.encode()).decode().rstrip("=")
 
     with app.app_context():
-        assert ImageProxyService.validate_token(forged) is None
+        assert ImageProxyService.validate_token(unsigned) is None
 
 
 @pytest.mark.parametrize("cached", [False, True], ids=["cold-cache", "warm-cache"])
@@ -595,7 +595,7 @@ def test_proxy_does_not_follow_redirects(app, client, session, upstream):
     server = _server(session)
     upstream.status_code = 302
     upstream.headers.update(
-        {"Content-Type": "text/html", "Location": "http://evil.example/"}
+        {"Content-Type": "text/html", "Location": "http://other.example/"}
     )
     upstream.chunks = [b"redirect-body"]
 

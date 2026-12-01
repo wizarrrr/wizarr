@@ -1,9 +1,10 @@
 from flask_wtf import FlaskForm
 from wtforms import BooleanField, SelectField, StringField
-from wtforms.validators import URL, DataRequired, Optional, ValidationError
+from wtforms.validators import DataRequired, Optional, ValidationError
 
 from app.models import MediaServer
 from app.services.companions import list_companion_types
+from app.services.outbound import OutboundURL
 
 
 class ConnectionForm(FlaskForm):
@@ -11,7 +12,7 @@ class ConnectionForm(FlaskForm):
 
     connection_type = SelectField("Connection Type", validators=[DataRequired()])
     name = StringField("Connection Name", validators=[DataRequired()])
-    url = StringField("Service URL", validators=[Optional(), URL()])
+    url = StringField("Service URL", validators=[Optional(), OutboundURL()])
     api_key = StringField("API Key", validators=[Optional()])
     media_server_id = SelectField(
         "Media Server", coerce=int, validators=[DataRequired()]

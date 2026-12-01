@@ -37,6 +37,7 @@ def ldap_conn():
     conn.add.return_value = True
     conn.extend.standard.modify_password.return_value = True
     conn.entries = []
+    conn.result = {"result": 0, "description": "success"}
     with (
         patch("app.services.ldap.client.Server"),
         patch("app.services.ldap.client.Connection", return_value=conn),

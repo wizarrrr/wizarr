@@ -35,7 +35,7 @@ def test_jellyfin_health_check_uses_modern_media_browser_auth_header(monkeypatch
         captured["timeout"] = timeout
         return _Response()
 
-    monkeypatch.setattr("app.services.servers.requests.get", fake_get)
+    monkeypatch.setattr("app.services.outbound.get", fake_get)
 
     assert check_jellyfin_or_emby_internal("http://jellyfin.local", "test-token") == (
         True,

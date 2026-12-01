@@ -7,13 +7,14 @@ import apprise
 import requests
 
 from app.models import Notification
+from app.services import outbound
 
 __all__ = ["notify"]
 
 
 def _send(url: str, data, headers: dict) -> bool:
     try:
-        resp = requests.post(url, data=data, headers=headers, timeout=5)
+        resp = outbound.post(url, data=data, headers=headers, timeout=5)
         if resp.status_code in (200, 204):
             return True
         logging.error(

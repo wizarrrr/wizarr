@@ -10,6 +10,7 @@ import requests
 import requests.exceptions
 
 from app.models import Connection
+from app.services import outbound
 from app.services.media.client_base import get_http_session
 
 from .base import CompanionClient
@@ -245,7 +246,7 @@ class OmbiClient(CompanionClient):
 
         try:
             # Test connection by getting Ombi settings/about info
-            resp = requests.get(
+            resp = outbound.get(
                 f"{connection.url}/api/v1/Settings/about",
                 headers={"ApiKey": connection.api_key},
                 timeout=10,

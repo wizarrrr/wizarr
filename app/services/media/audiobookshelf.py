@@ -6,7 +6,6 @@ import time
 from collections.abc import Collection
 from typing import TYPE_CHECKING, Any
 
-import requests
 import structlog
 from sqlalchemy import or_
 
@@ -14,7 +13,12 @@ from app.extensions import db
 from app.models import Invitation, Library, User
 from app.services.invites import is_invite_valid
 
-from .client_base import EMAIL_RE, RestApiMixin, register_media_client
+from .client_base import (
+    EMAIL_RE,
+    RestApiMixin,
+    get_http_session,
+    register_media_client,
+)
 from .utils import StandardizedPermissions, library_name_selected, newest_first
 
 if TYPE_CHECKING:
@@ -128,7 +132,7 @@ class AudiobookshelfClient(RestApiMixin):
                     "Content-Type": "application/json",
                     "Accept": "application/json",
                 }
-                response = requests.get(
+                response = get_http_session().get(
                     f"{url.rstrip('/')}/api/libraries", headers=headers, timeout=10
                 )
                 response.raise_for_status()
