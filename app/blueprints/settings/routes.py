@@ -15,6 +15,7 @@ from flask import (
 from flask_babel import _
 from flask_login import login_required
 
+from app.services import outbound
 from app.services.email import get_smtp_settings, save_smtp_settings
 from app.services.expiry import disable_or_delete_user_if_expired
 from app.services.media.service import scan_libraries as scan_media
@@ -212,14 +213,19 @@ def scan_libraries():
         )
         return f"<div class='text-red-500 p-3 border border-red-300 rounded-lg bg-red-50 dark:bg-red-900 dark:border-red-700'><strong>{_('Error')}:</strong> {error_message}</div>"
 
+    if problem := outbound.url_error(url):
+        return f"<div class='text-red-500 p-3 border border-red-300 rounded-lg bg-red-50 dark:bg-red-900 dark:border-red-700'><strong>{_('Error')}:</strong> {problem}</div>"
+
     # 2) fetch upstream libraries
     try:
         raw = scan_media(url=url, token=key, server_type=stype)
         # unify into list of (external_id, display_name)
         items = raw.items() if isinstance(raw, dict) else [(name, name) for name in raw]
     except Exception as exc:
+        # The error text can contain text from the upstream reply, so it goes
+        # to the log only.
         logging.warning("Library scan failed: %s", exc)
-        error_message = str(exc) if str(exc) else _("Library scan failed")
+        error_message = _("Library scan failed")
         return f"<div class='text-red-500 p-3 border border-red-300 rounded-lg bg-red-50 dark:bg-red-900 dark:border-red-700'><strong>{_('Error')}:</strong> {error_message}</div>"
 
     # 3) Replace the rows this legacy route owns and insert fresh ones.

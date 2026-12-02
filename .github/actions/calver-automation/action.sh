@@ -78,6 +78,11 @@ is_ignored_changelog_commit() {
         return 0
     fi
 
+    # Release commits only bump the version number.
+    if [[ "$commit_msg" =~ ^chore:\ release\ v[0-9] ]]; then
+        return 0
+    fi
+
     return 1
 }
 
@@ -99,14 +104,18 @@ filter_changelog_commits() {
     done
 }
 
+# Get the latest ACTUAL release tag (not RC or pre-release), or "" if none
+get_last_release_tag() {
+    # Sort by version and get the latest non-pre-release tag
+    git tag -l | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1 2>/dev/null || echo ""
+}
+
 # Get commits since last release
 get_commits_since_last_release() {
     local last_release_tag
     local commits
 
-    # Get the latest ACTUAL release tag (not RC or pre-release)
-    # Sort by version and get the latest non-pre-release tag
-    last_release_tag=$(git tag -l | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1 2>/dev/null || echo "")
+    last_release_tag=$(get_last_release_tag)
 
     if [[ -z "$last_release_tag" ]]; then
         # No previous release tag, get all commits
@@ -192,7 +201,7 @@ generate_changelog() {
             style+="- $commit_msg\n"
         # Chores and maintenance
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ chore(\([^)]+\))?(!)?:"; then
-            local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* chore[^:]*: */')
+            local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* chore[^:]*: *//')
             chore+="- $commit_msg\n"
         # Non-conventional commits
         else
@@ -261,8 +270,17 @@ generate_changelog() {
         echo -e "$other"
     fi
 
+    # Compare from the tag that the commit list starts at. On a release
+    # branch, pyproject.toml already has the new version.
+    local last_release_tag
+    last_release_tag=$(get_last_release_tag)
+
     echo ""
-    echo "**Full Changelog**: https://github.com/$GITHUB_REPOSITORY/compare/v$(get_current_version)...v$version"
+    if [[ -n "$last_release_tag" ]]; then
+        echo "**Full Changelog**: https://github.com/$GITHUB_REPOSITORY/compare/$last_release_tag...v$version"
+    else
+        echo "**Full Changelog**: https://github.com/$GITHUB_REPOSITORY/commits/v$version"
+    fi
 }
 
 # Update version in files and sync dependencies

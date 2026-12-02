@@ -162,6 +162,16 @@ def convert_user_to_ldap(user_id: int, create_in_ldap: bool = True) -> tuple[boo
             import secrets
 
             client = LDAPClient(ldap_config)
+            # Never overwrite an existing entry, so that it keeps its password.
+            # To link the user to an existing entry, convert with
+            # create_in_ldap=False.
+            existing_dn = client.existing_user_dn(user.username)
+            if existing_dn:
+                return False, (
+                    f"User {user.username} already exists in LDAP ({existing_dn}). "
+                    "Convert without creating the LDAP user to link that entry."
+                )
+
             temp_password = secrets.token_urlsafe(32)
 
             success, result = client.create_user(

@@ -3,13 +3,17 @@ Audiobookrequest companion client implementation.
 """
 
 import logging
+import re
 
 import requests
 import requests.exceptions
 
 from app.models import Connection
+from app.services import outbound
 
 from .base import CompanionClient
+
+_USERNAME = re.compile(r"[\w.@+-]{1,64}")
 
 
 class AudiobookrequestClient(CompanionClient):
@@ -171,17 +175,21 @@ class AudiobookrequestClient(CompanionClient):
 
         try:
             # Test connection by getting current user info (simple auth test)
-            resp = requests.get(
+            resp = outbound.get(
                 f"{connection.url}/api/users/me",
                 headers={"Authorization": f"Bearer {connection.api_key}"},
                 timeout=10,
             )
 
             if resp.status_code == 200:
-                data = resp.json()
+                # Show the user name only if it looks like one: the admin must
+                # never see other text from the reply.
+                username = resp.json().get("username")
+                if not (isinstance(username, str) and _USERNAME.fullmatch(username)):
+                    username = "unknown"
                 return {
                     "status": "success",
-                    "message": f"Connection successful (authenticated as: {data.get('username', 'unknown')})",
+                    "message": f"Connection successful (authenticated as: {username})",
                 }
             if resp.status_code == 401:
                 return {

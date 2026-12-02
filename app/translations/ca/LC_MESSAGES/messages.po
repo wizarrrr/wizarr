@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-16 08:10+0000\n"
+"POT-Creation-Date: 2026-12-01 21:04+0000\n"
 "PO-Revision-Date: 2026-10-15 08:18+0000\n"
 "Last-Translator: Kisnov <kisnov@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/wizarr/wizarr-"
@@ -163,6 +163,14 @@ msgstr "Admin creat"
 msgid "Admin updated"
 msgstr "Admin actualitzat"
 
+msgid "You cannot delete the last admin account."
+msgstr ""
+
+msgid ""
+"Other data, such as API keys, still belongs to this admin account. Remove it "
+"first, then delete the account."
+msgstr ""
+
 #, python-brace-format
 msgid "All passkeys for {} have been reset"
 msgstr "Totes les contrassenyes per {} han estat reiniciades"
@@ -196,6 +204,11 @@ msgstr "Autenticació LDAP no habilitada"
 msgid "LDAP admin authentication is not allowed"
 msgstr "L'autenticació d'admin LDAP no esta permesa"
 
+msgid ""
+"LDAP admin sign-in needs an admin group. Set the Admin Group DN in the LDAP "
+"settings."
+msgstr ""
+
 msgid "Invalid LDAP credentials"
 msgstr "Credencials LDAP invàlids"
 
@@ -204,6 +217,9 @@ msgstr "DN d'usuari no trobat en la resposta de LDAP"
 
 msgid "User is not authorized as an administrator"
 msgstr "Usuario no està autoritzat com a administrador"
+
+msgid "Passkey required"
+msgstr ""
 
 msgid "Login successful"
 msgstr "Inici de sessió satisfactori"
@@ -218,9 +234,6 @@ msgstr ""
 
 msgid "Invalid username or password"
 msgstr "Nom d'usuari o contrasenya incorrectes"
-
-msgid "No pending 2FA authentication"
-msgstr "No hi ha autenticació 2FA pendent"
 
 msgid "Authentication failed"
 msgstr "Error en l'autenticació"
@@ -260,6 +273,24 @@ msgid ""
 msgstr ""
 "Hi ha hagut un problema per configurar el teu accés. Contacta "
 "l'administrador del servidor."
+
+msgid "This invitation has already been used."
+msgstr ""
+
+msgid "This invitation is being used right now. Try again later."
+msgstr ""
+
+msgid ""
+"Your Plex username is already used by another account on this server. Ask "
+"the server admin for help."
+msgstr ""
+
+msgid "Your account could not be created. Contact the server administrator."
+msgstr ""
+
+#, python-format
+msgid "Wizarr could not create your account on %(servers)s. Try again."
+msgstr ""
 
 msgid "Settings saved successfully!"
 msgstr "Configuració guardada amb èxit!"
@@ -319,6 +350,11 @@ msgstr "LDAP no està configurat"
 #, python-format
 msgid "Failed to list LDAP users: %(error)s"
 msgstr "Error per llistar usuaris LDAP: %(error)s"
+
+msgid ""
+"This Wizarr instance has no admin account. On the server, run the recovery "
+"tool and choose option 4 to create one."
+msgstr ""
 
 msgid "Admin account created – welcome!"
 msgstr "Compte d'aministrador creat- benvingut!"
@@ -496,6 +532,9 @@ msgstr ""
 msgid "User Sync Filter"
 msgstr "Filtre de sincronització d'usuaris"
 
+msgid "Choose an admin group to allow admin login via LDAP."
+msgstr ""
+
 msgid "Server Type"
 msgstr "Tipus de servidor"
 
@@ -528,6 +567,35 @@ msgstr "ID de Discord"
 
 msgid "External URL"
 msgstr "URL extern"
+
+msgid ""
+"This page is out of date or your session expired. Reload the page and try "
+"again."
+msgstr ""
+
+#, python-format
+msgid "Too many attempts. Wait %(seconds)s seconds and try again."
+msgstr ""
+
+msgid ""
+"Wizarr does not connect to link-local or cloud metadata addresses "
+"(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
+"address or the host name of the server."
+msgstr ""
+
+msgid "The URL is not valid."
+msgstr ""
+
+msgid "The URL must start with http:// or https://."
+msgstr ""
+
+msgid "The URL must include a host name or an IP address."
+msgstr ""
+
+msgid ""
+"The server redirected to a different host or port. Wizarr does not follow "
+"it. Enter the address that the server redirects to."
+msgstr ""
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
@@ -611,8 +679,26 @@ msgid "No default steps found for server type: {}"
 msgstr ""
 "No s'ha trobat cap etapa predeterminada per al tipus de servidor següent: {}"
 
+msgid "This username is already taken. Choose another username."
+msgstr ""
+
+msgid "Please correct the highlighted fields."
+msgstr ""
+
 msgid "Admin"
 msgstr "Administrador"
+
+msgid ""
+"Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
+"off. The rate limits then count all visitors together. Set "
+"TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
+msgstr ""
+
+msgid "Read more"
+msgstr ""
+
+msgid "Close"
+msgstr "Tanca"
 
 msgid "Profile"
 msgstr "Perfil"
@@ -1173,9 +1259,6 @@ msgstr "Pujada des de la càmera"
 msgid "Basic Access"
 msgstr "Accés bàsic"
 
-msgid "Close"
-msgstr "Tanca"
-
 msgid "Edit User"
 msgstr "Edita l'usuari"
 
@@ -1366,6 +1449,12 @@ msgstr "No s'ha pogut registrar la clau d'accés"
 msgid "Failed to complete passkey registration"
 msgstr "No s'ha pogut completar el registre de la clau d'accés"
 
+msgid "Request refused."
+msgstr ""
+
+msgid "Go back"
+msgstr ""
+
 msgid "Permission denied."
 msgstr "Permís denegat."
 
@@ -1377,6 +1466,9 @@ msgstr "Falta alguna cosa."
 
 msgid "Sorry, we can't find that page. It doesn't seem to exist!"
 msgstr "Ho sentim, no podem trobar aquesta pàgina. Sembla que no existeix!"
+
+msgid "Slow down."
+msgstr ""
 
 msgid "Internal Server Error."
 msgstr "Error del servidor intern."
@@ -2157,9 +2249,10 @@ msgstr "Permet l'inici de sessió d'administrador per LDAP"
 msgid "Enable admin login using LDAP credentials"
 msgstr "Activa l'inici de sessió d'administrador amb credencials LDAP"
 
-msgid "Optional: Restrict admin access to members of this LDAP group"
+msgid ""
+"Required for admin login via LDAP: only members of this LDAP group can sign "
+"in as admins"
 msgstr ""
-"Opcional: restringeix l'accés d'administrador als membres d'aquest grup LDAP"
 
 msgid "Notification Agents"
 msgstr "Agents de notificació"
@@ -3235,6 +3328,14 @@ msgstr "Bones notícies! Ara tens accés a la nostra col·lecció de jocs."
 
 msgid "Open RomM"
 msgstr "Obre RomM"
+
+#~ msgid "No pending 2FA authentication"
+#~ msgstr "No hi ha autenticació 2FA pendent"
+
+#~ msgid "Optional: Restrict admin access to members of this LDAP group"
+#~ msgstr ""
+#~ "Opcional: restringeix l'accés d'administrador als membres d'aquest grup "
+#~ "LDAP"
 
 #~ msgid "Show Information"
 #~ msgstr "Mostra informació"

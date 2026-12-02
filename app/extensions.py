@@ -1,7 +1,8 @@
+import hmac
 import os
 from datetime import UTC, datetime, timedelta
 
-from flask import current_app, request, session
+from flask import current_app, g, request, session
 from flask_apscheduler import APScheduler
 from flask_babel import Babel
 from flask_compress import Compress
@@ -23,11 +24,11 @@ compress = Compress()
 htmx = HTMX()
 login_manager = LoginManager()
 migrate = Migrate()
+# RATELIMIT_ENABLED and RATELIMIT_STORAGE_URI in app/config.py control the
+# limiter. app/security/rate_limits.py has the 429 page.
 limiter = Limiter(
     key_func=get_remote_address,
     default_limits=[],  # No default limits
-    storage_uri="memory://",
-    enabled=False,  # Explicitly disabled by default
 )
 
 # Initialize Flask-RESTX API with OpenAPI configuration
@@ -65,6 +66,13 @@ def init_extensions(app):
     htmx.init_app(app)
     login_manager.init_app(app)
     login_manager.login_view = "auth.login"  # type: ignore
+
+    @app.before_request
+    def _load_user_each_request():
+        # Flask-Login keeps the user on g, which lives as long as the app
+        # context. Drop it, so that each request runs the user loader and
+        # checks the session token of the account again.
+        g.pop("_login_user", None)
 
     from .services import cloudflare_access
 
@@ -200,12 +208,14 @@ def register_scheduled_jobs(app, target_scheduler, now: datetime | None = None):
 def load_user(user_id):
     """Translate *user_id* from the session back into a user instance.
 
-    Two cases are supported for backward-compatibility:
+    Two cases are supported:
 
-    1. ``"admin"`` – legacy constant representing the sole admin account
-       backed by ``Settings`` rows.  We keep it around so existing sessions
-       remain valid after upgrading.
-    2. A decimal string – primary key of an ``AdminAccount`` row.
+    1. ``"admin"`` – the identity of the modes that sign in without a Wizarr
+       account: Cloudflare Access and ``DISABLE_BUILTIN_AUTH``. Other modes
+       refuse it.
+    2. ``"<id>:<session token>"`` – an ``AdminAccount`` row whose session
+       token is still the same. A password change, a passkey reset or the
+       deletion of the account ends the session.
     """
 
     from .models import (  # imported lazily to avoid circular deps
@@ -219,15 +229,21 @@ def load_user(user_id):
     if cloudflare_access.enabled() and cloudflare_access.verified_claims() is None:
         return None
 
-    # ── legacy single-admin token ───────────────────────────────────────────
+    # ── identity without a Wizarr account ──────────────────────────────────
     if user_id == "admin":
-        return AdminUser()
+        builtin_auth_disabled = os.getenv("DISABLE_BUILTIN_AUTH", "").lower() == "true"
+        if cloudflare_access.enabled() or builtin_auth_disabled:
+            return AdminUser()
+        return None
 
-    # ── new multi-admin accounts ───────────────────────────────────────────
-    if user_id.isdigit():
-        return db.session.get(AdminAccount, int(user_id))
-
-    return None
+    # ── multi-admin accounts ───────────────────────────────────────────────
+    account_id, separator, token = user_id.partition(":")
+    if not separator or not account_id.isdigit():
+        return None
+    account = db.session.get(AdminAccount, int(account_id))
+    if account is None or not hmac.compare_digest(account.session_token or "", token):
+        return None
+    return account
 
 
 def _normalize_locale(code: str | None) -> str | None:

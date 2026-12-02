@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-16 08:10+0000\n"
-"PO-Revision-Date: 2026-10-16 08:10+0000\n"
+"POT-Creation-Date: 2026-12-01 21:04+0000\n"
+"PO-Revision-Date: 2026-11-07 10:10+0000\n"
 "Last-Translator: ugyes <ugyes@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/wizarr/wizarr-"
 "universal/hu/>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2026.11.2.dev0\n"
 "Generated-By: Babel 2.17.0\n"
 
 msgid "Failed to load settings"
@@ -164,6 +164,14 @@ msgstr "Admin Létrehozta"
 msgid "Admin updated"
 msgstr "Admin frissítette"
 
+msgid "You cannot delete the last admin account."
+msgstr ""
+
+msgid ""
+"Other data, such as API keys, still belongs to this admin account. Remove it "
+"first, then delete the account."
+msgstr ""
+
 #, python-brace-format
 msgid "All passkeys for {} have been reset"
 msgstr "{} minden kulcsa alaphelyzetbe állítva"
@@ -196,6 +204,11 @@ msgstr "Az LDAP-hitelesítés nincs engedélyezve"
 msgid "LDAP admin authentication is not allowed"
 msgstr "Az LDAP-rendszergazdai hitelesítés nem engedélyezett"
 
+msgid ""
+"LDAP admin sign-in needs an admin group. Set the Admin Group DN in the LDAP "
+"settings."
+msgstr ""
+
 msgid "Invalid LDAP credentials"
 msgstr "Érvénytelen LDAP-hitelesítő adatok"
 
@@ -204,6 +217,9 @@ msgstr "Felhasználói DN nem található az LDAP-válaszban"
 
 msgid "User is not authorized as an administrator"
 msgstr "A felhasználó nem rendelkezik rendszergazdai jogosultsággal"
+
+msgid "Passkey required"
+msgstr ""
 
 msgid "Login successful"
 msgstr "Bejelentkezés sikeres"
@@ -218,9 +234,6 @@ msgstr ""
 
 msgid "Invalid username or password"
 msgstr "Helytelen felhasználónév vagy jelszó"
-
-msgid "No pending 2FA authentication"
-msgstr "Nincs függőben lévő 2FA hitelesítés"
 
 msgid "Authentication failed"
 msgstr "Hitelesítés sikertelen"
@@ -259,6 +272,24 @@ msgid ""
 msgstr ""
 "Probléma merült fel a hozzáférés beállításakor. Kérjük, vegye fel a "
 "kapcsolatot a szerver rendszergazdájával."
+
+msgid "This invitation has already been used."
+msgstr ""
+
+msgid "This invitation is being used right now. Try again later."
+msgstr ""
+
+msgid ""
+"Your Plex username is already used by another account on this server. Ask "
+"the server admin for help."
+msgstr ""
+
+msgid "Your account could not be created. Contact the server administrator."
+msgstr ""
+
+#, python-format
+msgid "Wizarr could not create your account on %(servers)s. Try again."
+msgstr ""
 
 msgid "Settings saved successfully!"
 msgstr "Beállítások sikeresen mentve!"
@@ -318,6 +349,11 @@ msgstr "LDAP nincs beállítva"
 #, python-format
 msgid "Failed to list LDAP users: %(error)s"
 msgstr "Nem sikerült felsorolni az LDAP-felhasználókat: %(error)s"
+
+msgid ""
+"This Wizarr instance has no admin account. On the server, run the recovery "
+"tool and choose option 4 to create one."
+msgstr ""
 
 msgid "Admin account created – welcome!"
 msgstr "Admin felhasználó létrehozva - üdvözöllek!"
@@ -485,6 +521,9 @@ msgstr ""
 msgid "User Sync Filter"
 msgstr ""
 
+msgid "Choose an admin group to allow admin login via LDAP."
+msgstr ""
+
 msgid "Server Type"
 msgstr "Szerver típusa"
 
@@ -517,6 +556,35 @@ msgstr "Discord ID"
 
 msgid "External URL"
 msgstr "Külső URL"
+
+msgid ""
+"This page is out of date or your session expired. Reload the page and try "
+"again."
+msgstr ""
+
+#, python-format
+msgid "Too many attempts. Wait %(seconds)s seconds and try again."
+msgstr ""
+
+msgid ""
+"Wizarr does not connect to link-local or cloud metadata addresses "
+"(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
+"address or the host name of the server."
+msgstr ""
+
+msgid "The URL is not valid."
+msgstr ""
+
+msgid "The URL must start with http:// or https://."
+msgstr ""
+
+msgid "The URL must include a host name or an IP address."
+msgstr ""
+
+msgid ""
+"The server redirected to a different host or port. Wizarr does not follow "
+"it. Enter the address that the server redirects to."
+msgstr ""
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
@@ -602,8 +670,26 @@ msgstr "Drop"
 msgid "No default steps found for server type: {}"
 msgstr "A {} szerver típushoz nem találhatóak alapértelmezett lépések"
 
+msgid "This username is already taken. Choose another username."
+msgstr ""
+
+msgid "Please correct the highlighted fields."
+msgstr ""
+
 msgid "Admin"
 msgstr "Admin"
+
+msgid ""
+"Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
+"off. The rate limits then count all visitors together. Set "
+"TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
+msgstr ""
+
+msgid "Read more"
+msgstr ""
+
+msgid "Close"
+msgstr "Bezár"
 
 msgid "Profile"
 msgstr "Profil"
@@ -1160,9 +1246,6 @@ msgstr "Kamera feltöltések"
 msgid "Basic Access"
 msgstr "Alap hozzáférés"
 
-msgid "Close"
-msgstr "Bezár"
-
 msgid "Edit User"
 msgstr "Felhasználó szerkesztése"
 
@@ -1350,6 +1433,12 @@ msgstr ""
 msgid "Failed to complete passkey registration"
 msgstr ""
 
+msgid "Request refused."
+msgstr ""
+
+msgid "Go back"
+msgstr ""
+
 msgid "Permission denied."
 msgstr "Engedély megtagadva."
 
@@ -1361,6 +1450,9 @@ msgstr "Valami hiányzik."
 
 msgid "Sorry, we can't find that page. It doesn't seem to exist!"
 msgstr "Sajnáljuk, nem találjuk az oldalt. Úgy tűnik, hogy nem létezik!"
+
+msgid "Slow down."
+msgstr ""
 
 msgid "Internal Server Error."
 msgstr "Belső szerver hiba."
@@ -1381,7 +1473,7 @@ msgid "Add"
 msgstr ""
 
 msgid "Add New Connection"
-msgstr ""
+msgstr "Új kapcsolat hozzáadása"
 
 msgid "Edit Connection"
 msgstr "Kapcsolat szerkesztése"
@@ -1417,6 +1509,8 @@ msgid ""
 "Must be https if the service has CSRF protection enabled, which sets its "
 "cookies Secure."
 msgstr ""
+"Ha a szolgáltatásnál engedélyezve van a CSRF-védelem – ami a cookie-kat "
+"„Secure”ként állítja be –, akkor https-kapcsolatot kell használni."
 
 msgid "Testing connection..."
 msgstr "Kapcsolat ellenőrzése..."
@@ -1459,7 +1553,7 @@ msgid "Done"
 msgstr "Kész"
 
 msgid "API Key Name"
-msgstr ""
+msgstr "API-kulcs neve"
 
 msgid "Enter a descriptive name to help you identify this API key later."
 msgstr ""
@@ -1469,7 +1563,7 @@ msgid "New Agent"
 msgstr "Új ügynök"
 
 msgid "User Key"
-msgstr ""
+msgstr "Felhasználói kulcs"
 
 msgid "API Token"
 msgstr "API-token"
@@ -1511,7 +1605,7 @@ msgid "Hide new users from login screens"
 msgstr "Az új felhasználók elrejtése a bejelentkezési képernyőkről"
 
 msgid "Test & Add"
-msgstr ""
+msgstr "Teszt és hozzáadás"
 
 msgid "Edit Administrator"
 msgstr ""
@@ -1522,9 +1616,8 @@ msgstr "Új jelszó (opcionális)"
 msgid "Save"
 msgstr "Mentés"
 
-#, fuzzy
 msgid "Edit Identity"
-msgstr "Szerkesztés lejárat"
+msgstr "Identitás szerkesztése"
 
 msgid "Nickname"
 msgstr "Becenév"
@@ -1590,7 +1683,7 @@ msgid "Invite to Plex Home"
 msgstr "Meghívás a Plex Home-ra"
 
 msgid "Allow Live TV Access"
-msgstr ""
+msgstr "Élő TV-nézés engedélyezése"
 
 msgid "Allow Mobile Uploads"
 msgstr "Mobilfeltöltések engedélyezése"
@@ -1599,11 +1692,13 @@ msgid "Max Active Sessions"
 msgstr "Aktív munkamenetek maximális száma"
 
 msgid "simultaneous devices"
-msgstr ""
+msgstr "egyidejűleg használt eszközök"
 
 msgid ""
 "Number of devices that can stream simultaneously. Set to 0 for unlimited."
 msgstr ""
+"Az egyszerre streamelésre alkalmas eszközök száma. A korlátlan számhoz "
+"állítsa be 0-ra."
 
 msgid "Select Libraries"
 msgstr "Könyvtárak kiválasztása"
@@ -1647,20 +1742,19 @@ msgid "Invitation Link"
 msgstr "Meghívó link"
 
 msgid "Copy"
-msgstr ""
+msgstr "Másolás"
 
 msgid "Link has been copied to clipboard!"
 msgstr "A linket a vágólapra másoltuk!"
 
-#, fuzzy
 msgid "Create Another"
-msgstr "Fiók létrehozása"
+msgstr "Új létrehozása"
 
 msgid "Password Reset Link"
 msgstr "Jelszó-visszaállítási link"
 
 msgid "Generate Password Reset Link"
-msgstr ""
+msgstr "Jelszó-visszaállítási link létrehozása"
 
 msgid "Password reset link for"
 msgstr "Jelszó-visszaállítási link a következőhöz"
@@ -1669,7 +1763,7 @@ msgid "Link expires:"
 msgstr "A link lejár:"
 
 msgid "Reset Link (Click to copy)"
-msgstr ""
+msgstr "Visszaállítási link (Kattintson a másoláshoz)"
 
 msgid ""
 "Send this link to the user. They can use it once to reset their password."
@@ -1690,7 +1784,7 @@ msgid "It expires in 24 hours"
 msgstr "24 óra múlva lejár"
 
 msgid "Send it securely (email, message, etc.)"
-msgstr ""
+msgstr "Biztonságosan küldje el (e-mailben, üzenetben stb.)"
 
 msgid "Generate a secure password reset link for"
 msgstr "Biztonságos jelszó-visszaállítási link létrehozása a következő számára"
@@ -1699,7 +1793,7 @@ msgid "Generate Reset Link"
 msgstr "Visszaállítási link létrehozása"
 
 msgid "The link will be valid for 24 hours and can only be used once."
-msgstr ""
+msgstr "A link 24 órán át érvényes, és csak egyszer használható fel."
 
 msgid "Copy Link"
 msgstr "Link másolása"
@@ -1711,13 +1805,13 @@ msgid "Reset link copied to clipboard!"
 msgstr "A visszaállítási linket a vágólapra másoltuk!"
 
 msgid "Please manually copy the link"
-msgstr ""
+msgstr "Kérjük, másolja át kézzel a linket"
 
 msgid "Import Wizard Steps"
 msgstr ""
 
 msgid "Click to upload"
-msgstr ""
+msgstr "Kattintson a feltöltéshez"
 
 msgid "or drag and drop"
 msgstr ""
@@ -2130,7 +2224,9 @@ msgstr ""
 msgid "Enable admin login using LDAP credentials"
 msgstr ""
 
-msgid "Optional: Restrict admin access to members of this LDAP group"
+msgid ""
+"Required for admin login via LDAP: only members of this LDAP group can sign "
+"in as admins"
 msgstr ""
 
 msgid "Notification Agents"
@@ -2278,9 +2374,8 @@ msgstr "Meghívó kód"
 msgid "Steps shown to users after they accept the invitation"
 msgstr ""
 
-#, fuzzy
 msgid "No post-invite steps configured"
-msgstr "Nincs konfigurált szerver"
+msgstr "A meghívás utáni lépések nincsenek beállítva"
 
 msgid "Additional Categories"
 msgstr ""
@@ -2575,12 +2670,14 @@ msgid ""
 "Audiobookshelf works almost everywhere — install the app on your favourite "
 "devices:"
 msgstr ""
+"Az Audiobookshelf szinte mindenhol működik — telepítse az alkalmazást "
+"kedvenc eszközeire:"
 
 msgid "Web App"
-msgstr ""
+msgstr "Webalkalmazás"
 
 msgid "Tips for the best experience"
-msgstr ""
+msgstr "Tippek a legjobb élményhez"
 
 msgid "Get the best listening experience"
 msgstr ""
@@ -2589,33 +2686,38 @@ msgid ""
 "Audiobookshelf offers great features, but here's how to make sure you get "
 "the best experience:"
 msgstr ""
+"Az Audiobookshelf remek funkciókat kínál, de íme, hogyan biztosíthatja a "
+"legjobb felhasználói élményt:"
 
 msgid "Download for offline listening"
-msgstr ""
+msgstr "Letöltés offline hallgatáshoz"
 
 msgid "Tap any audiobook → Download to enjoy without internet"
 msgstr ""
+"Érintse meg bármelyik hangoskönyvet → Töltse le, hogy internet nélkül is "
+"élvezhesse"
 
 msgid "Adjust playback speed"
-msgstr ""
+msgstr "Lejátszási sebesség beállítása"
 
 msgid "Player controls → set speed from 0.5x to 3x"
-msgstr ""
+msgstr "Lejátszási beállítások → sebesség beállítása 0,5x és 3x között"
 
 msgid "Enable sleep timer"
-msgstr ""
+msgstr "Alvásidőzítő bekapcsolása"
 
 msgid "Perfect for bedtime listening — auto-stops playback"
 msgstr ""
+"Tökéletes lefekvés előtti hallgatáshoz — a lejátszás automatikusan leáll"
 
 msgid "Happy listening!"
-msgstr ""
+msgstr "Kellemes hallgatást!"
 
 msgid "Go to Audiobookshelf"
-msgstr ""
+msgstr "Ugrás az Audiobookshelf-hez"
 
 msgid "What is Emby?"
-msgstr ""
+msgstr "Mi az Emby?"
 
 msgid "Welcome to Our Emby Server"
 msgstr ""
@@ -2628,147 +2730,172 @@ msgid ""
 "libraries with friends and family. If you're here, it means you've been "
 "invited to join ours — welcome!"
 msgstr ""
+"Az Emby egy nagyteljesítményű médiaszerver, amely lehetővé teszi a "
+"felhasználók számára, hogy film- és tévéműsor-gyűjteményüket megosszák "
+"barátaikkal és családtagjaikkal. Ha ide érkezett, az azt jelenti, hogy "
+"meghívták Önt a mi közösségünkbe — üdvözöljük!"
 
 msgid "Access to our constantly updated list of movies and shows"
-msgstr ""
+msgstr "Hozzáférés a folyamatosan frissülő film- és sorozatlistánkhoz"
 
 msgid "Watch on-demand or download for offline viewing"
-msgstr ""
+msgstr "Nézze igény szerint, vagy töltse le offline megtekintéshez"
 
 msgid "Personalised watchlists & recommendations"
-msgstr ""
+msgstr "Személyre szabott figyelőlisták és ajánlások"
 
 msgid "Download Emby Clients"
-msgstr ""
+msgstr "Emby kliens letöltése"
 
 msgid "Emby has many clients from which you can view our media!"
 msgstr ""
+"Az Emby-nek számos kliense van, amelyek segítségével megtekintheted a "
+"médiáinkat!"
 
 msgid "Watch Anywhere"
-msgstr ""
+msgstr "Nézze bárhol"
 
 msgid ""
 "Emby works almost everywhere — install the app on your favourite devices:"
 msgstr ""
+"Az Emby szinte mindenhol működik — telepítse az alkalmazást a kedvenc "
+"eszközeire:"
 
 msgid "Mobile"
-msgstr ""
+msgstr "Mobil"
 
 msgid "iOS & Android phones/tablets"
-msgstr ""
+msgstr "iOS és Android okostelefonok/táblagépek"
 
 msgid "Desktop"
-msgstr ""
+msgstr "Asztali számítógép"
 
 msgid "Windows, macOS, Linux"
-msgstr ""
+msgstr "Windows, macOS, Linux"
 
 msgid "Smart TVs & Streaming Devices"
-msgstr ""
+msgstr "Okostévék és streaming-eszközök"
 
 msgid "Apple TV, Fire TV, Roku, Chromecast, Android TV"
-msgstr ""
+msgstr "Apple TV, Fire TV, Roku, Chromecast, Android TV"
 
 msgid "Consoles"
-msgstr ""
+msgstr "Konzolok"
 
 msgid "PlayStation & Xbox"
-msgstr ""
+msgstr "PlayStation & Xbox"
 
 msgid "Watch instantly in your browser"
-msgstr ""
+msgstr "Azonnali megtekintés a böngészőben"
 
 msgid "⬇️ Download Emby Clients"
-msgstr ""
+msgstr "⬇️ Emby kliensek letöltése"
 
 msgid "Get the best quality"
-msgstr ""
+msgstr "Szerezze be a legjobb minőséget"
 
 msgid ""
 "Emby offers great quality, but here's how to make sure you get the best "
 "experience:"
 msgstr ""
+"Az Emby kiváló minőséget nyújt, de íme, hogyan biztosíthatja a legjobb "
+"felhasználói élményt:"
 
 msgid "Force original quality"
-msgstr ""
+msgstr "Eredeti minőség kényszerítése"
 
 msgid "Settings → Playback → set"
-msgstr ""
+msgstr "Beállítások → Lejátszás → beállítás"
 
 msgid "to"
 msgstr ""
 
 msgid "Maximum"
-msgstr ""
+msgstr "Maximum"
 
 msgid "Enable hardware decoding"
-msgstr ""
+msgstr "Hardveres dekódolás engedélyezése"
 
 msgid "Settings → Playback → enable for smoother 4K"
-msgstr ""
+msgstr "Beállítások → Lejátszás → engedélyezés a simább 4K-lejátszáshoz"
 
 msgid "Use a wired connection"
-msgstr ""
+msgstr "Használjon vezetékes kapcsolatot"
 
 msgid "if you're on a smart-TV for stutter-free 4K."
-msgstr ""
+msgstr "ha okostévén nézi, akkor akadozásmentes 4K-minőséget élvezhet."
 
 msgid "Happy viewing!"
-msgstr ""
+msgstr "Jó műsort!"
 
 msgid "Go to Emby"
-msgstr ""
+msgstr "Ugrás az Emby-re"
 
 msgid "What is Jellyfin?"
-msgstr ""
+msgstr "Mi a Jellyfin?"
 
 msgid "Welcome to Our Jellyfin Server"
-msgstr ""
+msgstr "Üdvözöljük a Jellyfin szerverünkön!"
 
 msgid ""
 "Great news — you now have access to our **media library** through Jellyfin!"
 msgstr ""
+"Nagyszerű hír — mostantól a Jellyfin segítségével hozzáférhet a "
+"**médiakönyvtárunkhoz**!"
 
 msgid ""
 "Jellyfin is a free, open-source media server that lets people share their "
 "film and TV libraries with friends and family. If you're here, it means "
 "you've been invited to join ours — welcome!"
 msgstr ""
+"A Jellyfin egy ingyenes, nyílt forráskódú médiaszerver, amely lehetővé teszi "
+"a felhasználók számára, hogy film- és tévéműsor-gyűjteményüket megosszák "
+"barátaikkal és családtagjaikkal. Ha ide érkezett, az azt jelenti, hogy "
+"meghívták Önt a mi közösségünkbe – üdvözöljük!"
 
 msgid "Download Jellyfin Clients"
-msgstr ""
+msgstr "Jellyfin kliensek letöltése"
 
 msgid "Jellyfin has many clients from which you can view our media!"
 msgstr ""
+"A Jellyfinnek számos kliense van, amelyeken keresztül nézheti a tartalmunkat!"
 
 msgid ""
 "Jellyfin works almost everywhere — install the app on your favourite devices:"
 msgstr ""
+"A Jellyfin szinte mindenhol működik — telepítse az alkalmazást kedvenc "
+"eszközeire:"
 
 msgid "⬇️ Download Jellyfin Clients"
-msgstr ""
+msgstr "⬇️ Jellyfin kliens letöltése"
 
 msgid ""
 "Jellyfin offers great quality, but here's how to make sure you get the best "
 "experience:"
 msgstr ""
+"A Jellyfin kiváló minőséget nyújt, de íme néhány tipp, hogyan biztosíthatja "
+"a legjobb felhasználói élményt:"
 
 msgid "Go to Jellyfin"
-msgstr ""
+msgstr "Ugrás a Jellyfinre"
 
 msgid "Welcome to your digital library"
-msgstr ""
+msgstr "Üdvözöljük a digitális könyvtárában!"
 
 msgid "Great news! You now have access to our comic and manga collection."
 msgstr ""
+"Nagyszerű hír! Mostantól hozzáférhet a képregény- és manga-gyűjteményünkhöz."
 
 msgid ""
 "Kavita lets people share their digital libraries with friends. Read comics, "
 "manga, and books directly in your browser or mobile app."
 msgstr ""
+"A Kavita lehetővé teszi, hogy az emberek megosszák digitális könyvtáraikat "
+"barátaikkal. Olvasson képregényeket, mangákat és könyveket közvetlenül a "
+"böngészőjében vagy a mobilalkalmazásában."
 
 msgid "How do I read stuff?"
-msgstr ""
+msgstr "Hogyan olvassak el valamit?"
 
 msgid ""
 "Open Kavita in your browser, sign in with your new account, and start "
@@ -2782,108 +2909,120 @@ msgid "Open Kavita"
 msgstr "Kavita megnyitása"
 
 msgid "Want to read on your phone?"
-msgstr ""
+msgstr "Telefonján szeretne olvasni?"
 
 msgid "Download a comic reader app for the best mobile experience."
 msgstr ""
+"Töltse le a képregény-olvasó alkalmazást a legjobb mobilélmény érdekében."
 
 msgid "Android"
-msgstr ""
+msgstr "Android"
 
 msgid "Popular manga reader with Kavita support"
-msgstr ""
+msgstr "Népszerű manga-olvasó, Kavita-támogatással"
 
 msgid "Great for comics and books"
-msgstr ""
+msgstr "Kiválóan alkalmas képregényekhez és könyvekhez"
 
 msgid "iOS"
-msgstr ""
+msgstr "iOS"
 
 msgid "Premium comic reader with Kavita integration"
-msgstr ""
+msgstr "Prémium képregény-olvasó Kavita-integrációval"
 
 msgid "Full-featured comic reader"
-msgstr ""
+msgstr "Teljes funkcionalitású képregény-olvasó"
 
 msgid "Connect your app"
-msgstr ""
+msgstr "Csatlakoztassa az alkalmazását"
 
 msgid "Use this OPDS URL in your reader app:"
-msgstr ""
+msgstr "Használja ezt az OPDS-URL-t az olvasóalkalmazásában:"
 
 msgid "Login with your Kavita username and password."
-msgstr ""
+msgstr "Jelentkezzen be a Kavita felhasználónevével és jelszavával."
 
 msgid "Your library includes"
-msgstr ""
+msgstr "A könyvtára a következőket tartalmazza:"
 
 msgid ""
 "Browse collections of comics, manga, light novels, and digital books. "
 "Everything is organized by series and automatically tracks your reading "
 "progress."
 msgstr ""
+"Böngésszen a képregények, mangák, könnyű regények és digitális könyvek "
+"gyűjteményei között. Minden sorozat szerint rendezett, és az alkalmazás "
+"automatikusan nyomon követi az olvasási előrehaladását."
 
 msgid "Cool features"
-msgstr ""
+msgstr "Remek funkciók"
 
 msgid "Pick up exactly where you left off"
-msgstr ""
+msgstr "Folytassa pont ott, ahol abbahagyta"
 
 msgid "Create custom reading lists"
-msgstr ""
+msgstr "Saját olvasási listák létrehozása"
 
 msgid "Find content by title, author, or genre"
-msgstr ""
+msgstr "Tartalom keresése cím, szerző vagy műfaj szerint"
 
 msgid "Easy on the eyes for night reading"
-msgstr ""
+msgstr "Kényelmes az éjszakai olvasáshoz"
 
 msgid "Get the best reading experience"
-msgstr ""
+msgstr "Élvezze a legjobb olvasási élményt"
 
 msgid "Kavita has some handy settings to make reading more comfortable:"
 msgstr ""
+"A Kavita néhány praktikus beállítással rendelkezik, amelyek kényelmesebbé "
+"teszik az olvasást:"
 
 msgid "Set reading direction"
-msgstr ""
+msgstr "Olvasási irány beállítása"
 
 msgid "Settings → Reader → set manga to right-to-left"
-msgstr ""
+msgstr "Beállítások → Olvasó → a manga irányának beállítása jobbról balra"
 
 msgid "Enable dark mode"
-msgstr ""
+msgstr "Sötét mód engedélyezése"
 
 msgid "Perfect for night reading"
-msgstr ""
+msgstr "Tökéletes éjszakai olvasáshoz"
 
 msgid "Use keyboard shortcuts"
-msgstr ""
+msgstr "Billentyűparancsok használata"
 
 msgid "Space for next page, arrows to navigate"
 msgstr ""
 
 msgid "What is Komga?"
-msgstr ""
+msgstr "Mi a Komga?"
 
 msgid "Welcome to Our Komga Server"
-msgstr ""
+msgstr "Üdvözöljük a Komga szerverünkön!"
 
 msgid ""
 "Great news — you now have access to our **digital comic and manga library** "
 "through Komga!"
 msgstr ""
+"Nagyszerű hír — mostantól a Komga segítségével hozzáférhet a **digitális "
+"képregény- és manga-könyvtárunkhoz**!"
 
 msgid ""
 "Komga is a free, open-source media server designed specifically for comics, "
 "manga, and digital books. If you're here, it means you've been invited to "
 "join our library — welcome!"
 msgstr ""
+"A Komga egy ingyenes, nyílt forráskódú médiaszerver, amelyet kifejezetten "
+"képregények, mangák és digitális könyvek tárolására fejlesztettek ki. Ha ide "
+"látogatott, az azt jelenti, hogy meghívták a könyvtárunkba — üdvözöljük!"
 
 msgid "Access to our constantly updated collection of comics and manga"
 msgstr ""
+"Hozzáférés a folyamatosan frissülő képregény- és manga-gyűjteményünkhöz"
 
 msgid "Read online directly in your browser"
-msgstr ""
+msgstr "Olvassa el közvetlenül a böngészőjében"
 
 msgid "Download for offline reading on your favorite devices"
 msgstr ""
@@ -2988,7 +3127,7 @@ msgid "Browse comics organized by series"
 msgstr ""
 
 msgid "Custom Collections"
-msgstr ""
+msgstr "Egyéni gyűjtemények"
 
 msgid "Curated collections by themes and genres"
 msgstr ""
@@ -2997,10 +3136,10 @@ msgid "Smart Tags"
 msgstr ""
 
 msgid "Filter by genres, authors, publishers, and more"
-msgstr ""
+msgstr "Szűrés műfajra, szerzőre, kiadóra és egyebekre"
 
 msgid "Advanced Search"
-msgstr ""
+msgstr "Bővített keresés"
 
 msgid "Find specific titles instantly"
 msgstr "Azonnali keresés konkrét címekre"
@@ -3027,7 +3166,7 @@ msgid "On Deck"
 msgstr ""
 
 msgid "See your next suggested reads"
-msgstr ""
+msgstr "Tekintse meg a következő ajánlott olvasmányokat"
 
 msgid ""
 "Komga offers a great reading experience, but here's how to make it even "
@@ -3047,6 +3186,7 @@ msgstr "Olvasási irány beállítása"
 
 msgid "Settings → Reader → set right-to-left for manga"
 msgstr ""
+"Beállítások → Olvasó → a manga esetében a jobbról balra irány beállítása"
 
 msgid "Easier on your eyes during night reading sessions"
 msgstr "Kíméli a szemet az éjszakai olvasás során"
@@ -3135,13 +3275,16 @@ msgid "Go to Plex"
 msgstr "Ugrás a Plexre"
 
 msgid "Welcome to RomM"
-msgstr ""
+msgstr "Üdvözöljük a RomM-nél!"
 
 msgid "Great news! You now have access to our game collection."
 msgstr "Nagyszerű hír! Mostantól hozzáférhet a játékgyűjteményünkhöz."
 
 msgid "Open RomM"
 msgstr "RomM megnyitása"
+
+#~ msgid "No pending 2FA authentication"
+#~ msgstr "Nincs függőben lévő 2FA hitelesítés"
 
 #~ msgid "Show Information"
 #~ msgstr "Információk megjelenítése"

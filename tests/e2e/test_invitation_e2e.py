@@ -30,6 +30,7 @@ from app.models import (
     invitation_servers,
     invitation_users,
 )
+from app.utils.session_cache import RobustFileSystemCache
 
 # Each test process gets its own database directory. The live server is a fork
 # of this process, so it uses the same file.
@@ -41,7 +42,12 @@ INVITE_CODE = "E2ETEST123"
 class E2ETestConfig(BaseConfig):
     TESTING = True
     WTF_CSRF_ENABLED = False
+    RATELIMIT_ENABLED = False
     SQLALCHEMY_DATABASE_URI = f"sqlite:///{Path(_E2E_DB_DIR) / 'wizarr_e2e_test.db'}"
+    # Sessions in the same directory, with no file limit (see tests/conftest.py)
+    SESSION_CACHELIB = RobustFileSystemCache(
+        str(Path(_E2E_DB_DIR) / "sessions"), threshold=0, mode=0o600
+    )
 
 
 @pytest.fixture(scope="session")

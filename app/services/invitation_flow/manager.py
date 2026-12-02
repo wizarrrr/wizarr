@@ -6,11 +6,17 @@ import logging
 from typing import Any
 
 from flask import session, url_for
+from flask_babel import gettext as _
 from sqlalchemy import func
 from sqlalchemy.orm import joinedload
 
 from app.models import Invitation, MediaServer, WizardBundleStep
-from app.services.invites import is_invite_valid
+from app.services.invites import (
+    claim_invitation,
+    is_invite_valid,
+    release_invitation,
+    unused_servers,
+)
 
 from .results import InvitationResult, ProcessingStatus
 from .workflows import WorkflowFactory
@@ -168,10 +174,26 @@ class InvitationFlowManager:
                 return self._create_error_result("Invitation not found")
 
             servers = self._get_invitation_servers(invitation)
+            server_ids = [server.id for server in servers]
 
-            # Process with appropriate workflow
-            workflow = WorkflowFactory.create_workflow(servers)
-            return workflow.process_submission(invitation, servers, form_data)
+            # Only one redemption of a limited invitation may make accounts.
+            claim = claim_invitation(invitation, server_ids)
+            if claim is None:
+                return self._create_error_result(
+                    _("This invitation is being used right now. Try again later.")
+                )
+            try:
+                # The workflow follows all servers of the invitation. Accounts
+                # are made only on the servers that no redemption used yet.
+                workflow = WorkflowFactory.create_workflow(servers)
+                remaining = unused_servers(invitation, servers)
+                if not remaining:
+                    return self._create_error_result(
+                        _("This invitation has already been used.")
+                    )
+                return workflow.process_submission(invitation, remaining, form_data)
+            finally:
+                release_invitation(invitation, server_ids, claim)
 
         except Exception as e:
             self.logger.error(f"Error processing invitation submission: {e}")

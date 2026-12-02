@@ -7,11 +7,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-16 08:10+0000\n"
+"POT-Creation-Date: 2026-12-01 21:04+0000\n"
 "PO-Revision-Date: 2026-08-12 22:34+0000\n"
 "Last-Translator: Thomas Jensen <thomas.jensen1992@gmail.com>\n"
 "Language-Team: Norwegian Bokmål <https://hosted.weblate.org/projects/wizarr/"
-"wizarr-universal/nb_NO/>\n"
+"wizarr-universal/nb/>\n"
 "Language: nb_NO\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -161,6 +161,14 @@ msgstr "Administrator opprettet"
 msgid "Admin updated"
 msgstr "Administrator oppdatert"
 
+msgid "You cannot delete the last admin account."
+msgstr ""
+
+msgid ""
+"Other data, such as API keys, still belongs to this admin account. Remove it "
+"first, then delete the account."
+msgstr ""
+
 #, python-brace-format
 msgid "All passkeys for {} have been reset"
 msgstr "Alle passnøkler for {} er tilbakestilt"
@@ -192,6 +200,11 @@ msgstr "LDAP-autentisering er ikke aktivert"
 msgid "LDAP admin authentication is not allowed"
 msgstr "LDAP-autentisering for administratorer er ikke tillatt"
 
+msgid ""
+"LDAP admin sign-in needs an admin group. Set the Admin Group DN in the LDAP "
+"settings."
+msgstr ""
+
 msgid "Invalid LDAP credentials"
 msgstr "Ugyldig LDAP-legitimasjon"
 
@@ -200,6 +213,9 @@ msgstr "Fant ikke bruker-DN i LDAP-svaret"
 
 msgid "User is not authorized as an administrator"
 msgstr "Brukeren er ikke autorisert som administrator"
+
+msgid "Passkey required"
+msgstr ""
 
 msgid "Login successful"
 msgstr "Du er logget inn"
@@ -212,9 +228,6 @@ msgstr ""
 
 msgid "Invalid username or password"
 msgstr "Ugyldig brukernavn eller passord"
-
-msgid "No pending 2FA authentication"
-msgstr "Ingen ventende 2FA-forespørsel"
 
 msgid "Authentication failed"
 msgstr "Autentisering mislyktes"
@@ -253,6 +266,24 @@ msgid ""
 msgstr ""
 "Det oppsto et problem med å konfigurere tilgangen din. Kontakt "
 "serveradministratoren."
+
+msgid "This invitation has already been used."
+msgstr ""
+
+msgid "This invitation is being used right now. Try again later."
+msgstr ""
+
+msgid ""
+"Your Plex username is already used by another account on this server. Ask "
+"the server admin for help."
+msgstr ""
+
+msgid "Your account could not be created. Contact the server administrator."
+msgstr ""
+
+#, python-format
+msgid "Wizarr could not create your account on %(servers)s. Try again."
+msgstr ""
 
 msgid "Settings saved successfully!"
 msgstr "Innstillingene er lagret"
@@ -312,6 +343,11 @@ msgstr "LDAP er ikke konfigurert"
 #, python-format
 msgid "Failed to list LDAP users: %(error)s"
 msgstr "Kunne ikke vise LDAP-brukere: %(error)s"
+
+msgid ""
+"This Wizarr instance has no admin account. On the server, run the recovery "
+"tool and choose option 4 to create one."
+msgstr ""
 
 msgid "Admin account created – welcome!"
 msgstr "Administratorkonto opprettet – velkommen!"
@@ -476,6 +512,9 @@ msgstr ""
 msgid "User Sync Filter"
 msgstr ""
 
+msgid "Choose an admin group to allow admin login via LDAP."
+msgstr ""
+
 msgid "Server Type"
 msgstr "Servertype"
 
@@ -508,6 +547,35 @@ msgstr "Discord-ID"
 
 msgid "External URL"
 msgstr "Ekstern URL"
+
+msgid ""
+"This page is out of date or your session expired. Reload the page and try "
+"again."
+msgstr ""
+
+#, python-format
+msgid "Too many attempts. Wait %(seconds)s seconds and try again."
+msgstr ""
+
+msgid ""
+"Wizarr does not connect to link-local or cloud metadata addresses "
+"(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
+"address or the host name of the server."
+msgstr ""
+
+msgid "The URL is not valid."
+msgstr ""
+
+msgid "The URL must start with http:// or https://."
+msgstr ""
+
+msgid "The URL must include a host name or an IP address."
+msgstr ""
+
+msgid ""
+"The server redirected to a different host or port. Wizarr does not follow "
+"it. Enter the address that the server redirects to."
+msgstr ""
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
@@ -590,8 +658,26 @@ msgstr "Drop"
 msgid "No default steps found for server type: {}"
 msgstr "Fant ingen standardsteg for servertypen: {}"
 
+msgid "This username is already taken. Choose another username."
+msgstr ""
+
+msgid "Please correct the highlighted fields."
+msgstr ""
+
 msgid "Admin"
 msgstr "Admin"
+
+msgid ""
+"Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
+"off. The rate limits then count all visitors together. Set "
+"TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
+msgstr ""
+
+msgid "Read more"
+msgstr ""
+
+msgid "Close"
+msgstr "Lukk"
 
 msgid "Profile"
 msgstr "Profil"
@@ -1140,9 +1226,6 @@ msgstr "Kameraopplasting"
 msgid "Basic Access"
 msgstr "Grunntilgang"
 
-msgid "Close"
-msgstr "Lukk"
-
 msgid "Edit User"
 msgstr "Rediger bruker"
 
@@ -1325,6 +1408,12 @@ msgstr "Kunne ikke registrere passnøkkel"
 msgid "Failed to complete passkey registration"
 msgstr "Kunne ikke fullføre registrering av passnøkkel"
 
+msgid "Request refused."
+msgstr ""
+
+msgid "Go back"
+msgstr ""
+
 msgid "Permission denied."
 msgstr "Tilgang nektet."
 
@@ -1336,6 +1425,9 @@ msgstr "Noe mangler."
 
 msgid "Sorry, we can't find that page. It doesn't seem to exist!"
 msgstr "Beklager, vi finner ikke den siden. Den ser ikke ut til å eksistere!"
+
+msgid "Slow down."
+msgstr ""
 
 msgid "Internal Server Error."
 msgstr "Intern serverfeil."
@@ -2092,9 +2184,10 @@ msgstr "Tillat administratorinnlogging via LDAP"
 msgid "Enable admin login using LDAP credentials"
 msgstr "Aktiver administratorinnlogging med LDAP-legitimasjon"
 
-msgid "Optional: Restrict admin access to members of this LDAP group"
+msgid ""
+"Required for admin login via LDAP: only members of this LDAP group can sign "
+"in as admins"
 msgstr ""
-"Valgfritt: Begrens administratortilgang til medlemmer av denne LDAP-gruppen"
 
 msgid "Notification Agents"
 msgstr "Varslingsagenter"
@@ -3091,6 +3184,14 @@ msgstr ""
 
 msgid "Open RomM"
 msgstr ""
+
+#~ msgid "No pending 2FA authentication"
+#~ msgstr "Ingen ventende 2FA-forespørsel"
+
+#~ msgid "Optional: Restrict admin access to members of this LDAP group"
+#~ msgstr ""
+#~ "Valgfritt: Begrens administratortilgang til medlemmer av denne LDAP-"
+#~ "gruppen"
 
 #~ msgid "Show Information"
 #~ msgstr "Vis informasjon"

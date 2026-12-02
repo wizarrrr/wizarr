@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-16 08:10+0000\n"
+"POT-Creation-Date: 2026-12-01 21:04+0000\n"
 "PO-Revision-Date: 2026-07-13 06:29+0000\n"
 "Last-Translator: Václav Štěpáník <stepanikvaclav@gmail.com>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/wizarr/wizarr-"
@@ -163,6 +163,14 @@ msgstr "Vytvořil správce"
 msgid "Admin updated"
 msgstr "Správce provedl aktualizaci"
 
+msgid "You cannot delete the last admin account."
+msgstr ""
+
+msgid ""
+"Other data, such as API keys, still belongs to this admin account. Remove it "
+"first, then delete the account."
+msgstr ""
+
 #, python-brace-format
 msgid "All passkeys for {} have been reset"
 msgstr "Všechny přístupové klíče pro {} byly resetovány"
@@ -196,6 +204,11 @@ msgstr "Ověřování LDAP není povoleno"
 msgid "LDAP admin authentication is not allowed"
 msgstr "Ověřování správce pomocí LDAP není povoleno"
 
+msgid ""
+"LDAP admin sign-in needs an admin group. Set the Admin Group DN in the LDAP "
+"settings."
+msgstr ""
+
 msgid "Invalid LDAP credentials"
 msgstr "Neplatné přihlašovací údaje LDAP"
 
@@ -204,6 +217,9 @@ msgstr "DN uživatele nebyl nalezen v odpovědi LDAP"
 
 msgid "User is not authorized as an administrator"
 msgstr "Uživatel nemá oprávnění správce"
+
+msgid "Passkey required"
+msgstr ""
 
 msgid "Login successful"
 msgstr "Přihlášení proběhlo úspěšně"
@@ -216,9 +232,6 @@ msgstr ""
 
 msgid "Invalid username or password"
 msgstr "Neplatné uživatelské jméno nebo heslo"
-
-msgid "No pending 2FA authentication"
-msgstr "Žádné čekající ověření pomocí dvoufaktorové autentizace"
 
 msgid "Authentication failed"
 msgstr "Ověření se nezdařilo"
@@ -258,6 +271,24 @@ msgid ""
 msgstr ""
 "Při nastavování vašeho přístupu došlo k problému. Obraťte se prosím na "
 "správce serveru."
+
+msgid "This invitation has already been used."
+msgstr ""
+
+msgid "This invitation is being used right now. Try again later."
+msgstr ""
+
+msgid ""
+"Your Plex username is already used by another account on this server. Ask "
+"the server admin for help."
+msgstr ""
+
+msgid "Your account could not be created. Contact the server administrator."
+msgstr ""
+
+#, python-format
+msgid "Wizarr could not create your account on %(servers)s. Try again."
+msgstr ""
 
 msgid "Settings saved successfully!"
 msgstr "Nastavení bylo úspěšně uloženo!"
@@ -319,6 +350,11 @@ msgstr "LDAP není nakonfigurován"
 #, python-format
 msgid "Failed to list LDAP users: %(error)s"
 msgstr "Nepodařilo se vypsat uživatele LDAP: %(error)s"
+
+msgid ""
+"This Wizarr instance has no admin account. On the server, run the recovery "
+"tool and choose option 4 to create one."
+msgstr ""
 
 msgid "Admin account created – welcome!"
 msgstr "Byl vytvořen účet správce – vítejte!"
@@ -485,6 +521,9 @@ msgstr ""
 msgid "User Sync Filter"
 msgstr ""
 
+msgid "Choose an admin group to allow admin login via LDAP."
+msgstr ""
+
 msgid "Server Type"
 msgstr "Typ serveru"
 
@@ -518,6 +557,35 @@ msgstr "Discord ID"
 
 msgid "External URL"
 msgstr "Externí URL"
+
+msgid ""
+"This page is out of date or your session expired. Reload the page and try "
+"again."
+msgstr ""
+
+#, python-format
+msgid "Too many attempts. Wait %(seconds)s seconds and try again."
+msgstr ""
+
+msgid ""
+"Wizarr does not connect to link-local or cloud metadata addresses "
+"(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
+"address or the host name of the server."
+msgstr ""
+
+msgid "The URL is not valid."
+msgstr ""
+
+msgid "The URL must start with http:// or https://."
+msgstr ""
+
+msgid "The URL must include a host name or an IP address."
+msgstr ""
+
+msgid ""
+"The server redirected to a different host or port. Wizarr does not follow "
+"it. Enter the address that the server redirects to."
+msgstr ""
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
@@ -609,8 +677,26 @@ msgstr "Drop"
 msgid "No default steps found for server type: {}"
 msgstr "Pro tento typ serveru nebyly nalezeny žádné výchozí kroky:{}"
 
+msgid "This username is already taken. Choose another username."
+msgstr ""
+
+msgid "Please correct the highlighted fields."
+msgstr ""
+
 msgid "Admin"
 msgstr "Admin"
+
+msgid ""
+"Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
+"off. The rate limits then count all visitors together. Set "
+"TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
+msgstr ""
+
+msgid "Read more"
+msgstr ""
+
+msgid "Close"
+msgstr ""
 
 msgid "Profile"
 msgstr "Profil"
@@ -1174,9 +1260,6 @@ msgstr ""
 msgid "Basic Access"
 msgstr ""
 
-msgid "Close"
-msgstr ""
-
 #, fuzzy
 msgid "Edit User"
 msgstr "Nikdy"
@@ -1373,6 +1456,12 @@ msgstr ""
 msgid "Failed to complete passkey registration"
 msgstr ""
 
+msgid "Request refused."
+msgstr ""
+
+msgid "Go back"
+msgstr ""
+
 msgid "Permission denied."
 msgstr ""
 
@@ -1385,6 +1474,9 @@ msgstr "Něco chybí."
 msgid "Sorry, we can't find that page. It doesn't seem to exist!"
 msgstr ""
 "Omlouváme se, ale nemůžeme najít tuto stránku. Vypadá to že neexistuje!"
+
+msgid "Slow down."
+msgstr ""
 
 msgid "Internal Server Error."
 msgstr "Interní chyba serveru."
@@ -2183,7 +2275,9 @@ msgstr ""
 msgid "Enable admin login using LDAP credentials"
 msgstr ""
 
-msgid "Optional: Restrict admin access to members of this LDAP group"
+msgid ""
+"Required for admin login via LDAP: only members of this LDAP group can sign "
+"in as admins"
 msgstr ""
 
 msgid "Notification Agents"
@@ -3191,6 +3285,9 @@ msgstr ""
 
 msgid "Open RomM"
 msgstr ""
+
+#~ msgid "No pending 2FA authentication"
+#~ msgstr "Žádné čekající ověření pomocí dvoufaktorové autentizace"
 
 #~ msgid "Show Information"
 #~ msgstr "Zobrazit informace"

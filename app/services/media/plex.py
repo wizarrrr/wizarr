@@ -688,7 +688,9 @@ class PlexClient(MediaClient):
             try:
                 from plexapi.server import PlexServer
 
-                temp_server = PlexServer(url, token)
+                temp_server = PlexServer(
+                    url, token, session=get_http_session(), timeout=_PLEX_TIMEOUT
+                )
                 return {lib.title: lib.title for lib in temp_server.library.sections()}
             except Exception as e:
                 logging.error(f"Failed to scan Plex libraries: {e}")
@@ -1694,7 +1696,18 @@ def _provision_companions(app, token: str, server_id: int) -> None:
             logging.warning("Companion provisioning failed: %s", exc)
 
 
-def handle_oauth_token(app, token: str, code: str) -> None:
+def oauth_account(token: str) -> tuple[str, str]:
+    """Return the username and the email of the Plex account of an OAuth token."""
+    account = MyPlexAccount(token=token)
+    return account.username, account.email
+
+
+def handle_oauth_token(app, token: str, code: str) -> list[int]:
+    """Share the invite's Plex servers with the account of this OAuth token.
+
+    Returns the ids of the User rows created, in server order.
+    """
+    created_user_ids: list[int] = []
     with app.app_context():
         account = MyPlexAccount(token=token)
         email = account.email
@@ -1746,6 +1759,7 @@ def handle_oauth_token(app, token: str, code: str) -> None:
                 }
             )
             db.session.commit()
+            created_user_ids.append(new_user.id)
 
             _invite_user(email, code, new_user.id, server)
 
@@ -1794,6 +1808,7 @@ def handle_oauth_token(app, token: str, code: str) -> None:
             "tada",
             event_type="user_joined",
         )
+    return created_user_ids
 
 
 def _invite_user(email: str, code: str, _user_id: int, server: MediaServer) -> None:

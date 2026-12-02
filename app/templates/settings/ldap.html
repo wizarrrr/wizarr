@@ -250,8 +250,9 @@
               <div>
                 {{ form.admin_group_dn.label(class="block mb-2 text-sm font-medium text-gray-900 dark:text-white") }}
                 {{ form.admin_group_dn(id="admin_group_dn_select", class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white") }}
+                {% for err in form.admin_group_dn.errors %}<p class="text-red-500 text-sm mt-1">{{ err }}</p>{% endfor %}
                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  {{ _("Optional: Restrict admin access to members of this LDAP group") }}
+                  {{ _("Required for admin login via LDAP: only members of this LDAP group can sign in as admins") }}
                 </p>
               </div>
             </div>

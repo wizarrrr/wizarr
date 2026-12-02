@@ -203,6 +203,7 @@ class TestGracefulDegradation:
 
 class TestComboWizardErrors:
     def test_combo_wizard_without_server_order(self, client, session):
+        _add_invitation(session, "COMBO123")
         _start_invite_session(client, "COMBO123")
 
         response = client.get("/wizard/combo/pre_invite/0", follow_redirects=False)
@@ -211,6 +212,7 @@ class TestComboWizardErrors:
         assert response.location == "/wizard/"
 
     def test_combo_wizard_handles_database_error_loading_steps(self, client, session):
+        _add_invitation(session, "COMBO123")
         _start_invite_session(client, "COMBO123")
         with client.session_transaction() as sess:
             sess["wizard_server_order"] = ["jellyfin", "plex"]
@@ -227,6 +229,7 @@ class TestComboWizardErrors:
 
 class TestBundleWizardErrors:
     def test_bundle_wizard_without_bundle_id(self, client, session):
+        _add_invitation(session, "BUNDLE123")
         _start_invite_session(client, "BUNDLE123")
 
         response = client.get("/wizard/bundle/0", follow_redirects=False)
@@ -235,6 +238,7 @@ class TestBundleWizardErrors:
         assert response.location == "/wizard/"
 
     def test_bundle_wizard_with_nonexistent_bundle(self, client, session):
+        _add_invitation(session, "BUNDLE123")
         _start_invite_session(client, "BUNDLE123")
         with client.session_transaction() as sess:
             sess["wizard_bundle_id"] = 99999

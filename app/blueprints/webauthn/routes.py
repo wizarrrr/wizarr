@@ -28,14 +28,27 @@ from webauthn.helpers.structs import (
     UserVerificationRequirement,
 )
 
+from app.blueprints.auth import two_factor
+from app.blueprints.auth.sessions import keep_signed_in
 from app.extensions import db, limiter
-from app.models import AdminAccount, WebAuthnCredential
+from app.models import AdminAccount, Settings, WebAuthnCredential
 
 webauthn_bp = Blueprint("webauthn", __name__)
 
+# Without WEBAUTHN_RP_ID and WEBAUTHN_ORIGIN, the RP ID and origin come from
+# the request. The first verified passkey registration or sign-in stores them
+# in these settings. While passkeys exist, get_rp_config refuses other values.
+PINNED_RP_ID_KEY = "webauthn_rp_id"
+PINNED_ORIGIN_KEY = "webauthn_origin"
 
-def get_rp_config():
-    """Get WebAuthn RP configuration based on current request."""
+
+def get_rp_config(*, for_registration: bool = False):
+    """Get WebAuthn RP configuration based on current request.
+
+    For a registration on an install that has passkeys but no stored address
+    yet (passkeys from before the address was stored), raise ValueError: the
+    first passkey sign-in stores the address of the existing passkeys.
+    """
     from urllib.parse import urlparse
 
     from flask import request
@@ -75,7 +88,54 @@ def get_rp_config():
     # Validate the configuration meets security requirements
     _validate_secure_origin(origin, hostname)
 
+    pinned_rp_id, pinned_origin = _pinned_rp_config()
+    if for_registration and not pinned_rp_id and WebAuthnCredential.query.first():
+        raise ValueError(
+            "Sign in with one of the existing passkeys one time, then add the "
+            "new passkey."
+        )
+    if pinned_rp_id and (hostname != pinned_rp_id or origin != pinned_origin):
+        current_app.logger.warning(
+            "Refused passkey request for %s: the passkeys belong to %s",
+            origin,
+            pinned_origin,
+        )
+        raise ValueError(
+            "This address does not match the address of the registered passkeys. "
+            "Open Wizarr at its usual address, or set WEBAUTHN_RP_ID and "
+            "WEBAUTHN_ORIGIN."
+        )
+
     return hostname, env_rp_name, origin
+
+
+def _pinned_rp_config() -> tuple[str | None, str | None]:
+    """Return the stored RP ID and origin, or (None, None) without passkeys."""
+    if WebAuthnCredential.query.first() is None:
+        return None, None
+    values = dict(
+        db.session.query(Settings.key, Settings.value)
+        .filter(Settings.key.in_((PINNED_RP_ID_KEY, PINNED_ORIGIN_KEY)))
+        .all()
+    )
+    return values.get(PINNED_RP_ID_KEY), values.get(PINNED_ORIGIN_KEY)
+
+
+def _pin_rp_config(rp_id: str, origin: str) -> None:
+    """Store the RP ID and origin of a verified passkey ceremony.
+
+    get_rp_config refused other values before the verification, so the stored
+    values change only when no passkey existed before this ceremony.
+    """
+    if os.environ.get("WEBAUTHN_RP_ID") and os.environ.get("WEBAUTHN_ORIGIN"):
+        return
+    for key, value in ((PINNED_RP_ID_KEY, rp_id), (PINNED_ORIGIN_KEY, origin)):
+        row = Settings.query.filter_by(key=key).first()
+        if row is None:
+            db.session.add(Settings(key=key, value=value))
+        elif row.value != value:
+            row.value = value
+    db.session.commit()
 
 
 def _validate_secure_origin(origin, rp_id):
@@ -144,7 +204,7 @@ def register_begin():
         return jsonify({"error": "Only admin accounts can register passkeys"}), 403
 
     try:
-        rp_id, rp_name, _ = get_rp_config()
+        rp_id, rp_name, _ = get_rp_config(for_registration=True)
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
 
@@ -202,7 +262,7 @@ def register_complete():
     try:
         credential = parse_registration_credential_json(credential_data["credential"])
         try:
-            rp_id, _, origin = get_rp_config()
+            rp_id, _, origin = get_rp_config(for_registration=True)
         except ValueError as e:
             return jsonify({"error": str(e)}), 400
         if not rp_id:
@@ -228,6 +288,7 @@ def register_complete():
 
         db.session.add(new_credential)
         db.session.commit()
+        _pin_rp_config(rp_id, origin)
 
         # Clean up session data
         session.pop("webauthn_challenge", None)
@@ -254,7 +315,7 @@ def register_complete():
 
 
 @webauthn_bp.route("/webauthn/authenticate/begin", methods=["POST"])
-@limiter.limit("20 per minute")
+@limiter.limit("20 per minute;100 per hour")
 def authenticate_begin():
     """Begin WebAuthn authentication process (usernameless or 2FA)."""
     try:
@@ -266,9 +327,7 @@ def authenticate_begin():
         return jsonify({"error": "RP ID is required"}), 500
 
     # Check if this is a 2FA authentication
-    from flask import session
-
-    pending_2fa_user_id = session.get("pending_2fa_user_id")
+    pending_2fa_user_id = two_factor.pending_user_id()
 
     if pending_2fa_user_id:
         # 2FA mode - only get credentials for the specific user
@@ -323,15 +382,25 @@ def authenticate_begin():
     )
 
 
+def _authentication_failed(message: str, status: int):
+    """Return a WebAuthn error. A failed attempt also ends a pending 2FA sign-in."""
+    two_factor.clear()
+    return jsonify({"error": message}), status
+
+
 @webauthn_bp.route("/webauthn/authenticate/complete", methods=["POST"])
-@limiter.limit("20 per minute")
+@limiter.limit("10 per minute;50 per hour")
 def authenticate_complete():
     """Complete WebAuthn authentication process (usernameless or 2FA)."""
     credential_data = request.get_json()
-    challenge = session.get("webauthn_challenge")
+    # A challenge is good for one attempt only.
+    challenge = session.pop("webauthn_challenge", None)
 
     if not challenge:
-        return jsonify({"error": "No authentication in progress"}), 400
+        return _authentication_failed("No authentication in progress", 400)
+
+    # Check if this is 2FA authentication
+    pending_2fa_user_id = two_factor.pending_user_id()
 
     try:
         credential = parse_authentication_credential_json(credential_data["credential"])
@@ -342,19 +411,16 @@ def authenticate_complete():
         ).first()
 
         if not db_credential:
-            return jsonify({"error": "Credential not found"}), 404
-
-        # Check if this is 2FA authentication
-        pending_2fa_user_id = session.get("pending_2fa_user_id")
+            return _authentication_failed("Credential not found", 404)
 
         if (
             pending_2fa_user_id
             and db_credential.admin_account_id != pending_2fa_user_id
         ):
             # 2FA mode - verify the credential belongs to the pending user
-            return jsonify(
-                {"error": "Credential does not belong to authenticated user"}
-            ), 403
+            return _authentication_failed(
+                "Credential does not belong to authenticated user", 403
+            )
 
         # Get the admin account associated with this credential
         admin_account = db_credential.admin_account
@@ -362,9 +428,9 @@ def authenticate_complete():
         try:
             rp_id, _, origin = get_rp_config()
         except ValueError as e:
-            return jsonify({"error": str(e)}), 400
+            return _authentication_failed(str(e), 400)
         if not rp_id:
-            return jsonify({"error": "RP ID is required"}), 500
+            return _authentication_failed("RP ID is required", 500)
         verification = verify_authentication_response(
             credential=credential,
             expected_challenge=challenge,
@@ -378,11 +444,11 @@ def authenticate_complete():
         db_credential.sign_count = verification.new_sign_count
         db_credential.last_used_at = db.func.now()
         db.session.commit()
-
-        session.pop("webauthn_challenge", None)
+        _pin_rp_config(rp_id, origin)
 
         if pending_2fa_user_id:
-            # 2FA mode - complete the authentication via the auth route
+            # 2FA mode - record the proof; /complete-2fa checks and uses it
+            two_factor.mark_verified(pending_2fa_user_id)
             return jsonify({"verified": True, "redirect": url_for("auth.complete_2fa")})
         # Usernameless mode - login directly
         from flask_login import login_user
@@ -391,7 +457,7 @@ def authenticate_complete():
         return jsonify({"verified": True, "redirect": url_for("admin.dashboard")})
 
     except Exception:
-        return jsonify({"error": "Authentication failed"}), 400
+        return _authentication_failed("Authentication failed", 400)
 
 
 @webauthn_bp.route("/webauthn/credentials", methods=["GET"])
@@ -434,8 +500,11 @@ def delete_credential(credential_id):
     if not credential:
         return jsonify({"error": "Credential not found"}), 404
 
+    # A removed passkey also ends the other sessions of the account.
     db.session.delete(credential)
+    current_user.rotate_session_token()
     db.session.commit()
+    keep_signed_in()
 
     # Return updated passkey list for HTMX
     passkeys = WebAuthnCredential.query.filter_by(
@@ -490,7 +559,7 @@ def register_start_htmx():
 
     try:
         try:
-            rp_id, rp_name, _ = get_rp_config()
+            rp_id, rp_name, _ = get_rp_config(for_registration=True)
         except ValueError as e:
             return render_template(
                 "components/passkey_error.html",

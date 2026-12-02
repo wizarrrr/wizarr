@@ -124,7 +124,7 @@
         <!-- Manual sync: always gets fresh data from the media servers -->
         <button type="button"
                 id="sync_users_btn"
-                hx-get="/hx/users/sync?force=1"
+                hx-post="/hx/users/sync?force=1"
                 hx-include="#server_filter"
                 hx-swap="none"
                 hx-disabled-elt="this"
@@ -171,7 +171,7 @@
          hx-include="#server_filter,#search_query,#order_sel,#users_page"
          class="p-4 mb-6 overflow-x-auto">
       <!-- Hidden element: sync users if the last sync is old -->
-      <div hx-get="/hx/users/sync"
+      <div hx-post="/hx/users/sync"
            hx-trigger="load delay:2s"
            hx-include="#server_filter"
            hx-swap="none"></div>

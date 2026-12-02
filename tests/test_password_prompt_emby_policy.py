@@ -6,7 +6,8 @@ invitation do not allow.
 
 from unittest.mock import patch
 
-from app.models import Invitation, MediaServer
+from app.blueprints.public.routes import PLEX_JOIN_SESSION_KEY
+from app.models import Invitation, MediaServer, User
 
 
 class _Response:
@@ -50,6 +51,9 @@ class PolicyCapturingClient:
 
 
 def test_password_prompt_applies_safe_emby_policy(client, session):
+    plex = MediaServer(
+        name="Plex", server_type="plex", url="http://plex.local", api_key="plex-key"
+    )
     server = MediaServer(
         name="Emby",
         server_type="emby",
@@ -67,9 +71,27 @@ def test_password_prompt_applies_safe_emby_policy(client, session):
         allow_live_tv=False,
         allow_mobile_uploads=False,
     )
-    invitation.servers = [server]
-    session.add_all([server, invitation])
+    invitation.servers = [plex, server]
+    session.add_all([plex, server, invitation])
     session.commit()
+
+    # The Plex step of the invite created this user in this browser session.
+    plex_user = User(
+        token="plex-user-token",
+        username="viewer",
+        email="viewer@example.com",
+        code="EMBYPOLICY",
+        server_id=plex.id,
+    )
+    session.add(plex_user)
+    session.commit()
+    with client.session_transaction() as sess:
+        sess[PLEX_JOIN_SESSION_KEY] = {
+            "code": "EMBYPOLICY",
+            "user_id": plex_user.id,
+            "username": "viewer",
+            "email": "viewer@example.com",
+        }
 
     media_client = PolicyCapturingClient()
 
@@ -79,12 +101,7 @@ def test_password_prompt_applies_safe_emby_policy(client, session):
     ):
         response = client.post(
             "/j/EMBYPOLICY/password",
-            data={
-                "username": "viewer",
-                "email": "viewer@example.com",
-                "password": "password123",
-                "confirm": "password123",
-            },
+            data={"password": "password123", "confirm": "password123"},
         )
 
     assert response.status_code == 302

@@ -3,7 +3,6 @@
 from unittest.mock import Mock, patch
 
 import pytest
-from flask import render_template
 from flask import session as flask_session
 
 from app.models import Invitation, MediaServer
@@ -244,36 +243,97 @@ class TestFormBasedWorkflow:
 
 
 class TestMixedWorkflow:
-    def test_show_local_password_form_preserves_invite_code(self, app):
-        workflow = MixedWorkflow()
+    """The Plex sign-in and the password step make the accounts of a mixed invite."""
 
-        mock_invitation = Mock()
-        mock_invitation.code = "MIXED123"
+    @staticmethod
+    def _mixed(session, code):
+        plex = MediaServer(name="Plex", server_type="plex", url="http://plex:32400")
+        jellyfin = MediaServer(
+            name="Jellyfin", server_type="jellyfin", url="http://jellyfin:8096"
+        )
+        invitation = Invitation(code=code, used=False, unlimited=False)
+        invitation.servers.extend([plex, jellyfin])
+        session.add(invitation)
+        session.commit()
+        return invitation, plex
 
-        mock_plex_server = Mock()
-        mock_plex_server.server_type = "plex"
-        mock_local_server = Mock()
-        mock_local_server.server_type = "jellyfin"
-        mock_local_server.name = "Local Server"
+    def test_without_plex_sign_in_it_shows_the_plex_sign_in(self, app, session):
+        invitation, _plex = self._mixed(session, "MIXED123")
 
         with app.test_request_context():
+            # A token that nothing checked with Plex does not count.
             flask_session["plex_oauth_token"] = "plex-token"
-
-            result = workflow.show_initial_form(
-                mock_invitation, [mock_plex_server, mock_local_server]
+            result = MixedWorkflow().show_initial_form(
+                invitation, list(invitation.servers)
             )
 
-            assert result.status == ProcessingStatus.AUTHENTICATION_REQUIRED
-            assert result.template_data is not None
-            assert result.template_data["template_name"] == "hybrid-password-form.html"
-            assert result.template_data["form"].code.data == "MIXED123"
+        assert result.status == ProcessingStatus.OAUTH_PENDING
+        assert result.template_data["template_name"] == "user-plex-login.html"
+        assert result.template_data["code"] == "MIXED123"
 
-            rendered = render_template(
-                result.template_data["template_name"], **result.template_data
+    def test_after_plex_sign_in_it_goes_to_the_password_step(self, app, session):
+        from app.models import User
+        from app.services import plex_join
+
+        invitation, plex = self._mixed(session, "MIXED124")
+        plex_user = User(
+            username="alice",
+            email="alice@example.com",
+            token="t",
+            code="MIXED124",
+            server_id=plex.id,
+        )
+        session.add(plex_user)
+        session.commit()
+
+        with app.test_request_context():
+            plex_join.record("MIXED124", plex_user)
+            result = MixedWorkflow().process_submission(
+                invitation, list(invitation.servers), {"username": "chosen-name"}
             )
 
-            assert 'name="code"' in rendered
-            assert 'value="MIXED123"' in rendered
+        assert result.redirect_url == "/j/MIXED124/password"
+        assert User.query.count() == 1
+
+    def test_unverified_plex_token_does_not_make_the_other_account(
+        self, app, client, session
+    ):
+        invitation, plex = self._mixed(session, "MIXUNI01")
+        plex_only = Invitation(code="PLEXONLY", used=False, unlimited=True)
+        plex_only.servers.append(plex)
+        session.add(plex_only)
+        session.commit()
+        joins = []
+
+        class Client:
+            def __init__(self, server):
+                self.server = server
+
+            def join(self, username, password, confirm, email, code):
+                joins.append((self.server.server_type, username))
+                return False, "Plex does not support direct user creation."
+
+        form = {
+            "code": "MIXUNI01",
+            "username": "chosen-name",
+            "email": "chosen@example.com",
+            "password": "Testpass123",
+            "confirm_password": "Testpass123",
+        }
+        with patch(
+            "app.services.invitation_flow.workflows.get_client_for_media_server",
+            side_effect=Client,
+        ):
+            client.post(
+                "/invitation/process",
+                data={"code": "PLEXONLY", "oauth_token": "not-checked"},
+            )
+            response = client.post("/invitation/process", data=form)
+
+        assert ("jellyfin", "chosen-name") not in joins
+        assert response.status_code == 200
+        with client.session_transaction() as sess:
+            assert "plex_oauth_token" not in sess
 
 
 def _invitation(session, code, server_type):

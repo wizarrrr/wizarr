@@ -109,9 +109,7 @@ def test_join_shows_drop_reason_to_the_user(app):
 def test_connection_check_needs_user_read_acl(app, status, ok):
     with (
         app.app_context(),
-        patch(
-            "app.services.servers.requests.get", return_value=_response(status, [])
-        ) as get,
+        patch("app.services.outbound.get", return_value=_response(status, [])) as get,
     ):
         result_ok, _message = check_drop("http://drop.local/", "tok")
 

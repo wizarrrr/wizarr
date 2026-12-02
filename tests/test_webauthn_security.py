@@ -3,7 +3,6 @@
 from unittest.mock import patch
 
 import pytest
-from flask import Flask
 
 from app.blueprints.webauthn.routes import _validate_secure_origin, get_rp_config
 
@@ -170,12 +169,3 @@ class TestWebAuthnSecurity:
             rp_id, rp_name, origin = get_rp_config()
             assert rp_id == "localhost"
             assert origin == "https://localhost:5000"
-
-
-@pytest.fixture
-def app():
-    """Create a Flask app for testing."""
-    app = Flask(__name__)
-    app.config["TESTING"] = True
-    app.config["SECRET_KEY"] = "test-secret-key"
-    return app

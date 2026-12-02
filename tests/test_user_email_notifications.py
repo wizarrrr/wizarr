@@ -1,7 +1,7 @@
 import datetime
 
 from app.extensions import db
-from app.models import AdminAccount, MediaServer, Settings, User
+from app.models import MediaServer, Settings, User
 from app.services.email import save_smtp_settings, send_user_lifecycle_email
 from app.services.expiry import disable_or_delete_user_if_expired
 from app.services.media.client_base import MediaClient
@@ -201,19 +201,8 @@ def test_expiry_cleanup_sends_expired_email_when_disabling(app, session, monkeyp
     assert email_calls[0][1]["action_label"] == "disabled"
 
 
-def test_mailing_settings_route_renders_for_logged_in_admin(client, app, session):
-    with app.app_context():
-        admin = AdminAccount(username="mail-admin")
-        admin.set_password("Password1")
-        session.add(admin)
-        session.commit()
-
-        admin_id = admin.id
-
-    with client.session_transaction() as flask_session:
-        flask_session["_user_id"] = str(admin_id)
-
-    response = client.get("/settings/mailing", headers={"HX-Request": "true"})
+def test_mailing_settings_route_renders_for_logged_in_admin(admin_client):
+    response = admin_client.get("/settings/mailing", headers={"HX-Request": "true"})
 
     assert response.status_code == 200
     assert b"User Information & Mailing" in response.data

@@ -11,6 +11,23 @@
         </a>
       </div>
     {% endif %}
+    {% if proxy_headers_notice %}
+      <div id="proxy-headers-notice"
+           role="status"
+           x-data="{ shown: !localStorage.getItem('wizarr-proxy-notice-dismissed') }"
+           x-show="shown"
+           class="w-full flex items-center gap-3 px-4 py-2 text-sm bg-amber-50 text-amber-900 dark:bg-amber-900 dark:text-amber-100">
+        <span class="flex-1">
+          {{ _("Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is off. The rate limits then count all visitors together. Set TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr.") }}
+          <a href="https://docs.wizarr.dev/getting-started/reverse-proxy"
+             class="underline">{{ _("Read more") }}</a>
+        </span>
+        <button type="button"
+                aria-label="{{ _('Close') }}"
+                title="{{ _('Close') }}"
+                @click="shown = false; localStorage.setItem('wizarr-proxy-notice-dismissed', '1')">✕</button>
+      </div>
+    {% endif %}
     <!-- Desktop Navigation -->
     <nav hx-ext="preload"
          class="hidden md:block border-gray-200 px-2 sm:px-4 py-2.5 rounded-sm dark:bg-gray-900">
