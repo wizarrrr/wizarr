@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-12-01 21:04+0000\n"
-"PO-Revision-Date: 2026-10-15 08:18+0000\n"
+"PO-Revision-Date: 2026-12-02 13:54+0000\n"
 "Last-Translator: Kisnov <kisnov@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/wizarr/wizarr-"
 "universal/ca/>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2026.12.1.dev0\n"
 "Generated-By: Babel 2.17.0\n"
 
 msgid "Failed to load settings"
@@ -164,12 +164,14 @@ msgid "Admin updated"
 msgstr "Admin actualitzat"
 
 msgid "You cannot delete the last admin account."
-msgstr ""
+msgstr "No pots eliminar l'últim compte d'administrador."
 
 msgid ""
 "Other data, such as API keys, still belongs to this admin account. Remove it "
 "first, then delete the account."
 msgstr ""
+"Altres dades, com ara les claus API, encara pertanyen a aquest compte "
+"d'administrador. Suprimeix-les primer i després elimina el compte."
 
 #, python-brace-format
 msgid "All passkeys for {} have been reset"
@@ -208,6 +210,9 @@ msgid ""
 "LDAP admin sign-in needs an admin group. Set the Admin Group DN in the LDAP "
 "settings."
 msgstr ""
+"L'inici de sessió d'administrador per LDAP necessita un grup "
+"d'administradors. Defineix el «DN del grup d'administradors» a la "
+"configuració d'LDAP."
 
 msgid "Invalid LDAP credentials"
 msgstr "Credencials LDAP invàlids"
@@ -219,7 +224,7 @@ msgid "User is not authorized as an administrator"
 msgstr "Usuario no està autoritzat com a administrador"
 
 msgid "Passkey required"
-msgstr ""
+msgstr "Cal una clau d'accés"
 
 msgid "Login successful"
 msgstr "Inici de sessió satisfactori"
@@ -275,22 +280,27 @@ msgstr ""
 "l'administrador del servidor."
 
 msgid "This invitation has already been used."
-msgstr ""
+msgstr "Aquesta invitació ja s'ha utilitzat."
 
 msgid "This invitation is being used right now. Try again later."
 msgstr ""
+"Aquesta invitació s'està utilitzant ara mateix. Torna-ho a provar més tard."
 
 msgid ""
 "Your Plex username is already used by another account on this server. Ask "
 "the server admin for help."
 msgstr ""
+"El teu nom d'usuari de Plex ja l'utilitza un altre compte d'aquest servidor. "
+"Demana ajuda a l'administrador del servidor."
 
 msgid "Your account could not be created. Contact the server administrator."
 msgstr ""
+"No s'ha pogut crear el teu compte. Contacta amb l'administrador del servidor."
 
 #, python-format
 msgid "Wizarr could not create your account on %(servers)s. Try again."
 msgstr ""
+"Wizarr no ha pogut crear el teu compte a %(servers)s. Torna-ho a provar."
 
 msgid "Settings saved successfully!"
 msgstr "Configuració guardada amb èxit!"
@@ -355,6 +365,8 @@ msgid ""
 "This Wizarr instance has no admin account. On the server, run the recovery "
 "tool and choose option 4 to create one."
 msgstr ""
+"Aquesta instància de Wizarr no té cap compte d'administrador. Al servidor, "
+"executa l'eina de recuperació i tria l'opció 4 per crear-ne un."
 
 msgid "Admin account created – welcome!"
 msgstr "Compte d'aministrador creat- benvingut!"
@@ -534,6 +546,8 @@ msgstr "Filtre de sincronització d'usuaris"
 
 msgid "Choose an admin group to allow admin login via LDAP."
 msgstr ""
+"Tria un grup d'administradors per permetre l'inici de sessió d'administrador "
+"per LDAP."
 
 msgid "Server Type"
 msgstr "Tipus de servidor"
@@ -572,30 +586,37 @@ msgid ""
 "This page is out of date or your session expired. Reload the page and try "
 "again."
 msgstr ""
+"Aquesta pàgina no està actualitzada o la teva sessió ha caducat. Torna a "
+"carregar la pàgina i torna-ho a provar."
 
 #, python-format
 msgid "Too many attempts. Wait %(seconds)s seconds and try again."
-msgstr ""
+msgstr "Massa intents. Espera %(seconds)s segons i torna-ho a provar."
 
 msgid ""
 "Wizarr does not connect to link-local or cloud metadata addresses "
 "(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
 "address or the host name of the server."
 msgstr ""
+"Wizarr no es connecta a adreces d'enllaç local ni de metadades del núvol "
+"(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Fes servir "
+"l'adreça LAN o el nom d'amfitrió del servidor."
 
 msgid "The URL is not valid."
-msgstr ""
+msgstr "L'URL no és vàlid."
 
 msgid "The URL must start with http:// or https://."
-msgstr ""
+msgstr "L'URL ha de començar per http:// o https://."
 
 msgid "The URL must include a host name or an IP address."
-msgstr ""
+msgstr "L'URL ha d'incloure un nom d'amfitrió o una adreça IP."
 
 msgid ""
 "The server redirected to a different host or port. Wizarr does not follow "
 "it. Enter the address that the server redirects to."
 msgstr ""
+"El servidor ha redirigit a un amfitrió o port diferent. Wizarr no segueix la "
+"redirecció. Introdueix l'adreça a la qual redirigeix el servidor."
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
@@ -680,22 +701,27 @@ msgstr ""
 "No s'ha trobat cap etapa predeterminada per al tipus de servidor següent: {}"
 
 msgid "This username is already taken. Choose another username."
-msgstr ""
+msgstr "Aquest nom d'usuari ja està en ús. Tria un altre nom d'usuari."
 
 msgid "Please correct the highlighted fields."
-msgstr ""
+msgstr "Si us plau, corregeix els camps ressaltats."
 
 msgid "Admin"
 msgstr "Administrador"
 
+#, fuzzy
 msgid ""
 "Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
 "off. The rate limits then count all visitors together. Set "
 "TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
 msgstr ""
+"Wizarr rep les peticions a través d'un proxy invers, però "
+"TRUST_PROXY_HEADERS està desactivat. Per això, els límits de freqüència "
+"compten tots els visitants junts. Estableix TRUST_PROXY_HEADERS=true quan "
+"només el proxy pugui accedir a Wizarr."
 
 msgid "Read more"
-msgstr ""
+msgstr "Llegeix més"
 
 msgid "Close"
 msgstr "Tanca"
@@ -1450,10 +1476,10 @@ msgid "Failed to complete passkey registration"
 msgstr "No s'ha pogut completar el registre de la clau d'accés"
 
 msgid "Request refused."
-msgstr ""
+msgstr "Petició rebutjada."
 
 msgid "Go back"
-msgstr ""
+msgstr "Torna enrere"
 
 msgid "Permission denied."
 msgstr "Permís denegat."
@@ -1468,7 +1494,7 @@ msgid "Sorry, we can't find that page. It doesn't seem to exist!"
 msgstr "Ho sentim, no podem trobar aquesta pàgina. Sembla que no existeix!"
 
 msgid "Slow down."
-msgstr ""
+msgstr "Afluixa."
 
 msgid "Internal Server Error."
 msgstr "Error del servidor intern."
@@ -2253,6 +2279,8 @@ msgid ""
 "Required for admin login via LDAP: only members of this LDAP group can sign "
 "in as admins"
 msgstr ""
+"Necessari per iniciar sessió com a administrador via LDAP: només els membres "
+"d'aquest grup LDAP poden iniciar sessió com a administradors"
 
 msgid "Notification Agents"
 msgstr "Agents de notificació"
