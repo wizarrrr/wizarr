@@ -89,3 +89,56 @@ def test_join_does_not_call_grant_access(session):
         "/api/Account/invite",
         "/api/Account/confirm-email",
     ]
+
+
+def test_invite_without_libraries_grants_every_library():
+    """Kavita has no "all libraries" flag: an empty list leaves the user with nothing."""
+    client = _client()
+    posts = _fake_kavita(client)
+    client.libraries = lambda: {"Comics": "1", "Manga": "5"}
+
+    client.create_user("sam", "Password1", "sam@example.com", [])
+
+    assert posts[0][1]["libraries"] == [1, 5]
+
+
+def test_roles_follow_the_invite_download_setting():
+    client = _client()
+    posts = _fake_kavita(client)
+
+    client.create_user("sam", "Password1", "sam@example.com", ["1"])
+    client.create_user(
+        "kim", "Password1", "kim@example.com", ["1"], allow_downloads=True
+    )
+
+    assert posts[0][1]["roles"] == ["Login", "Bookmark"]
+    invites = [body for path, body in posts if path == "/api/Account/invite"]
+    assert invites[1]["roles"] == ["Login", "Bookmark", "Download"]
+
+
+def test_join_passes_the_invite_download_setting(session):
+    server = MediaServer(
+        name="Kavita", server_type="kavita", url="http://kavita.local", api_key="k"
+    )
+    session.add(server)
+    session.commit()
+    library = Library(name="Comics", external_id="1", server_id=server.id)
+    session.add_all(
+        [
+            library,
+            Invitation(code="KAVITA2", libraries=[library], allow_downloads=False),
+        ]
+    )
+    session.commit()
+    client = _client()
+    client.server_id = server.id
+    posts = _fake_kavita(client)
+
+    with patch("app.services.media.kavita.is_invite_valid", return_value=(True, "")):
+        ok, _msg = client._do_join(
+            "lee", "Password1", "Password1", "lee@example.com", "KAVITA2"
+        )
+
+    assert ok
+    invite = next(body for path, body in posts if path == "/api/Account/invite")
+    assert "Download" not in invite["roles"]

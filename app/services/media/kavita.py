@@ -252,6 +252,7 @@ class KavitaClient(RestApiMixin):
         password: str,
         email: str = "",
         library_ids: list[str] | None = None,
+        allow_downloads: bool = False,
     ) -> str:
         """Create a new user in Kavita using invite + confirm-email flow.
 
@@ -273,9 +274,19 @@ class KavitaClient(RestApiMixin):
                     except (ValueError, TypeError):
                         logging.warning(f"Invalid library ID for Kavita: {lib_id}")
 
+            # No libraries picked on the invite means "all of them" (Kavita has no all-libraries flag,
+            # and an empty list leaves the user unable to see anything).
+            if not kavita_library_ids:
+                kavita_library_ids = [
+                    int(i) for i in self.libraries().values() if str(i).isdigit()
+                ]
+
             invite_data = {
                 "email": user_email,
-                "roles": ["Login"],
+                # Bookmark keeps reader bookmarks; Download (offline reading in apps
+                # such as Kover) follows the invite's "allow downloads" setting.
+                "roles": ["Login", "Bookmark"]
+                + (["Download"] if allow_downloads else []),
                 "libraries": kavita_library_ids,
                 "ageRestriction": NO_AGE_RESTRICTION,
             }
@@ -742,7 +753,18 @@ class KavitaClient(RestApiMixin):
                     if lib.server_id == current_server_id
                 ]
 
-            user_identifier = self.create_user(username, password, email, library_ids)
+            # Same default as Audiobookshelf: downloads allowed unless the invite says no
+            allow_downloads = getattr(inv, "allow_downloads", True)
+            if allow_downloads is None:
+                allow_downloads = True
+
+            user_identifier = self.create_user(
+                username,
+                password,
+                email,
+                library_ids,
+                allow_downloads=allow_downloads,
+            )
 
             from app.services.expiry import calculate_user_expiry
 
