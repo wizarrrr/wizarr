@@ -278,7 +278,7 @@ class KavitaClient(RestApiMixin):
             # and an empty list leaves the user unable to see anything).
             if not kavita_library_ids:
                 kavita_library_ids = [
-                    int(i) for i in self.libraries().values() if str(i).isdigit()
+                    int(i) for i in self.libraries() if str(i).isdigit()
                 ]
 
             invite_data = {

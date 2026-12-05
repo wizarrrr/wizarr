@@ -95,7 +95,8 @@ def test_invite_without_libraries_grants_every_library():
     """Kavita has no "all libraries" flag: an empty list leaves the user with nothing."""
     client = _client()
     posts = _fake_kavita(client)
-    client.libraries = lambda: {"Comics": "1", "Manga": "5"}
+    # libraries() maps library id -> name, as the real client does
+    client.libraries = lambda: {"1": "Comics", "5": "Manga"}
 
     client.create_user("sam", "Password1", "sam@example.com", [])
 
