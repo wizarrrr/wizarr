@@ -318,7 +318,13 @@ def test_list_users_skips_admin_and_service_users_and_syncs_local_rows(session):
         {"id": 4, "username": "shelftest", "role": "user", "status": "active"},
         {"id": 5, "username": "api", "role": "user", "status": "active"},
         {"id": 11, "username": "alice", "role": "user", "status": "active"},
-        {"id": 12, "username": "dave", "role": "user", "status": "disabled"},
+        {
+            "id": 12,
+            "username": "dave",
+            "role": "user",
+            "status": "disabled",
+            "permissions": {"addAlbum": False, "addArtist": False},
+        },
     ]
 
     fake_session = _FakeSession(lambda _call: _FakeResponse(200, aurral_users))
@@ -339,6 +345,9 @@ def test_list_users_skips_admin_and_service_users_and_syncs_local_rows(session):
     assert db_users["11"].is_disabled is False
     assert db_users["12"].username == "dave"
     assert db_users["12"].is_disabled is True
+    # downloads follow the user's Aurral permission (on when Aurral sends none)
+    assert db_users["11"].allow_downloads is True
+    assert db_users["12"].allow_downloads is False
 
 
 def test_delete_user_resolves_username_to_id():
@@ -476,3 +485,20 @@ def test_get_user_details_and_statistics_safe_defaults():
         assert client.get_server_info()["name"] == "Aurral"
         assert client.statistics()["user_stats"]["total_users"] == 0
         assert client.get_readonly_statistics()["user_stats"]["total_users"] == 0
+
+
+def test_create_user_without_downloads_cannot_add_music():
+    fake_session = _FakeSession(
+        lambda call: _FakeResponse(201, {"id": 43, "username": "erin", "role": "user"})
+    )
+    client = _client()
+
+    with patch(
+        "app.services.media.client_base.get_http_session", return_value=fake_session
+    ):
+        client.create_user("erin", "SecretPass1!", allow_downloads=False)
+
+    permissions = fake_session.calls[0]["json"]["permissions"]
+    assert permissions["addArtist"] is False
+    assert permissions["addAlbum"] is False
+    assert permissions["accessPlaylists"] is True

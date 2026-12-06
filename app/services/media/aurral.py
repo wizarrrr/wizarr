@@ -222,7 +222,9 @@ class AurralClient(RestApiMixin):
                 permissions = StandardizedPermissions.for_basic_server(
                     "aurral",
                     is_admin=remote.get("role") == "admin",
-                    allow_downloads=True,
+                    allow_downloads=bool(
+                        (remote.get("permissions") or {}).get("addAlbum", True)
+                    ),
                 )
                 user.allow_downloads = permissions.allow_downloads
                 user.allow_live_tv = permissions.allow_live_tv
@@ -242,14 +244,18 @@ class AurralClient(RestApiMixin):
         username: str,
         password: str,
         email: str = "",  # noqa: ARG002
-        allow_downloads: bool = True,  # noqa: ARG002
+        allow_downloads: bool = True,
     ) -> str:
         """Create a user on Aurral and return its string ID."""
+        permissions = dict(DEFAULT_USER_PERMISSIONS)
+        # the invite's download setting decides whether the user can add music
+        permissions["addArtist"] = bool(allow_downloads)
+        permissions["addAlbum"] = bool(allow_downloads)
         payload = {
             "username": username,
             "password": password,
             "role": "user",
-            "permissions": dict(DEFAULT_USER_PERMISSIONS),
+            "permissions": permissions,
         }
 
         try:
