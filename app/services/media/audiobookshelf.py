@@ -768,6 +768,25 @@ class AudiobookshelfClient(RestApiMixin):
         except Exception:
             logging.exception("ABS: failed to update permissions for %s", user_id)
 
+    def apply_invite_libraries(
+        self, user_id: str, invitation: Invitation | None, allow_downloads: bool
+    ) -> None:
+        library_ids = []
+        if invitation and invitation.libraries:
+            server_id = self.server_id
+            selected_ids = [
+                lib.external_id
+                for lib in invitation.libraries
+                if lib.server_id == server_id
+            ]
+            enabled_count = Library.query.filter_by(
+                enabled=True, server_id=server_id
+            ).count()
+            if len(selected_ids) != enabled_count:
+                library_ids = selected_ids
+
+        self._set_specific_libraries(user_id, library_ids, allow_downloads)
+
     def _do_join(
         self,
         username: str,
@@ -813,65 +832,7 @@ class AudiobookshelfClient(RestApiMixin):
             if not user_id:
                 return False, "Failed to create user on server"
 
-            # Set library access
-            logging.info(
-                "ABS: Invitation libraries check - inv: %s, inv.libraries: %s",
-                inv,
-                inv.libraries if inv else None,
-            )
-
-            # Get all available libraries for this server
-            all_libraries = Library.query.filter_by(
-                enabled=True, server_id=server_id
-            ).all()
-            total_library_count = len(all_libraries)
-
-            if inv and inv.libraries:
-                logging.info(
-                    "ABS: Found %d libraries in invitation", len(inv.libraries)
-                )
-                for lib in inv.libraries:
-                    logging.info(
-                        "ABS: Library - ID: %s, external_id: %s, name: %s, server_id: %s",
-                        lib.id,
-                        lib.external_id,
-                        lib.name,
-                        lib.server_id,
-                    )
-
-                # Get the selected library IDs for this server
-                selected_libs = [
-                    lib for lib in inv.libraries if lib.server_id == server_id
-                ]
-                selected_count = len(selected_libs)
-
-                # Check if all libraries are selected
-                if selected_count == total_library_count:
-                    # All libraries selected - use empty list to trigger accessAllLibraries=true
-                    lib_ids = []
-                    logging.info(
-                        "ABS: All %d libraries selected for user %s - granting full access",
-                        total_library_count,
-                        user_id,
-                    )
-                else:
-                    # Specific libraries selected
-                    lib_ids = [lib.external_id for lib in selected_libs]
-                    logging.info(
-                        "ABS: Setting %d specific libraries for user %s: %s",
-                        selected_count,
-                        user_id,
-                        lib_ids,
-                    )
-            else:
-                # No specific libraries in invitation - grant access to all
-                lib_ids = []
-                logging.info(
-                    "ABS: No specific libraries in invitation - granting access to all libraries for user %s",
-                    user_id,
-                )
-
-            self._set_specific_libraries(user_id, lib_ids, allow_downloads)
+            self.apply_invite_libraries(user_id, inv, allow_downloads)
 
             # Calculate expiry
             from app.services.expiry import calculate_user_expiry

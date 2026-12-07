@@ -625,10 +625,14 @@ def _create_remaining_accounts(
                 permissions = _apply_safe_media_user_policy(
                     client, uid, invitation, srv
                 )
+            elif srv.server_type == "audiobookshelf":
+                allow_downloads = permissions["allow_downloads"]
+                uid = client.create_user(
+                    username, pw, email=email, allow_downloads=allow_downloads
+                )
+                client.apply_invite_libraries(uid, invitation, allow_downloads)
             else:
                 uid = client.create_user(username, pw, email=email)
-
-            # set library permissions (simplified: full access)
 
             # Calculate server-specific expiry for this user
             user_expires = calculate_user_expiry(invitation, srv.id)
