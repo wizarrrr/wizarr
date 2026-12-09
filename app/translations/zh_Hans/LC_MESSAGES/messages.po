@@ -7,9 +7,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-01 21:04+0000\n"
-"PO-Revision-Date: 2026-09-11 08:03+0000\n"
-"Last-Translator: wolfling45 <tdwangfei@gmail.com>\n"
+"POT-Creation-Date: 2026-12-08 14:26+0000\n"
+"PO-Revision-Date: 2026-12-02 13:54+0000\n"
+"Last-Translator: 万玉玺 "
+"<wanyuxi88d6d13adf3f084cd6@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
 "projects/wizarr/wizarr-universal/zh_Hans/>\n"
 "Language: zh_Hans\n"
@@ -17,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.10.dev0\n"
+"X-Generator: Weblate 2026.12.1.dev0\n"
 "Generated-By: Babel 2.17.0\n"
 
 msgid "Failed to load settings"
@@ -151,7 +152,7 @@ msgid "soon"
 msgstr "很快"
 
 msgid "Enter a valid email address, or leave the field empty."
-msgstr ""
+msgstr "请输入有效的电子邮箱地址，或将该字段留空。"
 
 msgid "Admin created"
 msgstr "管理员创建"
@@ -160,12 +161,12 @@ msgid "Admin updated"
 msgstr "管理员更新"
 
 msgid "You cannot delete the last admin account."
-msgstr ""
+msgstr "不能删除最后一个管理员账户。"
 
 msgid ""
 "Other data, such as API keys, still belongs to this admin account. Remove it "
 "first, then delete the account."
-msgstr ""
+msgstr "API 密钥等其他数据仍属于该管理员账户。请先移除这些数据，再删除账户。"
 
 #, python-brace-format
 msgid "All passkeys for {} have been reset"
@@ -199,7 +200,7 @@ msgstr "不允许使用 LDAP 管理员身份验证"
 msgid ""
 "LDAP admin sign-in needs an admin group. Set the Admin Group DN in the LDAP "
 "settings."
-msgstr ""
+msgstr "LDAP 管理员登录需要管理员组。请在 LDAP 设置中设置管理员组 DN。"
 
 msgid "Invalid LDAP credentials"
 msgstr "LDAP凭据无效"
@@ -211,7 +212,7 @@ msgid "User is not authorized as an administrator"
 msgstr "用户未被授权为管理员"
 
 msgid "Passkey required"
-msgstr ""
+msgstr "需要通行密钥"
 
 msgid "Login successful"
 msgstr "登录成功"
@@ -220,7 +221,7 @@ msgid "LDAP authentication failed"
 msgstr "LDAP 身份验证失败"
 
 msgid "Sign in through Cloudflare Access to reach the admin pages."
-msgstr ""
+msgstr "通过 Cloudflare Access 登录以访问管理员页面。"
 
 msgid "Invalid username or password"
 msgstr "用户名或密码无效"
@@ -262,22 +263,23 @@ msgid ""
 msgstr "设置您的访问权限时出现问题。请联系您的服务器管理员。"
 
 msgid "This invitation has already been used."
-msgstr ""
+msgstr "该邀请已被使用。"
 
 msgid "This invitation is being used right now. Try again later."
-msgstr ""
+msgstr "该邀请正在使用中。请稍后重试。"
 
 msgid ""
 "Your Plex username is already used by another account on this server. Ask "
 "the server admin for help."
 msgstr ""
+"你的 Plex 用户名已被此服务器上的另一个账户使用。请联系服务器管理员寻求帮助。"
 
 msgid "Your account could not be created. Contact the server administrator."
-msgstr ""
+msgstr "无法创建账户。请联系服务器管理员。"
 
 #, python-format
 msgid "Wizarr could not create your account on %(servers)s. Try again."
-msgstr ""
+msgstr "Wizarr 无法在 %(servers)s 上创建你的账户。请重试。"
 
 msgid "Settings saved successfully!"
 msgstr "设置保存成功！"
@@ -340,6 +342,8 @@ msgid ""
 "This Wizarr instance has no admin account. On the server, run the recovery "
 "tool and choose option 4 to create one."
 msgstr ""
+"此 Wizarr 实例没有管理员账户。请在服务器上运行恢复工具并选择选项 4 来创建一"
+"个。"
 
 msgid "Admin account created – welcome!"
 msgstr "管理员账户创建成功 – 欢迎！"
@@ -393,7 +397,7 @@ msgstr "此项目包没有可预览的步骤。"
 msgid ""
 "Cannot save the change because it conflicts with other wizard data. Refresh "
 "the page and try again."
-msgstr ""
+msgstr "无法保存更改，因为与其他设置向导数据冲突。请刷新页面后重试。"
 
 #, python-brace-format
 msgid "Cleaned up {} orphaned step(s)"
@@ -491,13 +495,13 @@ msgstr "请确认新密码。"
 msgid ""
 "This LDAP filter is not valid. Enter one complete filter in parentheses, for "
 "example %(example)s."
-msgstr ""
+msgstr "此 LDAP 过滤器无效。请在括号内输入一个完整的过滤器，例如 %(example)s。"
 
 msgid "User Sync Filter"
-msgstr ""
+msgstr "用户同步筛选器"
 
 msgid "Choose an admin group to allow admin login via LDAP."
-msgstr ""
+msgstr "选择一个管理员组以允许通过 LDAP 进行管理员登录。"
 
 msgid "Server Type"
 msgstr "服务器类型"
@@ -521,7 +525,7 @@ msgid "Allow Live TV"
 msgstr "允许访问直播电视"
 
 msgid "Seerr/Ombi URL"
-msgstr ""
+msgstr "Seerr/Ombi 网址"
 
 msgid "Ombi API Key"
 msgstr "Ombi API 密钥"
@@ -535,31 +539,35 @@ msgstr "外部链接地址"
 msgid ""
 "This page is out of date or your session expired. Reload the page and try "
 "again."
-msgstr ""
+msgstr "此页面已失效或您的会话已过期。请重新加载页面并重试。"
 
 #, python-format
 msgid "Too many attempts. Wait %(seconds)s seconds and try again."
-msgstr ""
+msgstr "尝试次数过多。请等待 %(seconds)s 秒后重试。"
 
 msgid ""
 "Wizarr does not connect to link-local or cloud metadata addresses "
 "(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
 "address or the host name of the server."
 msgstr ""
+"Wizarr 不会连接到链路本地地址或云元数据地址（169.254.x.x、fe80::/10、"
+"fd00:ec2::254、100.100.100.200）。请使用服务器的局域网地址或主机名。"
 
 msgid "The URL is not valid."
-msgstr ""
+msgstr "该 URL 无效。"
 
 msgid "The URL must start with http:// or https://."
-msgstr ""
+msgstr "URL 必须以 http:// 或 https:// 开头。"
 
 msgid "The URL must include a host name or an IP address."
-msgstr ""
+msgstr "URL 必须包含主机名或 IP 地址。"
 
 msgid ""
 "The server redirected to a different host or port. Wizarr does not follow "
 "it. Enter the address that the server redirects to."
 msgstr ""
+"服务器重定向到了其他主机或端口。Wizarr 不会跟随重定向。请输入服务器重定向到的"
+"地址。"
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
@@ -619,7 +627,7 @@ msgid "Navidrome"
 msgstr "Navidrome"
 
 msgid "Invalid API token, or the token does not have the 'user:read' ACL."
-msgstr ""
+msgstr "API 令牌无效，或该令牌没有 'user:read' ACL 权限。"
 
 msgid "Could not connect to Drop server."
 msgstr "无法连接到 Drop 服务器。"
@@ -638,10 +646,10 @@ msgid "No default steps found for server type: {}"
 msgstr "没有找到服务器类型 {} 的默认步骤"
 
 msgid "This username is already taken. Choose another username."
-msgstr ""
+msgstr "该用户名已被占用。请选择其他用户名。"
 
 msgid "Please correct the highlighted fields."
-msgstr ""
+msgstr "请更正高亮的字段。"
 
 msgid "Admin"
 msgstr "管理员"
@@ -651,9 +659,12 @@ msgid ""
 "off. The rate limits then count all visitors together. Set "
 "TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
 msgstr ""
+"Wizarr 通过反向代理接收请求，但 TRUST_PROXY_HEADERS 处于关闭状态。此时速率限"
+"制会将所有访问者一并计算。当只有代理能够访问 Wizarr 时，请设置 "
+"TRUST_PROXY_HEADERS=true。"
 
 msgid "Read more"
-msgstr ""
+msgstr "了解更多"
 
 msgid "Close"
 msgstr "关闭"
@@ -921,34 +932,34 @@ msgid "Log in to your media server with your username and new password."
 msgstr "请使用您的用户名和新密码登录媒体服务器。"
 
 msgid "Signing you in"
-msgstr ""
+msgstr "正在为你登录"
 
 msgid "Finishing up with Plex. This only takes a moment."
-msgstr ""
+msgstr "正在完成 Plex 的设置，只需片刻。"
 
 msgid "Back to your invitation"
-msgstr ""
+msgstr "返回你的邀请"
 
 msgid "Nothing to finish"
-msgstr ""
+msgstr "没有待完成的事项"
 
 msgid "Open your invitation link again to sign in with Plex."
-msgstr ""
+msgstr "再次打开你的邀请链接，使用 Plex 登录。"
 
 msgid "All set"
-msgstr ""
+msgstr "全部完成"
 
 msgid "Taking you to the next step..."
-msgstr ""
+msgstr "正在进入下一步..."
 
 msgid "Sign-in failed"
-msgstr ""
+msgstr "登录失败"
 
 msgid "That took too long"
-msgstr ""
+msgstr "耗时过长"
 
 msgid "We did not hear back from Plex. Please try signing in again."
-msgstr ""
+msgstr "未收到 Plex 的响应。请重新登录。"
 
 msgid "Administrator"
 msgstr "管理员"
@@ -991,7 +1002,7 @@ msgid "Sign-in cancelled. Hit Join Server to try again."
 msgstr "登录已取消。点击加入服务器以重试。"
 
 msgid "Plex sign-in failed. Try again, or contact your server admin."
-msgstr ""
+msgstr "Plex 登录失败。请重试，或联系服务器管理员。"
 
 msgid "Invite User"
 msgstr "邀请用户"
@@ -1210,6 +1221,8 @@ msgid ""
 "Wizarr keeps this address for the Jellyfin, Emby and local accounts of this "
 "user. Wizarr does not send it to the media server."
 msgstr ""
+"Wizarr 会为该用户的 Jellyfin、Emby 和本地账户保留此地址。Wizarr 不会将其发送"
+"到媒体服务器。"
 
 msgid "Tabs"
 msgstr "标签页"
@@ -1269,10 +1282,10 @@ msgid "Update Notes"
 msgstr "更新备注"
 
 msgid "Sync users from media servers"
-msgstr ""
+msgstr "从媒体服务器同步用户"
 
 msgid "Sync"
-msgstr ""
+msgstr "同步"
 
 msgid "Link"
 msgstr "链接"
@@ -1379,10 +1392,10 @@ msgid "Failed to complete passkey registration"
 msgstr "完成通行密钥注册失败"
 
 msgid "Request refused."
-msgstr ""
+msgstr "请求被拒绝。"
 
 msgid "Go back"
-msgstr ""
+msgstr "返回"
 
 msgid "Permission denied."
 msgstr "权限被拒绝。"
@@ -1397,7 +1410,7 @@ msgid "Sorry, we can't find that page. It doesn't seem to exist!"
 msgstr "抱歉，我们找不到那个页面。它似乎不存在！"
 
 msgid "Slow down."
-msgstr ""
+msgstr "请慢一点。"
 
 msgid "Internal Server Error."
 msgstr "内部服务器错误。"
@@ -1424,13 +1437,16 @@ msgid "Edit Connection"
 msgstr "编辑连接"
 
 msgid "Seerr Information"
-msgstr ""
+msgstr "Seerr 信息"
 
 msgid ""
 "Seerr creates an account the first time someone signs in, so by default an "
 "invited user has no account there until they visit and log in themselves. "
 "Overseerr and Jellyseerr, which merged into Seerr, work the same way."
 msgstr ""
+"Seerr 会在用户首次登录时创建账户，因此默认情况下，受邀用户在自行访问并登录之"
+"前在那里没有账户。已并入 Seerr 的 Overseerr 和 Jellyseerr 也是同样的工作方"
+"式。"
 
 msgid ""
 "Set the Service URL and turn on account creation below, and Wizarr signs "
@@ -1438,11 +1454,15 @@ msgid ""
 "uses the service's own sign-in route rather than an API key, so it needs "
 "'Enable New Plex Sign-In' under its Settings → Users."
 msgstr ""
+"在下方设置服务 URL 并开启创建账户，Wizarr 会在邀请过程中为他们登录，这样账户"
+"在他们到达之前就已创建好。此方式使用服务自身的登录路径而非 API 密钥，因此需要"
+"在其设置 → 用户中启用 '启用新的 Plex 登录'。"
 
 msgid ""
 "Must be https if the service has CSRF protection enabled, which sets its "
 "cookies Secure."
 msgstr ""
+"如果服务启用了 CSRF 保护（会将其 Cookie 设为 Secure），则必须使用 https。"
 
 msgid "Testing connection..."
 msgstr "正在测试连接..."
@@ -1492,10 +1512,10 @@ msgid "New Agent"
 msgstr "新代理"
 
 msgid "User Key"
-msgstr ""
+msgstr "用户密钥"
 
 msgid "API Token"
-msgstr ""
+msgstr "API 令牌"
 
 msgid "Channel ID"
 msgstr "频道 ID"
@@ -1531,7 +1551,7 @@ msgid "Add Server"
 msgstr "添加服务器"
 
 msgid "Hide new users from login screens"
-msgstr ""
+msgstr "在登录界面隐藏新用户"
 
 msgid "Test & Add"
 msgstr "测试并创建"
@@ -1771,7 +1791,7 @@ msgid "Your Discord server ID"
 msgstr "您的Discord服务器ID"
 
 msgid "URL to your Seerr/Ombi instance"
-msgstr ""
+msgstr "你的 Seerr/Ombi 实例的 URL"
 
 msgid "Create Step"
 msgstr "创建步骤"
@@ -1789,10 +1809,10 @@ msgid "Show recent content"
 msgstr "显示最近的内容"
 
 msgid "Collection Media"
-msgstr ""
+msgstr "媒体合集"
 
 msgid "Show media from a Plex collection"
-msgstr ""
+msgstr "显示 Plex 合集中的媒体"
 
 msgid "Button"
 msgstr "按钮"
@@ -1819,51 +1839,53 @@ msgid "Get started by creating a new API key."
 msgstr "开始使用前，请创建一个新的API密钥。"
 
 msgid "Content Restrictions"
-msgstr ""
+msgstr "内容限制"
 
 msgid ""
 "Plex hides content from the invited user with these filters. Separate values "
 "with commas. Leave a field empty for no filter. Requires Plex Pass."
 msgstr ""
+"Plex 会根据这些过滤器对受邀用户隐藏内容。多个值请用逗号分隔。留空表示不过滤。"
+"需要 Plex Pass。"
 
 msgid "Movies"
-msgstr ""
+msgstr "电影"
 
 msgid "E.g. G, PG, PG-13"
-msgstr ""
+msgstr "例如 G、PG、PG-13"
 
 msgid "E.g. R, NC-17"
-msgstr ""
+msgstr "例如：R、NC-17"
 
 msgid "TV Shows"
-msgstr ""
+msgstr "电视节目"
 
 msgid "E.g. TV-Y, TV-G"
-msgstr ""
+msgstr "例如 TV-Y、TV-G"
 
 msgid "E.g. TV-MA"
-msgstr ""
+msgstr "例如 TV-MA"
 
 msgid "Music"
-msgstr ""
+msgstr "音乐"
 
 msgid "Exclude labels"
-msgstr ""
+msgstr "排除标签"
 
 msgid "E.g. private"
-msgstr ""
+msgstr "例如 private"
 
 msgid "Allow only labels"
-msgstr ""
+msgstr "仅允许这些标签"
 
 msgid "E.g. kids"
-msgstr ""
+msgstr "例如：儿童"
 
 msgid "Allow only ratings"
-msgstr ""
+msgstr "仅允许以下分级"
 
 msgid "Exclude ratings"
-msgstr ""
+msgstr "排除分级"
 
 msgid "Media Servers"
 msgstr "媒体服务器"
@@ -1920,10 +1942,10 @@ msgid "Media Server"
 msgstr "媒体服务器"
 
 msgid "Seerr"
-msgstr ""
+msgstr "Seerr"
 
 msgid "Seerr (Info)"
-msgstr ""
+msgstr "Seerr（信息）"
 
 msgid "Ombi"
 msgstr "Ombi"
@@ -1967,6 +1989,8 @@ msgid ""
 "Which server's posters fill the background of the public join page. 'The "
 "server the invite is for' shows nothing without a valid invite."
 msgstr ""
+"选择哪台服务器的海报作为公开加入页面的背景。如果没有有效的邀请，“邀请所对应的"
+"服务器”将不显示任何内容。"
 
 msgid "Access Control"
 msgstr "访问控制"
@@ -2091,6 +2115,7 @@ msgid ""
 "Optional. User sync imports only the users that match this filter and the "
 "user object class. Login does not use this filter."
 msgstr ""
+"可选。用户同步仅导入符合此过滤器和用户对象类的用户。登录不使用此过滤器。"
 
 msgid "Optional - only needed for admin group restriction"
 msgstr "可选——仅在需要管理员组限制时使用"
@@ -2137,6 +2162,7 @@ msgid ""
 "Required for admin login via LDAP: only members of this LDAP group can sign "
 "in as admins"
 msgstr ""
+"通过 LDAP 登录管理员账户时必填：只有该 LDAP 组的成员才能以管理员身份登录"
 
 msgid "Notification Agents"
 msgstr "通知代理设置"
@@ -2190,21 +2216,21 @@ msgid "Which media server should trigger invitations to this external service"
 msgstr "哪个媒体服务器应该触发对此外部服务的邀请"
 
 msgid "To have Wizarr create the account instead:"
-msgstr ""
+msgstr "若要改为由 Wizarr 创建账户："
 
 msgid "Set the Service URL below"
-msgstr ""
+msgstr "在下方设置服务 URL"
 
 msgid "Turn on account creation below"
-msgstr ""
+msgstr "在下方开启账户创建"
 
 msgid "In the service, enable Settings → Users → 'Enable New Plex Sign-In'"
-msgstr ""
+msgstr "在该服务中启用 设置 → 用户 → “启用新的 Plex 登录”"
 
 msgid ""
 "This uses the service's own sign-in route, so there is no API key to "
 "configure."
-msgstr ""
+msgstr "这使用该服务自带的登录方式，无需配置 API 密钥。"
 
 msgid "The full URL to your external service instance"
 msgstr "您外部服务实例的完整 URL"
@@ -2439,10 +2465,10 @@ msgid "Create an account"
 msgstr "创建一个账号"
 
 msgid "Pagination"
-msgstr ""
+msgstr "分页"
 
 msgid "Show more"
-msgstr ""
+msgstr "显示更多"
 
 msgid "Unlimited"
 msgstr "无限制"
@@ -2508,23 +2534,23 @@ msgid "Remove user"
 msgstr "移除用户"
 
 msgid "Setup Guide"
-msgstr ""
+msgstr "设置指南"
 
 msgid "Select your server to open its setup guide."
-msgstr ""
+msgstr "选择你的服务器以打开其设置指南。"
 
 #, python-format
 msgid "Open the setup guide for %(name)s"
-msgstr ""
+msgstr "打开 %(name)s 的设置向导"
 
 msgid ""
 "This page is for invited users. Open the link from your invitation to start."
-msgstr ""
+msgstr "此页面供受邀请的用户使用。请从邀请中打开链接以开始。"
 
 msgid ""
 "If you already accepted your invitation, ask the server administrator for "
 "help."
-msgstr ""
+msgstr "如果你已接受邀请，请联系服务器管理员寻求帮助。"
 
 msgid "Before Invitation"
 msgstr "邀请之前"
@@ -2539,587 +2565,604 @@ msgid "Click the link in this step to be able to continue"
 msgstr "点击此步骤中的链接以继续进行操作"
 
 msgid "What is Audiobookshelf?"
-msgstr ""
+msgstr "什么是 Audiobookshelf？"
 
 msgid "Welcome to Our Audiobookshelf Server"
-msgstr ""
+msgstr "欢迎访问我们的 Audiobookshelf 服务器"
 
 msgid ""
 "Great news — you now have access to our **audiobook & podcast library** "
 "through Audiobookshelf!"
 msgstr ""
+"好消息——你现在可以通过 Audiobookshelf 访问我们的**有声书与播客媒体库**！"
 
 msgid ""
 "Audiobookshelf is a self-hosted audiobook and podcast server that lets "
 "people share their audio collections with friends and family. If you're "
 "here, it means you've been invited to join ours — welcome!"
 msgstr ""
+"Audiobookshelf 是一款自托管的有声书和播客服务器，可让用户与亲朋好友分享自己的"
+"音频收藏。您来到这里，说明您已受邀加入我们的服务器——欢迎！"
 
 msgid "What You'll Get"
-msgstr ""
+msgstr "你将获得"
 
 msgid "Access to our constantly updated audiobooks and podcasts"
-msgstr ""
+msgstr "可访问我们持续更新的有声书和播客"
 
 msgid "Listen on-demand or download for offline listening"
-msgstr ""
+msgstr "在线点播或下载后离线收听"
 
 msgid "Track your progress across all devices"
-msgstr ""
+msgstr "在所有设备上记录您的进度"
 
 msgid "Download Audiobookshelf Clients"
-msgstr ""
+msgstr "下载 Audiobookshelf 客户端"
 
 msgid ""
 "Audiobookshelf has many clients from which you can listen to our audiobooks!"
-msgstr ""
+msgstr "Audiobookshelf 提供多种客户端，你可以用它们收听我们的有声书！"
 
 msgid "Listen Anywhere"
-msgstr ""
+msgstr "随时随地收听"
 
 msgid ""
 "Audiobookshelf works almost everywhere — install the app on your favourite "
 "devices:"
-msgstr ""
+msgstr "Audiobookshelf 几乎随处可用——在您喜爱的设备上安装应用："
 
 msgid "Web App"
-msgstr ""
+msgstr "网页应用"
 
 msgid "Tips for the best experience"
-msgstr ""
+msgstr "获得最佳体验的小贴士"
 
 msgid "Get the best listening experience"
-msgstr ""
+msgstr "获得最佳收听体验"
 
 msgid ""
 "Audiobookshelf offers great features, but here's how to make sure you get "
 "the best experience:"
-msgstr ""
+msgstr "Audiobookshelf 功能强大，以下方法可帮助您获得最佳体验："
 
 msgid "Download for offline listening"
-msgstr ""
+msgstr "下载后离线收听"
 
 msgid "Tap any audiobook → Download to enjoy without internet"
-msgstr ""
+msgstr "点按任意有声书 → 下载后即可离线收听"
 
 msgid "Adjust playback speed"
-msgstr ""
+msgstr "调整播放速度"
 
 msgid "Player controls → set speed from 0.5x to 3x"
-msgstr ""
+msgstr "播放器控制 → 将播放速度设为 0.5 倍至 3 倍"
 
 msgid "Enable sleep timer"
-msgstr ""
+msgstr "开启睡眠定时"
 
 msgid "Perfect for bedtime listening — auto-stops playback"
-msgstr ""
+msgstr "适合睡前收听——播放会自动停止"
 
 msgid "Happy listening!"
-msgstr ""
+msgstr "祝你收听愉快！"
 
 msgid "Go to Audiobookshelf"
-msgstr ""
+msgstr "前往 Audiobookshelf"
 
 msgid "What is Emby?"
-msgstr ""
+msgstr "什么是 Emby？"
 
 msgid "Welcome to Our Emby Server"
-msgstr ""
+msgstr "欢迎访问我们的 Emby 服务器"
 
 msgid "Great news — you now have access to our **media library** through Emby!"
-msgstr ""
+msgstr "好消息——你现在可以通过 Emby 访问我们的**媒体库**！"
 
 msgid ""
 "Emby is a powerful media server that lets people share their film and TV "
 "libraries with friends and family. If you're here, it means you've been "
 "invited to join ours — welcome!"
 msgstr ""
+"Emby 是一款功能强大的媒体服务器，可让用户与亲朋好友分享自己的电影和电视媒体"
+"库。您来到这里，说明您已受邀加入我们的服务器——欢迎！"
 
 msgid "Access to our constantly updated list of movies and shows"
-msgstr ""
+msgstr "畅享我们不断更新的影视剧目"
 
 msgid "Watch on-demand or download for offline viewing"
-msgstr ""
+msgstr "在线点播或下载后离线观看"
 
 msgid "Personalised watchlists & recommendations"
-msgstr ""
+msgstr "个性化观看清单与推荐"
 
 msgid "Download Emby Clients"
-msgstr ""
+msgstr "下载 Emby 客户端"
 
 msgid "Emby has many clients from which you can view our media!"
-msgstr ""
+msgstr "Emby 提供多种客户端，你可以用它们观看我们的媒体内容！"
 
 msgid "Watch Anywhere"
-msgstr ""
+msgstr "随时随地观看"
 
 msgid ""
 "Emby works almost everywhere — install the app on your favourite devices:"
-msgstr ""
+msgstr "Emby 几乎可以在任何地方使用——在你喜欢的设备上安装应用："
 
 msgid "Mobile"
-msgstr ""
+msgstr "移动设备"
 
 msgid "iOS & Android phones/tablets"
-msgstr ""
+msgstr "iOS 和 Android 手机/平板"
 
 msgid "Desktop"
-msgstr ""
+msgstr "桌面端"
 
 msgid "Windows, macOS, Linux"
-msgstr ""
+msgstr "Windows、macOS、Linux"
 
 msgid "Smart TVs & Streaming Devices"
-msgstr ""
+msgstr "智能电视和流媒体设备"
 
 msgid "Apple TV, Fire TV, Roku, Chromecast, Android TV"
-msgstr ""
+msgstr "Apple TV、Fire TV、Roku、Chromecast、Android TV"
 
 msgid "Consoles"
-msgstr ""
+msgstr "游戏主机"
 
 msgid "PlayStation & Xbox"
-msgstr ""
+msgstr "PlayStation 与 Xbox"
 
 msgid "Watch instantly in your browser"
-msgstr ""
+msgstr "在浏览器中即时观看"
 
 msgid "⬇️ Download Emby Clients"
-msgstr ""
+msgstr "⬇️ 下载 Emby 客户端"
 
 msgid "Get the best quality"
-msgstr ""
+msgstr "获得最佳画质"
 
 msgid ""
 "Emby offers great quality, but here's how to make sure you get the best "
 "experience:"
-msgstr ""
+msgstr "Emby 画质出色，不过可以这样确保你获得最佳体验："
 
 msgid "Force original quality"
-msgstr ""
+msgstr "强制使用原始画质"
 
 msgid "Settings → Playback → set"
-msgstr ""
+msgstr "设置 → 播放 → 设为"
 
 msgid "to"
-msgstr ""
+msgstr "至"
 
 msgid "Maximum"
-msgstr ""
+msgstr "最高"
 
 msgid "Enable hardware decoding"
-msgstr ""
+msgstr "启用硬件解码"
 
 msgid "Settings → Playback → enable for smoother 4K"
-msgstr ""
+msgstr "设置 → 播放 → 启用以获得更流畅的 4K"
 
 msgid "Use a wired connection"
-msgstr ""
+msgstr "使用有线连接"
 
 msgid "if you're on a smart-TV for stutter-free 4K."
-msgstr ""
+msgstr "使用智能电视可获得流畅无卡顿的 4K 体验。"
 
 msgid "Happy viewing!"
-msgstr ""
+msgstr "祝您观看愉快！"
 
 msgid "Go to Emby"
-msgstr ""
+msgstr "前往 Emby"
 
 msgid "What is Jellyfin?"
-msgstr ""
+msgstr "什么是 Jellyfin？"
 
 msgid "Welcome to Our Jellyfin Server"
-msgstr ""
+msgstr "欢迎使用我们的 Jellyfin 服务器"
 
 msgid ""
 "Great news — you now have access to our **media library** through Jellyfin!"
-msgstr ""
+msgstr "好消息——您现在可以通过 Jellyfin 访问我们的**媒体库**！"
 
 msgid ""
 "Jellyfin is a free, open-source media server that lets people share their "
 "film and TV libraries with friends and family. If you're here, it means "
 "you've been invited to join ours — welcome!"
 msgstr ""
+"Jellyfin 是一款免费的开源媒体服务器，可让用户与亲朋好友分享自己的影视媒体库。"
+"你来到这里，说明你已被邀请加入我们的服务器——欢迎！"
 
 msgid "Download Jellyfin Clients"
-msgstr ""
+msgstr "下载 Jellyfin 客户端"
 
 msgid "Jellyfin has many clients from which you can view our media!"
-msgstr ""
+msgstr "Jellyfin 有多种客户端，你可以用它们观看我们的媒体内容！"
 
 msgid ""
 "Jellyfin works almost everywhere — install the app on your favourite devices:"
-msgstr ""
+msgstr "Jellyfin 几乎随处可用——在您喜爱的设备上安装应用："
 
 msgid "⬇️ Download Jellyfin Clients"
-msgstr ""
+msgstr "⬇️ 下载 Jellyfin 客户端"
 
 msgid ""
 "Jellyfin offers great quality, but here's how to make sure you get the best "
 "experience:"
-msgstr ""
+msgstr "Jellyfin 提供出色的画质，以下是确保你获得最佳体验的方法："
 
 msgid "Go to Jellyfin"
-msgstr ""
+msgstr "前往 Jellyfin"
 
 msgid "Welcome to your digital library"
-msgstr ""
+msgstr "欢迎来到您的数字媒体库"
 
 msgid "Great news! You now have access to our comic and manga collection."
-msgstr ""
+msgstr "好消息！你现在可以访问我们的漫画与日漫收藏了。"
 
 msgid ""
 "Kavita lets people share their digital libraries with friends. Read comics, "
 "manga, and books directly in your browser or mobile app."
 msgstr ""
+"Kavita 可让你与朋友分享自己的数字媒体库。可直接在浏览器或移动应用中阅读漫画、"
+"日漫和图书。"
 
 msgid "How do I read stuff?"
-msgstr ""
+msgstr "如何阅读内容？"
 
 msgid ""
 "Open Kavita in your browser, sign in with your new account, and start "
 "reading. You can also use mobile apps for a better experience."
 msgstr ""
+"在浏览器中打开 Kavita，使用您的新账户登录，即可开始阅读。您也可以使用移动应用"
+"获得更好的体验。"
 
 msgid "Open Kavita"
-msgstr ""
+msgstr "打开 Kavita"
 
 msgid "Want to read on your phone?"
-msgstr ""
+msgstr "想在手机上阅读？"
 
 msgid "Download a comic reader app for the best mobile experience."
-msgstr ""
+msgstr "下载漫画阅读器应用，获得最佳移动端体验。"
 
 msgid "Android"
-msgstr ""
+msgstr "Android"
 
 msgid "Popular manga reader with Kavita support"
-msgstr ""
+msgstr "支持 Kavita 的热门漫画阅读器"
 
 msgid "Great for comics and books"
-msgstr ""
+msgstr "适合阅读漫画和图书"
 
 msgid "iOS"
-msgstr ""
+msgstr "iOS"
 
 msgid "Premium comic reader with Kavita integration"
-msgstr ""
+msgstr "支持 Kavita 集成的高级漫画阅读器"
 
 msgid "Full-featured comic reader"
-msgstr ""
+msgstr "功能齐全的漫画阅读器"
 
 msgid "Connect your app"
-msgstr ""
+msgstr "连接你的应用"
 
 msgid "Use this OPDS URL in your reader app:"
-msgstr ""
+msgstr "在阅读器应用中使用这个 OPDS URL："
 
 msgid "Login with your Kavita username and password."
-msgstr ""
+msgstr "请使用您的 Kavita 用户名和密码登录。"
 
 msgid "Your library includes"
-msgstr ""
+msgstr "你的媒体库包含"
 
 msgid ""
 "Browse collections of comics, manga, light novels, and digital books. "
 "Everything is organized by series and automatically tracks your reading "
 "progress."
 msgstr ""
+"浏览漫画、日漫、轻小说和数字图书合集。所有内容按系列整理，并自动记录你的阅读"
+"进度。"
 
 msgid "Cool features"
-msgstr ""
+msgstr "实用功能"
 
 msgid "Pick up exactly where you left off"
-msgstr ""
+msgstr "从上次中断的地方继续阅读"
 
 msgid "Create custom reading lists"
-msgstr ""
+msgstr "创建自定义阅读列表"
 
 msgid "Find content by title, author, or genre"
-msgstr ""
+msgstr "按标题、作者或类型查找内容"
 
 msgid "Easy on the eyes for night reading"
-msgstr ""
+msgstr "夜间阅读更护眼"
 
 msgid "Get the best reading experience"
-msgstr ""
+msgstr "获得最佳阅读体验"
 
 msgid "Kavita has some handy settings to make reading more comfortable:"
-msgstr ""
+msgstr "Kavita 提供了一些实用设置，让阅读更舒适："
 
 msgid "Set reading direction"
-msgstr ""
+msgstr "设置阅读方向"
 
 msgid "Settings → Reader → set manga to right-to-left"
-msgstr ""
+msgstr "设置 → 阅读器 → 将漫画设为从右向左"
 
 msgid "Enable dark mode"
-msgstr ""
+msgstr "启用深色模式"
 
 msgid "Perfect for night reading"
-msgstr ""
+msgstr "非常适合夜间阅读"
 
 msgid "Use keyboard shortcuts"
-msgstr ""
+msgstr "使用键盘快捷键"
 
 msgid "Space for next page, arrows to navigate"
-msgstr ""
+msgstr "按空格键翻到下一页，用方向键导航"
 
 msgid "What is Komga?"
-msgstr ""
+msgstr "什么是 Komga？"
 
 msgid "Welcome to Our Komga Server"
-msgstr ""
+msgstr "欢迎访问我们的 Komga 服务器"
 
 msgid ""
 "Great news — you now have access to our **digital comic and manga library** "
 "through Komga!"
-msgstr ""
+msgstr "好消息——你现在可以通过 Komga 访问我们的**数字漫画与日漫媒体库**！"
 
 msgid ""
 "Komga is a free, open-source media server designed specifically for comics, "
 "manga, and digital books. If you're here, it means you've been invited to "
 "join our library — welcome!"
 msgstr ""
+"Komga 是一款免费开源的媒体服务器，专为漫画、日本漫画和数字图书设计。你来到这"
+"里，说明你已被邀请加入我们的媒体库——欢迎！"
 
 msgid "Access to our constantly updated collection of comics and manga"
-msgstr ""
+msgstr "可访问我们不断更新的漫画收藏"
 
 msgid "Read online directly in your browser"
-msgstr ""
+msgstr "直接在浏览器中在线阅读"
 
 msgid "Download for offline reading on your favorite devices"
-msgstr ""
+msgstr "下载后可在你喜爱的设备上离线阅读"
 
 msgid "Track your reading progress automatically"
-msgstr ""
+msgstr "自动记录你的阅读进度"
 
 msgid "Support for multiple formats (CBZ, CBR, PDF, EPUB)"
-msgstr ""
+msgstr "支持多种格式（CBZ、CBR、PDF、EPUB）"
 
 msgid "Download Komga Clients"
-msgstr ""
+msgstr "下载 Komga 客户端"
 
 msgid ""
 "Komga has many compatible readers from which you can enjoy your comics and "
 "manga!"
-msgstr ""
+msgstr "Komga 支持多种阅读器，你可以用它们欣赏漫画和日漫！"
 
 msgid "Read Anywhere"
-msgstr ""
+msgstr "随时随地阅读"
 
 msgid ""
 "Komga works with many popular comic readers — install apps on your favorite "
 "devices:"
-msgstr ""
+msgstr "Komga 支持许多流行的漫画阅读器——在您喜爱的设备上安装应用："
 
 msgid "iOS (Panels, Chunky) & Android (Mihon/Tachiyomi, Komga Client)"
-msgstr ""
+msgstr "iOS（Panels、Chunky）和 Android（Mihon/Tachiyomi、Komga Client）"
 
 msgid "Windows (CDisplayEx, YACReader), macOS & Linux (YACReader)"
-msgstr ""
+msgstr "Windows（CDisplayEx、YACReader）、macOS 和 Linux（YACReader）"
 
 msgid "Tablets"
-msgstr ""
+msgstr "平板电脑"
 
 msgid "iPad & Android tablets with comic reader apps"
-msgstr ""
+msgstr "安装漫画阅读器应用的 iPad 和 Android 平板电脑"
 
 msgid "Read instantly in your browser at"
-msgstr ""
+msgstr "可直接在浏览器中阅读："
 
 msgid "E-Readers"
-msgstr ""
+msgstr "电子阅读器"
 
 msgid "KOReader and other OPDS-compatible readers"
-msgstr ""
+msgstr "KOReader 及其他兼容 OPDS 的阅读器"
 
 msgid "📚 View Compatible Readers"
-msgstr ""
+msgstr "📚 查看兼容的阅读器"
 
 msgid "Library Features"
-msgstr ""
+msgstr "媒体库功能"
 
 msgid "Komga Features"
-msgstr ""
+msgstr "Komga 功能"
 
 msgid "Discover all the features available to enhance your reading experience!"
-msgstr ""
+msgstr "探索所有能提升阅读体验的功能！"
 
 msgid "Reading Experience"
-msgstr ""
+msgstr "阅读体验"
 
 msgid "Webtoon Mode"
-msgstr ""
+msgstr "条漫模式"
 
 msgid "Perfect for manga and webtoons with continuous scrolling"
-msgstr ""
+msgstr "非常适合日漫和网络漫画的连续滚动阅读"
 
 msgid "Page-by-Page"
-msgstr ""
+msgstr "逐页阅读"
 
 msgid "Traditional comic book reading experience"
-msgstr ""
+msgstr "传统漫画的阅读体验"
 
 msgid "Zoom & Pan"
-msgstr ""
+msgstr "缩放和平移"
 
 msgid "Get detailed views of artwork"
-msgstr ""
+msgstr "查看画作细节"
 
 msgid "Auto Bookmarks"
-msgstr ""
+msgstr "自动书签"
 
 msgid "Your progress is saved automatically"
-msgstr ""
+msgstr "您的进度会自动保存"
 
 msgid "Organization"
-msgstr ""
+msgstr "整理归类"
 
 msgid "Series Collections"
-msgstr ""
+msgstr "系列合集"
 
 msgid "Browse comics organized by series"
-msgstr ""
+msgstr "按系列浏览漫画"
 
 msgid "Custom Collections"
-msgstr ""
+msgstr "自定义合集"
 
 msgid "Curated collections by themes and genres"
-msgstr ""
+msgstr "按主题和类型精选的合集"
 
 msgid "Smart Tags"
-msgstr ""
+msgstr "智能标签"
 
 msgid "Filter by genres, authors, publishers, and more"
-msgstr ""
+msgstr "按类型、作者、出版社等筛选"
 
 msgid "Advanced Search"
-msgstr ""
+msgstr "高级搜索"
 
 msgid "Find specific titles instantly"
-msgstr ""
+msgstr "快速找到指定作品"
 
 msgid "Personal Features"
-msgstr ""
+msgstr "个人功能"
 
 msgid "Reading Progress"
-msgstr ""
+msgstr "阅读进度"
 
 msgid "Track which issues you've completed"
-msgstr ""
+msgstr "记录您已读完的期号"
 
 msgid "Continue Reading"
-msgstr ""
+msgstr "继续阅读"
 
 msgid "Reading Lists"
-msgstr ""
+msgstr "阅读列表"
 
 msgid "Create and manage custom reading lists"
-msgstr ""
+msgstr "创建和管理自定义阅读清单"
 
 msgid "On Deck"
-msgstr ""
+msgstr "待读列表"
 
 msgid "See your next suggested reads"
-msgstr ""
+msgstr "查看为你推荐的下一批读物"
 
 msgid ""
 "Komga offers a great reading experience, but here's how to make it even "
 "better:"
-msgstr ""
+msgstr "Komga 提供出色的阅读体验，以下是让它更上一层楼的方法："
 
 msgid "Choose the right reader mode"
-msgstr ""
+msgstr "选择合适的阅读模式"
 
 msgid "Use webtoon mode for manga, page-by-page for traditional comics"
-msgstr ""
+msgstr "漫画使用条漫模式，传统漫画使用逐页模式"
 
 msgid "Adjust reading direction"
-msgstr ""
+msgstr "调整阅读方向"
 
 msgid "Settings → Reader → set right-to-left for manga"
-msgstr ""
+msgstr "设置 → 阅读器 → 为日漫设置为从右向左"
 
 msgid "Easier on your eyes during night reading sessions"
-msgstr ""
+msgstr "夜间阅读时更护眼"
 
 msgid "Use full-screen mode"
-msgstr ""
+msgstr "使用全屏模式"
 
 msgid "Press F11 in browser for distraction-free reading"
-msgstr ""
+msgstr "在浏览器中按 F11 进入沉浸式阅读"
 
 msgid "Download for offline"
-msgstr ""
+msgstr "下载以供离线使用"
 
 msgid "Download comics to mobile apps for reading without internet"
-msgstr ""
+msgstr "将漫画下载到移动应用，离线也能阅读"
 
 msgid "Happy reading!"
-msgstr ""
+msgstr "祝您阅读愉快！"
 
 msgid "Go to Komga"
-msgstr ""
+msgstr "前往 Komga"
 
 msgid "What is Plex?"
-msgstr ""
+msgstr "什么是 Plex？"
 
 msgid "Welcome to Our Plex Server"
-msgstr ""
+msgstr "欢迎使用我们的 Plex 服务器"
 
 msgid "Great news — you now have access to our **media library** through Plex!"
-msgstr ""
+msgstr "好消息——您现在可以通过 Plex 访问我们的**媒体库**！"
 
 msgid ""
 "Plex lets people share their film and TV libraries with friends and family. "
 "If you're here, it means you've been invited to join ours — welcome!"
 msgstr ""
+"Plex 可让用户与亲朋好友分享自己的影视媒体库。你来到这里，说明你已被邀请加入我"
+"们的服务器——欢迎！"
 
 msgid "Download Plex Clients"
-msgstr ""
+msgstr "下载 Plex 客户端"
 
 msgid "Plex has many clients from which you can view our media!"
-msgstr ""
+msgstr "Plex 有多种客户端，你可以用它们观看我们的媒体内容！"
 
 msgid ""
 "Plex works almost everywhere — install the app on your favourite devices:"
-msgstr ""
+msgstr "Plex 几乎随处可用——在您喜爱的设备上安装应用："
 
 msgid "Apple TV, Fire TV, Roku, Chromecast"
-msgstr ""
+msgstr "Apple TV、Fire TV、Roku、Chromecast"
 
 msgid "⬇️ Download Plex Clients"
-msgstr ""
+msgstr "⬇️ 下载 Plex 客户端"
 
 msgid ""
 "Plex sometimes defaults to low quality or shows its own adverts first. "
 "Here's how to fix that:"
-msgstr ""
+msgstr "Plex 有时默认使用低画质，或先播放自己的广告。解决方法如下："
 
 msgid "Disable trailers & extras"
-msgstr ""
+msgstr "禁用预告片和花絮"
 
 msgid "Settings → Experience → untick"
-msgstr ""
+msgstr "设置 → 体验 → 取消勾选"
 
 msgid "Show cinematic trailers"
-msgstr ""
+msgstr "显示电影预告片"
 
 msgid "Original"
-msgstr ""
+msgstr "原始画质"
 
 msgid "Go to Plex"
-msgstr ""
+msgstr "前往 Plex"
 
 msgid "Welcome to RomM"
-msgstr ""
+msgstr "欢迎使用 RomM"
 
 msgid "Great news! You now have access to our game collection."
-msgstr ""
+msgstr "好消息！你现在可以访问我们的游戏合集。"
 
 msgid "Open RomM"
-msgstr ""
+msgstr "打开 RomM"
 
 #~ msgid "No pending 2FA authentication"
 #~ msgstr "无待处理的双重身份验证"
