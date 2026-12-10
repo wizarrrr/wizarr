@@ -16,7 +16,7 @@
 
 ---
 
-Wizarr is an automatic user invitation and management system for Plex, Jellyfin, Emby, Audiobookshelf, Romm, Komga and Kavita.  
+Wizarr is an automatic user invitation and management system for Plex, Jellyfin, Emby, Audiobookshelf, Romm, Komga, Kavita and Aurral.  
 Create a unique invite link and share it with users — they’ll be automatically added to your media server and guided through downloading apps, accessing request systems, and more!
 
 **The problem**: Inviting your Friends/Family to your Plex server Is complicated and tedious. It's also a hard concept for them to get their head around.
@@ -27,7 +27,7 @@ Create a unique invite link and share it with users — they’ll be automatical
 
 ## ✨ Major Features
 
-- Automatic invitations for Plex, Jellyfin, Emby, AudiobookShelf, Komga, Kavita and Romm
+- Automatic invitations for Plex, Jellyfin, Emby, AudiobookShelf, Komga, Kavita, Romm and Aurral
 - Secure, user-friendly invitation process
 - Plug-and-play SSO support*
 - Multi-tiered invitation access
