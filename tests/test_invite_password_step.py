@@ -14,8 +14,9 @@ from unittest.mock import patch
 import pytest
 
 from app.extensions import db
-from app.models import Invitation, MediaServer, User, invitation_servers
+from app.models import Invitation, Library, MediaServer, User, invitation_servers
 from app.services.media import plex as plex_service
+from app.services.media.kavita import KavitaClient
 
 PASSWORD = {"password": "password123", "confirm": "password123"}
 BUSY_MESSAGE = b"This invitation is being used right now"
@@ -618,3 +619,25 @@ def test_other_plex_account_on_a_used_limited_invite_gets_an_accurate_message(
     assert b"This invitation has already been used." in response.data
     assert BUSY_MESSAGE not in response.data
     assert _accounts("plex") == ["alice"]
+
+
+def test_mixed_invite_creates_kavita_account_with_libraries(client, session, fake_plex):
+    invitation = _mixed_invite(session, "MIXEDKAV", extra=("kavita",))
+    server = next(s for s in invitation.servers if s.server_type == "kavita")
+    books = Library(server_id=server.id, external_id="1", name="Books")
+    comics = Library(server_id=server.id, external_id="2", name="Comics")
+    session.add_all([books, comics])
+    invitation.libraries.append(books)
+    session.commit()
+
+    _plex_step(client, "MIXEDKAV")
+    with patch.object(
+        KavitaClient, "create_user", return_value="kavita-alice"
+    ) as create_user:
+        response = client.post("/j/MIXEDKAV/password", data=PASSWORD)
+
+    assert response.status_code == 302
+    assert _accounts("kavita") == ["alice"]
+    create_user.assert_called_once()
+    assert create_user.call_args.args[:2] == ("alice", PASSWORD["password"])
+    assert create_user.call_args.kwargs["library_ids"] == ["1"]
