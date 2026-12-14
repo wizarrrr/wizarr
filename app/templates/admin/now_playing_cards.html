@@ -25,8 +25,9 @@
       {% set progress_percent = (session.progress * 100) | round(1) %}
       {% set duration = session.duration_ms %}
       {% set position = session.position_ms %}
-      {% set is_transcoding = session.transcoding_info.is_transcoding %}
-      {% set direct_play = session.transcoding_info.direct_play %}
+      {% set ti = session.transcoding_info or {} %}
+      {% set is_transcoding = ti.is_transcoding %}
+      {% set direct_play = ti.direct_play %}
       {% if is_transcoding %}
         {% set stream_label, stream_tone = _("Transcode"), "warning" %}
       {% elif direct_play %}
@@ -133,13 +134,13 @@
                 {% if session.current_file %}{{ row(_("Current File"), session.current_file, "break-all") }}{% endif %}
               {% endif %}
             {% else %}
-              {{ row(_("Video Codec"), session.transcoding_info.video_codec or "-") }}
-              {{ row(_("Audio Codec"), session.transcoding_info.audio_codec or "-") }}
-              {{ row(_("Resolution"), session.transcoding_info.video_resolution or "-") }}
-              {{ row(_("Container"), session.transcoding_info.container or "-") }}
+              {{ row(_("Video Codec"), ti.video_codec or "-") }}
+              {{ row(_("Audio Codec"), ti.audio_codec or "-") }}
+              {{ row(_("Resolution"), ti.video_resolution or "-") }}
+              {{ row(_("Container"), ti.container or "-") }}
               {{ row(_("Stream Type"), stream_label) }}
-              {% if is_transcoding and session.transcoding_info.transcoding_speed %}
-                {{ row(_("Transcoding Speed"), "%.1fx"|format(session.transcoding_info.transcoding_speed)) }}
+              {% if is_transcoding and ti.transcoding_speed %}
+                {{ row(_("Transcoding Speed"), "%.1fx"|format(ti.transcoding_speed)) }}
               {% endif %}
             {% endif %}
             {{ row(_("Session ID"), session.session_id, "font-mono break-all") }}
