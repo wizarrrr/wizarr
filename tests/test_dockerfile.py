@@ -26,3 +26,24 @@ def test_runtime_image_does_not_ship_node_modules():
     )
     # ... and the build context never contains a local node_modules.
     assert "**/node_modules" in dockerignore
+
+
+def test_runtime_image_does_not_ship_static_build_inputs():
+    # Flask serves everything under app/static/. The build inputs are not
+    # needed at run time, and package-lock.json lists exact versions.
+    instructions = re.sub(r"\\\n\s*", " ", DOCKERFILE.read_text())
+    build = re.search(
+        r"^RUN .*npm --prefix app/static/? run build\b.*$", instructions, re.MULTILINE
+    )
+    assert build
+
+    for path in (
+        "app/static/package.json",
+        "app/static/package-lock.json",
+        "app/static/copy-assets.js",
+        "app/static/watch-tailwind.sh",
+        "app/static/src",
+    ):
+        assert re.search(
+            r"rm -rf [^&]*" + re.escape(path) + r"(\s|$)", build.group(0)
+        ), path
