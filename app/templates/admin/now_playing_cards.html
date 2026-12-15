@@ -47,7 +47,9 @@
           </div>
         {% endif %}
         <!-- Poster -->
-        <div class="relative w-28 md:w-32 flex-none">
+        {# Album, audiobook and podcast art is square; video posters are 2:3. #}
+        {% set square_art = (session.media_type or '')|lower in ("track", "audio", "audiobook", "book", "podcast") %}
+        <div class="relative {{ 'w-44 md:w-48' if square_art else 'w-28 md:w-32' }} flex-none">
           <div class="w-full h-full bg-gray-200 dark:bg-gray-700 rounded-l-lg overflow-hidden">
             {% if session.artwork_token %}
               <img src="{{ url_for('public.image_proxy') }}?token={{ session.artwork_token }}"
