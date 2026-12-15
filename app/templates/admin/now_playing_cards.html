@@ -47,8 +47,10 @@
                aria-hidden="true"></div>
         {% endif %}
         <div class="flex gap-4 p-4">
-          <div class="relative w-24 shrink-0 sm:w-28">
-            <div class="aspect-[2/3] overflow-hidden rounded-control bg-surface-3">
+          {# Album, audiobook and podcast art is square; video posters are 2:3. #}
+          {% set square_art = (session.media_type or "")|lower in ("track", "audio", "audiobook", "book", "podcast") %}
+          <div class="relative w-24 shrink-0 self-start sm:w-28">
+            <div class="{{ 'aspect-square' if square_art else 'aspect-[2/3]' }} overflow-hidden rounded-control bg-surface-3">
               {% if session.artwork_token %}
                 <img src="{{ proxy }}?token={{ session.artwork_token }}"
                      alt=""
