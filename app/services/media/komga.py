@@ -14,6 +14,7 @@ from app.services.invites import is_invite_valid
 
 from .client_base import (
     EMAIL_RE,
+    ClientCapabilities,
     RestApiMixin,
     get_http_session,
     register_media_client,
@@ -27,6 +28,9 @@ FILTERED_LATEST_BOOKS = 100
 @register_media_client("komga")
 class KomgaClient(RestApiMixin):
     """Wrapper around the Komga REST API using credentials from Settings."""
+
+    # Disable removes all library access; there is no account switch.
+    capabilities = ClientCapabilities(disable=True)
 
     @classmethod
     def check_connection(cls, url: str, token: str) -> tuple[bool, str]:
