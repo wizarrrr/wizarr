@@ -463,16 +463,17 @@ class NavidromeClient(RestApiMixin):
 
     def _now_playing_entry(self, entry: dict) -> dict:
         """Convert one getNowPlaying entry to a now-playing dict."""
+        position_ms, progress, state = self._playback(entry)
         session_data = {
             "user_name": entry.get("username", "Unknown"),
             "media_title": entry.get("title", "Unknown Track"),
             "media_type": "track",
-            "progress": 0.0,  # Navidrome doesn't provide progress in now playing
-            "state": "playing",
+            "progress": progress,
+            "state": state,
             "session_id": entry.get("id", ""),
             "client": entry.get("playerName", "Unknown"),
             "device_name": entry.get("playerName", "Unknown Device"),
-            "position_ms": 0,
+            "position_ms": position_ms,
             "duration_ms": (entry.get("duration", 0) * 1000)
             if entry.get("duration")
             else 0,
@@ -491,6 +492,26 @@ class NavidromeClient(RestApiMixin):
             session_data["album"] = entry["album"]
 
         return session_data
+
+    @staticmethod
+    def _playback(entry: dict) -> tuple[int, float, str]:
+        """Return (position_ms, progress, state) for one getNowPlaying entry.
+
+        Navidrome 0.65+ reports positionMs and state for players that send
+        them (OpenSubsonic playbackReport extension). Without them, treat the
+        track as playing from the start, as before.
+        """
+        position = entry.get("positionMs")
+        if not isinstance(position, int | float) or isinstance(position, bool):
+            position = 0
+        position = max(int(position), 0)
+        duration_ms = (entry.get("duration") or 0) * 1000
+        progress = min(position / duration_ms, 1.0) if duration_ms else 0.0
+        state = str(entry.get("state") or "").lower()
+        state = {"starting": "buffering"}.get(state, state)
+        if state not in ("playing", "paused", "stopped", "buffering"):
+            state = "playing"
+        return position, progress, state
 
     def statistics(self):
         """Return server statistics for Navidrome."""
