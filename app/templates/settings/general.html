@@ -10,6 +10,7 @@
   {% call card(_("Display"), _("Configure how your application appears to users")) %}
     <div class="space-y-4">
       {{ field("server_name", _("Display Name"), value=form.server_name.data, required=True, error=form.server_name.errors|first) }}
+      {{ field("public_url", _("Public Address"), value=form.public_url.data, placeholder="https://join.example.com", help=_("The address your users open Wizarr at. Invite and password reset links start with it. Leave it empty to use the address you are viewing this page at."), error=form.public_url.errors|first) }}
       {% set poster_options = [] %}
       {% for value, text in form.cinema_posters_source.choices %}
         {% set ignored = poster_options.append((value, poster_labels.get(value, text))) %}
