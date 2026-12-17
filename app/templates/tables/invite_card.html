@@ -218,7 +218,7 @@
 </div>
 <script>
     function tableCopyLink(invite_code) {
-        const url = window.location.origin + "/j/" + invite_code;
+        const url = ({{ (public_url or none)|tojson }} || window.location.origin) + "/j/" + invite_code;
         copyToClipboard(url, (success) => {
             if (!success) {
                 console.error("Copy failed for invite:", invite_code);
