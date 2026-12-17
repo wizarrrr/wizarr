@@ -69,6 +69,7 @@
         {% call cell("", class="w-px") %}
           <div class="flex items-center justify-end gap-1"
                x-data="copyLink"
+               data-base="{{ public_url or '' }}"
                data-path="/j/{{ invite.code }}">
             <button type="button"
                     class="btn btn-secondary whitespace-nowrap"

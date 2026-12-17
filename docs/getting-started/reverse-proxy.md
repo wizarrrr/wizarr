@@ -44,6 +44,12 @@ To move Wizarr to a new address, set the two environment variables. Or remove al
 
 We recommend that you set both variables when Wizarr is behind a reverse proxy.
 
+## Public address for links
+
+If you serve Wizarr externally from a different URL than you access admin settings, then you will want to set up the public address (**Settings → General → Public Address**). This will use that address when generating links to send to people, such as invites and password resets. If Wizarr is served under a host path (such as `https://example.com/wizarr`), then include the path in the public address.
+
+If the public address is unset, the current address you are browsing from will be used.
+
 ## Rate limits
 
 Wizarr limits the number of requests that one client IP can send to the sign-in, two-factor, password and invitation pages. A client that sends too many requests gets a "429 Too Many Requests" page with a `Retry-After` header.
