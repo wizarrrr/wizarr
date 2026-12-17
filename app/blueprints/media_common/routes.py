@@ -136,6 +136,7 @@ def register_media_blueprints(app):
         ("audiobookshelf", "/abs"),
         ("kavita", "/kavita"),
         ("komga", "/komga"),
+        ("aurral", "/aurral"),
         ("romm", "/romm"),
     ]
 

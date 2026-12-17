@@ -6,6 +6,7 @@ from .api.api_routes import api_bp
 from .api.status import status_bp
 from .api_keys.routes import api_keys_bp
 from .audiobookshelf.routes import abs_bp
+from .aurral.routes import aurral_bp
 from .auth.routes import auth_bp
 from .connections.routes import connections_bp
 from .emby.routes import emby_bp
@@ -22,7 +23,7 @@ from .webauthn.routes import webauthn_bp
 from .wizard.routes import wizard_bp
 from .wizard_admin.routes import wizard_admin_bp
 
-# NOTE: Server-specific join routes (jellyfin_bp, emby_bp, abs_bp, kavita_bp, komga_bp)
+# NOTE: Server-specific join routes (jellyfin_bp, emby_bp, abs_bp, kavita_bp, komga_bp, aurral_bp)
 # are now deprecated in favor of the unified invitation processor.
 # They are kept registered for backward compatibility and admin/scan functions.
 
@@ -42,6 +43,7 @@ all_blueprints = (
     abs_bp,
     kavita_bp,
     komga_bp,
+    aurral_bp,
     api_bp,
     status_bp,
     api_keys_bp,
