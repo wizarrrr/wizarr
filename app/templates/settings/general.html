@@ -51,6 +51,14 @@
                   {% for err in form.server_name.errors %}<p class="text-red-500 text-sm mt-1">{{ err }}</p>{% endfor %}
                 </div>
                 <div class="col-span-1 md:col-span-2">
+                  {{ form.public_url.label(class="block mb-2 text-sm font-medium text-gray-900 dark:text-white") }}
+                  {{ form.public_url(placeholder="https://join.example.com", class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white") }}
+                  <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                    {{ _("The address your users open Wizarr at. Invite and password reset links start with it. Leave it empty to use the address you are viewing this page at.") }}
+                  </p>
+                  {% for err in form.public_url.errors %}<p class="text-red-500 text-sm mt-1">{{ err }}</p>{% endfor %}
+                </div>
+                <div class="col-span-1 md:col-span-2">
                   {{ form.cinema_posters_source.label(class="block mb-2 text-sm font-medium text-gray-900 dark:text-white") }}
                   {{ form.cinema_posters_source(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white") }}
                   <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">

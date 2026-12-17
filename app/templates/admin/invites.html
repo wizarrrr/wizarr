@@ -63,7 +63,7 @@
     }
 
     function tableCopyLink(invite_code) {
-        var url = window.location.origin;
+        var url = {{ (public_url or none)|tojson }} || window.location.origin;
         var icon = document.getElementById("icon_" + invite_code);
 
         // Copy the invite link using the fallback-enabled function

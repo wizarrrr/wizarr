@@ -43,6 +43,7 @@ from app.services.media.service import (
     scan_libraries_for_server,
     upsert_scanned_libraries,
 )
+from app.services.public_url import get_public_url, public_link
 from app.services.update_check import (
     check_update_available,
     get_manifest_last_fetch,
@@ -199,7 +200,7 @@ def invite():
         current_url = request.headers.get("HX-Current-URL")
         parsed_url = urlparse(current_url)
         host_url = f"{parsed_url.scheme}://{parsed_url.netloc}"
-        link = f"{host_url}/j/{invite.code}"
+        link = public_link(f"/j/{invite.code}", host_url)
 
         invitations = Invitation.query.order_by(Invitation.created.desc()).all()
         return render_template(
@@ -238,7 +239,9 @@ def invites():
     if not request.headers.get("HX-Request"):
         return redirect(url_for(".dashboard"))
     servers = MediaServer.query.order_by(MediaServer.name).all()
-    return render_template("admin/invites.html", servers=servers)
+    return render_template(
+        "admin/invites.html", servers=servers, public_url=get_public_url()
+    )
 
 
 @admin_bp.route("/invite/table", methods=["POST"])
@@ -462,6 +465,7 @@ def invite_table():
         total_pages=total_pages,
         start_index=offset + 1 if invites else 0,
         end_index=offset + len(invites),
+        public_url=get_public_url(),
     )
 
 
@@ -1123,7 +1127,7 @@ def reset_password_modal(user_id: int):
     if existing_token and existing_token.is_valid():
         # Token exists and is valid - show it
         reset_path = f"/reset/{existing_token.code}"
-        reset_url = request.url_root.rstrip("/") + reset_path
+        reset_url = public_link(reset_path, request.url_root)
         expires_at = existing_token.expires_at.strftime("%Y-%m-%d %H:%M UTC")
 
         return render_template(
@@ -1166,7 +1170,7 @@ def generate_reset_link(user_id: int):
 
         # Generate the full reset URL
         reset_path = f"/reset/{token.code}"
-        reset_url = request.url_root.rstrip("/") + reset_path
+        reset_url = public_link(reset_path, request.url_root)
 
         # Format expiry time
         expires_at = token.expires_at.strftime("%Y-%m-%d %H:%M UTC")

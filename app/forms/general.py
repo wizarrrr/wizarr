@@ -1,10 +1,31 @@
+from flask_babel import gettext as _
 from flask_wtf import FlaskForm
-from wtforms import BooleanField, SelectField, StringField
-from wtforms.validators import DataRequired, Optional
+from wtforms import BooleanField, Field, SelectField, StringField
+from wtforms.validators import DataRequired, Optional, ValidationError
+
+from app.forms.validators import strip_filter
+from app.services.public_url import parse_public_url
+
+
+def _valid_public_url(_form: FlaskForm, field: Field) -> None:
+    """Reject an address that links can't start with."""
+    if not field.data:
+        return
+    try:
+        field.data = parse_public_url(field.data)
+    except ValueError:
+        raise ValidationError(
+            _("Use an address like %(example)s.", example="https://join.example.com")
+        ) from None
 
 
 class GeneralSettingsForm(FlaskForm):
     server_name = StringField("Display Name", validators=[DataRequired()])
+    public_url = StringField(
+        "Public Address",
+        filters=[strip_filter],
+        validators=[_valid_public_url],
+    )
     wizard_acl_enabled = BooleanField(
         "Protect Wizard Access", default=True, validators=[Optional()]
     )
