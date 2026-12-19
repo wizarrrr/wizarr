@@ -20,7 +20,7 @@ from markupsafe import escape
 from sqlalchemy.orm.attributes import set_committed_value
 
 from app.extensions import db, limiter
-from app.jinja_filters import local_to_utc
+from app.jinja_filters import local_date, local_to_utc
 from app.models import (
     ExpiredUser,
     Invitation,
@@ -666,7 +666,15 @@ def user_detail(db_id: int):
         # Update expiry only if present in form
         if "expires" in request.form:
             raw_expires = request.form.get("expires")
-            if raw_expires:
+            if (
+                raw_expires
+                and user.expires
+                and raw_expires == local_date(user.expires, "%Y-%m-%dT%H:%M")
+            ):
+                # Unchanged: the input has no UTC offset, so converting it back
+                # could pick the wrong hour during the DST fall-back overlap.
+                pass
+            elif raw_expires:
                 # The datetime-local input is rendered in local time, so read
                 # it back as local time and store UTC.
                 user.expires = local_to_utc(

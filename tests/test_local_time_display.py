@@ -98,6 +98,37 @@ def test_user_modal_expiry_round_trips_in_local_time(admin_client, app, edmonton
         assert saved.replace(tzinfo=None) == _naive(2025, 3, 1, 7, 0)
 
 
+def test_user_modal_unchanged_expiry_survives_dst_fall_back(
+    admin_client, app, edmonton
+):
+    # 08:30Z on 2025-11-02 is the second 01:30 (MST); the form value alone is ambiguous.
+    stored = _naive(2025, 11, 2, 8, 30)
+    with app.app_context():
+        server = MediaServer(
+            name="DST Server", server_type="jellyfin", url="http://dst", api_key="k"
+        )
+        db.session.add(server)
+        db.session.commit()
+        user = User(
+            token="t-dst",
+            username="user_dst",
+            email="dst@example.com",
+            code="DSTCODE",
+            expires=stored,
+            server_id=server.id,
+        )
+        db.session.add(user)
+        db.session.commit()
+        user_id = user.id
+
+    admin_client.post(f"/user/{user_id}", data={"expires": "2025-11-02T01:30"})
+
+    with app.app_context():
+        saved_user = db.session.get(User, user_id)
+        assert saved_user is not None
+        assert saved_user.expires.replace(tzinfo=None) == stored
+
+
 def test_resolver_prefers_localtime_link_over_tzname(monkeypatch):
     """Without TZ, an abbreviation like "MST" must not win over the host zone."""
     monkeypatch.delenv("TZ", raising=False)
