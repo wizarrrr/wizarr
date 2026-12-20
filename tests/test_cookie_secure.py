@@ -101,3 +101,78 @@ def test_cookie_secure_setting(monkeypatch, value, expected):
         monkeypatch.setenv("SESSION_COOKIE_SECURE", value)
 
     assert env_cookie_secure("SESSION_COOKIE_SECURE") == expected
+
+
+# ── Dashboard notice ────────────────────────────────────────────────────────
+
+NOTICE = b'id="proxy-headers-notice"'
+COOKIE_NOTE = b"without the Secure attribute"
+HTTPS_PROXY = {"X-Forwarded-Proto": "https"}
+
+
+def _dashboard(flask_app, admin_user, headers) -> bytes:
+    browser = flask_app.test_client()
+    with browser.session_transaction() as sess:
+        sess["_user_id"] = admin_user.get_id()
+        sess["_fresh"] = True
+    response = browser.get("/admin", headers=headers)
+    assert response.status_code == 200
+    return response.data
+
+
+def test_notice_for_https_through_a_proxy_that_is_not_trusted(app, admin_user):
+    """The proxy says HTTPS, Flask sees HTTP: the cookies have no Secure."""
+    page = _dashboard(app, admin_user, HTTPS_PROXY)
+
+    assert NOTICE in page
+    assert COOKIE_NOTE in page
+
+
+def test_no_cookie_note_when_the_cookies_get_secure(app, admin_user):
+    trusted = create_app(TrustedProxyConfig)  # type: ignore[arg-type]
+    secure_on = create_app(SecureOnConfig)  # type: ignore[arg-type]
+
+    assert NOTICE not in _dashboard(trusted, admin_user, HTTPS_PROXY)
+    assert COOKIE_NOTE not in _dashboard(secure_on, admin_user, HTTPS_PROXY)
+    assert NOTICE not in _dashboard(app, admin_user, {})  # plain HTTP, no proxy
+    page = _dashboard(app, admin_user, {"X-Forwarded-For": "198.51.100.7"})
+    assert NOTICE in page
+    assert COOKIE_NOTE not in page
+
+
+class PrefixedRememberCookieConfig(TestConfig):
+    REMEMBER_COOKIE_NAME = "__Secure-wz"
+    REMEMBER_COOKIE_PATH = "/admin"
+    REMEMBER_COOKIE_SECURE = True
+    REMEMBER_COOKIE_SECURE_AUTO = False
+
+
+def _attributes(header: str) -> set[str]:
+    return {part.strip().lower() for part in header.split(";")[1:]}
+
+
+def test_logout_deletes_the_remember_cookie_with_its_attributes(app, admin_user):
+    """A browser changes a __Secure- cookie only with a Secure Set-Cookie."""
+    prefixed = create_app(PrefixedRememberCookieConfig)  # type: ignore[arg-type]
+    browser = prefixed.test_client()
+    signed_in = browser.post("/login", data=SIGN_IN)
+    assert signed_in.status_code == 302
+
+    response = browser.post("/logout")
+
+    deleted = _cookies(response)["__Secure-wz"]
+    attributes = _attributes(deleted)
+    assert {"secure", "httponly", "path=/admin", "samesite=lax"} <= attributes
+    assert "max-age=0" in attributes
+
+
+def test_logout_over_https_deletes_the_auto_remember_cookie_with_secure(
+    app, admin_user
+):
+    browser = app.test_client()
+    browser.post("/login", data=SIGN_IN, base_url="https://wizarr.example")
+
+    response = browser.post("/logout", base_url="https://wizarr.example")
+
+    attributes = _attributes(_cookies(response)["remember_token"])
+    assert {"secure", "httponly", "samesite=lax"} <= attributes

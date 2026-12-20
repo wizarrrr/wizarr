@@ -288,3 +288,325 @@ def test_ldap_settings_need_a_group_for_admin_login(admin_client, session):
     assert response.status_code == 200
     assert b"Choose an admin group" in response.data
     assert LDAPConfiguration.query.count() == 0
+
+
+# ── One directory identity is one admin account ──────────────────────────
+
+
+def test_ldap_sign_in_with_other_letter_case_needs_the_passkey(
+    client, session, ldap_config, ldap_client
+):
+    """A sign-in as 'ADMIN' uses the account 'admin' and its passkey step."""
+    admin = _admin_with_passkey(session)
+    session.add(User(username="admin", email="a@example.com", token="t", code="C1"))
+    session.commit()
+    ldap_user(ldap_client, "admin", "admin@example.com")
+
+    response = _ldap_sign_in(client, username="ADMIN")
+
+    assert response.status_code == 200
+    assert b'id="back-to-login"' in response.data  # the 2FA page
+    assert not _signed_in(client)
+    with client.session_transaction() as sess:
+        assert sess["pending_2fa_user_id"] == admin.id
+    assert AdminAccount.query.count() == 1
+
+
+def test_ldap_sign_in_finds_the_account_by_its_directory_dn(
+    session, ldap_config, ldap_client
+):
+    """An account that an earlier sign-in linked to the DN keeps its name."""
+    admin = AdminAccount(
+        username="jdoe@example.com",
+        external_id="UID=jdoe,ou=people,dc=example,dc=com",
+    )
+    session.add(admin)
+    session.commit()
+    ldap_user(ldap_client, "jdoe", "jdoe@example.com")
+
+    success, _message = handle_ldap_login("JDoe@Example.com", "password123")
+
+    assert success is True
+    assert AdminAccount.query.count() == 1
+    assert AdminAccount.query.one().username == "jdoe@example.com"
+
+
+def test_new_ldap_admin_gets_the_username_of_the_directory(
+    session, ldap_config, ldap_client
+):
+    ldap_user(ldap_client, "jdoe", "jdoe@example.com")
+
+    success, _message = handle_ldap_login("JDOE", "password123")
+
+    assert success is True
+    assert [a.username for a in AdminAccount.query.all()] == ["jdoe"]
+
+
+def test_ldap_sign_in_with_duplicate_accounts_uses_the_one_with_a_passkey(
+    client, session, ldap_config, ldap_client, caplog
+):
+    """Duplicate rows stay. The sign-in uses the account with the passkey."""
+    dn = "uid=admin,ou=people,dc=example,dc=com"
+    duplicate = AdminAccount(username="ADMIN", external_id=dn)
+    session.add(duplicate)
+    session.commit()
+    admin = _admin_with_passkey(session)
+    ldap_user(ldap_client, "admin", "admin@example.com")
+
+    response = _ldap_sign_in(client, username="ADMIN")
+
+    assert b'id="back-to-login"' in response.data  # the 2FA page
+    assert not _signed_in(client)
+    with client.session_transaction() as sess:
+        assert sess["pending_2fa_user_id"] == admin.id
+    assert AdminAccount.query.count() == 2
+    assert f"{duplicate.id}" in caplog.text
+    assert f"{admin.id}" in caplog.text
+
+
+def test_ldap_sign_in_with_duplicate_accounts_without_passkey_uses_the_oldest(
+    session, ldap_config, ldap_client
+):
+    from datetime import UTC, datetime, timedelta
+
+    now = datetime.now(UTC)
+    newer = AdminAccount(username="ADMIN", created_at=now)
+    older = AdminAccount(username="admin", created_at=now - timedelta(days=1))
+    session.add_all([newer, older])
+    session.commit()
+    older_id = older.id
+    ldap_user(ldap_client, "admin", "admin@example.com")
+
+    with patch("app.blueprints.auth.ldap_auth.sign_in") as login:
+        success, _message = handle_ldap_login("Admin", "password123")
+
+    assert success is True
+    assert login.call_args.args[0].id == older_id
+    assert AdminAccount.query.count() == 2
+
+
+# ── All forms of one name are one directory user ─────────────────────────
+
+DN = "uid=admin,ou=people,dc=example,dc=com"
+NAME_FORMS = [
+    "ADMIN",
+    "admin ",
+    " admin",
+    "admin\u00a0",  # no-break space
+    "\uff41\uff44\uff4d\uff49\uff4e",  # fullwidth "admin"
+    "adm\u0131n",  # dotless i
+    "ADM\u0130N",  # capital I with dot
+]
+
+
+def _directory(client, attrs):
+    client.authenticate_user.return_value = (True, attrs)
+    client.get_user_groups.return_value = [
+        {"dn": "cn=admins,ou=groups,dc=example,dc=com", "cn": "admins"}
+    ]
+
+
+def _assert_passkey_step_of(client, admin) -> None:
+    assert not _signed_in(client)
+    with client.session_transaction() as sess:
+        assert sess.get("pending_2fa_user_id") == admin.id
+    assert [a.username for a in AdminAccount.query.all()] == ["admin"]
+
+
+@pytest.mark.parametrize("typed", NAME_FORMS)
+@pytest.mark.parametrize(
+    "attrs",
+    [{"dn": DN, "uid": "admin"}, {"dn": DN}, {"dn": DN, "uid": None}],
+    ids=["uid", "no uid", "empty uid"],
+)
+def test_ldap_sign_in_with_a_normalized_name_needs_the_passkey(
+    client, session, ldap_config, ldap_client, typed, attrs
+):
+    """The directory decides the name: the uid, else the first RDN of the DN."""
+    admin = _admin_with_passkey(session)
+    _directory(ldap_client, attrs)
+
+    _ldap_sign_in(client, username=typed)
+
+    _assert_passkey_step_of(client, admin)
+
+
+def test_ldap_sign_in_uses_the_first_value_of_a_multi_valued_uid(
+    client, session, ldap_config
+):
+    from types import SimpleNamespace
+
+    from app.services.ldap.client import LDAPClient
+
+    connection = SimpleNamespace(
+        entries=[
+            SimpleNamespace(
+                uid=SimpleNamespace(value=["admin", "administrator"]),
+                mail=SimpleNamespace(value="admin@example.com"),
+            )
+        ],
+        search=lambda **_kwargs: True,
+    )
+
+    directory = LDAPClient.__new__(LDAPClient)
+    directory.config = ldap_config
+    attrs = directory._fetch_user_attributes(connection, DN)
+    assert attrs["uid"] == "admin"
+    admin = _admin_with_passkey(session)
+
+    with patch("app.blueprints.auth.ldap_auth.LDAPClient") as client_class:
+        _directory(client_class.return_value, attrs)
+        _ldap_sign_in(client, username="admin ")
+
+    _assert_passkey_step_of(client, admin)
+
+
+@pytest.mark.parametrize(
+    "dn",
+    ["uid=,ou=people,dc=example,dc=com", "cn=Doe\\, Jane,ou=people,dc=example,dc=com"],
+    ids=["empty RDN value", "escaped RDN value"],
+)
+def test_ldap_sign_in_without_a_directory_name_is_refused(
+    session, ldap_config, ldap_client, dn
+):
+    _directory(ldap_client, {"dn": dn})
+
+    success, message = handle_ldap_login("jane", "password123")
+
+    assert success is False
+    assert "name" in message
+    assert AdminAccount.query.count() == 0
+
+
+@pytest.mark.parametrize(
+    ("attrs", "stored"),
+    [
+        ({"dn": DN, "uid": "\uff41\uff44\uff4d\uff49\uff4e"}, "admin"),
+        ({"dn": "uid=JDoe,ou=people,dc=example,dc=com"}, "JDoe"),
+        ({"dn": DN, "uid": " admin "}, "admin"),
+    ],
+)
+def test_new_ldap_admin_gets_the_normalized_directory_name(
+    session, ldap_config, ldap_client, attrs, stored
+):
+    _directory(ldap_client, attrs)
+
+    success, _message = handle_ldap_login("typed-name", "password123")
+
+    assert success is True
+    assert [a.username for a in AdminAccount.query.all()] == [stored]
+
+
+# ── The directory name and the DN decide the account ─────────────────────
+
+DIRECTORY_NAMES = [
+    # Each case: the attributes of the entry, its DN and the expected name.
+    ({"uid": "admin"}, "uid=x,ou=p", "admin"),
+    ({"uid": ["Admin ", "other"]}, "uid=x,ou=p", "Admin"),
+    ({"uid": []}, "uid=admin,ou=p", "admin"),
+    ({"uid": 5}, "uid=x,ou=p", "5"),
+    ({}, "uid=admin,ou=people,dc=example,dc=com", "admin"),
+    ({}, "UID=Admin ,ou=p", "Admin"),
+    ({}, "uid=\uff41\uff44\uff4d\uff49\uff4e,ou=p", "admin"),
+    ({}, "uid=admin+cn=John Smith,ou=p", "admin"),
+    # Only the first value of the first RDN, and only of the username type.
+    ({}, "cn=John Smith+uid=admin,ou=p", ""),
+    ({}, "cn=admin,ou=p", ""),
+    ({"uid": None}, "ou=admin,dc=example", ""),
+    # Only a plain value: no escape, no quotes, no hex form.
+    ({}, "cn=Smith\\, John,ou=p", ""),
+    ({}, "uid=ad\\+min,ou=p", ""),
+    ({}, "uid=\\61dmin,ou=p", ""),
+    ({}, "uid=#0461646d696e,ou=p", ""),
+    ({}, 'uid="admin",ou=p', ""),
+    ({}, "uid=admin\\ ,ou=p", ""),
+    ({}, "not a dn", ""),
+    ({}, "", ""),
+]
+
+
+@pytest.mark.parametrize(("attrs", "dn", "expected"), DIRECTORY_NAMES)
+def test_directory_name(attrs, dn, expected):
+    from app.blueprints.auth.ldap_auth import _directory_name
+
+    assert _directory_name(attrs, "uid", dn) == expected
+
+
+def test_ldap_sign_in_of_a_dn_linked_account_needs_no_directory_name(
+    client, session, ldap_config, ldap_client
+):
+    """Active Directory: no uid attribute, and an RDN with an escaped comma."""
+    dn = "CN=Smith\\, John,OU=people,DC=example,DC=com"
+    account = AdminAccount(username="jsmith", external_id=dn)
+    session.add(account)
+    session.commit()
+    _directory(ldap_client, {"dn": dn})
+
+    assert _ldap_sign_in(client, username="jsmith").status_code == 302
+
+    assert _signed_in(client)
+    with client.session_transaction() as sess:
+        assert sess["_user_id"].startswith(f"{account.id}:")
+
+
+def test_ldap_rdn_of_another_attribute_does_not_name_the_user(
+    client, session, ldap_config, ldap_client
+):
+    """The username attribute is uid. The DN starts with cn=admin."""
+    local = AdminAccount(username="admin")
+    session.add(local)
+    session.commit()
+    _directory(ldap_client, {"dn": "cn=admin,ou=people,dc=example,dc=com"})
+
+    response = _ldap_sign_in(client, username="mallory")
+
+    assert b"The directory entry has no username" in response.data
+    assert not _signed_in(client)
+    assert [a.username for a in AdminAccount.query.all()] == ["admin"]
+
+
+def test_ldap_sign_in_uses_the_directory_name_not_the_typed_name(
+    client, session, ldap_config, ldap_client
+):
+    """A search filter can find the entry of "mallory" for the text "root"."""
+    root = AdminAccount(username="root")
+    root.set_password("LocalPass123")
+    session.add(root)
+    session.commit()
+    root_id = root.id
+    _directory(
+        ldap_client,
+        {"dn": "uid=mallory,ou=people,dc=example,dc=com", "uid": "mallory"},
+    )
+
+    _ldap_sign_in(client, username="root")
+
+    session.expire_all()
+    with client.session_transaction() as sess:
+        assert not sess["_user_id"].startswith(f"{root_id}:")
+    assert session.get(AdminAccount, root_id).external_id is None
+    assert sorted(a.username for a in AdminAccount.query.all()) == ["mallory", "root"]
+
+
+def test_ldap_invited_user_check_uses_the_directory_name(
+    session, ldap_config, ldap_client
+):
+    session.add(
+        User(
+            username="root",
+            email="r@example.com",
+            token="t",
+            code="I1",
+            is_ldap_user=True,
+        )
+    )
+    session.commit()
+    _directory(
+        ldap_client,
+        {"dn": "uid=mallory,ou=people,dc=example,dc=com", "uid": "mallory"},
+    )
+
+    success, _message = handle_ldap_login("root", "password123")
+
+    assert success is True
+    assert [a.username for a in AdminAccount.query.all()] == ["mallory"]

@@ -190,22 +190,6 @@ def test_login_form_with_token_signs_in(csrf_client, admin_user):
     assert resp.status_code == 302
 
 
-def test_token_survives_sign_in(csrf_client, admin_user):
-    """A page loaded before sign-in keeps a valid token after it."""
-    token = _token(csrf_client)
-    csrf_client.post(
-        "/login",
-        data={"username": "testadmin", "password": "TestPass123", "csrf_token": token},
-    )
-
-    resp = csrf_client.post(
-        "/profile/change-password",
-        data=WRONG_PASSWORD_CHANGE,
-        headers={"X-CSRFToken": token},
-    )
-    assert resp.status_code == 200
-
-
 def test_get_requests_need_no_token(csrf_client):
     assert csrf_client.get("/login").status_code == 200
     assert csrf_client.get("/health").status_code == 200
@@ -320,8 +304,9 @@ def test_logout_ends_the_token_and_the_session(csrf_client, admin_user):
         data={"username": "testadmin", "password": "TestPass123", "csrf_token": token},
     )
     assert signed_in.status_code == 302
+    token = _token(csrf_client)  # the sign-in gave the session a new token
 
-    csrf_client.get("/logout")
+    csrf_client.post("/logout", data={"csrf_token": token})
 
     with csrf_client.session_transaction() as sess:
         assert "csrf_token" not in sess
@@ -332,6 +317,109 @@ def test_logout_ends_the_token_and_the_session(csrf_client, admin_user):
     )
     assert _refused_for_csrf(again)
     assert _token(csrf_client) != token
+
+
+def test_token_from_before_the_sign_in_is_refused_after_it(csrf_client, admin_user):
+    """The sign-in gives the session a new CSRF token."""
+    old_token = _token(csrf_client)
+    signed_in = csrf_client.post(
+        "/login",
+        data={
+            "username": "testadmin",
+            "password": "TestPass123",
+            "csrf_token": old_token,
+        },
+    )
+    assert signed_in.status_code == 302
+    new_admin = {
+        "username": "another",
+        "password": "Passw0rd1234",
+        "confirm": "Passw0rd1234",
+    }
+
+    refused = csrf_client.post(
+        "/settings/admins/create", data={**new_admin, "csrf_token": old_token}
+    )
+    accepted = csrf_client.post(
+        "/settings/admins/create",
+        data={**new_admin, "csrf_token": _token(csrf_client)},
+    )
+
+    assert _refused_for_csrf(refused)
+    assert accepted.status_code == 302
+    assert AdminAccount.query.filter_by(username="another").count() == 1
+
+
+def _still_signed_in(client) -> bool:
+    return client.get("/admin").status_code == 200
+
+
+def test_get_logout_does_not_sign_out(admin_csrf_client):
+    """A GET shows the Logout page. The admin stays signed in."""
+    resp = admin_csrf_client.get("/logout")
+
+    assert resp.status_code == 200
+    assert _still_signed_in(admin_csrf_client)
+    # The page has a sign-out button: a POST form with the token.
+    html = resp.get_data(as_text=True)
+    assert re.search(r'<form action="/logout" method="post">', html)
+    token = re.search(r'name="csrf_token" value="([^"]+)"', html).group(1)
+    signed_out = admin_csrf_client.post("/logout", data={"csrf_token": token})
+    assert signed_out.status_code == 302
+    assert not _still_signed_in(admin_csrf_client)
+
+
+def test_logout_without_token_is_refused(admin_csrf_client):
+    resp = admin_csrf_client.post("/logout", headers=OTHER_ORIGIN)
+
+    assert _refused_for_csrf(resp)
+    assert _still_signed_in(admin_csrf_client)
+
+
+def test_logout_with_token_signs_out(admin_csrf_client):
+    token = _token(admin_csrf_client)
+
+    resp = admin_csrf_client.post("/logout", data={"csrf_token": token})
+
+    assert resp.status_code == 302
+    assert resp.headers["Location"].endswith("/login")
+    assert not _still_signed_in(admin_csrf_client)
+
+
+def test_logout_with_token_header_signs_out(admin_csrf_client):
+    """A fetch() call sends the token as the X-CSRFToken header."""
+    token = _token(admin_csrf_client)
+
+    resp = admin_csrf_client.post("/logout", headers={"X-CSRFToken": token})
+
+    assert resp.status_code == 302
+    assert not _still_signed_in(admin_csrf_client)
+
+
+def test_logout_deletes_the_remember_cookie(csrf_client, admin_user):
+    csrf_client.post(
+        "/login",
+        data={
+            "username": "testadmin",
+            "password": "TestPass123",
+            "remember": "on",
+            "csrf_token": _token(csrf_client),
+        },
+    )
+    assert csrf_client.get_cookie("remember_token") is not None
+
+    resp = csrf_client.post("/logout", data={"csrf_token": _token(csrf_client)})
+
+    assert resp.status_code == 302
+    assert csrf_client.get_cookie("remember_token") is None
+    assert not _still_signed_in(csrf_client)
+
+
+def test_logout_page_without_a_session_goes_to_login(csrf_client):
+    resp = csrf_client.get("/logout")
+
+    assert resp.status_code == 302
+    assert "/login" in resp.headers["Location"]
 
 
 # ── Cookies ─────────────────────────────────────────────────────────────────

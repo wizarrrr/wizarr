@@ -11,21 +11,44 @@
         </a>
       </div>
     {% endif %}
-    {% if proxy_headers_notice %}
+    {% if duplicate_admins %}
+      <div id="duplicate-admins-notice"
+           role="status"
+           class="w-full px-4 py-2 text-sm bg-amber-50 text-amber-900 dark:bg-amber-900 dark:text-amber-100">
+        <p>
+          {{ _("These admin accounts have the same name or the same LDAP entry. Each line is one person. Delete the accounts that are not in use in Settings > Admins.") }}
+        </p>
+        <ul class="list-disc ms-5">
+          {% for group in duplicate_admins %}
+            <li>
+              {% for account in group %}
+                {{ account.username }} (#{{ account.id }})
+                {%- if not loop.last %},{% endif %}
+              {% endfor %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+    {% if proxy_headers_notice or insecure_cookie_notice %}
+      {% set proxy_notice_key = "wizarr-proxy-notice-dismissed" ~ ("-https" if insecure_cookie_notice else "") %}
       <div id="proxy-headers-notice"
            role="status"
-           x-data="{ shown: !localStorage.getItem('wizarr-proxy-notice-dismissed') }"
+           x-data="{ shown: !localStorage.getItem('{{ proxy_notice_key }}') }"
            x-show="shown"
            class="w-full flex items-center gap-3 px-4 py-2 text-sm bg-amber-50 text-amber-900 dark:bg-amber-900 dark:text-amber-100">
         <span class="flex-1">
           {{ _("Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is off. The rate limits then count all visitors together. Set TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr.") }}
+          {% if insecure_cookie_notice %}
+            {{ _("The proxy uses HTTPS, but Wizarr sends the sign-in cookies without the Secure attribute.") }}
+          {% endif %}
           <a href="https://docs.wizarr.dev/getting-started/reverse-proxy"
              class="underline">{{ _("Read more") }}</a>
         </span>
         <button type="button"
                 aria-label="{{ _('Close') }}"
                 title="{{ _('Close') }}"
-                @click="shown = false; localStorage.setItem('wizarr-proxy-notice-dismissed', '1')">✕</button>
+                @click="shown = false; localStorage.setItem('{{ proxy_notice_key }}', '1')">✕</button>
       </div>
     {% endif %}
     <!-- Desktop Navigation -->
@@ -110,16 +133,19 @@
                       </div>
                     </a>
                     <div class="border-t border-gray-200 dark:border-gray-600"></div>
-                    <a href="{{ url_for('auth.logout') }}"
-                       class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
-                      <div class="flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
-                          </path>
-                        </svg>
-                        {{ _("Logout") }}
-                      </div>
-                    </a>
+                    <form action="{{ url_for('auth.logout') }}" method="post">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit"
+                              class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <div class="flex items-center gap-2">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                            </path>
+                          </svg>
+                          {{ _("Logout") }}
+                        </div>
+                      </button>
+                    </form>
                   </div>
                 </div>
               </div>

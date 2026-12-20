@@ -1,13 +1,53 @@
 from flask import current_app, session
 from flask_babel import gettext as _
-from flask_login import login_user
 from sqlalchemy import func
 
 from app.extensions import db
 from app.models import AdminAccount, LDAPConfiguration, User, WebAuthnCredential
+from app.services import admin_identity
 from app.services.ldap.client import LDAPClient
 
 from . import two_factor
+from .sessions import sign_in
+
+
+def _first_rdn_value(dn: str, attribute: str) -> str:
+    """The first value of the first RDN of *dn*, if its type is *attribute*.
+
+    An RDN can have more than one value ("uid=jdoe+cn=John Doe"). Only the
+    first value counts, and only a plain one: "" for a value with an escape
+    (\\), with quotes, or in the hex form (#...).
+    """
+    end = len(dn)
+    index = 0
+    while index < len(dn):
+        if dn[index] == "\\":
+            index += 2
+            continue
+        if dn[index] in ",;+":
+            end = index
+            break
+        index += 1
+    kind, equals, value = dn[:end].partition("=")
+    if not equals or kind.strip().casefold() != attribute.strip().casefold():
+        return ""
+    if "\\" in value or '"' in value or value.strip().startswith("#"):
+        return ""
+    return value
+
+
+def _directory_name(attrs: dict, attribute: str, dn: str) -> str:
+    """The username of the directory entry, never the name that was typed.
+
+    The first value of the username attribute, else the value of that
+    attribute in the first RDN of the DN. "" when neither gives a plain name.
+    """
+    value = attrs.get(attribute)
+    if isinstance(value, (list, tuple)):
+        value = value[0] if value else None
+    if value is None or value == "":
+        value = _first_rdn_value(dn or "", attribute)
+    return admin_identity.normalized(str(value)) if value else ""
 
 
 def handle_ldap_login(
@@ -53,6 +93,7 @@ def handle_ldap_login(
         if not user_dn:
             current_app.logger.warning("LDAP user DN not found for user: %r", username)
             return False, _("User DN not found in LDAP response")
+
         # Check admin group membership
         groups = client.get_user_groups(user_dn)
         group_dns = [g.get("dn").lower() for g in groups if g.get("dn")]
@@ -69,15 +110,33 @@ def handle_ldap_login(
             )
             return False, _("User is not authorized as an administrator")
 
-        # Find existing admin account by username
-        # LDAP authentication allows logging into existing local accounts
-        admin = AdminAccount.query.filter_by(username=username).first()
+        # LDAP authentication allows logging into existing local accounts.
+        # One directory user is one admin account: the account linked to the
+        # DN, or the account with the directory name (admin_identity). The
+        # typed name never selects an account: the search filter of the
+        # directory can match it in another attribute.
+        directory_name = _directory_name(
+            user_attrs, ldap_config.username_attribute, user_dn
+        )
+        admin = admin_identity.pick(
+            admin_identity.accounts_of_directory_user(user_dn, directory_name),
+            user_dn,
+        )
+
+        if not admin and not directory_name:
+            current_app.logger.warning(
+                "Refused LDAP admin sign-in: the entry %s has no username", user_dn
+            )
+            return False, _(
+                "The directory entry has no username. "
+                "Check the username attribute in the LDAP settings."
+            )
 
         if not admin:
             # An invitation can make directory users. Such a user never
             # becomes an admin through an LDAP sign-in.
             invited = User.query.filter(
-                func.lower(User.username) == username.lower(),
+                func.lower(User.username) == directory_name.lower(),
                 User.is_ldap_user.is_(True),
             ).first()
             if invited:
@@ -87,20 +146,22 @@ def handle_ldap_login(
                 return False, _("User is not authorized as an administrator")
 
             # Create new admin account if none exists
-            admin = AdminAccount(username=username)
+            admin = AdminAccount(username=directory_name)
             admin.auth_source = "local"  # Default to local, can use both methods
             admin.password_hash = None  # No local password set initially
             admin.external_id = user_dn
 
             db.session.add(admin)
             db.session.commit()
-            current_app.logger.info("Created new admin account %r via LDAP", username)
+            current_app.logger.info(
+                "Created new admin account %r via LDAP", directory_name
+            )
         # Update existing account with LDAP attributes
         # This syncs the external_id on every LDAP login
         elif admin.external_id != user_dn:
             current_app.logger.info(
                 "Updating LDAP DN for account %r: %s -> %s",
-                username,
+                admin.username,
                 admin.external_id,
                 user_dn,
             )
@@ -116,7 +177,7 @@ def handle_ldap_login(
             return True, _("Passkey required")
 
         # Log the user in
-        login_user(admin)
+        sign_in(admin)
         session.permanent = True
 
         current_app.logger.info(

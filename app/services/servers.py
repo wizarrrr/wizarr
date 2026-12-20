@@ -22,9 +22,17 @@ class ServerResponseError(Exception):
 
 # Handle connection errors for both Plex and Jellyfin servers.
 def handle_connection_error(e: Exception, server_type: str) -> tuple[bool, str]:
+    # Remove the user info, query and fragment of each URL from the error
+    # text before the log lines and the message.
+    outbound.redact_exception(e)
     if isinstance(e, ServerResponseError):
         error_msg = str(e)
-        logging.error("%s check failed: %s → %s", server_type, e.url, e.status_code)
+        logging.error(
+            "%s check failed: %s → %s",
+            server_type,
+            outbound.redact_urls(str(e.url)),
+            e.status_code,
+        )
     elif isinstance(e, PlexApiException):
         # plexapi puts the body of the reply in the message. Show only the
         # status code, so that the admin never sees the body of a reply.
@@ -255,7 +263,7 @@ def check_navidrome(url: str, token: str) -> tuple[bool, str]:
     """
     try:
         import hashlib
-        import random
+        import secrets
         import string
 
         # Build Subsonic API authentication parameters
@@ -267,8 +275,10 @@ def check_navidrome(url: str, token: str) -> tuple[bool, str]:
         }
 
         if token:
-            # Generate random salt for secure authentication
-            salt = "".join(random.choices(string.ascii_letters + string.digits, k=6))
+            # A new salt for each request, from a CSPRNG so that it does not repeat
+            salt = "".join(
+                secrets.choice(string.ascii_letters + string.digits) for _ in range(16)
+            )
 
             # Create SHA-256 hash of password + salt (prefer strong hash if supported by Navidrome/Subsonic API)
             token_hash = hashlib.sha256((token + salt).encode()).hexdigest()

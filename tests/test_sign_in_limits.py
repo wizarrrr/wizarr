@@ -203,3 +203,17 @@ def test_failed_sign_in_log_shows_the_username_as_one_quoted_value(
     assert len(lines) == 1
     assert "\n" not in lines[0]
     assert "'x\\nAUTH OK: admin'" in lines[0]
+
+
+def test_normalized_usernames_share_one_limit(app):
+    """The limit key uses the same name comparison as the sign-in."""
+    from app.blueprints.auth.routes import _sign_in_key
+
+    keys = set()
+    for typed in ("sam", "SAM", "\u017fam", "\u017fAM", " Sam\u00a0"):
+        with app.test_request_context(
+            "/login", method="POST", data={"username": typed}
+        ):
+            keys.add(_sign_in_key())
+
+    assert len(keys) == 1

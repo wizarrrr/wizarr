@@ -789,6 +789,8 @@ def image_proxy():
 
         # Prepare headers for authenticated requests (cached per server)
         headers = ImageProxyService.get_server_headers(server_id, url).copy()
+        # Navidrome takes its credential in the query, signed again per fetch
+        params = ImageProxyService.get_server_params(server_id, url)
 
         # Fetch the image using a pooled session to reuse TCP/TLS handshakes.
         # Artwork endpoints return the image directly, so redirects are not
@@ -799,6 +801,7 @@ def image_proxy():
         with session.get(
             url,
             headers=headers,
+            params=params,
             timeout=(5, 15),
             allow_redirects=False,
             stream=True,

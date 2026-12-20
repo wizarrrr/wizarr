@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
-import random
+import secrets
 import string
 from typing import TYPE_CHECKING, Any
 
@@ -52,8 +52,10 @@ class NavidromeClient(RestApiMixin):
         if not self.token:
             raise ValueError("API token (password) is required for Navidrome")
 
-        # Generate random salt
-        salt = "".join(random.choices(string.ascii_letters + string.digits, k=6))
+        # A new salt for each request, from a CSPRNG so that it does not repeat
+        salt = "".join(
+            secrets.choice(string.ascii_letters + string.digits) for _ in range(16)
+        )
 
         # Create MD5 hash of password + salt
         token_hash = hashlib.md5((self.token + salt).encode()).hexdigest()  # noqa: S324  # Required by Subsonic API specification
