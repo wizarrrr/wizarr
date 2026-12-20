@@ -157,5 +157,5 @@ def test_join_page_sends_its_invite_code(client, session):
     _invite("JOINPAGE1", [shared])
 
     body = client.get("/j/JOINPAGE1").get_data(as_text=True)
-    assert 'const posterCode = "JOINPAGE1";' in body
-    assert "encodeURIComponent(posterCode)" in body
+    # js/pages/public.js loads the posters from this URL.
+    assert 'data-poster-wall="/cinema-posters?code=JOINPAGE1"' in body
