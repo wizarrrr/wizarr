@@ -142,9 +142,10 @@ class RommClient(RestApiMixin):
                 batch = batch["items"]
 
             if not isinstance(batch, list):
-                # Do not go on with the pages so far: the users of the
-                # missing pages would be deleted.
-                raise ValueError(f"RomM: unexpected /users payload at skip={skip}")
+                # Not a list: fail the fetch, so the stored users are kept.
+                raise ValueError(
+                    f"RomM: unexpected /users payload at skip={skip}: {batch!r:.200}"
+                )
 
             remote_users.extend(batch)
 

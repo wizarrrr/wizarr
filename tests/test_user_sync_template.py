@@ -4,9 +4,11 @@ A backend gives only hooks. These tests drive the shared method with a small
 fake backend, so they hold for every server type.
 """
 
+import logging
 from unittest.mock import patch
 
 import pytest
+import requests
 
 from app.models import MediaServer, User
 from app.services.media import plex  # noqa: F401  # registers the Plex client
@@ -126,6 +128,29 @@ def test_failed_fetch_keeps_the_stored_users(session, server):
     # The sync throttle reads this, so that it tries again.
     assert client.remote_errors == 1
     assert client.calls == ["fetch"]
+
+
+@pytest.mark.parametrize(
+    ("error", "traceback_logged"),
+    [
+        (requests.ConnectionError("refused"), False),
+        # Plex wraps a failed sign-in in the built-in ConnectionError.
+        (ConnectionError("Unable to connect to Plex servers"), False),
+        (KeyError("Id"), True),
+    ],
+)
+def test_failed_fetch_logs_a_traceback_only_for_a_bug(
+    session, server, caplog, error, traceback_logged
+):
+    """A request error is already logged by _request; a bug needs the stack."""
+    client = FakeClient(server)
+    client.fetch_error = error
+
+    with caplog.at_level(logging.WARNING):
+        client.list_users()
+
+    (record,) = [r for r in caplog.records if "failed to list users" in r.message]
+    assert bool(record.exc_info) is traceback_logged
 
 
 def test_failed_context_keeps_the_stored_users(session, server):

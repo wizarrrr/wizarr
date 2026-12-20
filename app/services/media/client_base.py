@@ -114,6 +114,19 @@ def register_media_client(name: str):
     return decorator
 
 
+def _traceback_worth_logging(exc: Exception) -> bool:
+    """Return True if a failed user sync should log its traceback.
+
+    A connection or HTTP error (an ``OSError``, which includes all
+    ``requests`` errors) was already logged on one line where it happened,
+    with the URLs redacted. Its traceback adds nothing on every sync, and
+    its chained errors can show the URLs again. Anything else, like a
+    missing field or an unexpected payload, is likely a bug, and the
+    traceback shows where.
+    """
+    return not isinstance(exc, OSError)
+
+
 # ---------------------------------------------------------------------------
 # Base class
 # ---------------------------------------------------------------------------
@@ -273,7 +286,12 @@ class MediaClient(ABC):
         try:
             remote_users = self._fetch_remote_users()
         except Exception as exc:
-            logging.warning("%s: failed to list users: %s", name, exc)
+            logging.warning(
+                "%s: failed to list users: %s",
+                name,
+                exc,
+                exc_info=_traceback_worth_logging(exc),
+            )
             self.remote_errors += 1
             return self._get_server_users()
 
@@ -284,7 +302,12 @@ class MediaClient(ABC):
         try:
             context = self._user_sync_context(remote_users)
         except Exception as exc:
-            logging.warning("%s: failed to prepare the user sync: %s", name, exc)
+            logging.warning(
+                "%s: failed to prepare the user sync: %s",
+                name,
+                exc,
+                exc_info=_traceback_worth_logging(exc),
+            )
             self.remote_errors += 1
             return known_users
 

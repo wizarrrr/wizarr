@@ -114,7 +114,9 @@ class DropClient(RestApiMixin):
         """
         remote_users = self.get("/api/v1/admin/users").json()
         if not isinstance(remote_users, list):
-            raise ValueError("Drop: unexpected /admin/users payload")
+            raise ValueError(
+                f"Drop: unexpected /admin/users payload: {remote_users!r:.200}"
+            )
         return {str(u.get("id")): u for u in remote_users if u.get("id")}
 
     def _new_user_row(self, key: str, remote_user: dict[str, Any]) -> User:  # noqa: ARG002
