@@ -51,7 +51,7 @@
         </div>
         <p class="truncate text-body text-fg-muted">
           {{ user.username }}
-          {%- if email_value or user.email %}· {{ email_value or user.email }}{% endif %}
+          {%- if email_value or user.email %}{{ " · " }}{{ email_value or user.email }}{% endif %}
         </p>
         <div class="mt-3 flex flex-wrap gap-2">
           {{ badge(states[status][0], states[status][1]) }}
@@ -78,7 +78,7 @@
         <h2 id="recent-activity-title"
             class="mb-3 text-heading font-semibold text-fg">{{ _("Recent activity") }}</h2>
         {% if recent_activity %}
-          <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <ul class="grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-6">
             {% for item in recent_activity %}
               {% set s = item.session %}
               <li class="min-w-0">
@@ -95,7 +95,7 @@
                 <p class="mt-2 truncate text-meta font-semibold text-fg">
                   {% if s.series_name %}
                     {{ s.series_name }}
-                    {%- if s.season_number and s.episode_number %}· S{{ s.season_number }} E{{ s.episode_number }}{% endif %}
+                    {%- if s.season_number and s.episode_number %}{{ " · " }}S{{ s.season_number }} E{{ s.episode_number }}{% endif %}
                   {% else %}
                     {{ s.media_title }}
                   {% endif %}

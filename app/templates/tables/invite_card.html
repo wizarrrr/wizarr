@@ -12,7 +12,7 @@
   {% call table([_("Invitation"), _("Servers"), _("Expires"), _("Used by"), ""], caption=_("Invitations")) %}
     {% for invite in invitations %}
       {% call row(attrs={"data-invite-id": invite.id}) %}
-        {% call cell(_("Invitation")) %}
+        {% call cell("") %}
           <div class="min-w-0 text-start">
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-mono text-body font-bold tracking-wide text-fg">{{ invite.code }}</span>
@@ -20,8 +20,8 @@
             </div>
             <p class="mt-0.5 text-meta text-fg-muted">
               {{ _("Created") }}: {{ invite.created|localized_date }}
-              {%- if invite.duration %} · {{ ngettext("%(num)d day", "%(num)d days", invite.duration|int) }}{% endif %}
-              {%- if invite.wizard_bundle %}· {{ _("Bundle") }}: {{ invite.wizard_bundle.name }}{% endif %}
+              {%- if invite.duration %}{{ " · " }}{{ ngettext("%(num)d day", "%(num)d days", invite.duration|int) }}{% endif %}
+              {%- if invite.wizard_bundle %}{{ " · " }}{{ _("Bundle") }}: {{ invite.wizard_bundle.name }}{% endif %}
             </p>
             {% set libraries = [] %}
             {% for srv in invite.servers %}
@@ -29,12 +29,16 @@
                 {% if libraries.extend(invite.server_library_map[srv.id]) %}{% endif %}
               {% endif %}
             {% endfor %}
+            <p class="text-meta text-fg-muted md:hidden">
+              {{ invite.servers|map(attribute="name")|join(", ") }}
+              {{ " · " }}{{ _("Expires") }}: {{ invite.expires|localized_date if invite.expires else _("Never") }}
+            </p>
             <p class="text-meta text-fg-muted">
               {{ _("Libraries") }}: {{ libraries|unique|join(", ") if libraries else _("Default") }}
             </p>
           </div>
         {% endcall %}
-        {% call cell(_("Servers")) %}
+        {% call cell(_("Servers"), class="max-md:hidden") %}
           <div class="flex flex-wrap justify-end gap-1.5 md:justify-start">
             {% for srv in invite.servers %}
               <span class="chip ps-1.5" title="{{ srv.name }}">
@@ -44,7 +48,7 @@
             {% endfor %}
           </div>
         {% endcall %}
-        {% call cell(_("Expires"), class="whitespace-nowrap tabular-nums") %}
+        {% call cell(_("Expires"), class="whitespace-nowrap tabular-nums max-md:hidden") %}
           {% if invite.expires %}
             <span class="text-fg">{{ invite.expires|localized_date }}</span>
             {% if not invite.expired %}<span class="block text-meta text-fg-muted">{{ invite.rel_expiry }}</span>{% endif %}
@@ -52,7 +56,7 @@
             <span class="text-fg-muted">{{ _("Never") }}</span>
           {% endif %}
         {% endcall %}
-        {% call cell(_("Used by"), class="text-fg-muted") %}
+        {% call cell(_("Used by"), class="text-fg-muted max-md:hidden") %}
           {% set users = invite.get_all_users() if invite.used else [] %}
           {% if users %}
             {{ users|map(attribute="username")|join(", ") }}

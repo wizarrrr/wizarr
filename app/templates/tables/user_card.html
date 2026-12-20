@@ -4,8 +4,20 @@
 {% from "components/badge.html" import badge %}
 {% from "components/icon.html" import icon %}
 {% from "components/table.html" import cell, empty_row, row, table %}
-{% from "admin/_macros.html" import avatar, server_chip %}
+{% from "admin/_macros.html" import avatar, server_chip, server_logo %}
 {% from "tables/_pagination.html" import pager %}
+{# The state of a person: expiry dates are naive UTC, as now and soon. #}
+{% macro status_badge(disabled, expires) -%}
+  {% if disabled %}
+    {{ badge(_("Disabled"), "neutral") }}
+  {% elif expires and expires <= now %}
+    {{ badge(_("Expired"), "danger") }}
+  {% elif expires and expires <= soon %}
+    {{ badge(_("Expiring soon"), "warning") }}
+  {% else %}
+    {{ badge(_("Active"), "success") }}
+  {% endif %}
+{%- endmacro %}
 <div id="user_table">
   {# The refresh request includes this field, so a refresh keeps the current page. #}
   <input type="hidden" id="users_page" name="page" value="{{ page or 1 }}">
@@ -15,8 +27,9 @@
       {% set accs = user.accounts if user.accounts is defined else [user] %}
       {% set expires = user.earliest_expires %}
       {% set person_url = "/user/" ~ user.id %}
-      {% call row(attrs={"data-user-id": user.id}) %}
-        {% call cell("", class="w-px") %}
+      {# On phones a row is one line: the checkbox, the person, the arrow. #}
+      {% call row(attrs={"data-user-id": user.id, "class": "max-md:flex max-md:items-center max-md:gap-1"}) %}
+        {% call cell("", class="w-px max-md:shrink-0") %}
           <label for="uid{{ user.id }}"
                  class="-m-2 grid size-11 cursor-pointer place-items-center">
             <input id="uid{{ user.id }}"
@@ -27,7 +40,7 @@
             <span class="sr-only">{{ _("Select %(name)s", name=name) }}</span>
           </label>
         {% endcall %}
-        {% call cell(_("Name")) %}
+        {% call cell("", class="max-md:min-w-0 max-md:flex-1") %}
           <div class="flex min-w-0 items-center gap-3 text-start">
             {{ avatar(name, user.photo) }}
             <div class="min-w-0">
@@ -39,10 +52,15 @@
                  class="block truncate rounded-sm font-semibold text-fg underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                  data-person-name>{{ name }}</a>
               <p class="truncate text-meta text-fg-muted">{{ user.email or _("Home User") }}</p>
+              <p class="mt-1 flex flex-wrap items-center gap-2 text-meta text-fg-muted md:hidden">
+                {{ status_badge(user.is_disabled, expires) }}
+                <span>{{ _("Expires") }}: {{ expires|localized_date if expires else _("Never") }}</span>
+                {% for acct in accs if acct.server %}{{ server_logo(acct.server.server_type, "sm") }}{% endfor %}
+              </p>
             </div>
           </div>
         {% endcall %}
-        {% call cell(_("Servers")) %}
+        {% call cell(_("Servers"), class="max-md:hidden") %}
           <div class="flex flex-wrap justify-end gap-1.5 md:justify-start">
             {% for acct in accs %}
               {% if acct.server %}
@@ -54,21 +72,13 @@
             {% if user.is_ldap_user %}{{ badge("LDAP", dot=False) }}{% endif %}
           </div>
         {% endcall %}
-        {% call cell(_("Expires"), class="whitespace-nowrap text-fg-muted tabular-nums") %}
+        {% call cell(_("Expires"), class="whitespace-nowrap text-fg-muted tabular-nums max-md:hidden") %}
           {{ expires|localized_date if expires else _("Never") }}
         {% endcall %}
-        {% call cell(_("Status")) %}
-          {% if user.is_disabled %}
-            {{ badge(_("Disabled"), "neutral") }}
-          {% elif expires and expires <= now %}
-            {{ badge(_("Expired"), "danger") }}
-          {% elif expires and expires <= soon %}
-            {{ badge(_("Expiring soon"), "warning") }}
-          {% else %}
-            {{ badge(_("Active"), "success") }}
-          {% endif %}
+        {% call cell(_("Status"), class="max-md:hidden") %}
+          {{ status_badge(user.is_disabled, expires) }}
         {% endcall %}
-        {% call cell("", class="w-px") %}
+        {% call cell("", class="w-px max-md:shrink-0") %}
           <a href="#user/{{ user.id }}"
              hx-get="{{ person_url }}"
              hx-target="#content"
