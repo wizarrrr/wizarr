@@ -635,7 +635,13 @@ def _create_remaining_accounts(
     failed = []
     created = 0
     for srv in servers:
-        if srv.server_type not in ("jellyfin", "emby", "audiobookshelf", "romm"):
+        if srv.server_type not in (
+            "jellyfin",
+            "emby",
+            "audiobookshelf",
+            "kavita",
+            "romm",
+        ):
             continue  # unknown server type
 
         # Check again just before the account is created: on an unlimited
@@ -657,6 +663,16 @@ def _create_remaining_accounts(
                     username, pw, email=email, allow_downloads=allow_downloads
                 )
                 client.apply_invite_libraries(uid, invitation, allow_downloads)
+            elif srv.server_type == "kavita":
+                # Same library selection as a Kavita-only invite (KavitaClient.join)
+                library_ids = [
+                    lib.external_id
+                    for lib in (invitation.libraries or [])
+                    if lib.server_id == srv.id
+                ]
+                uid = client.create_user(
+                    username, pw, email=email or "", library_ids=library_ids
+                )
             else:
                 uid = client.create_user(username, pw, email=email)
 
