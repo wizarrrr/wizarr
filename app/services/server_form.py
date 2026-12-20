@@ -10,6 +10,7 @@ as a server from the dialog.
 
 import base64
 import logging
+from collections.abc import Mapping
 
 from flask_babel import gettext as _
 
@@ -21,6 +22,17 @@ from app.services.media.service import (
     list_users_for_server,
 )
 from app.utils.urls import http_url
+
+
+def typed_values(form: Mapping[str, str]) -> dict[str, str]:
+    """The values of *form* that the admin typed, without the password.
+
+    A server form that renders again after a failed connection test shows
+    these values, so that the admin does not have to type them again.
+    """
+    values = dict(form.items())
+    values.pop("server_password", None)
+    return values
 
 
 def add_romm_token(data: dict) -> None:

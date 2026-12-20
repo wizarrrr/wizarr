@@ -41,17 +41,6 @@ from app.utils.urls import http_url
 media_servers_bp = Blueprint("media_servers", __name__, url_prefix="/settings/servers")
 
 
-def _typed_values() -> dict[str, str]:
-    """Return the server form values that the admin typed, without the password.
-
-    A server modal that renders again after a failed connection test shows
-    these values, so that the admin does not have to type them again.
-    """
-    values = request.form.to_dict()
-    values.pop("server_password", None)
-    return values
-
-
 @media_servers_bp.route("", methods=["GET"])  # list all
 @login_required
 def list_servers():
@@ -73,7 +62,7 @@ def create_server():
                 render_template(
                     "modals/create-server.html",
                     error=error_msg,
-                    values=_typed_values(),
+                    values=server_form.typed_values(request.form),
                     server_types=server_type_choices(),
                 )
             )
@@ -129,7 +118,7 @@ def edit_server(server_id):
                     "modals/edit-server.html",
                     server=server,
                     error=error_msg,
-                    values=_typed_values(),
+                    values=server_form.typed_values(request.form),
                     server_types=server_type_choices(server.server_type),
                 )
             )

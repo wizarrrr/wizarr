@@ -221,13 +221,6 @@ def passkey():
     return render_template("setup/passkey.html")
 
 
-def _typed_values() -> dict[str, str]:
-    """The server form values that the admin typed, without the password."""
-    values = request.form.to_dict()
-    values.pop("server_password", None)
-    return values
-
-
 def _missing_server_fields(data: dict) -> str | None:
     """The error of a server form without a known type or a URL, or None."""
     types = {value for value, _label in server_type_choices()}
@@ -276,7 +269,9 @@ def server():
         server=None,
         server_types=server_type_choices(),
         error=error,
-        values=_typed_values() if request.method == "POST" else {},
+        values=server_form.typed_values(request.form)
+        if request.method == "POST"
+        else {},
     )
 
 
