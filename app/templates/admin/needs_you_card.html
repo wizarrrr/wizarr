@@ -41,6 +41,20 @@
       {{ badge(count|string, "warning", dot=False, attrs={"x-text": "count"}) }}
     </header>
     <ul class="mt-2 divide-y divide-line">
+      {% if needs.finish_setup %}
+        {# The setup wizard is a full page, so a plain link. #}
+        <li class="flex flex-wrap items-start gap-x-3 gap-y-2 px-4 py-4 sm:flex-nowrap sm:px-5"
+            data-count-item
+            data-needs-you="finish-setup">
+          <span class="mt-0.5 shrink-0 text-accent-text">{{ icon("sparkles") }}</span>
+          <div class="min-w-0 flex-1 basis-52">
+            <p class="text-body font-semibold text-fg">{{ _("Finish setup") }}</p>
+            <p class="mt-0.5 text-meta text-fg-muted">{{ _("Connect your media server to invite people.") }}</p>
+          </div>
+          <a href="{{ url_for('setup.onboarding') }}"
+             class="btn btn-primary ms-8 shrink-0 sm:ms-0">{{ _("Finish setup") }}</a>
+        </li>
+      {% endif %}
       {% for server in needs.offline_servers %}
         {% call item("exclamation-triangle", "danger", server.name, action={"label": _("Servers"), "hash": "#servers", "url": "/settings/servers"}, attrs={"data-needs-you": "server-offline"}) %}
           {{ _("Server is currently unreachable") }}
