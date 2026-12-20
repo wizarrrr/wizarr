@@ -1,6 +1,9 @@
+{#- Settings > Activity as a full page, for a request without htmx (for
+    example after a plain form post). The forms load into #tab-body. -#}
 {% extends "base.html" %}
-{% block title %}{{ _("Activity") }} - Wizarr{% endblock %}
-
-{% block content %}
-    {% include "activity/settings_tab.html" %}
-{% endblock %}
+{% block title %}
+  {{ _("Activity") }}
+{% endblock title %}
+{% block main %}
+  <div id="tab-body" class="mx-auto max-w-4xl px-4 py-6 sm:px-6">{% include "activity/settings_tab.html" %}</div>
+{% endblock main %}
