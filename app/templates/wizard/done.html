@@ -32,7 +32,9 @@
               </div>
             </div>
             {% if server.url or apps %}
-              <div class="grid gap-2 px-4 pb-4 {{ 'grid-cols-2' if server.url and apps }}">
+              {# One button for each line: side by side, a label (or a longer
+                 translation) wrapped on a 390 px phone. #}
+              <div class="grid gap-2 px-4 pb-4">
                 {% if server.url %}
                   {{ link_button(_("Open %(server_type)s", server_type=server_label(server.server_type)) , server.url, "primary", attrs={"aria-describedby": "done-server-" ~ loop.index}) }}
                 {% endif %}
