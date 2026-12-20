@@ -28,28 +28,30 @@
         {% else %}
           {% set type_label = connection.connection_type.title() %}
         {% endif %}
-        <li class="card flex flex-wrap items-center gap-x-4 gap-y-3 p-4"
+        <li class="card flex items-start gap-4 p-4 md:items-center"
             data-connection-id="{{ connection.id }}">
           <span class="flex size-10 shrink-0 items-center justify-center rounded-control bg-surface-3 text-fg-muted">{{ icon("link") }}</span>
-          <div class="min-w-0 flex-1 basis-48">
-            <h3 class="truncate text-body font-semibold text-fg">{{ connection.name }}</h3>
-            {% if connection.url %}
-              <a href="{{ connection.url }}"
-                 target="_blank"
-                 rel="noopener noreferrer"
-                 class="block truncate text-meta text-fg-muted underline-offset-4 hover:text-fg hover:underline">{{ connection.url }}</a>
-            {% else %}
-              <p class="text-meta text-fg-muted">{{ _("Auto-import enabled") }}</p>
-            {% endif %}
+          <div class="flex min-w-0 flex-1 flex-col gap-3 md:flex-row md:items-center md:gap-4">
+            <div class="min-w-0 flex-1">
+              <h3 class="truncate text-body font-semibold text-fg">{{ connection.name }}</h3>
+              {% if connection.url %}
+                <a href="{{ connection.url }}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="block truncate text-meta text-fg-muted underline-offset-4 hover:text-fg hover:underline">{{ connection.url }}</a>
+              {% else %}
+                <p class="text-meta text-fg-muted">{{ _("Auto-import enabled") }}</p>
+              {% endif %}
+            </div>
+            <ul class="flex flex-wrap gap-2">
+              <li class="chip">{{ type_label }}</li>
+              <li class="chip">
+                {{ connection.media_server.name }}
+                <span class="text-fg-muted">({{ connection.media_server.server_type.title() }})</span>
+              </li>
+            </ul>
           </div>
-          <ul class="flex flex-wrap gap-2">
-            <li class="chip">{{ type_label }}</li>
-            <li class="chip">
-              {{ connection.media_server.name }}
-              <span class="text-fg-muted">({{ connection.media_server.server_type.title() }})</span>
-            </li>
-          </ul>
-          <div class="-me-2 flex shrink-0">
+          <div class="-my-1 -me-2 flex shrink-0">
             {{ icon_button(_("Edit"), "pencil", attrs={"hx-get": url_for('connections.edit_connection', connection_id=connection.id), "hx-target": "#edit-connection-body"}) }}
             {{ icon_button(_("Delete"), "trash", "danger", attrs={"hx-post": url_for('connections.delete_connection', connection_id=connection.id), "hx-target": "#tab-body", "hx-swap": "innerHTML", "hx-confirm": _("Are you sure you want to delete this connection?"), "data-confirm-dialog": "", "data-confirm-label": _("Delete")}) }}
           </div>
