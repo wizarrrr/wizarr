@@ -2,7 +2,10 @@
 
 import gzip
 import hashlib
+import os
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -11,7 +14,6 @@ from flask import url_for
 from app.static_assets import IMMUTABLE_MAX_AGE, StaticFileHashes
 
 STATIC_DIR = Path(__file__).resolve().parents[1] / "app" / "static"
-PRELOADED_FONT = "fonts/vendor/plus-jakarta-sans-latin-wght-normal.woff2"
 
 
 def _expected_hash(relative_path: str) -> str:
@@ -101,44 +103,51 @@ def test_static_text_files_are_compressed(app, client, filename, mimetypes):
     assert gzip.decompress(response.data) == (STATIC_DIR / filename).read_bytes()
 
 
-def test_stylesheet_loads_fonts_that_the_build_copies():
-    # The Docker build removes node_modules, so each font must be a file in
-    # app/static. copy-assets.js adds the content hash to each URL.
+def test_stylesheet_loads_no_file_from_node_modules():
+    # The Docker build removes node_modules. copy-assets.js copies the fonts
+    # that main.css loads to css/files/ and adds their content hash.
     css = (STATIC_DIR / "css" / "main.css").read_text()
-    urls = re.findall(r"url\(['\"]?\.\./(fonts/[^)'\"]+)", css)
+    urls = re.findall(r"url\(['\"]?(?!data:)([^)'\"]+)", css)
 
-    assert f"{PRELOADED_FONT}?v={_expected_hash(PRELOADED_FONT)}" in urls
     for url in urls:
         filename, _, version = url.partition("?v=")
         assert "node_modules" not in filename
-        assert version == _expected_hash(filename)
-    # The SIL Open Font License asks to ship the licence with the fonts.
-    assert (STATIC_DIR / "fonts" / "vendor" / "plus-jakarta-sans-OFL.txt").is_file()
+        if filename.startswith("./files/"):
+            assert version == _expected_hash(f"css/{filename[2:]}")
 
 
-def test_font_preload_uses_the_stylesheet_url(app, client):
-    # With another URL, the browser would load the font two times.
-    body = client.get("/login").get_data(as_text=True)
-    preload = re.search(r'<link\b[^>]*\brel="preload"[^>]*>', body)
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js")
+def test_copy_assets_vendors_fontsource_fonts(tmp_path):
+    # Tailwind keeps url(./files/<file>) from an imported Fontsource CSS file.
+    font = b"woff2 data"
+    package = tmp_path / "node_modules" / "@fontsource-variable" / "demo-sans"
+    (package / "files").mkdir(parents=True)
+    (package / "files" / "demo-sans-latin-wght-normal.woff2").write_bytes(font)
+    (package / "LICENSE").write_text("SIL Open Font License")
+    (tmp_path / "css").mkdir()
+    (tmp_path / "css" / "main.css").write_text(
+        "@font-face{src:url(./files/demo-sans-latin-wght-normal.woff2)"
+        'format("woff2-variations")}'
+    )
+    shutil.copy(STATIC_DIR / "copy-assets.js", tmp_path)
+    env = {k: v for k, v in os.environ.items() if k not in ("NODE_ENV", "DOCKER_BUILD")}
 
-    assert preload is not None
-    tag = preload.group(0)
-    assert f'href="{_versioned_url(app, PRELOADED_FONT)}"' in tag
-    assert 'as="font"' in tag
-    assert 'type="font/woff2"' in tag
-    # Fonts load in CORS mode; without crossorigin the preload is not used.
-    assert re.search(r"\bcrossorigin\b", tag)
-
-
-def test_versioned_font_is_immutable_and_not_compressed(app, client):
-    response = client.get(
-        _versioned_url(app, PRELOADED_FONT), headers={"Accept-Encoding": "gzip"}
+    subprocess.run(  # noqa: S603 - fixed script in a temporary folder
+        [shutil.which("node"), "copy-assets.js"],
+        cwd=tmp_path,
+        env=env,
+        check=True,
+        capture_output=True,
     )
 
-    assert response.status_code == 200
-    assert response.mimetype == "font/woff2"
-    assert response.cache_control.immutable is True
-    assert "Content-Encoding" not in response.headers
+    files = tmp_path / "css" / "files"
+    digest = hashlib.sha256(font).hexdigest()[:12]
+    assert (files / "demo-sans-latin-wght-normal.woff2").read_bytes() == font
+    assert (files / "demo-sans-LICENSE.txt").read_text() == "SIL Open Font License"
+    assert (
+        f"url(./files/demo-sans-latin-wght-normal.woff2?v={digest})"
+        in (tmp_path / "css" / "main.css").read_text()
+    )
 
 
 def test_static_images_are_not_compressed(client):
