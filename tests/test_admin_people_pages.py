@@ -150,15 +150,29 @@ def test_person_page_reads_only_the_database(admin_client, session, monkeypatch)
     server = _server(session)
     user = _user(session, server, "quiet")
 
-    def no_client(*args, **kwargs):
+    import requests
+
+    calls: list[str] = []
+
+    def no_client(server, *args, **kwargs):
+        calls.append(f"client for {server.name}")
         raise AssertionError("the person page called a media server")
 
+    def no_request(self, method, url, *args, **kwargs):
+        calls.append(f"{method} {url}")
+        raise AssertionError("the person page sent an HTTP request")
+
+    # The real client factory (the route and the services import it from
+    # here when they run) and the HTTP layer of every media client.
     monkeypatch.setattr(
-        "app.services.user_details.get_client_for_media_server", no_client
+        "app.services.media.service.get_client_for_media_server", no_client
     )
+    monkeypatch.setattr(requests.Session, "request", no_request)
+
     response = admin_client.get(f"/user/{user.id}", headers=HX)
 
     assert response.status_code == 200
+    assert calls == []
 
 
 def test_person_page_without_htmx_goes_to_its_hash(admin_client, session):
