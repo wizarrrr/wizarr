@@ -115,7 +115,7 @@ def test_step_1_signs_the_admin_in_and_offers_a_passkey(client, session):
     account = AdminAccount.query.one()
     assert account.username == "owner"
     assert Settings.query.filter_by(key="admin_username").one().value == "owner"
-    assert _pending() == "true"
+    assert _pending() == "libraries"
     page = client.get("/setup/passkey").get_data(as_text=True)
     assert "Add a passkey now" in page
     assert 'hx-get="/webauthn/add-form"' in page
@@ -296,10 +296,16 @@ def test_step_1_page_writes_nothing(client, session):
 def test_setup_opens_the_first_step_that_is_not_done(setup_admin, session):
     assert _location(setup_admin.get("/setup/")) == "/setup/server"
 
-    server = _server(session)
+    _server(session)
     assert _location(setup_admin.get("/setup/")) == "/setup/libraries"
 
-    _library(session, server, "movies")
+    # Opening step 3 scans the libraries. Step 3 is done only when it is saved.
+    with patch(SCAN, return_value=({"movies": "Movies"}, True)):
+        setup_admin.post("/setup/libraries/scan")
+    assert Library.query.count() == 1
+    assert _location(setup_admin.get("/setup/")) == "/setup/libraries"
+
+    setup_admin.post("/setup/libraries", data={"libraries": ["movies"]})
     assert _location(setup_admin.get("/setup/")) == "/setup/invite"
 
     session.add(Invitation(code="FIRST01", used=False))
@@ -319,7 +325,7 @@ def test_do_this_later_skips_a_step(setup_admin, session):
 
     # A skipped step is not done: the wizard opens it again.
     done = setup_admin.get("/setup/done").get_data(as_text=True)
-    assert 'data-setup-summary="libraries"' in done
+    assert 'data-setup-summary="libraries"\n      data-done="false"' in done
     assert _location(setup_admin.get("/setup/")) == "/setup/libraries"
 
 
@@ -492,7 +498,7 @@ def test_step_2_saves_the_server_like_the_servers_dialog(setup_admin, no_sync):
     assert server.hide_users_from_login is True
     assert server.allow_downloads is False
     assert server.verified is True
-    assert _pending() == "true"
+    assert _pending() == "libraries"
 
 
 def test_step_2_names_the_server_after_its_type(setup_admin, no_sync):
@@ -597,6 +603,17 @@ def test_step_3_saves_the_default_libraries(setup_admin, session):
     assert _location(response) == "/setup/invite"
     enabled = {lib.external_id: lib.enabled for lib in Library.query.all()}
     assert enabled == {"movies": False, "music": True}
+    assert _pending() == "invite"
+
+
+def test_step_3_keeps_a_finished_wizard_finished(admin_client, session):
+    server = _server(session)
+    _library(session, server, "movies")
+
+    admin_client.post("/setup/libraries", data={"libraries": ["movies"]})
+
+    assert _pending() is None
+    assert _location(admin_client.get("/setup/")) == "/admin"
 
 
 def test_step_3_needs_one_library(setup_admin, session):
@@ -670,6 +687,7 @@ def test_step_5_sums_up_the_setup(setup_admin, session):
     server = _server(session)
     _library(session, server, "movies")
     _library(session, server, "music", enabled=False)
+    setup_admin.post("/setup/libraries", data={"libraries": ["movies"]})
     session.add(Invitation(code="FIRST01", used=False))
     session.commit()
 

@@ -10,12 +10,13 @@
 Step 1 is open only while no admin account exists. The other steps are for a
 signed-in admin. The admin can do steps 2 to 4 later ("Do this later").
 
-The progress comes from the data: a media server exists, the server has
-libraries, an invitation exists. The setting ``setup_pending`` tells that the
-wizard is not finished: steps 1 and 2 set it, and "Go to dashboard" on the
-Done step removes it. While it is set, /setup/ opens the first step that is
-not done. Without it, /setup/ opens step 2 while no media server exists, and
-else the dashboard.
+The progress comes from the data: a media server exists, an invitation
+exists. The setting ``setup_pending`` tells that the wizard is not finished,
+and its value tells if step 3 is done: steps 1 and 2 set it to "libraries",
+saving step 3 sets it to "invite", and "Go to dashboard" on the Done step
+removes it. While it is set, /setup/ opens the first step that is not done.
+Without it, /setup/ opens step 2 while no media server exists, and else the
+dashboard.
 
 Step 1 claims the ``admin_username`` setting with one conditional UPDATE, so
 that only one of two requests at the same time makes the first admin.
@@ -64,6 +65,9 @@ setup_bp = Blueprint("setup", __name__, url_prefix="/setup")
 
 ADMIN_KEY = "admin_username"
 PENDING_KEY = "setup_pending"
+# The values of setup_pending: where /setup/ resumes when a server exists.
+RESUME_LIBRARIES = "libraries"
+RESUME_INVITE = "invite"
 # The expiry choices of the first invitation (as in the create-invite sheet).
 EXPIRY_CHOICES = ("day", "week", "month", "never")
 DEFAULT_EXPIRY = "week"
@@ -125,20 +129,22 @@ def _recovery_page():
     )
 
 
-def _pending() -> bool:
+def _resume_step() -> str | None:
+    """The value of setup_pending: None when the wizard is finished."""
     setting = _setting(PENDING_KEY)
-    return bool(setting and setting.value == "true")
+    return setting.value if setting and setting.value else None
 
 
-def _set_pending(pending: bool) -> None:
-    """Mark the wizard as open or finished. The caller commits."""
+def _set_resume_step(step: str | None) -> None:
+    """Set where the wizard resumes, or None when it is finished. The caller commits."""
     setting = _setting(PENDING_KEY)
-    if pending and setting is None:
-        db.session.add(Settings(key=PENDING_KEY, value="true"))
-    elif pending:
-        setting.value = "true"
-    elif setting is not None:
-        db.session.delete(setting)
+    if step is None:
+        if setting is not None:
+            db.session.delete(setting)
+    elif setting is None:
+        db.session.add(Settings(key=PENDING_KEY, value=step))
+    else:
+        setting.value = step
 
 
 def _first_server() -> MediaServer | None:
@@ -148,12 +154,12 @@ def _first_server() -> MediaServer | None:
 
 def _next_step_url() -> str:
     """The URL of the first step that is not done, or of the dashboard."""
-    server = _first_server()
-    if server is None:
+    if _first_server() is None:
         return url_for(".server")
-    if not _pending():
+    resume = _resume_step()
+    if resume is None:
         return url_for("admin.dashboard")
-    if Library.query.filter_by(server_id=server.id).first() is None:
+    if resume != RESUME_INVITE:
         return url_for(".libraries")
     if Invitation.query.first() is None:
         return url_for(".invite")
@@ -194,7 +200,7 @@ def onboarding():
                 db.session.rollback()
                 return _recovery_page()
             db.session.add(account)
-            _set_pending(True)
+            _set_resume_step(RESUME_LIBRARIES)
             db.session.commit()
 
             sign_in(account)
@@ -261,7 +267,8 @@ def server():
                     label = get_template_attribute("public/macros.html", "server_label")
                     data["server_name"] = str(label(data["server_type"])).strip()
                 server_form.create_server(data)
-                _set_pending(True)
+                # The libraries of the new server are not chosen yet.
+                _set_resume_step(RESUME_LIBRARIES)
                 db.session.commit()
                 return redirect(url_for(".libraries"))
     return render_template(
@@ -304,6 +311,9 @@ def libraries():
         else:
             for lib in rows:
                 lib.enabled = lib.external_id in chosen
+            # Step 3 is done. A finished wizard stays finished.
+            if _resume_step() is not None:
+                _set_resume_step(RESUME_INVITE)
             db.session.commit()
             return redirect(url_for(".invite"))
     return render_template("setup/libraries.html", server=media_server, error=error)
@@ -395,6 +405,8 @@ def done():
         server=media_server,
         library_count=len(libs),
         enabled_count=sum(1 for lib in libs if lib.enabled),
+        # The scan of step 3 adds the rows; the step is done when it is saved.
+        libraries_done=bool(libs) and _resume_step() != RESUME_LIBRARIES,
         invitation=invitation,
         link=url_for("public.invite", code=invitation.code, _external=True)
         if invitation
@@ -406,6 +418,6 @@ def done():
 @admin_step
 def finish():
     """'Go to dashboard': the wizard is finished."""
-    _set_pending(False)
+    _set_resume_step(None)
     db.session.commit()
     return redirect(url_for("admin.dashboard"))

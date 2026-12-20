@@ -42,7 +42,7 @@
       {% endif %}
     {% endcall %}
     {% if server %}
-      {% call summary_item("libraries", _("Libraries"), library_count > 0, None if library_count else (_("Choose") , url_for('setup.libraries'))) %}
+      {% call summary_item("libraries", _("Libraries"), libraries_done, None if libraries_done else (_("Choose") , url_for('setup.libraries'))) %}
         {% if library_count %}
           {{ ngettext("%(num)d library in new invitations", "%(num)d libraries in new invitations", enabled_count) }}
         {% else %}
