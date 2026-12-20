@@ -136,78 +136,40 @@ class NavidromeClient(RestApiMixin):
             logging.warning("Navidrome: failed to scan libraries – %s", exc)
             return {}
 
-    def list_users(self) -> list[User]:
-        """Read users from Navidrome and reflect them locally."""
-        server_id = getattr(self, "server_id", None)
-        if server_id is None:
-            return []
+    # Navidrome is matched on the username, which is also the stored token.
+    _user_key = "username"
 
-        try:
-            result = self._subsonic_request("getUsers")
-            users_data = result.get("users", {}).get("user", [])
+    def _fetch_remote_users(self) -> dict[str, dict]:
+        """Return the Navidrome users by username."""
+        result = self._subsonic_request("getUsers")
+        users_data = result.get("users", {}).get("user", [])
 
-            # Handle single user response (not in array)
-            if isinstance(users_data, dict):
-                users_data = [users_data]
-        except Exception as exc:
-            logging.warning("Navidrome: failed to list users – %s", exc)
-            return []
+        # Handle single user response (not in array)
+        if isinstance(users_data, dict):
+            users_data = [users_data]
 
-        users_by_name = {u["username"]: u for u in users_data}
+        return {u["username"]: u for u in users_data}
 
-        known_users = User.query.filter(User.server_id == server_id).all()
-        if self._skip_prune_on_empty_remote(not users_by_name, known_users):
-            return known_users
+    def _new_user_row(self, key: str, remote_user: dict) -> User:
+        return User(
+            token=key,  # Use username as token for Navidrome
+            email=remote_user.get("email", ""),
+            code="empty",
+        )
 
-        try:
-            # Use the rows that are already loaded, not one query for each
-            # remote user. The first local row with a username is the match.
-            users: list[User] = []
-            rows_by_username: dict[str, User] = {}
-            for local in known_users:
-                if local.username in users_by_name:
-                    users.append(local)
-                    rows_by_username.setdefault(local.username, local)
-                else:
-                    # Remove users that no longer exist upstream
-                    db.session.delete(local)
+    def _apply_remote_user(
+        self,
+        user: User,
+        remote_user: dict,
+        context: object,  # noqa: ARG002
+    ) -> None:
+        user.email = remote_user.get("email", user.email)
 
-            # Add new users or update existing ones
-            for username, remote in users_by_name.items():
-                db_row = rows_by_username.get(username)
-                if db_row is None:
-                    db_row = User(
-                        token=username,  # Use username as token for Navidrome
-                        username=username,
-                        email=remote.get("email", ""),
-                        code="empty",
-                        server_id=server_id,
-                    )
-                    db.session.add(db_row)
-                    users.append(db_row)
-                else:
-                    db_row.email = remote.get("email", db_row.email)
-
-            # Enhance users with policy data from Navidrome
-            for user in users:
-                # Use standardized permissions helper for consistency
-                permissions = StandardizedPermissions.for_navidrome(
-                    users_by_name[user.username]
-                )
-
-                # Update standardized User model columns
-                user.allow_downloads = permissions.allow_downloads
-                user.allow_live_tv = permissions.allow_live_tv
-                user.is_admin = permissions.is_admin
-
-            # Single commit for all user and metadata updates
-            db.session.commit()
-
-        except Exception as exc:
-            logging.error("Navidrome: failed to sync users – %s", exc)
-            db.session.rollback()
-            return []
-        return users
+        # Use standardized permissions helper for consistency
+        permissions = StandardizedPermissions.for_navidrome(remote_user)
+        user.allow_downloads = permissions.allow_downloads
+        user.allow_live_tv = permissions.allow_live_tv
+        user.is_admin = permissions.is_admin
 
     def create_user(
         self,
