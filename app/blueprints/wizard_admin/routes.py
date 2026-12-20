@@ -20,6 +20,7 @@ from flask import (
     url_for,
 )
 from flask_babel import gettext as _
+from flask_babel import ngettext
 from flask_login import login_required
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
@@ -233,7 +234,12 @@ def list_bundles():
             db.session.delete(orphaned)
         if _commit_or_rollback():
             flash(
-                _("Cleaned up {} orphaned step(s)").format(len(orphaned_steps)), "info"
+                ngettext(
+                    "Cleaned up %(num)d orphaned step",
+                    "Cleaned up %(num)d orphaned steps",
+                    len(orphaned_steps),
+                ),
+                "info",
             )
 
     bundles = WizardBundle.query.order_by(WizardBundle.id).all()

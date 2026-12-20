@@ -956,11 +956,17 @@ def invite_scan_libraries():
         ids = [request.form.get("server_id")]
 
     if not ids:
-        return '<div class="text-red-500">No server selected</div>', 400
+        return (
+            '<div class="text-meta font-medium text-danger">No server selected</div>',
+            400,
+        )
 
     servers = MediaServer.query.filter(MediaServer.id.in_(ids)).all()
     if not servers:
-        return '<div class="text-red-500">Invalid server(s)</div>', 400
+        return (
+            '<div class="text-meta font-medium text-danger">Invalid server(s)</div>',
+            400,
+        )
 
     server_libs: dict[int, list[Library]] = {}
 

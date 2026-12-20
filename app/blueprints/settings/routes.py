@@ -12,7 +12,7 @@ from flask import (
     session,
     url_for,
 )
-from flask_babel import _
+from flask_babel import _, ngettext
 from flask_login import login_required
 
 from app.services import outbound
@@ -287,8 +287,10 @@ def clean_expired_users():
         count = len(processed_ids)
 
         if count > 0:
-            message = _("Successfully cleaned {count} expired user(s).").format(
-                count=count
+            message = ngettext(
+                "Successfully cleaned %(num)d expired user.",
+                "Successfully cleaned %(num)d expired users.",
+                count,
             )
             tone = "success"
             logging.info("🧹 Manual cleanup: Processed %s expired users.", count)
