@@ -18,13 +18,13 @@ logger = structlog.get_logger("wizarr.api_keys")
 @api_keys_bp.route("", methods=["GET"])
 @login_required
 def list_api_keys():
-    """Display list of API keys."""
+    """Display the API Keys page of the settings (it loads into #tab-body).
+
+    Create and delete swap only the list (partials/api_keys_grid.html).
+    """
     api_keys = (
         ApiKey.query.filter_by(is_active=True).order_by(ApiKey.created_at.desc()).all()
     )
-
-    if request.headers.get("HX-Request"):
-        return render_template("partials/api_keys_grid.html", api_keys=api_keys)
     return render_template("settings/api_keys.html", api_keys=api_keys)
 
 
