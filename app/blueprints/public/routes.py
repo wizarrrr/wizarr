@@ -538,6 +538,24 @@ def _password_step(
     return (invitation, plex_user, servers), None
 
 
+def _password_page(
+    code: str,
+    invitation: Invitation,
+    plex_user: User,
+    servers: list[MediaServer],
+    error: str | None = None,
+) -> str:
+    """The password step: the Plex row is done, the other servers wait."""
+    return render_template(
+        "choose-password.html",
+        code=code,
+        invitation=invitation,
+        plex_user=plex_user,
+        servers=servers,
+        error=error,
+    )
+
+
 def _create_remaining_accounts(
     code: str,
     invitation: Invitation,
@@ -569,9 +587,11 @@ def _create_remaining_accounts(
                 code=code,
                 username=username,
             )
-            return render_template(
-                "choose-password.html",
-                code=code,
+            return _password_page(
+                code,
+                invitation,
+                plex_user,
+                servers,
                 error=_(
                     "Your Plex username is already used by another account on "
                     "this server. Ask the server admin for help."
@@ -593,9 +613,11 @@ def _create_remaining_accounts(
                 username=username,
                 error=ldap_result,
             )
-            return render_template(
-                "choose-password.html",
-                code=code,
+            return _password_page(
+                code,
+                invitation,
+                plex_user,
+                servers,
                 error=_(
                     "Your account could not be created. Contact the server "
                     "administrator."
@@ -669,9 +691,11 @@ def _create_remaining_accounts(
         if not created and ldap_handler.remove_created_user():
             plex_join.set_flag("ldap_user_created", False)
         # Keep the Plex step, so that the invitee can try again.
-        return render_template(
-            "choose-password.html",
-            code=code,
+        return _password_page(
+            code,
+            invitation,
+            plex_user,
+            servers,
             error=_(
                 "Wizarr could not create your account on %(servers)s. Try again.",
                 servers=", ".join(failed),
@@ -702,9 +726,11 @@ def password_prompt(code):
         pw = request.form.get("password") or ""
         confirm = request.form.get("confirm") or ""
         if pw != confirm or len(pw) < 8:
-            return render_template(
-                "choose-password.html",
-                code=code,
+            return _password_page(
+                code,
+                invitation,
+                plex_user,
+                servers,
                 error="Passwords do not match or too short (8 chars).",
             )
 
@@ -737,7 +763,7 @@ def password_prompt(code):
             release_invitation(invitation, server_ids, claim)
 
     # GET request – show form
-    return render_template("choose-password.html", code=code)
+    return _password_page(code, invitation, plex_user, servers)
 
 
 # Proxied images are posters and artwork, which seldom change. A long browser
