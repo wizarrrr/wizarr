@@ -5,7 +5,7 @@
 {% from "components/modal.html" import modal_actions %}
 {% from "settings/wizard/_macros.html" import step_fields %}
 <span id="step-modal-title"
-      hx-swap-oob="innerHTML">{{ _("New Wizard Step") if action == "create" else _("Edit Wizard Step") }}</span>
+      hx-swap-oob="innerHTML">{{ _("Add a new wizard step") if action == "create" else _("Edit Wizard Step") }}</span>
 <form class="space-y-5"
       hx-post="{{ request.path }}"
       hx-target="#step-modal-body"

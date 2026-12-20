@@ -121,7 +121,7 @@ def test_dialog_form_with_errors_stays_open(editor: Page):
     dialog = editor.locator("#step-modal")
 
     editor.get_by_role("button", name="Create Step").first.click()
-    expect(dialog.get_by_role("heading", name="New Wizard Step")).to_be_visible()
+    expect(dialog.get_by_role("heading", name="Add a new wizard step")).to_be_visible()
     markdown = dialog.get_by_role("textbox", name="Markdown")
     expect(markdown).to_be_visible()
     # An empty Markdown text: the server shows the form again, in the dialog.

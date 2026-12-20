@@ -81,7 +81,7 @@
                   class="sr-only"
                   x-text="copied ? $el.dataset.done : ''"
                   data-done="{{ _('Link has been copied to clipboard!') }}"></span>
-            {{ icon_button(_("Delete Invitation"), "trash", "danger", attrs={"hx-get": url_for('admin.delete_invite_modal', invite_id=invite.id), "hx-target": "#delete-invite-dialog-body", "hx-swap": "innerHTML"}) }}
+            {{ icon_button(_("Delete invite"), "trash", "danger", attrs={"hx-get": url_for('admin.delete_invite_modal', invite_id=invite.id), "hx-target": "#delete-invite-dialog-body", "hx-swap": "innerHTML"}) }}
           </div>
         {% endcall %}
       {% endcall %}
