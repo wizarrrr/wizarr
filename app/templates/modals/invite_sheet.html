@@ -1,0 +1,14 @@
+{# The create-invite sheet: a native <dialog> at the end side of the screen
+   (full screen on phones). admin.html renders it empty; a button with
+   hx-get="/invite" and hx-target="#inviteModalContent" fills it, and the
+   swap opens it (js/ui/dialog.js). modals/invite_content.html is the content. #}
+{% macro invite_sheet() -%}
+  <dialog id="invite-dialog"
+          class="ui-dialog ui-sheet"
+          aria-labelledby="invite-modal-title"
+          data-ui-dialog>
+    <div id="inviteModalContent" class="flex min-h-0 flex-1 flex-col">
+      {% if caller is defined %}{{ caller() }}{% endif %}
+    </div>
+  </dialog>
+{%- endmacro %}

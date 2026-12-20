@@ -1,44 +1,24 @@
-{# Inner content of the invite modal. modals/invite.html wraps it in the dialog.
-   Swaps into #inviteModalContent (submit, "Create Another") get only this part. #}
-{% set label_class = "mb-2 block text-sm font-medium text-gray-900 dark:text-white" %}
-{% set field_class = "block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-base text-gray-900 focus:border-primary focus:ring-primary sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:focus:border-primary dark:focus:ring-primary" %}
-{% set footer_class = "flex shrink-0 gap-3 border-t border-gray-200 bg-gray-50 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:justify-end sm:px-6 sm:pb-3 dark:border-gray-700 dark:bg-gray-800" %}
-{% set primary_button_class = "flex-1 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-primary_hover disabled:opacity-60 sm:flex-none" %}
-{% set secondary_button_class = "flex-1 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 shadow-xs ring-1 ring-gray-300 ring-inset hover:bg-gray-50 sm:flex-none dark:bg-gray-700 dark:text-gray-200 dark:ring-gray-600 dark:hover:bg-gray-600" %}
-{% macro toggle(id, name, label, checked=false) -%}
-  <label class="flex cursor-pointer items-center gap-3">
-    <input id="{{ id }}"
-           name="{{ name }}"
-           type="checkbox"
-           value="true"
-           {% if checked %}checked{% endif %}
-           class="sr-only peer">
-    <div class="relative w-11 h-6 shrink-0 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary dark:peer-focus:ring-primary rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary dark:peer-checked:bg-primary">
-    </div>
-    <span class="text-sm font-medium text-gray-900 dark:text-gray-300">{{ label }}</span>
-  </label>
-{%- endmacro %}
-<div class="flex shrink-0 items-center justify-between gap-4 border-b border-gray-200 px-4 py-3 sm:px-6 sm:py-4 dark:border-gray-700">
-  <h1 id="invite-modal-title"
-      class="text-lg font-semibold text-gray-900 sm:text-xl dark:text-white">
+{# The content of the create-invite sheet (modals/invite.html). The form uses
+   the Alpine component inviteForm (js/pages/invite-sheet.js): the selected
+   servers, the live preview and the submit state. #}
+{% from "components/alert.html" import alert %}
+{% from "components/button.html" import button %}
+{% from "components/form.html" import field, select, toggle %}
+{% from "components/icon.html" import icon %}
+{% from "admin/_macros.html" import server_logo %}
+{% set expiry_choices = [("day", _("1 day"), _("Expires in 1 day")), ("week", _("1 week"), _("Expires in 1 week")), ("month", _("1 month"), _("Expires in 1 month")), ("never", _("Never"), _("Never expires"))] %}
+<div class="flex shrink-0 items-start justify-between gap-4 px-5 pt-5 pb-3 sm:px-6 sm:pt-6">
+  <h2 id="invite-modal-title" class="text-subtitle font-semibold text-fg">
     {% if not link %}
       {{ _("Create Invitation") }}
     {% else %}
       {{ _("Invitation Created") }}
     {% endif %}
-  </h1>
-  <button onclick="closeInviteModal()"
-          type="button"
-          class="-me-2 inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-700 dark:hover:text-white">
-    <svg class="w-3.5 h-3.5"
-         aria-hidden="true"
-         xmlns="http://www.w3.org/2000/svg"
-         fill="none"
-         viewBox="0 0 14 14">
-      <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
-    </svg>
-    <span class="sr-only">Close modal</span>
-  </button>
+  </h2>
+  <button type="button"
+          class="btn btn-icon btn-ghost -me-2 -mt-2"
+          aria-label="{{ _('Close') }}"
+          data-dialog-close>{{ icon("x-mark") }}</button>
 </div>
 {% if not link %}
   <form class="flex min-h-0 flex-1 flex-col"
@@ -46,256 +26,183 @@
         hx-target="#inviteModalContent"
         hx-swap="innerHTML"
         hx-disabled-elt="find button[type='submit']"
-        onsubmit="return validateServerSelection()">
-    <div class="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
-      {% if error_message %}
-        <div class="p-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-red-800 dark:text-red-200"
-             role="alert">{{ error_message }}</div>
-      {% endif %}
-      <!-- Invite Code -->
-      <div>
-        <label for="code" class="{{ label_class }}">
-          {{ _("Invite Code String") }}
-          <span class="text-gray-500 ml-1">({{ _("optional") }})</span>
-        </label>
-        <input minlength="6"
-               maxlength="10"
-               type="text"
-               name="code"
-               id="code"
-               autocapitalize="characters"
-               autocomplete="off"
-               class="{{ field_class }}"
-               placeholder="{{ _('E.g. XMFGEJIKNQ') }}">
-      </div>
-      <div class="grid gap-5 {% if bundles %}sm:grid-cols-2{% endif %}">
-        <!-- Expiration Dropdown -->
-        <div>
-          <label for="expires" class="{{ label_class }}">{{ _("Expiration") }}</label>
-          <select id="expires" name="expires" class="{{ field_class }}">
-            <option value="day">{{ _("1 day") }}</option>
-            <option value="week">{{ _("1 week") }}</option>
-            <option value="month">{{ _("1 month") }}</option>
-            <option value="never">{{ _("Never") }}</option>
-          </select>
-        </div>
-        {# Wizard bundle selection #}
-        {% if bundles %}
-          <div>
-            <label for="wizard_bundle_id" class="{{ label_class }}">{{ _("Wizard bundle") }}</label>
-            <select id="wizard_bundle_id"
-                    name="wizard_bundle_id"
-                    class="{{ field_class }}">
-              <option value="">{{ _("Automatic") }}</option>
-              {% for b in bundles %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}
-            </select>
-          </div>
-        {% endif %}
-      </div>
-      <!-- Server Selection -->
+        x-data="inviteForm">
+    <div class="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 pb-6 sm:px-6">
+      {% if error_message %}{{ alert(error_message, "danger") }}{% endif %}
       <fieldset>
-        <legend class="{{ label_class }}">{{ _("Target servers") }}</legend>
+        <legend class="label">{{ _("Target servers") }}</legend>
         <div id="server-grid" class="space-y-3">
           {% for s in servers %}
-            <div class="relative rounded-lg border border-gray-200 bg-white transition-colors has-[>input:checked]:border-primary has-[>input:focus-visible]:ring-2 has-[>input:focus-visible]:ring-primary dark:border-gray-700 dark:bg-gray-800">
-              <input type="checkbox"
-                     class="sr-only peer"
-                     id="srv{{ s.id }}"
-                     name="server_ids"
-                     value="{{ s.id }}"
-                     {% if s.id == chosen_server_id %}checked{% endif %}
-                     onchange="handleServerToggle(this, {{ s.id }})">
-              <span aria-hidden="true"
-                    class="pointer-events-none absolute end-3 top-3 flex h-5 w-5 items-center justify-center rounded-full border border-gray-300 text-transparent peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white sm:end-4 sm:top-4 dark:border-gray-600">
-                <svg class="w-3 h-3"
-                     xmlns="http://www.w3.org/2000/svg"
-                     fill="currentColor"
-                     viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414L8.414 15l-4.121-4.12a1 1 0 011.414-1.415L8.414 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd">
-                  </path>
-                </svg>
-              </span>
+            <div class="rounded-card bg-surface-2 p-3 ring-ring has-[input[name=server_ids]:checked]:ring-2 sm:p-4">
               <label for="srv{{ s.id }}"
-                     class="flex cursor-pointer items-center gap-2 p-3 pe-11 sm:p-4 sm:pe-12">
-                <span class="truncate text-sm font-semibold text-gray-900 dark:text-white">{{ s.name }}</span>
-                <span class="shrink-0">{{ s.server_type|server_type_tag }}</span>
+                     class="flex min-h-11 cursor-pointer items-center gap-3">
+                {{ server_logo(s.server_type) }}
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-body font-semibold text-fg">{{ s.name }}</span>
+                  <span class="block text-meta text-fg-muted">{{ s.server_type|title }}</span>
+                </span>
+                <input type="checkbox"
+                       class="checkbox"
+                       id="srv{{ s.id }}"
+                       name="server_ids"
+                       value="{{ s.id }}"
+                       data-name="{{ s.name }}"
+                       x-model="servers"
+                       {% if s.id == chosen_server_id %}checked{% endif %}>
               </label>
-              <!-- Media-specific options & library picker -->
-              <div class="hidden px-3 pb-3 peer-checked:block sm:px-4 sm:pb-4">
-                <div class="space-y-3 border-t border-gray-200 pt-3 dark:border-gray-700">
-                  {% if s.server_type == "plex" %}
-                    {{ toggle("plex_home_" ~ s.id, "plex_home", _("Invite to Plex Home")) }}
-                    {{ toggle("allow_downloads_" ~ s.id, "allow_downloads", _("Allow Downloads"), s.allow_downloads) }}
-                    {{ toggle("allow_live_tv_" ~ s.id, "allow_live_tv", _("Allow Live TV Access"), s.allow_live_tv) }}
-                    {{ toggle("allow_mobile_uploads_" ~ s.id, "allow_mobile_uploads", _("Allow Mobile Uploads"), s.allow_mobile_uploads) }}
-                    {% include "partials/plex_restrictions_fields.html" %}
-                  {% elif s.server_type == "jellyfin" %}
-                    {{ toggle("allow_downloads_" ~ s.id, "allow_downloads", _("Allow Downloads"), s.allow_downloads) }}
-                    {{ toggle("allow_live_tv_" ~ s.id, "allow_live_tv", _("Allow Live TV Access"), s.allow_live_tv) }}
-                    <!-- Max Active Sessions - ID is server-specific to prevent duplicate DOM IDs,
-                         but name is shared since max_active_sessions is an invitation-level setting.
-                         When multiple Jellyfin servers are selected, the first value is used. -->
-                    <div>
-                      <label for="max_active_sessions_{{ s.id }}" class="{{ label_class }}">
-                        {{ _("Max Active Sessions") }}
-                        <span class="text-gray-500 ml-1">({{ _("simultaneous devices") }})</span>
-                      </label>
-                      <input id="max_active_sessions_{{ s.id }}"
-                             name="max_active_sessions"
-                             type="number"
-                             inputmode="numeric"
-                             min="0"
-                             max="100"
-                             placeholder="0 = unlimited"
-                             class="{{ field_class }}">
-                      <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                        {{ _("Number of devices that can stream simultaneously. Set to 0 for unlimited.") }}
-                      </p>
-                    </div>
-                  {% elif s.server_type == "emby" %}
-                    {{ toggle("allow_downloads_" ~ s.id, "allow_downloads", _("Allow Downloads"), s.allow_downloads) }}
-                    {{ toggle("allow_live_tv_" ~ s.id, "allow_live_tv", _("Allow Live TV Access"), s.allow_live_tv) }}
-                    {{ toggle("allow_mobile_uploads_" ~ s.id, "allow_mobile_uploads", _("Allow Mobile Uploads"), s.allow_mobile_uploads) }}
-                  {% elif s.server_type in ["audiobookshelf", "komga"] %}
-                    {{ toggle("allow_downloads_" ~ s.id, "allow_downloads", _("Allow Downloads"), s.allow_downloads) }}
-                  {% endif %}
-                  <!-- Library dropdown-search -->
-                  <div>
+              <div class="mt-3 space-y-1 border-t border-line pt-3"
+                   x-show="has('{{ s.id }}')"
+                   x-cloak>
+                {% if s.server_type == "plex" %}
+                  {{ toggle("plex_home", _("Invite to Plex Home"), value="true", id="plex_home_" ~ s.id) }}
+                  {{ toggle("allow_downloads", _("Allow Downloads"), checked=s.allow_downloads, value="true", id="allow_downloads_" ~ s.id) }}
+                  {{ toggle("allow_live_tv", _("Allow Live TV Access"), checked=s.allow_live_tv, value="true", id="allow_live_tv_" ~ s.id) }}
+                  {{ toggle("allow_mobile_uploads", _("Allow Mobile Uploads"), checked=s.allow_mobile_uploads, value="true", id="allow_mobile_uploads_" ~ s.id) }}
+                {% elif s.server_type == "jellyfin" %}
+                  {{ toggle("allow_downloads", _("Allow Downloads"), checked=s.allow_downloads, value="true", id="allow_downloads_" ~ s.id) }}
+                  {{ toggle("allow_live_tv", _("Allow Live TV Access"), checked=s.allow_live_tv, value="true", id="allow_live_tv_" ~ s.id) }}
+                  {# The ID is for this server; the name is for the invitation. With
+                     more than one Jellyfin server, the first value counts. #}
+                  {{ field("max_active_sessions", _("Max Active Sessions") ~ " (" ~ _("simultaneous devices") ~ ")", type="number", id="max_active_sessions_" ~ s.id, help=_("Number of devices that can stream simultaneously. Set to 0 for unlimited."), class="py-2", attrs={"inputmode": "numeric", "min": "0", "max": "100", "placeholder": "0"}) }}
+                {% elif s.server_type == "emby" %}
+                  {{ toggle("allow_downloads", _("Allow Downloads"), checked=s.allow_downloads, value="true", id="allow_downloads_" ~ s.id) }}
+                  {{ toggle("allow_live_tv", _("Allow Live TV Access"), checked=s.allow_live_tv, value="true", id="allow_live_tv_" ~ s.id) }}
+                  {{ toggle("allow_mobile_uploads", _("Allow Mobile Uploads"), checked=s.allow_mobile_uploads, value="true", id="allow_mobile_uploads_" ~ s.id) }}
+                {% elif s.server_type in ["audiobookshelf", "komga"] %}
+                  {{ toggle("allow_downloads", _("Allow Downloads"), checked=s.allow_downloads, value="true", id="allow_downloads_" ~ s.id) }}
+                {% endif %}
+                {# The libraries and the Plex filters of a server that is not
+                   selected must not go with the form: the fieldset disables them. #}
+                <fieldset class="space-y-3 pt-2" :disabled="!has('{{ s.id }}')">
+                  <div x-data="disclosure">
                     <button id="libBtn{{ s.id }}"
                             type="button"
-                            class="group flex w-full items-center justify-between rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                            class="btn btn-secondary group w-full justify-between"
                             aria-controls="libMenu{{ s.id }}"
-                            aria-expanded="false"
+                            :aria-expanded="String(open)"
+                            @click="toggle()"
                             hx-post="/invite/scan-libraries"
                             hx-vals='{"server_ids":"{{ s.id }}"}'
                             hx-target="#libMenu{{ s.id }} .dropdown-content"
                             hx-swap="innerHTML"
-                            hx-trigger="click[!isLibraryDropdownLoaded('libMenu{{ s.id }}')]"
-                            onclick="event.stopPropagation(); toggleDropdown('libMenu{{ s.id }}')">
-                      {{ _("Select Libraries") }}
-                      <svg class="w-2.5 h-2.5 ms-2 transition-transform group-aria-expanded:rotate-180"
-                           aria-hidden="true"
-                           xmlns="http://www.w3.org/2000/svg"
-                           fill="none"
-                           viewBox="0 0 10 6">
-                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4" />
-                      </svg>
+                            hx-trigger="click[!isLibraryDropdownLoaded('libMenu{{ s.id }}')]">
+                      <span>{{ _("Select Libraries") }}</span>
+                      <span class="transition-transform group-aria-expanded:rotate-180">{{ icon("chevron-down") }}</span>
                     </button>
-                    <!-- Dropdown menu -->
-                    <div id="libMenu{{ s.id }}"
-                         class="hidden mt-2 rounded-lg border border-gray-200 bg-white dark:border-gray-600 dark:bg-gray-700"
-                         onclick="event.stopPropagation()">
-                      <div class="dropdown-content p-2 text-sm text-gray-500 dark:text-gray-300">{{ _("Loading…") }}</div>
+                    <div id="libMenu{{ s.id }}" class="mt-3" x-show="open" x-cloak>
+                      <div class="dropdown-content text-meta text-fg-muted" aria-live="polite">{{ _("Loading…") }}</div>
                     </div>
                   </div>
-                </div>
+                  {% if s.server_type == "plex" %}
+                    {% include "partials/plex_restrictions_fields.html" %}
+                  {% endif %}
+                </fieldset>
               </div>
             </div>
+          {% else %}
+            {{ alert(_("Add a media server first."), "warning") }}
+          {% endfor %}
+        </div>
+        <p class="mt-2 text-meta text-fg-muted" x-show="!servers.length" x-cloak>
+          {{ _("Please select at least one server for the invitation.") }}
+        </p>
+      </fieldset>
+      <fieldset>
+        <legend class="label">{{ _("Expiration") }}</legend>
+        <div class="flex flex-wrap gap-2">
+          {% for value, label, preview in expiry_choices %}
+            <label class="chip">
+              <input type="radio"
+                     name="expires"
+                     value="{{ value }}"
+                     class="sr-only"
+                     data-preview="{{ preview }}"
+                     x-model="expires"
+                     {% if loop.first %}checked{% endif %}>
+              {{ label }}
+            </label>
           {% endfor %}
         </div>
       </fieldset>
-      <!-- Advanced Options Toggle -->
-      <div class="border-t border-gray-200 pt-4 dark:border-gray-700">
-        <button type="button"
-                class="group flex w-full items-center justify-between py-1 text-sm font-medium text-secondary dark:text-primary"
-                aria-controls="advanced"
-                aria-expanded="false"
-                onclick="showAdvanced(this)">
-          {{ _("Advanced Options") }}
-          <svg class="w-2.5 h-2.5 transition-transform group-aria-expanded:rotate-180"
-               aria-hidden="true"
-               xmlns="http://www.w3.org/2000/svg"
-               fill="none"
-               viewBox="0 0 10 6">
-            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4" />
-          </svg>
-        </button>
-        <!-- ADVANCED OPTIONS CONTAINER -->
-        <div id="advanced" class="hidden mt-4 space-y-6">
-          <!-- Invite Settings Section -->
-          <div class="space-y-4">
-            <h2 class="text-base font-semibold text-gray-800 dark:text-gray-200">{{ _("Invite Settings") }}</h2>
-            {{ toggle("unlimited", "unlimited", _("Unlimited Usages")) }}
-            <!-- Duration (in days) -->
-            <div>
-              <label for="duration" class="{{ label_class }}">
-                {{ _("Duration") }}
-                <span class="text-gray-500 ml-1">({{ _("in days") }})</span>
-              </label>
-              <input id="duration"
-                     name="duration"
-                     type="number"
-                     inputmode="numeric"
-                     min="1"
-                     max="999"
-                     class="{{ field_class }}">
-              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                {{ _("When set, invited user(s) will be removed from the Plex server after a number of days. (1-999)") }}
-              </p>
+      {% if bundles %}
+        {% set bundle_options = [("", _("Automatic"))] %}
+        {% for b in bundles %}
+          {% if bundle_options.append((b.id, b.name)) %}{% endif %}
+        {% endfor %}
+        {{ select("wizard_bundle_id", _("Wizard bundle"), bundle_options, id="wizard_bundle_id") }}
+      {% endif %}
+      <section aria-labelledby="invite-preview-title">
+        <h3 id="invite-preview-title" class="label">{{ _("Preview") }}</h3>
+        <div class="relative overflow-hidden rounded-card bg-surface-3 px-4 py-6">
+          <div class="mx-auto max-w-xs rounded-card bg-surface p-5 text-center shadow-overlay">
+            <img src="{{ url_for('static', filename='wizarr-logo.png') }}"
+                 alt=""
+                 class="mx-auto size-10">
+            <p class="mt-3 text-heading font-bold text-fg">{{ _("You've been invited!") }}</p>
+            <p class="text-meta text-fg-muted">{{ _("To join") }}</p>
+            <p class="text-body font-semibold text-fg">{{ server_name }}</p>
+            <div class="mt-3 flex min-h-6 flex-wrap justify-center gap-1.5">
+              {% for s in servers %}
+                <span x-show="has('{{ s.id }}')" x-cloak>{{ server_logo(s.server_type, "sm") }}</span>
+              {% endfor %}
             </div>
+            <p class="mt-2 text-meta text-fg-muted" x-text="expiresText"></p>
+            <span class="btn btn-primary pointer-events-none mt-4 w-full"
+                  aria-hidden="true">{{ _("Accept Invitation") }}</span>
           </div>
-          <!-- LDAP User Creation Section -->
+        </div>
+      </section>
+      <div class="border-t border-line pt-2" x-data="disclosure">
+        <button type="button"
+                class="group flex min-h-11 w-full items-center justify-between rounded-control text-body font-semibold text-fg focus-visible:outline-2 focus-visible:outline-ring"
+                x-bind="trigger">
+          {{ _("Advanced Options") }}
+          <span class="transition-transform group-aria-expanded:rotate-180">{{ icon("chevron-down") }}</span>
+        </button>
+        <div class="mt-3 space-y-5" x-bind="panel" x-cloak>
+          {{ field("code", _("Invite Code String") ~ " (" ~ _("optional") ~ ")", id="code", autocomplete="off", placeholder=_("E.g. XMFGEJIKNQ"), attrs={"minlength": "6", "maxlength": "10", "autocapitalize": "characters"}) }}
+          {{ toggle("unlimited", _("Unlimited Usages"), value="true", id="unlimited") }}
+          {{ field("duration", _("Duration") ~ " (" ~ _("in days") ~ ")", type="number", id="duration", help=_("When set, invited user(s) will be removed from the Plex server after a number of days. (1-999)"), attrs={"inputmode": "numeric", "min": "1", "max": "999"}) }}
           {% if ldap_enabled %}
-            <div class="space-y-2 border-t border-gray-200 pt-6 dark:border-gray-700">
-              <h2 class="mb-4 text-base font-semibold text-gray-800 dark:text-gray-200">{{ _("LDAP Integration") }}</h2>
-              {{ toggle("create_ldap_user", "create_ldap_user", _("Create LDAP User"), true) }}
-              <p class="text-xs text-gray-500 dark:text-gray-400">
-                {{ _("Automatically create an LDAP user when this invitation is accepted") }}
-              </p>
-            </div>
+            {{ toggle("create_ldap_user", _("Create LDAP User"), checked=True, value="true", id="create_ldap_user", help=_("Automatically create an LDAP user when this invitation is accepted")) }}
           {% endif %}
         </div>
       </div>
     </div>
-    <div class="{{ footer_class }}">
-      <button onclick="closeInviteModal()"
-              type="button"
-              class="{{ secondary_button_class }}">{{ _("Cancel") }}</button>
-      <button type="submit" class="{{ primary_button_class }}">{{ _("Create Invitation") }}</button>
+    <div class="flex shrink-0 gap-3 border-t border-line bg-surface px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
+      {{ button(_("Cancel"), "secondary", class="flex-1 sm:flex-none", attrs={"data-dialog-close": ""}) }}
+      {{ button(_("Create Invitation"), type="submit", class="flex-1", attrs={":disabled": "!servers.length"}) }}
     </div>
   </form>
 {% else %}
   <div class="flex min-h-0 flex-1 flex-col">
-    <div class="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-6 sm:px-6">
+    <div class="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-6 sm:px-6">
       <div class="text-center">
-        <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/40">
-          <svg class="w-8 h-8 text-green-600 dark:text-green-400"
-               aria-hidden="true"
-               fill="none"
-               stroke="currentColor"
-               viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-          </svg>
-        </div>
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ _("Successfully generated an Invitation!") }}</h3>
+        <span class="mx-auto mb-3 grid size-14 place-items-center rounded-full bg-success-soft text-success">{{ icon('check', 'size-7') }}</span>
+        <p class="text-heading font-semibold text-fg">{{ _("Successfully generated an Invitation!") }}</p>
       </div>
-      <div>
-        <label for="link" class="{{ label_class }}">{{ _("Invitation Link") }}</label>
+      <div x-data="copyText">
+        <label for="link" class="label">{{ _("Invitation Link") }}</label>
         <div class="flex gap-2">
           <input readonly
                  type="text"
                  name="link"
                  id="link"
-                 class="{{ field_class }} min-w-0 flex-1"
+                 x-ref="source"
+                 class="field min-w-0 flex-1"
                  value="{{ link }}">
-          <button onclick="copyLink()"
-                  type="button"
-                  class="shrink-0 rounded-lg bg-primary px-4 text-sm font-medium text-white hover:bg-primary_hover focus:outline-none focus:ring-4 focus:ring-primary_hover">
-            {{ _("Copy") }}
-          </button>
+          {{ button(_("Copy"), icon="copy", attrs={"@click": "copy()"}) }}
         </div>
         <p id="successfully_copied"
-           class="mt-2 text-sm text-green-600 dark:text-green-500"
-           hidden>{{ _("Link has been copied to clipboard!") }}</p>
+           role="status"
+           class="mt-2 min-h-5 text-meta font-medium text-success">
+          <span x-show="copied" x-cloak>{{ _("Link has been copied to clipboard!") }}</span>
+        </p>
       </div>
     </div>
-    <div class="{{ footer_class }}">
-      <button onclick="closeInviteModal()"
-              type="button"
-              class="{{ secondary_button_class }}">{{ _("Close") }}</button>
-      <button onclick="createAnother()"
-              type="button"
-              class="{{ primary_button_class }}">{{ _("Create Another") }}</button>
+    <div class="flex shrink-0 gap-3 border-t border-line bg-surface px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
+      {{ button(_("Close"), "secondary", class="flex-1 sm:flex-none", attrs={"data-dialog-close": ""}) }}
+      {{ button(_("Create Another"), class="flex-1", attrs={"hx-get": "/invite", "hx-target": "#inviteModalContent", "hx-swap": "innerHTML"}) }}
     </div>
   </div>
 {% endif %}
