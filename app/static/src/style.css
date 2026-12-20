@@ -10,13 +10,166 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+  Design tokens (makeover direction 2, "Cinema").
+
+  The colours are CSS variables (--c-*) that change under .dark, so one class
+  (for example bg-surface or text-fg-muted) works in both themes without a
+  dark: pair. Each text colour has a contrast of 4.5:1 or more on the
+  surfaces that it is for. field-line and ring have 3:1 or more.
+
+  Do not name a token brand, body, heading or default, and do not add
+  --radius-base: the Flowbite plugin reads these Flowbite 4 variables in its
+  form styles, so a value would change every input, checkbox and radio.
+*/
 @theme {
+  /* Server types: the same in both themes. For logo tiles, dots and tints,
+     not for text. */
+  --color-plex: #e5a00d;
+  --color-jellyfin: #aa5cc3;
+  --color-emby: #52b54b;
+  --color-abs: #cd9d49;
+
+  /* Type scale: six steps, 14 px minimum. */
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.25rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.5rem;
+  --text-subtitle: 1.375rem;
+  --text-subtitle--line-height: 1.75rem;
+  --text-subtitle--letter-spacing: -0.01em;
+  --text-title: 1.75rem;
+  --text-title--line-height: 2.125rem;
+  --text-title--letter-spacing: -0.02em;
+  --text-display: 2.5rem;
+  --text-display--line-height: 2.75rem;
+  --text-display--letter-spacing: -0.03em;
+
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-sheet: 1.5rem;
+
+  /* Old names. Today's templates and the colour classes that JS sets use
+     them; the last phase of the makeover removes them. primary is the same
+     red as accent. It is a literal value, not var(--c-accent), so that
+     classes such as bg-primary/10 keep their fallback for browsers without
+     color-mix(). */
   --color-primary: #fe4155;
   --color-primary_hover: #982633;
   --color-secondary: #533c5b;
   --color-secondary_hover: #332538;
   --color-blue-primary: #3b82f6;
   --color-blue-secondary: #1d4ed8;
+}
+
+/* Semantic tokens: the values come from :root and .dark below. */
+@theme inline {
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-surface-3: var(--c-surface-3);
+  --color-surface-4: var(--c-surface-4);
+  --color-field: var(--c-field);
+  --color-field-line: var(--c-field-line);
+  --color-line: var(--c-line);
+  --color-fg: var(--c-fg);
+  --color-fg-muted: var(--c-fg-muted);
+  --color-fg-subtle: var(--c-fg-subtle);
+  /* accent is the brand red: logo, active bar, dots. Never text. */
+  --color-accent: var(--c-accent);
+  --color-accent-fill: var(--c-accent-fill);
+  --color-accent-fill-hover: var(--c-accent-fill-hover);
+  --color-accent-text: var(--c-accent-text);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-on-accent: #ffffff;
+  --color-ring: var(--c-ring);
+  --color-success: var(--c-success);
+  --color-success-dot: var(--c-success-dot);
+  --color-success-soft: var(--c-success-soft);
+  --color-warning: var(--c-warning);
+  --color-warning-dot: var(--c-warning-dot);
+  --color-warning-soft: var(--c-warning-soft);
+  --color-danger: var(--c-danger);
+  --color-danger-fill: var(--c-danger-fill);
+  --color-danger-soft: var(--c-danger-soft);
+  --color-scrim: var(--c-scrim);
+  --shadow-card: var(--s-card);
+  --shadow-overlay: var(--s-overlay);
+  --shadow-bar: var(--s-bar);
+}
+
+/*
+  color-scheme stays unset: with "dark", the default text colour becomes
+  white, and today some bg-white elements have no dark: text colour.
+*/
+@layer base {
+  :root {
+    --c-canvas: #f1f3f6;
+    --c-surface: #ffffff;
+    --c-surface-2: #f6f7f9;
+    --c-surface-3: #eceef3;
+    --c-surface-4: #e1e4eb;
+    --c-field: #ffffff;
+    --c-field-line: #858ea0;
+    --c-line: rgb(16 19 26 / 0.08);
+    --c-fg: #10131a;
+    --c-fg-muted: #4f586a;
+    --c-fg-subtle: #5d6678;
+    --c-accent: #fe4155;
+    --c-accent-fill: #d92b42;
+    --c-accent-fill-hover: #c4233a;
+    --c-accent-text: #c41f37;
+    --c-accent-soft: #fde8eb;
+    --c-ring: #10131a;
+    --c-success: #13733a;
+    --c-success-dot: #16a34a;
+    --c-success-soft: #e8f6ee;
+    --c-warning: #a15c07;
+    --c-warning-dot: #f59e0b;
+    --c-warning-soft: #fdf3e1;
+    --c-danger: #b42318;
+    --c-danger-fill: #b42318;
+    --c-danger-soft: #fdecec;
+    --c-scrim: rgb(255 255 255 / 0.84);
+    --s-card: 0 1px 2px rgb(16 19 26 / 0.06), 0 1px 1px rgb(16 19 26 / 0.03);
+    --s-overlay: 0 24px 48px -12px rgb(16 19 26 / 0.22), 0 2px 6px rgb(16 19 26 / 0.06);
+    --s-bar: 0 -1px 0 rgb(16 19 26 / 0.08);
+  }
+
+  .dark {
+    --c-canvas: #0a0c10;
+    --c-surface: #12151b;
+    --c-surface-2: #1a1e26;
+    --c-surface-3: #232833;
+    --c-surface-4: #2c3240;
+    --c-field: #0d1015;
+    --c-field-line: #6a7386;
+    --c-line: rgb(255 255 255 / 0.07);
+    --c-fg: #eef0f4;
+    --c-fg-muted: #a7afbe;
+    --c-fg-subtle: #8d96a7;
+    --c-accent: #fe4155;
+    --c-accent-fill: #d92b42;
+    --c-accent-fill-hover: #e0283f;
+    --c-accent-text: #ff7a88;
+    --c-accent-soft: rgb(254 65 85 / 0.14);
+    --c-ring: #eef0f4;
+    --c-success: #4ade80;
+    --c-success-dot: #22c55e;
+    --c-success-soft: rgb(34 197 94 / 0.14);
+    --c-warning: #fbbf24;
+    --c-warning-dot: #f59e0b;
+    --c-warning-soft: rgb(245 158 11 / 0.14);
+    --c-danger: #ff8a80;
+    --c-danger-fill: #b42318;
+    --c-danger-soft: rgb(248 113 113 / 0.14);
+    --c-scrim: rgb(10 12 16 / 0.8);
+    --s-card: 0 0 0 1px rgb(255 255 255 / 0.04);
+    --s-overlay: 0 32px 64px -16px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.06);
+    --s-bar: 0 -1px 0 rgb(255 255 255 / 0.07);
+  }
 }
 
 /*
