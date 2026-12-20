@@ -1028,6 +1028,25 @@ def _fetch_server_health(servers: list[MediaServer]) -> dict[int, dict]:
     return health
 
 
+def get_cached_server_health() -> dict[int, dict]:
+    """Return the last health result of each server, of any age.
+
+    This never contacts a media server: a server without a cached result
+    (or with a result for an older URL or key) is not in the dict. For pages
+    that only show what the app already knows, such as "Needs you".
+    """
+    servers = db.session.query(MediaServer).all()
+    health: dict[int, dict] = {}
+    with _health_cache_lock:
+        for server in servers:
+            entry = _health_cache.get(server.id)
+            if entry is not None and entry["fingerprint"] == _health_fingerprint(
+                server
+            ):
+                health[server.id] = copy.deepcopy(entry["data"])
+    return health
+
+
 def get_all_server_health(*, use_cache: bool = True) -> dict[int, dict]:
     """Return lightweight health statistics for all servers.
 

@@ -15,51 +15,11 @@ from app.services.ombi_client import invite_user_to_connections
 
 from .results import InvitationResult, ProcessingStatus, ServerResult
 from .strategies import StrategyFactory
+from .summary import InviteSummary
 
-
-def _get_server_colors(server_type: str | None) -> dict[str, str]:
-    """Get color scheme for a specific server type.
-
-    Args:
-        server_type: Server type string (e.g., 'plex', 'jellyfin', 'emby', 'audiobookshelf')
-
-    Returns:
-        Dictionary containing:
-        - gradient_start: Starting color for gradient
-        - gradient_end: Ending color for gradient
-        - shadow_color: RGBA color for box shadow (with 0.3 alpha)
-
-    Note:
-        Default colors (Plex red) are used for unknown server types and as fallback.
-    """
-    color_schemes = {
-        "plex": {
-            "gradient_start": "#fe4155",
-            "gradient_end": "#fe4155",
-            "shadow_color": "rgba(254, 65, 85, 0.3)",
-        },
-        "jellyfin": {
-            "gradient_start": "#AA5CC3",
-            "gradient_end": "#00A4DC",
-            "shadow_color": "rgba(0, 164, 220, 0.3)",
-        },
-        "audiobookshelf": {
-            "gradient_start": "#DDBC82",
-            "gradient_end": "#8D6229",
-            "shadow_color": "rgba(141, 98, 41, 0.3)",
-        },
-        "emby": {
-            "gradient_start": "#52b64b",
-            "gradient_end": "#52b64b",
-            "shadow_color": "rgba(82, 182, 75, 0.3)",
-        },
-    }
-
-    # Return server-specific colors or default to Plex colors
-    return color_schemes.get(  # type: ignore
-        server_type,
-        color_schemes["plex"],
-    )
+# invite.html shows one invite page for all server types. join_method picks
+# its button: "form" (account form) or "plex" (Plex sign-in).
+INVITE_TEMPLATE = "invite.html"
 
 
 def _create_join_form_template_data(
@@ -80,17 +40,16 @@ def _create_join_form_template_data(
     primary_server = servers[0] if servers else None
     server_type = primary_server.server_type if primary_server else "jellyfin"
     server_name = resolve_invitation_server_name(servers)
-    colors = _get_server_colors(server_type)
 
     context = {
-        "template_name": "welcome-jellyfin.html",
+        "template_name": INVITE_TEMPLATE,
+        "join_method": "form",
         "form": form,
+        "code": invitation.code,
         "server_type": server_type,
         "server_name": server_name,
         "servers": servers,
-        "gradient_start": colors["gradient_start"],
-        "gradient_end": colors["gradient_end"],
-        "shadow_color": colors["shadow_color"],
+        "invite": InviteSummary(invitation, servers),
         "show_form": bool(error) or bool(getattr(form, "errors", None)),
     }
     if error:
@@ -441,22 +400,19 @@ class PlexOAuthWorkflow(InvitationWorkflow):
         # Resolve the server name to display
         server_name = resolve_invitation_server_name(servers)
 
-        # Get server-specific color scheme for theming (always Plex for this workflow)
-        colors = _get_server_colors("plex")
-
         return InvitationResult(
             status=ProcessingStatus.OAUTH_PENDING,
             message="Plex OAuth authentication required",
             successful_servers=[],
             failed_servers=[],
             template_data={
-                "template_name": "user-plex-login.html",
+                "template_name": INVITE_TEMPLATE,
+                "join_method": "plex",
                 "code": invitation.code,
                 "oauth_url": f"/oauth/plex?code={invitation.code}",
                 "server_name": server_name,
-                "gradient_start": colors["gradient_start"],
-                "gradient_end": colors["gradient_end"],
-                "shadow_color": colors["shadow_color"],
+                "servers": servers,
+                "invite": InviteSummary(invitation, servers),
             },
             session_data={"invitation_in_progress": True},
         )
@@ -508,10 +464,13 @@ class PlexOAuthWorkflow(InvitationWorkflow):
             successful_servers=[],
             failed_servers=[],
             template_data={
-                "template_name": "user-plex-login.html",
+                "template_name": INVITE_TEMPLATE,
+                "join_method": "plex",
                 "code": invitation.code,
                 "error": error_message,
                 "server_name": server_name,
+                "servers": servers,
+                "invite": InviteSummary(invitation, servers),
             },
             session_data={"invitation_in_progress": True},
         )
@@ -546,22 +505,19 @@ class MixedWorkflow(InvitationWorkflow):
         # Resolve the server name to display
         server_name = resolve_invitation_server_name(servers)
 
-        # Get server-specific color scheme for theming (Plex for mixed workflow)
-        colors = _get_server_colors("plex")
-
         return InvitationResult(
             status=ProcessingStatus.OAUTH_PENDING,
             message="Plex OAuth authentication required",
             successful_servers=[],
             failed_servers=[],
             template_data={
-                "template_name": "user-plex-login.html",
+                "template_name": INVITE_TEMPLATE,
+                "join_method": "plex",
                 "code": invitation.code,
                 "oauth_url": f"/oauth/plex?code={invitation.code}",
                 "server_name": server_name,
-                "gradient_start": colors["gradient_start"],
-                "gradient_end": colors["gradient_end"],
-                "shadow_color": colors["shadow_color"],
+                "servers": servers,
+                "invite": InviteSummary(invitation, servers),
             },
             session_data={"invitation_in_progress": True},
         )

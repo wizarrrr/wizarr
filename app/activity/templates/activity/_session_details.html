@@ -1,0 +1,67 @@
+{#- The details of one session (fragment of activity.activity_session_details).
+    It loads into #session-detail-body, the body of the session dialog of
+    activity/history_tab.html. -#}
+{% from "components/button.html" import button %}
+{% from "components/modal.html" import modal_actions %}
+{% from "_partials/macros.html" import playback_badge %}
+{% set playback = session.get_transcoding_info() %}
+{% macro detail(label, value) -%}
+  <div>
+    <dt class="text-meta text-fg-muted">{{ label }}</dt>
+    <dd class="font-medium text-fg">
+      {{ value }}
+    </dd>
+  </div>
+{%- endmacro %}
+<div class="space-y-6">
+  <div>
+    <p class="text-heading font-semibold text-fg">{{ session.media_title }}</p>
+    {% if session.series_name %}
+      <p class="text-body text-fg-muted">
+        {{ session.series_name }}
+        {% if session.season_number and session.episode_number %}
+          · S{{ session.season_number }}E{{ session.episode_number }}
+        {% endif %}
+      </p>
+    {% endif %}
+  </div>
+  <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    {{ detail(_("User"), session.display_user_name or session.user_name or _("Unknown")) }}
+    {{ detail(_("Device"), session.device_name or session.client_name or _("Unknown Device")) }}
+    {{ detail(_("Started"), session.started_at|localized_datetime if session.started_at else _("Unknown")) }}
+    {% if session.display_duration_seconds %}
+      {{ detail(_("Duration"), (session.display_duration_seconds / 3600)|format_duration) }}
+    {% endif %}
+  </dl>
+  <section class="space-y-3">
+    <h3 class="text-body font-semibold text-fg">{{ _("Playback") }}</h3>
+    <p class="flex flex-wrap items-center gap-2">
+      {{ playback_badge(playback) }}
+      {% if playback.get("is_transcoding") and playback.get("transcoding_speed") %}
+        <span class="text-meta text-fg-muted tabular-nums">{{ "%.1f"|format(playback.get("transcoding_speed")|float) }}x</span>
+      {% endif %}
+    </p>
+    {% set codecs = [
+      (_("Video"), playback.get("video_codec")),
+      (_("Audio"), playback.get("audio_codec")),
+      (_("Resolution"), playback.get("video_resolution")),
+      (_("Container"), playback.get("container")),
+    ] %}
+    {% if codecs|selectattr(1)|list %}
+      <dl class="grid grid-cols-2 gap-3">
+        {% for label, value in codecs if value %}{{ detail(label, value) }}{% endfor %}
+      </dl>
+    {% endif %}
+    {% if playback %}
+      <details class="rounded-control bg-surface-2">
+        <summary class="cursor-pointer rounded-control px-4 py-3 text-meta font-semibold text-fg outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring">
+          {{ _("Raw stream payload") }}
+        </summary>
+        <pre class="overflow-x-auto px-4 pb-4 text-meta whitespace-pre-wrap text-fg-muted">{{ playback|tojson(indent=2) }}</pre>
+      </details>
+    {% endif %}
+  </section>
+  {% call modal_actions() %}
+    {{ button(_("Close"), "secondary", attrs={"data-dialog-close": ""}) }}
+  {% endcall %}
+</div>

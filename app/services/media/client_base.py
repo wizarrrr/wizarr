@@ -774,7 +774,7 @@ class RestApiMixin(MediaClient):
         url = f"{self.url.rstrip('/')}{path}"
         timeout = kwargs.pop("timeout", None) or self.timeout
 
-        logging.info("%s %s", method.upper(), url)
+        logging.info("%s %s", method.upper(), outbound.redact_urls(url))
         try:
             # Some clients get an auth token in _headers(). Count a failure
             # there as a remote error too.
@@ -787,6 +787,9 @@ class RestApiMixin(MediaClient):
             return response
         except Exception as e:
             self.remote_errors += 1
+            # Remove the user info, query and fragment of each URL from the
+            # error text before the log line and the raise.
+            outbound.redact_exception(e)
             logging.error("Request failed: %s", e)
             raise
 

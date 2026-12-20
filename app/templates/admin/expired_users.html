@@ -1,0 +1,17 @@
+{#- People > Expired (GET /expired-users): the history of the users that
+    Wizarr deleted when their access expired. -#}
+{% extends "admin/_people.html" %}
+{% block people_tab %}expired{% endblock people_tab %}
+{% block people_body %}
+  <div hx-get="/expired-users/table"
+       hx-trigger="load"
+       hx-target="#expired_users_table"
+       hx-swap="outerHTML"
+       id="expired_users_table">
+    <div class="card flex min-h-40 items-center justify-center" role="status">
+      <span class="size-6 animate-spin rounded-full border-2 border-surface-4 border-t-fg-muted"
+            aria-hidden="true"></span>
+      <span class="sr-only">{{ _("Loading expired users history...") }}</span>
+    </div>
+  </div>
+{% endblock people_body %}

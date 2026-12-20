@@ -19,6 +19,8 @@ from flask_babel import gettext as _
 from app.extensions import db, limiter
 from app.models import Invitation, MediaServer, Settings, User, invitation_servers
 from app.services import plex_join
+from app.services.invitation_flow.summary import InviteSummary
+from app.services.invitation_flow.workflows import INVITE_TEMPLATE
 from app.services.invites import (
     claim_invitation,
     is_invite_valid,
@@ -165,7 +167,8 @@ def _plex_login_error(code: str, message: str, status: int = 200):
     name_setting = Settings.query.filter_by(key="server_name").first()
     return (
         render_template(
-            "user-plex-login.html",
+            INVITE_TEMPLATE,
+            join_method="plex",
             server_name=name_setting.value if name_setting else None,
             code=code,
             code_error=message,
@@ -238,7 +241,11 @@ def join():
         server_name = resolve_invitation_server_name(servers)
 
         return render_template(
-            "user-plex-login.html", server_name=server_name, code=code, code_error=msg
+            INVITE_TEMPLATE,
+            join_method="plex",
+            server_name=server_name,
+            code=code,
+            code_error=msg,
         )
 
     # Get the appropriate server for this invitation
@@ -349,7 +356,6 @@ def join():
         "komga",
     ):
         from app.forms.join import JoinForm
-        from app.services.invitation_flow.workflows import _get_server_colors
 
         # Get server name for the invitation using the new resolver if available
         try:
@@ -371,15 +377,13 @@ def join():
 
         form = JoinForm()
         form.code.data = code
-        colors = _get_server_colors(server_type)
         return render_template(
-            "welcome-jellyfin.html",
+            INVITE_TEMPLATE,
+            join_method="form",
             code=code,
             server_type=server_type,
             server_name=server_name,
-            gradient_start=colors["gradient_start"],
-            gradient_end=colors["gradient_end"],
-            shadow_color=colors["shadow_color"],
+            invite=InviteSummary(invitation, servers) if invitation else None,
             form=form,
         )
 
@@ -534,6 +538,24 @@ def _password_step(
     return (invitation, plex_user, servers), None
 
 
+def _password_page(
+    code: str,
+    invitation: Invitation,
+    plex_user: User,
+    servers: list[MediaServer],
+    error: str | None = None,
+) -> str:
+    """The password step: the Plex row is done, the other servers wait."""
+    return render_template(
+        "choose-password.html",
+        code=code,
+        invitation=invitation,
+        plex_user=plex_user,
+        servers=servers,
+        error=error,
+    )
+
+
 def _create_remaining_accounts(
     code: str,
     invitation: Invitation,
@@ -565,9 +587,11 @@ def _create_remaining_accounts(
                 code=code,
                 username=username,
             )
-            return render_template(
-                "choose-password.html",
-                code=code,
+            return _password_page(
+                code,
+                invitation,
+                plex_user,
+                servers,
                 error=_(
                     "Your Plex username is already used by another account on "
                     "this server. Ask the server admin for help."
@@ -589,9 +613,11 @@ def _create_remaining_accounts(
                 username=username,
                 error=ldap_result,
             )
-            return render_template(
-                "choose-password.html",
-                code=code,
+            return _password_page(
+                code,
+                invitation,
+                plex_user,
+                servers,
                 error=_(
                     "Your account could not be created. Contact the server "
                     "administrator."
@@ -625,10 +651,14 @@ def _create_remaining_accounts(
                 permissions = _apply_safe_media_user_policy(
                     client, uid, invitation, srv
                 )
+            elif srv.server_type == "audiobookshelf":
+                allow_downloads = permissions["allow_downloads"]
+                uid = client.create_user(
+                    username, pw, email=email, allow_downloads=allow_downloads
+                )
+                client.apply_invite_libraries(uid, invitation, allow_downloads)
             else:
                 uid = client.create_user(username, pw, email=email)
-
-            # set library permissions (simplified: full access)
 
             # Calculate server-specific expiry for this user
             user_expires = calculate_user_expiry(invitation, srv.id)
@@ -665,9 +695,11 @@ def _create_remaining_accounts(
         if not created and ldap_handler.remove_created_user():
             plex_join.set_flag("ldap_user_created", False)
         # Keep the Plex step, so that the invitee can try again.
-        return render_template(
-            "choose-password.html",
-            code=code,
+        return _password_page(
+            code,
+            invitation,
+            plex_user,
+            servers,
             error=_(
                 "Wizarr could not create your account on %(servers)s. Try again.",
                 servers=", ".join(failed),
@@ -698,9 +730,11 @@ def password_prompt(code):
         pw = request.form.get("password") or ""
         confirm = request.form.get("confirm") or ""
         if pw != confirm or len(pw) < 8:
-            return render_template(
-                "choose-password.html",
-                code=code,
+            return _password_page(
+                code,
+                invitation,
+                plex_user,
+                servers,
                 error="Passwords do not match or too short (8 chars).",
             )
 
@@ -733,7 +767,7 @@ def password_prompt(code):
             release_invitation(invitation, server_ids, claim)
 
     # GET request – show form
-    return render_template("choose-password.html", code=code)
+    return _password_page(code, invitation, plex_user, servers)
 
 
 # Proxied images are posters and artwork, which seldom change. A long browser
@@ -789,6 +823,8 @@ def image_proxy():
 
         # Prepare headers for authenticated requests (cached per server)
         headers = ImageProxyService.get_server_headers(server_id, url).copy()
+        # Navidrome takes its credential in the query, signed again per fetch
+        params = ImageProxyService.get_server_params(server_id, url)
 
         # Fetch the image using a pooled session to reuse TCP/TLS handshakes.
         # Artwork endpoints return the image directly, so redirects are not
@@ -799,6 +835,7 @@ def image_proxy():
         with session.get(
             url,
             headers=headers,
+            params=params,
             timeout=(5, 15),
             allow_redirects=False,
             stream=True,

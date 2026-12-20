@@ -7,9 +7,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 17:43+0000\n"
-"PO-Revision-Date: 2026-08-11 04:39+0000\n"
-"Last-Translator: Todos aman al Hipnosapo <veteacagarte@yahoo.es>\n"
+"POT-Creation-Date: 2026-12-20 20:28+0100\n"
+"PO-Revision-Date: 2026-12-17 09:54+0000\n"
+"Last-Translator: Juan Martin Belda <jmartinb-"
+"hiberuscom@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/wizarr/wizarr-"
 "universal/es/>\n"
 "Language: es\n"
@@ -17,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.9.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 "Generated-By: Babel 2.17.0\n"
 
 msgid "Failed to load settings"
@@ -48,14 +49,16 @@ msgid "Failed to export activity data"
 msgstr "La exportación de los datos de actividad falló"
 
 msgid "enabled"
-msgstr ""
+msgstr "habilitado"
 
 msgid "disabled"
-msgstr ""
+msgstr "deshabilitado"
 
 #, python-brace-format
 msgid "Activity tracking is {state}. The change can take up to 15 seconds."
 msgstr ""
+"El monitoreo de la actividad se ha {state}. El cambio puede llevar 15 "
+"segundos."
 
 msgid "Monitoring restarted"
 msgstr "Se reinició el monitoreo"
@@ -126,8 +129,373 @@ msgstr "No se puede eliminar una tarea que sigue en cola o ejecutándose."
 msgid "An internal error has occurred."
 msgstr "Ocurrió un error interno."
 
+msgid "Unable to load activity data"
+msgstr ""
+
+msgid "No activity found"
+msgstr ""
+
+msgid "No media sessions found for the selected period"
+msgstr ""
+
+msgid "User"
+msgstr "Usuario"
+
+msgid "Server"
+msgstr "Servidor"
+
+msgid "Media"
+msgstr ""
+
+msgid "Playback"
+msgstr ""
+
+msgid "Device"
+msgstr ""
+
+msgid "Duration"
+msgstr "Duración"
+
+msgid "Started"
+msgstr ""
+
+msgid "Activity"
+msgstr "Actividad"
+
 msgid "Unknown"
 msgstr "Desconocido"
+
+msgid "View session details"
+msgstr ""
+
+msgid "Unknown Device"
+msgstr ""
+
+msgid "Live"
+msgstr ""
+
+msgid "N/A"
+msgstr ""
+
+#, python-format
+msgid "Showing %(start)d to %(end)d of %(num)d session"
+msgid_plural "Showing %(start)d to %(end)d of %(num)d sessions"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Queued"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "Unknown Server"
+msgstr ""
+
+msgid "Range"
+msgstr ""
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Limit"
+msgstr "Límite"
+
+msgid "Unlimited"
+msgstr "Ilimitado"
+
+msgid "Finished"
+msgstr ""
+
+msgid "Processed"
+msgstr ""
+
+msgid "Stored"
+msgstr ""
+
+msgid "Remove this import job?"
+msgstr ""
+
+msgid "Remove job"
+msgstr ""
+
+msgid "Import progress"
+msgstr ""
+
+msgid "Import in progress…"
+msgstr ""
+
+msgid "No historical import jobs yet."
+msgstr ""
+
+msgid "Video"
+msgstr "Vídeo"
+
+msgid "Audio"
+msgstr ""
+
+msgid "Resolution"
+msgstr ""
+
+msgid "Container"
+msgstr ""
+
+msgid "Raw stream payload"
+msgstr ""
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Total Sessions"
+msgstr ""
+
+msgid "Active Users"
+msgstr ""
+
+msgid "Total Stream Time"
+msgstr ""
+
+msgid "Avg Session Length"
+msgstr ""
+
+msgid "Activity Over Time"
+msgstr ""
+
+msgid "Media Type Distribution"
+msgstr ""
+
+msgid "Streaming Time Distribution (24h)"
+msgstr ""
+
+msgid "Activity by Day of Week"
+msgstr ""
+
+msgid "Most Streamed Content"
+msgstr ""
+
+#, python-format
+msgid "%(num)d play"
+msgid_plural "%(num)d plays"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "No content data available"
+msgstr ""
+
+msgid "Most Active Users"
+msgstr ""
+
+#, python-format
+msgid "%(num)d session"
+msgid_plural "%(num)d sessions"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(duration)s streamed"
+msgstr ""
+
+msgid "No user data available"
+msgstr ""
+
+msgid "Server Activity"
+msgstr ""
+
+msgid "Sessions"
+msgstr ""
+
+msgid "Users"
+msgstr "Usuarios"
+
+msgid "Stream Time"
+msgstr ""
+
+msgid "No server data available"
+msgstr ""
+
+msgid "All Servers"
+msgstr ""
+
+msgid "Search by username..."
+msgstr ""
+
+msgid "Media type"
+msgstr ""
+
+msgid "All Media Types"
+msgstr ""
+
+msgid "Movies"
+msgstr "Películas"
+
+msgid "TV Episodes"
+msgstr ""
+
+msgid "Music"
+msgstr "Música"
+
+msgid "Audiobooks"
+msgstr ""
+
+msgid "Sort by"
+msgstr ""
+
+msgid "Start Time · Newest first"
+msgstr ""
+
+msgid "Start Time · Oldest first"
+msgstr ""
+
+msgid "User · A → Z"
+msgstr ""
+
+msgid "User · Z → A"
+msgstr ""
+
+msgid "Playback · Transcoding first"
+msgstr ""
+
+msgid "Playback · Direct play first"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Refresh activity list"
+msgstr ""
+
+msgid "Updates ready. Select Refresh to show them."
+msgstr ""
+
+msgid "Loading activity data..."
+msgstr ""
+
+msgid "Session Details"
+msgstr ""
+
+msgid "Monitor media playback activity and statistics"
+msgstr ""
+
+msgid "Time range"
+msgstr ""
+
+msgid "Last 24 hours"
+msgstr ""
+
+msgid "Last 7 days"
+msgstr ""
+
+msgid "Last 30 days"
+msgstr ""
+
+msgid "Last year"
+msgstr ""
+
+msgid "All time"
+msgstr ""
+
+msgid "Dashboard"
+msgstr "Panel"
+
+msgid "History"
+msgstr ""
+
+msgid "Activity Tracking"
+msgstr ""
+
+msgid "Control background playback tracking for all media servers"
+msgstr ""
+
+msgid "Track playback activity"
+msgstr ""
+
+msgid ""
+"Turn this off to stop background server checks and activity history updates. "
+"Existing activity data stays available."
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Data Management"
+msgstr ""
+
+msgid ""
+"Cleanup live telemetry and import historical sessions from connected servers"
+msgstr ""
+
+msgid "Live Activity Data"
+msgstr ""
+
+msgid "Remove all current monitoring records."
+msgstr ""
+
+msgid ""
+"Are you sure you want to delete all activity monitoring data? This action "
+"cannot be undone."
+msgstr ""
+
+msgid "Delete Live Data"
+msgstr ""
+
+msgid "Historical Data Import"
+msgstr ""
+
+msgid ""
+"Fetch watched history from Plex, Jellyfin, Emby, or AudiobookShelf to enrich "
+"analytics and dashboards"
+msgstr ""
+
+msgid "Select a server..."
+msgstr ""
+
+msgid "Compatible Servers"
+msgstr ""
+
+msgid "Import Range (days)"
+msgstr ""
+
+msgid "Choose how many days of history to fetch (1–365)"
+msgstr ""
+
+msgid "Result Limit (optional)"
+msgstr ""
+
+msgid "Leave empty for unlimited"
+msgstr ""
+
+msgid ""
+"Default is unlimited – set a number to restrict how many entries are imported"
+msgstr ""
+
+msgid "Import Historical Data"
+msgstr ""
+
+msgid "Importing..."
+msgstr ""
+
+msgid ""
+"No verified Plex, Jellyfin, Emby, or AudiobookShelf servers available. Add "
+"and verify a server to enable historical imports."
+msgstr ""
+
+msgid "Import Jobs"
+msgstr ""
+
+msgid "Track queued, running, and recently completed imports"
+msgstr ""
+
+msgid "Loading recent jobs..."
+msgstr ""
 
 msgid "Never"
 msgstr "Nunca"
@@ -154,7 +522,7 @@ msgid "soon"
 msgstr "pronto"
 
 msgid "Enter a valid email address, or leave the field empty."
-msgstr ""
+msgstr "Introduce una dirección de email válida, o deja el campo vacío."
 
 msgid "Admin created"
 msgstr "Admin creado"
@@ -163,12 +531,14 @@ msgid "Admin updated"
 msgstr "Admin actualizado"
 
 msgid "You cannot delete the last admin account."
-msgstr ""
+msgstr "No puedes borrar la última cuenta de administrador."
 
 msgid ""
 "Other data, such as API keys, still belongs to this admin account. Remove it "
 "first, then delete the account."
 msgstr ""
+"Otros datos, como claves API, todavía pertenecen a esta cuenta de "
+"administrador. Elimínalos antes, luego borra la cuenta."
 
 #, python-brace-format
 msgid "All passkeys for {} have been reset"
@@ -208,6 +578,8 @@ msgid ""
 "LDAP admin sign-in needs an admin group. Set the Admin Group DN in the LDAP "
 "settings."
 msgstr ""
+"La autenticación LDAP para administrador necesita un grupo de administrador. "
+"Establece Grupo Administrador DN en los ajustes LDAP."
 
 msgid "Invalid LDAP credentials"
 msgstr "Credenciales LDAP inválidas"
@@ -218,8 +590,13 @@ msgstr "DN de usuario no se encontó en la respuesta LDAP"
 msgid "User is not authorized as an administrator"
 msgstr "El usuario no está autorizado como administrador"
 
-msgid "Passkey required"
+msgid ""
+"The directory entry has no username. Check the username attribute in the "
+"LDAP settings."
 msgstr ""
+
+msgid "Passkey required"
+msgstr "Passkey requerido"
 
 msgid "Login successful"
 msgstr "Inicio de sesión exitoso"
@@ -229,6 +606,8 @@ msgstr "Error en la autenticación LDAP"
 
 msgid "Sign in through Cloudflare Access to reach the admin pages."
 msgstr ""
+"Inicia sesión a través de Cloudflare Access para acceder a las páginas de "
+"administración."
 
 msgid "Invalid username or password"
 msgstr "Usuario o contraseña inválidos"
@@ -265,6 +644,9 @@ msgstr "Por favor refrescar la página e intentar de nuevo (token CSRF expiró)"
 msgid "Invalid form data: %(errors)s"
 msgstr "Datos de formulario inválidos: %(errors)s"
 
+msgid "External URL must start with http:// or https://"
+msgstr ""
+
 msgid ""
 "There was an issue setting up your access. Please contact your server admin."
 msgstr ""
@@ -272,22 +654,27 @@ msgstr ""
 "administrador de su servidor."
 
 msgid "This invitation has already been used."
-msgstr ""
+msgstr "Esta incitación ya ha sido utilizada."
 
 msgid "This invitation is being used right now. Try again later."
 msgstr ""
+"Esta invitación está siendo utilizada ahora mismo. Inténtalo de nuevo más "
+"tarde."
 
 msgid ""
 "Your Plex username is already used by another account on this server. Ask "
 "the server admin for help."
 msgstr ""
+"Tu nombre de usuario de Plex ya esta en uso por otra cuenta en este "
+"servidor. Pide ayuda al administrador del servidor."
 
 msgid "Your account could not be created. Contact the server administrator."
 msgstr ""
+"Tu cuenta no se pudo crear. Contacta con el administrador del servidor."
 
 #, python-format
 msgid "Wizarr could not create your account on %(servers)s. Try again."
-msgstr ""
+msgstr "Wizarr no pudo crear tu cuenta en %(servers)s. Inténtalo de nuevo."
 
 msgid "Settings saved successfully!"
 msgstr "¡Ajustes guardados exitosamente!"
@@ -311,22 +698,14 @@ msgstr "Error"
 msgid "Library scan failed"
 msgstr "Error al escanear la biblioteca"
 
-#, python-brace-format
-msgid "Successfully cleaned {count} expired user(s)."
-msgstr "Se han borrado exitosamente {count} usuarios expirados."
+#, python-format
+msgid "Successfully cleaned %(num)d expired user."
+msgid_plural "Successfully cleaned %(num)d expired users."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "No expired users found to clean."
 msgstr "No se encontraron usuarios expirados para borrar."
-
-msgid ""
-"Are you sure you want to clean all expired users? This action cannot be "
-"undone."
-msgstr ""
-"¿Está seguro de que desea eliminar todos los usuarios expirados? Esta acción "
-"no se puede deshacer."
-
-msgid "Clean Expired Users"
-msgstr "Borrar usuarios expirados"
 
 #, python-brace-format
 msgid "Failed to clean expired users: {error}"
@@ -346,12 +725,14 @@ msgstr "LDAP no está configurado"
 
 #, python-format
 msgid "Failed to list LDAP users: %(error)s"
-msgstr "No se pudieron listar los usuarios LDAP: %(error)s"
+msgstr "Fallo al listar los usuarios de LDAP: %(error)s"
 
 msgid ""
 "This Wizarr instance has no admin account. On the server, run the recovery "
 "tool and choose option 4 to create one."
 msgstr ""
+"Esta instancia de Wizarr no tiene cuenta de administrador. En el servidor, "
+"ejecuta la herramienta de recuperación y elije la opción 4 para crear una."
 
 msgid "Admin account created – welcome!"
 msgstr "Cuenta Admin creada - ¡bienvenido/a!"
@@ -374,7 +755,7 @@ msgstr ""
 "a la siguiente sección."
 
 msgid "Invalid or expired invitation"
-msgstr "Invitación no válida o caducada"
+msgstr "Invitación inválida o expirada"
 
 msgid ""
 "No media servers are configured. Please contact the administrator to set up "
@@ -397,9 +778,6 @@ msgstr ""
 "No se pudieron cargar las secciones del asistente. ¡Configuración "
 "completada! Bienvenido a tu servidor multimedia."
 
-msgid "Setup complete! Welcome to your media server."
-msgstr "¡Configuración completada! Bienvenido a tu servidor multimedia."
-
 msgid "Unable to load wizard configuration. Please try again."
 msgstr ""
 "No se pudo cargar la configuración del asistente. Por favor, inténtelo de "
@@ -421,10 +799,14 @@ msgid ""
 "Cannot save the change because it conflicts with other wizard data. Refresh "
 "the page and try again."
 msgstr ""
+"No se puede guardar el cambio porque entra en conflicto con los datos de "
+"otro asistente. Recarga la página e inténtalo de nuevo."
 
-#, python-brace-format
-msgid "Cleaned up {} orphaned step(s)"
-msgstr "Se han eliminado {} paso(s) huérfano(s)"
+#, python-format
+msgid "Cleaned up %(num)d orphaned step"
+msgid_plural "Cleaned up %(num)d orphaned steps"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Step created"
 msgstr "Paso creado"
@@ -521,12 +903,15 @@ msgid ""
 "This LDAP filter is not valid. Enter one complete filter in parentheses, for "
 "example %(example)s."
 msgstr ""
+"Este filtro LDAP no es válido. Introduce un filtro completo entre "
+"paréntesis, por ejemplo %(example)s."
 
 msgid "User Sync Filter"
-msgstr ""
+msgstr "Filtro de Sincroncronización de Usuario"
 
 msgid "Choose an admin group to allow admin login via LDAP."
 msgstr ""
+"Elije un grupo de administración para permitir el acceso admin via LDAP."
 
 msgid "Server Type"
 msgstr "Tipo de servidor"
@@ -550,7 +935,7 @@ msgid "Allow Live TV"
 msgstr "Permitir TV En Vivo"
 
 msgid "Seerr/Ombi URL"
-msgstr ""
+msgstr "Seerr/Ombi URL"
 
 msgid "Ombi API Key"
 msgstr "Clave API de Ombi"
@@ -565,30 +950,37 @@ msgid ""
 "This page is out of date or your session expired. Reload the page and try "
 "again."
 msgstr ""
+"Esta página está desactualizada o tu sesión ha expirado. Recarga la página e "
+"intentalo de nuevo."
 
 #, python-format
 msgid "Too many attempts. Wait %(seconds)s seconds and try again."
-msgstr ""
+msgstr "Demasiados intentos. Espera %(seconds)s segundos e inténtalo de nuevo."
 
 msgid ""
 "Wizarr does not connect to link-local or cloud metadata addresses "
 "(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
 "address or the host name of the server."
 msgstr ""
+"Wizarr no conecta a direcciones link-local o cloud metadata (169.254.x.x, "
+"fe80::/10, fd00:ec2::254, 100.100.100.200). Usa la dirección LAN o el nombre "
+"de host del servidor."
 
 msgid "The URL is not valid."
-msgstr ""
+msgstr "La URL no es válida."
 
 msgid "The URL must start with http:// or https://."
-msgstr ""
+msgstr "La URL debe empezar con http:// o https://."
 
 msgid "The URL must include a host name or an IP address."
-msgstr ""
+msgstr "La URL debe incluir un nombre de host o una dirección IP."
 
 msgid ""
 "The server redirected to a different host or port. Wizarr does not follow "
 "it. Enter the address that the server redirects to."
 msgstr ""
+"El servidor redireccionó a un host o puerto diferente. Wizarr no lo sigue. "
+"Introducce la dirección a la que redirige ese servidor."
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
@@ -652,7 +1044,7 @@ msgid "Navidrome"
 msgstr "Navidrome"
 
 msgid "Invalid API token, or the token does not have the 'user:read' ACL."
-msgstr ""
+msgstr "API token inválido, o el token no contiene el ACL 'user:read'."
 
 msgid "Could not connect to Drop server."
 msgstr "No pudo conectarse al servidor Drop."
@@ -671,25 +1063,53 @@ msgid "No default steps found for server type: {}"
 msgstr "No se encontraron pasos para el tipo de servidor: {}"
 
 msgid "This username is already taken. Choose another username."
-msgstr ""
+msgstr "Este nombre de usuario ya está en uso. Elije otro nombre de usuario."
 
 msgid "Please correct the highlighted fields."
-msgstr ""
+msgstr "Por favor, corrije los campos resaltados."
 
 msgid "Admin"
 msgstr "Administrador"
 
-msgid ""
-"Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
-"off. The rate limits then count all visitors together. Set "
-"TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
+msgid "Home"
+msgstr "Inicio"
+
+msgid "People"
 msgstr ""
 
-msgid "Read more"
+msgid "Servers"
+msgstr "Servidores"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Skip to content"
 msgstr ""
 
-msgid "Close"
-msgstr "Cerrar"
+msgid "Menu"
+msgstr ""
+
+msgid "New Invite"
+msgstr "Nuevo Invitado/a"
+
+msgid "Main menu"
+msgstr ""
+
+msgid "Sections"
+msgstr ""
+
+msgid "support development"
+msgstr ""
+
+#, python-format
+msgid "If you like Wizarr, please %(support)s."
+msgstr ""
+
+msgid "Thank you"
+msgstr ""
+
+msgid "Account"
+msgstr ""
 
 msgid "Profile"
 msgstr "Perfil"
@@ -697,14 +1117,75 @@ msgstr "Perfil"
 msgid "Logout"
 msgstr "Cerrar sesión"
 
+msgid "Dark mode"
+msgstr ""
+
+msgid "Duplicate admin accounts"
+msgstr ""
+
+msgid ""
+"These admin accounts have the same name or the same LDAP entry. Each line is "
+"one person. Delete the accounts that are not in use in Settings > Admins."
+msgstr ""
+
+msgid ""
+"Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
+"off. The rate limits then count all visitors together. Set "
+"TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
+msgstr ""
+"Wizarr recive peticiones a través de un proxy inverso, pero "
+"TRUST_PROXY_HEADERS está desactivado. Los rate limits cuentan todos los "
+"visitantes juntos. Establece TRUST_PROXY_HEADERS=true cuando solamente el "
+"proxy puede alcanzar Wizarr."
+
+msgid ""
+"The proxy uses HTTPS, but Wizarr sends the sign-in cookies without the "
+"Secure attribute."
+msgstr ""
+
+msgid "Read more"
+msgstr "Lee más"
+
+msgid "A new update is available!"
+msgstr ""
+
+msgid "Something's missing."
+msgstr "Falta algo."
+
+msgid "Sorry, we can't find that page. It doesn't seem to exist!"
+msgstr ""
+"Lo sentimos, pero no podemos encontrar esa página. ¡Parece que no existe!"
+
+msgid "Please copy this link manually:"
+msgstr ""
+
 msgid "Complete your access"
 msgstr "Completa tu acceso"
+
+#, python-format
+msgid "This invitation gives you %(num)d server."
+msgid_plural "This invitation gives you %(num)d servers."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Signed in with Plex as %(username)s"
+msgstr ""
+
+msgid "Done"
+msgstr "Listo"
 
 msgid "Choose a password for the remaining servers"
 msgstr "Elija una contraseña para los servidores restantes"
 
+msgid "Create a password"
+msgstr "Crear una contraseña"
+
 msgid "Confirm Password"
 msgstr "Confirme Contraseña"
+
+msgid "Confirm your password"
+msgstr "Confirme su contraseña"
 
 msgid "Generate a strong random password instead"
 msgstr "Generar una contraseña aleatoria fuerte"
@@ -715,96 +1196,14 @@ msgstr "Continuar"
 msgid "Invitation Code"
 msgstr "Código de Invitación"
 
-#, fuzzy
-msgid "Wizarr"
-msgstr "Genio"
-
 msgid "Enter Code to Continue"
 msgstr "Introduzca el Código para Continuar"
 
+msgid "Type the code from your invitation."
+msgstr ""
+
 msgid "Enter your code"
 msgstr "Introduzca su código"
-
-msgid "Complete your account setup for local servers"
-msgstr "Completar la configuración de su cuenta para servidores locales"
-
-msgid "Complete Your Account Setup"
-msgstr "Completar la Configuración de su Cuenta"
-
-msgid "Plex Authentication Complete!"
-msgstr "¡Autenticación de Plex Completada!"
-
-msgid "Now please set a password for your local server accounts."
-msgstr ""
-"Ahora establezca una contraseña para sus cuentas en servidores locales."
-
-msgid "Local Servers"
-msgstr "Servidores Locales"
-
-msgid "Set Password for Local Servers"
-msgstr "Establecer Contraseña para Servidores Locales"
-
-msgid "Error!"
-msgstr "¡Error!"
-
-msgid "Your username"
-msgstr "Su nombre de usuario"
-
-msgid "Email Address"
-msgstr "Dirección de Correo Electrónico"
-
-msgid "your.email@example.com"
-msgstr "su.correo@ejemplo.com"
-
-msgid "Your password"
-msgstr "Su Contraseña"
-
-msgid "Confirm your password"
-msgstr "Confirme su contraseña"
-
-msgid "I agree to the"
-msgstr "Estoy de acuerdo con"
-
-msgid "Terms and Conditions"
-msgstr "Términos y Condiciones"
-
-msgid "Complete Setup"
-msgstr "Completar Configuración"
-
-msgid "Setting up..."
-msgstr "Configurando..."
-
-msgid "What happens next?"
-msgstr "¿Qué ocurre ahora?"
-
-msgid "Your Plex account is already set up and ready to use"
-msgstr "Su cuenta de Plex está configurada y lista para usar"
-
-msgid "This password will be used to create accounts on your local servers"
-msgstr ""
-"Esta contraseña se utilizará para crear cuentas en sus servidores locales"
-
-msgid "You'll be redirected to the setup wizard to complete configuration"
-msgstr ""
-"Será redirigido(a) al asistente de configuración para completar la misma"
-
-msgid "Only want to use Plex?"
-msgstr "¿Sólo quiere utilizar Plex?"
-
-msgid "Skip local servers"
-msgstr "Omitir servidores locales"
-
-msgid "Password too short"
-msgstr "La contraseña es muy corta"
-
-msgid "Password strength: Medium"
-msgstr "Robustez de contraseña: Media"
-
-msgid "Password strength: Strong"
-msgstr "Robustez de contraseña: Alta"
-
-msgid "Passwords do not match"
-msgstr "Las contraseñas no coinciden"
 
 msgid "Invalid Invitation"
 msgstr "Invitación no válida"
@@ -815,11 +1214,84 @@ msgstr ""
 "Este enlace de invitación ya no es válido. Por favor, solicite una nueva "
 "invitación."
 
-msgid "Two-Factor Authentication"
-msgstr "Autenticación de Dos Factores"
+msgid "Ask the person who invited you for a new invitation."
+msgstr ""
+
+msgid "Accept Invitation"
+msgstr "Aceptar Invitación"
+
+#, python-format
+msgid "You've been invited to join the %(name)s server!"
+msgstr "¡Has sido invitado a unirte al servidor %(name)s!"
+
+msgid "You've been invited!"
+msgstr "¡Usted ha sido invitado(a)!"
+
+msgid "Join the ultimate media server experience."
+msgstr "Únase a la mejor experiencia de servidor de medios."
+
+msgid "To join"
+msgstr "A Unirse a"
+
+#, python-format
+msgid "and %(num)d more"
+msgid_plural "and %(num)d more"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Expires"
+msgstr "Vencimiento"
+
+msgid "Pop-up blocked. Allow pop-ups for this site and try again."
+msgstr ""
+"Ventana emergente bloqueada. Permite las ventanas emergentes para este sitio "
+"e inténtalo de nuevo."
+
+msgid "Sign-in cancelled. Hit Join Server to try again."
+msgstr ""
+"Inicio de sesión cancelado. Pulsa «Unirse al servidor» para volver a "
+"intentarlo."
+
+msgid "Plex sign-in failed. Try again, or contact your server admin."
+msgstr ""
+"Error al iniciar sesión en Plex. Inténtalo de nuevo o contacta con el "
+"administrador del servidor."
+
+msgid "Join Server"
+msgstr "Unirse al Servidor"
+
+msgid "Previous"
+msgstr "Anterior"
+
+msgid "Create Account"
+msgstr "Crear Cuenta"
+
+msgid "Set up your magical account"
+msgstr "Configurar su cuenta mágica"
+
+msgid "Creating account..."
+msgstr "Creando cuenta..."
+
+msgid "Enter your username"
+msgstr "Introduzca su nombre de usuario"
+
+msgid "Email"
+msgstr "Correo electrónico"
+
+msgid "Enter your email"
+msgstr "Introduzca su correo electrónico"
+
+msgid "Invite Code"
+msgstr "Código de invitación"
+
+msgid "Enter invite code"
+msgstr "Introduzca el código de invitación"
 
 msgid "Login"
 msgstr "Iniciar sesión"
+
+msgid "Two-Factor Authentication"
+msgstr "Autenticación de Dos Factores"
 
 msgid "This is the administrator login page."
 msgstr "Esta es la página de inicio de sesión del administrador."
@@ -827,14 +1299,14 @@ msgstr "Esta es la página de inicio de sesión del administrador."
 msgid "Go to your media server instead"
 msgstr "Ve a tu servidor multimedia en su lugar"
 
-#, python-brace-format
-msgid "Welcome back, {}!"
-msgstr "Bienvenido de nuevo, {}!"
-
 msgid "Please authenticate with your passkey to complete login."
 msgstr ""
 "Por favor, autentícate con tu clave de acceso para completar el inicio de "
 "sesión."
+
+#, python-brace-format
+msgid "Welcome back, {}!"
+msgstr "Bienvenido de nuevo, {}!"
 
 msgid "Authentication Method"
 msgstr "Método de autenticación"
@@ -851,18 +1323,6 @@ msgstr "Recuérdame"
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
-msgid "Authenticate with Passkey"
-msgstr "Autenticar con Passkey"
-
-msgid "Back to Login"
-msgstr "Volver a iniciar sesión"
-
-msgid "Or"
-msgstr "O"
-
-msgid "Sign in with Passkey"
-msgstr "Iniciar sesión con Passkey"
-
 msgid "Authenticating..."
 msgstr "Autenticando..."
 
@@ -876,11 +1336,26 @@ msgstr ""
 "La autenticación mediante Passkey ha fallado. Por favor, inténtalo de nuevo "
 "o utiliza tu contraseña."
 
+msgid "Authenticate with Passkey"
+msgstr "Autenticar con Passkey"
+
+msgid "Back to Login"
+msgstr "Volver a iniciar sesión"
+
+msgid "Or"
+msgstr "O"
+
+msgid "Sign in with Passkey"
+msgstr "Iniciar sesión con Passkey"
+
+msgid "Do you want to sign out?"
+msgstr ""
+
+msgid "Cancel"
+msgstr "Cancelar"
+
 msgid "Password Reset Error"
 msgstr "Error al restablecer la contraseña"
-
-msgid "Error:"
-msgstr "Error:"
 
 msgid "This password reset link is invalid."
 msgstr "Este enlace para restablecer la contraseña no es válido."
@@ -934,14 +1409,11 @@ msgstr "Este enlace caduca el"
 msgid "Enter new password (8-128 characters)"
 msgstr "Ingrese una nueva contraseña (8-128 caracteres)"
 
-msgid "Confirm new password"
-msgstr "Confirme su nueva contraseña"
-
-msgid "Password must be:"
-msgstr "La contraseña debe:"
-
 msgid "Between 8 and 128 characters"
 msgstr "Entre 8 y 128 caracteres"
+
+msgid "Confirm new password"
+msgstr "Confirme su nueva contraseña"
 
 msgid "Match the confirmation"
 msgstr "Deben coincidir"
@@ -963,43 +1435,45 @@ msgstr ""
 "Ahora puedes usar tu nueva contraseña para iniciar sesión en tu servidor "
 "multimedia."
 
-msgid "What's next?"
-msgstr "¿Qué sigue?"
-
 msgid "Log in to your media server with your username and new password."
 msgstr ""
 "Inicia sesión en tu servidor multimedia con tu nombre de usuario y tu nueva "
 "contraseña."
 
+msgid "What's next?"
+msgstr "¿Qué sigue?"
+
 msgid "Signing you in"
-msgstr ""
-
-msgid "Finishing up with Plex. This only takes a moment."
-msgstr ""
-
-msgid "Back to your invitation"
-msgstr ""
+msgstr "Iniciando sesión"
 
 msgid "Nothing to finish"
-msgstr ""
+msgstr "Nada que terminar"
 
 msgid "Open your invitation link again to sign in with Plex."
-msgstr ""
+msgstr "Abre de nuevo el link de tu invitación para iniciar sesión con Plex."
 
 msgid "All set"
-msgstr ""
+msgstr "Todo listo"
 
 msgid "Taking you to the next step..."
-msgstr ""
+msgstr "Llevándote al siguiente paso..."
 
 msgid "Sign-in failed"
-msgstr ""
+msgstr "El inicio de sesión falló"
 
 msgid "That took too long"
-msgstr ""
+msgstr "Eso tardó demasiado"
 
 msgid "We did not hear back from Plex. Please try signing in again."
 msgstr ""
+"No hemos recibido respuesta de Plex. Por favor intenta iniciar sesión de "
+"nuevo."
+
+msgid "Finishing up with Plex. This only takes a moment."
+msgstr "Acabando con Plex. Esto solo lleva un momento."
+
+msgid "Back to your invitation"
+msgstr "Vuelta a tu invitación"
 
 msgid "Administrator"
 msgstr "Administrador"
@@ -1016,75 +1490,14 @@ msgstr "Confirme Nueva Contraseña"
 msgid "Change Password"
 msgstr "Cambiar Contraseña"
 
-#, python-format
-msgid "You've been invited to join the %(name)s server!"
-msgstr "¡Has sido invitado a unirte al servidor %(name)s!"
-
-msgid "You've been invited!"
-msgstr "¡Usted ha sido invitado(a)!"
-
-msgid "To join"
-msgstr "A Unirse a"
-
-msgid "Join the ultimate media server experience."
-msgstr "Únase a la mejor experiencia de servidor de medios."
-
-msgid "Join Server"
-msgstr "Unirse al Servidor"
-
-msgid "Secure invitation system powered by Wizarr"
-msgstr "Sistema de invitaciones seguras provisto por Wizarr"
-
-msgid "Pop-up blocked. Allow pop-ups for this site and try again."
+msgid "Members"
 msgstr ""
-"Ventana emergente bloqueada. Permite las ventanas emergentes para este sitio "
-"e inténtalo de nuevo."
 
-msgid "Sign-in cancelled. Hit Join Server to try again."
+msgid "Invitations"
+msgstr "Invitaciones"
+
+msgid "Everyone who can watch, and the invitations on the way."
 msgstr ""
-"Inicio de sesión cancelado. Pulsa «Unirse al servidor» para volver a "
-"intentarlo."
-
-msgid "Plex sign-in failed. Try again, or contact your server admin."
-msgstr ""
-"Error al iniciar sesión en Plex. Inténtalo de nuevo o contacta con el "
-"administrador del servidor."
-
-msgid "Invite User"
-msgstr "Invitar usuario"
-
-msgid "Accept Invitation"
-msgstr "Aceptar Invitación"
-
-msgid "Get ready to join the magic"
-msgstr "Prepárese para unirse a la magia"
-
-msgid "Create Account"
-msgstr "Crear Cuenta"
-
-msgid "Set up your magical account"
-msgstr "Configurar su cuenta mágica"
-
-msgid "Enter your username"
-msgstr "Introduzca su nombre de usuario"
-
-msgid "Email"
-msgstr "Correo electrónico"
-
-msgid "Enter your email"
-msgstr "Introduzca su correo electrónico"
-
-msgid "Create a password"
-msgstr "Crear una contraseña"
-
-msgid "Invite Code"
-msgstr "Código de invitación"
-
-msgid "Enter invite code"
-msgstr "Introduzca el código de invitación"
-
-msgid "Creating account..."
-msgstr "Creando cuenta..."
 
 msgid "Latest Accepted Invites"
 msgstr "Últimas Invitaciones Aceptadas"
@@ -1092,17 +1505,12 @@ msgstr "Últimas Invitaciones Aceptadas"
 msgid "Recently joined"
 msgstr "Unidos Recientemente"
 
-msgid "Showing"
-msgstr "Demostración"
-
-msgid "of"
-msgstr "de"
+#, python-format
+msgid "Showing %(start)d-%(end)d of %(total)d"
+msgstr ""
 
 msgid "Prev"
 msgstr "Anterior"
-
-msgid "Page"
-msgstr "Página"
 
 msgid "Next"
 msgstr "Siguiente"
@@ -1113,36 +1521,50 @@ msgstr "No hay invitaciones recientes aceptadas"
 msgid "Accepted invitations will appear here"
 msgstr "Las invitaciones Aceptadas aparecerán aquí"
 
-msgid "Dashboard"
-msgstr "Panel"
-
-msgid "New Invite"
-msgstr "Nuevo Invitado/a"
+msgid "Loading expired users history..."
+msgstr ""
 
 msgid "Now Playing"
 msgstr "Reproduciendo Ahora"
 
-msgid "Invitations"
-msgstr "Invitaciones"
+msgid "Loading…"
+msgstr "Cargando…"
 
-msgid "Library Breakdown"
-msgstr "Desglose de la biblioteca"
+msgid "Delete invite"
+msgstr "Eliminar invitación"
 
-msgid "Per Server"
-msgstr "Por Servidor"
-
-msgid "No libraries found"
-msgstr "No se encontraron bibliotecas"
-
-msgid "Configure your media servers to see library statistics"
+msgid "Needs you"
 msgstr ""
-"Configure sus servidores de medio para ver las estadísticas de la biblioteca"
 
-msgid "Failed to load libraries"
-msgstr "No se pudieron cargar las bibliotecas"
+msgid "Server is currently unreachable"
+msgstr "No puede conectarse al servidor en este momento"
 
-msgid "Unknown error occurred"
-msgstr "Ocurrió un error desconocido"
+msgid "Admins"
+msgstr "Administradores"
+
+msgid "Reverse proxy"
+msgstr ""
+
+#, python-format
+msgid "%(num)d user expiring within the next week"
+msgid_plural "%(num)d users expiring within the next week"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)d invitation ends soon without use"
+msgid_plural "%(num)d invitations end soon without use"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)d invitation expired this week without use"
+msgid_plural "%(num)d invitations expired this week without use"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Update Wizarr to get the new features and fixes."
+msgstr ""
 
 msgid "Unable to load now playing"
 msgstr "No pudo cargarse reproduciendo ahora"
@@ -1156,23 +1578,81 @@ msgstr "Nadie está transmitiendo"
 msgid "No active media sessions found across your servers"
 msgstr "No se encontraron sesiones multimedia activas en sus servidores"
 
-msgid "Recently Added"
-msgstr "Añadidos Recientemente"
+msgid "Transcode"
+msgstr ""
 
-msgid "Showing latest 10 items"
-msgstr "Mostrando los últimos 10 elementos"
+msgid "Direct Play"
+msgstr ""
 
-msgid "No recent content found"
-msgstr "No se encontró contendido reciente"
+msgid "Direct Stream"
+msgstr ""
 
-msgid "Add some content to your media servers to see it here"
-msgstr "Añada contenido a sus servidores de medios para verlo aquí"
+msgid "Details"
+msgstr ""
 
-msgid "Failed to load recent content"
-msgstr "La carga de contendido reciente falló"
+msgid "Playing"
+msgstr ""
+
+msgid "Paused"
+msgstr ""
+
+msgid "Progress"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Client"
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "Audio Codec"
+msgstr ""
+
+msgid "Bitrate"
+msgstr ""
+
+msgid "Format"
+msgstr ""
+
+msgid "File Size"
+msgstr ""
+
+msgid "Files"
+msgstr ""
+
+#, python-format
+msgid "%(current)d of %(total)d"
+msgstr ""
+
+msgid "Current File"
+msgstr ""
+
+msgid "Video Codec"
+msgstr ""
+
+msgid "Stream Type"
+msgstr ""
+
+msgid "Transcoding Speed"
+msgstr ""
+
+msgid "Session ID"
+msgstr ""
+
+msgid "Position"
+msgstr ""
 
 msgid "Server Health"
 msgstr "Salud del Servidor"
+
+#, python-format
+msgid "%(online)d of %(num)d server online"
+msgid_plural "%(online)d of %(num)d servers online"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Online"
 msgstr "En línea"
@@ -1186,20 +1666,11 @@ msgstr "Activo"
 msgid "Transcoding"
 msgstr "Transcodificando"
 
-msgid "Users"
-msgstr "Usuarios"
-
-msgid "Active Sessions"
-msgstr "Sesiones Activas"
-
-msgid "Server is currently unreachable"
-msgstr "No puede conectarse al servidor en este momento"
-
-msgid "servers online"
-msgstr "servidores en línea"
-
-msgid "server(s) need attention"
-msgstr "servidor(es) necesita(n) atención"
+#, python-format
+msgid "%(num)d server needs attention"
+msgid_plural "%(num)d servers need attention"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "No servers configured"
 msgstr "No hay servidores configurados"
@@ -1210,56 +1681,53 @@ msgstr "Añada servidores de medios para supervisar su salud"
 msgid "Failed to load server health"
 msgstr "No se pudo cargar el estado de salud del servidor"
 
-msgid "Server Overview"
-msgstr "Vista general del Servidor"
+msgid "Unknown error occurred"
+msgstr "Ocurrió un error desconocido"
 
-msgid "Items"
-msgstr "Elementos"
+msgid "Expiring soon"
+msgstr ""
 
-msgid "Server Breakdown"
-msgstr "Fallo del Servidor"
+msgid "Disabled"
+msgstr "Desactivado"
 
-msgid "No active servers found"
-msgstr "No se encontraron servidores activos"
+msgid "Edit nickname"
+msgstr "Editar apodo"
 
-msgid "Failed to load statistics"
-msgstr "Fallo al cargar las estadísticas"
+#, python-format
+msgid "Watching %(title)s"
+msgstr ""
 
-msgid "User Details"
-msgstr "Detalles del Usuario"
+msgid "Reset password"
+msgstr "Restablecer contraseña"
 
-msgid "Joined"
-msgstr "Unido"
+msgid "Recent activity"
+msgstr ""
+
+msgid "No activity yet"
+msgstr ""
+
+msgid "What this person watches shows here."
+msgstr ""
 
 msgid "Account Details"
 msgstr "Detalles de la Cuenta"
 
-msgid "Expires"
-msgstr "Vencimiento"
+msgid "Local"
+msgstr "Local"
 
-msgid "All libraries"
-msgstr "Todas las bibliotecas"
+msgid "Allow Camera Upload"
+msgstr "Permitir cargar desde la cámara"
 
-msgid "Permissions"
-msgstr "Permisos"
+msgid "Library Access"
+msgstr "Acceso a la biblioteca"
 
-msgid "Downloads"
-msgstr "Descargas"
+msgid "Click to toggle library access. Updates save automatically."
+msgstr ""
+"Haz clic para alternar el acceso a la biblioteca. Los cambios se guardan "
+"automáticamente."
 
-msgid "Live TV"
-msgstr "TV En Vivo"
-
-msgid "Camera Upload"
-msgstr "Cargar desde la cámara"
-
-msgid "Basic Access"
-msgstr "Acceso Básico"
-
-msgid "Edit User"
-msgstr "Editar Usuario"
-
-msgid "Close modal"
-msgstr "Cerrar ventana modal"
+msgid "No libraries available"
+msgstr "No hay bibliotecas disponibles"
 
 msgid "Update"
 msgstr "Actualizar"
@@ -1268,58 +1736,23 @@ msgid ""
 "Wizarr keeps this address for the Jellyfin, Emby and local accounts of this "
 "user. Wizarr does not send it to the media server."
 msgstr ""
-
-msgid "Tabs"
-msgstr "Pestañas"
-
-msgid "Local"
-msgstr "Local"
-
-msgid "Notes"
-msgstr "Notas"
-
-msgid "Permission Management"
-msgstr "Gestión de Permisos"
-
-msgid "Toggle downloads permission"
-msgstr "Alternar permiso de descargas"
-
-msgid "Toggle live TV permission"
-msgstr "Alternar permiso para televisión en vivo"
-
-msgid "Allow Camera Upload"
-msgstr "Permitir cargar desde la cámara"
-
-msgid "Toggle camera upload permission"
-msgstr "Alternar el permiso de carga desde la cámara"
-
-msgid "Library Access"
-msgstr "Acceso a la biblioteca"
-
-msgid "No libraries available"
-msgstr "No hay bibliotecas disponibles"
-
-msgid "Scan libraries from the invitation page to enable library restrictions"
-msgstr ""
-"Analiza las bibliotecas desde la página de invitación para habilitar las "
-"restricciones de biblioteca"
-
-msgid "Click to toggle library access. Updates save automatically."
-msgstr ""
-"Haz clic para alternar el acceso a la biblioteca. Los cambios se guardan "
-"automáticamente."
+"Wizarr conserva esta dirección para las cuentas de Jellyfin, Emby y las "
+"cuentas locales de este usuario. Wizarr no la envía al servidor multimedia."
 
 msgid "Expiry Management"
 msgstr "Gestión de vencimientos"
 
+msgid "1 week"
+msgstr "Una semana"
+
+msgid "1 month"
+msgstr "1 mes"
+
 msgid "Expiry date"
 msgstr "Fecha de expiración"
 
-msgid "Current expiry"
-msgstr "Fecha de vencimiento actual"
-
-msgid "No expiry set"
-msgstr "No tiene fecha de vencimiento"
+msgid "Notes"
+msgstr "Notas"
 
 msgid "User notes"
 msgstr "Notas del usuario"
@@ -1330,123 +1763,81 @@ msgstr "Añadir notas sobre este usuario..."
 msgid "Update Notes"
 msgstr "Actualizar Notas"
 
-msgid "Sync users from media servers"
+msgid "Invitation"
 msgstr ""
 
+msgid "Joined"
+msgstr "Unido"
+
+msgid "Wizard bundle"
+msgstr "Paquete Genio"
+
+msgid "Delete"
+msgstr "Borrar"
+
+msgid "Remove user"
+msgstr "Eliminar usuario"
+
 msgid "Sync"
+msgstr "Sincroniza"
+
+msgid "Sync users from media servers"
+msgstr "Sincroniza usuarios de los servidores multimedia"
+
+msgid "Search users..."
+msgstr ""
+
+msgid "Name (A-Z)"
+msgstr ""
+
+msgid "Name (Z-A)"
+msgstr ""
+
+msgid "Invited (oldest first)"
+msgstr ""
+
+msgid "Invited (newest first)"
+msgstr ""
+
+msgid "Expires (soonest first)"
+msgstr ""
+
+msgid "Expires (latest first)"
+msgstr ""
+
+msgid "Selected"
 msgstr ""
 
 msgid "Link"
 msgstr "Enlazar"
 
+msgid "Link the selected accounts to one person"
+msgstr ""
+
 msgid "Unlink"
 msgstr "Desenlazar"
 
-msgid "Delete"
-msgstr "Borrar"
-
-#, python-brace-format
-msgid "Passkeys for {}"
-msgstr "Passkeys para {}"
-
-msgid "Created"
-msgstr "Creado"
-
-msgid "Last used"
-msgstr "Usado por última vez"
-
-msgid "Reset All Passkeys"
-msgstr "Restablecer todas las Passkeys"
-
-msgid "No passkeys registered for this user."
-msgstr "No hay passkeys registradas para este usuario."
-
-msgid "Are you sure you want to delete this passkey?"
-msgstr "¿Está seguro(a) de eliminar esta passkey?"
-
-msgid "Failed to delete passkey"
-msgstr "No se pudo eliminar la passkey"
-
-msgid "An error occurred while deleting the passkey"
-msgstr "Ocurrió un error al eliminar la passkey"
-
-#, python-brace-format
-msgid "Are you sure you want to reset ALL passkeys for {}?"
-msgstr "¿Esta seguro(a) de restablecer TODAS las passkeys para {}?"
-
-msgid "This action cannot be undone."
-msgstr "Esta acción no puede deshacerse."
-
-msgid "All passkeys have been reset"
-msgstr "Todas las passkeys fueron restablecidas"
-
-msgid "Failed to reset passkeys"
-msgstr "No se pudieron restablecer las passkeys"
-
-msgid "An error occurred while resetting passkeys"
-msgstr "Ocurrió un error al restablecer las passkeys"
-
-msgid "Add New Passkey"
-msgstr "Añadir Nueva Passkey"
-
-msgid "Passkey Name"
-msgstr "Nombre de Passkey"
-
-msgid "e.g., My iPhone, Work Laptop"
-msgstr "i.e., Mi iPhone, Laptop del Trabajo"
-
-msgid "Cancel"
-msgstr "Cancelar"
-
-msgid "Create Passkey"
-msgstr "Crear Passkey"
-
-msgid "Added"
-msgstr "Añadida"
-
-msgid "No passkeys registered"
-msgstr "No hay passkeys registradas"
-
-msgid "Add your first passkey for enhanced security"
-msgstr "Añada su primera passkey para una mayor seguridad"
-
-msgid "Passkeys"
-msgstr "Passkeys"
-
-msgid "Passkeys require HTTPS connection"
-msgstr "Las Passkeys requieren conexión HTTPS"
-
-msgid "Add Passkey"
-msgstr "Añadir Passkey"
-
-msgid "To use passkeys, please access this page over HTTPS."
-msgstr "Para utilizar passkeys, por favor acceder a esta página vía HTTPS."
-
-msgid "Manage your passkeys for passwordless authentication."
-msgstr "Gestione sus passkeys para autenticación sin contraseñas."
-
-msgid "Loading passkeys..."
-msgstr "Cargando passkeys..."
-
-msgid "Creating passkey for"
-msgstr "Creando passkey para"
-
-msgid "Please follow your device's prompts to complete setup"
+msgid ""
+"Delete the selected users from their media servers? This cannot be undone."
 msgstr ""
-"Por favor siga las instrucciones en su dispositivo para completar la "
-"configuración"
 
-msgid "Failed to register passkey"
-msgstr "No se pudo registrar la passkey"
+msgid "Plex API request limit reached. Please try again later."
+msgstr ""
 
-msgid "Failed to complete passkey registration"
-msgstr "No se pudo completar el registro de la passkey"
+msgid "An error occurred. Please try again later."
+msgstr ""
+
+msgid "Used"
+msgstr "Usado"
+
+msgid "Show password"
+msgstr ""
 
 msgid "Request refused."
-msgstr ""
+msgstr "Petición rechazada."
 
 msgid "Go back"
-msgstr ""
+msgstr "Atrás"
 
 msgid "Permission denied."
 msgstr "Permiso denegado."
@@ -1454,15 +1845,8 @@ msgstr "Permiso denegado."
 msgid "You are attempting to do something you shouldn't be doing..."
 msgstr "Estás intentado hacer algo que no deberías estar haciendo..."
 
-msgid "Something's missing."
-msgstr "Falta algo."
-
-msgid "Sorry, we can't find that page. It doesn't seem to exist!"
-msgstr ""
-"Lo sentimos, pero no podemos encontrar esa página. ¡Parece que no existe!"
-
 msgid "Slow down."
-msgstr ""
+msgstr "Más despacio."
 
 msgid "Internal Server Error."
 msgstr "Error interno del servidor."
@@ -1470,101 +1854,23 @@ msgstr "Error interno del servidor."
 msgid " Something has gone wrong. Please try again later."
 msgstr " Algo ha ido mal. Por favor, prueba de nuevo más tarde."
 
-msgid "Add steps to bundle"
-msgstr "Añadir pasos a paquete"
+msgid "Name"
+msgstr "Nombre"
 
-msgid "Untitled"
-msgstr "Sin título"
-
-msgid "All steps are already included."
-msgstr "Todos los pasos ya están incluidos."
-
-msgid "Add"
-msgstr "Añadir"
-
-msgid "Add New Connection"
-msgstr "Añadir Nueva Conexión"
-
-msgid "Edit Connection"
-msgstr "Editar Conexión"
-
-msgid "Seerr Information"
+msgid "e.g. My Agent"
 msgstr ""
 
-msgid ""
-"Seerr creates an account the first time someone signs in, so by default an "
-"invited user has no account there until they visit and log in themselves. "
-"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
+msgid "Notification Service"
+msgstr "Servicio de notificaciones"
+
+msgid "Choose a service"
 msgstr ""
-
-msgid ""
-"Set the Service URL and turn on account creation below, and Wizarr signs "
-"them in during the invite so their account exists before they arrive. This "
-"uses the service's own sign-in route rather than an API key, so it needs "
-"'Enable New Plex Sign-In' under its Settings → Users."
-msgstr ""
-
-msgid ""
-"Must be https if the service has CSRF protection enabled, which sets its "
-"cookies Secure."
-msgstr ""
-
-msgid "Testing connection..."
-msgstr "Probando conexión..."
-
-msgid "Create Connection"
-msgstr "Crear Conexión"
-
-msgid "Update Connection"
-msgstr "Actualizar Conexión"
-
-msgid "Test Connection"
-msgstr "Probar Conexión"
-
-msgid "Add Administrator"
-msgstr "Añadir Administrador"
-
-msgid "API Key Created"
-msgstr "Clave API Creada"
-
-msgid "Create API Key"
-msgstr "Crear clave API"
-
-msgid "API Key Created Successfully"
-msgstr "Clave API Creada Exitosamente"
-
-msgid ""
-"Your API key has been created. Please copy it now as it will not be shown "
-"again."
-msgstr ""
-"Su clave API ha sido creada. Por favor cópiela ahora pues no se mostrará "
-"nuevamente."
-
-msgid "Copy to clipboard"
-msgstr "Copiar al portapapeles"
-
-msgid "Name:"
-msgstr "Nombre:"
-
-msgid "Done"
-msgstr "Listo"
-
-msgid "API Key Name"
-msgstr "Nombre de Clave API"
-
-msgid "Enter a descriptive name to help you identify this API key later."
-msgstr ""
-"Introduzca un nombre descriptivo para ayudarle a identificar esta clave API "
-"más adelante."
-
-msgid "New Agent"
-msgstr "Nuevo Agente"
 
 msgid "User Key"
-msgstr ""
+msgstr "Clave de Usuario"
 
 msgid "API Token"
-msgstr ""
+msgstr "Token API"
 
 msgid "Channel ID"
 msgstr "Channel ID"
@@ -1593,20 +1899,71 @@ msgstr "Usuario Unido"
 msgid "Update Available"
 msgstr "Actualización disponible"
 
+msgid "Add steps to bundle"
+msgstr "Añadir pasos a paquete"
+
+msgid "Untitled"
+msgstr "Sin título"
+
+msgid "All steps are already included."
+msgstr "Todos los pasos ya están incluidos."
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Testing connection..."
+msgstr "Probando conexión..."
+
+msgid "Test Connection"
+msgstr "Probar Conexión"
+
+msgid "Create Connection"
+msgstr "Crear Conexión"
+
+msgid "Update Connection"
+msgstr "Actualizar Conexión"
+
+msgid ""
+"Your API key has been created. Please copy it now as it will not be shown "
+"again."
+msgstr ""
+"Su clave API ha sido creada. Por favor cópiela ahora pues no se mostrará "
+"nuevamente."
+
+msgid "API Key Created Successfully"
+msgstr "Clave API Creada Exitosamente"
+
+msgid "Name:"
+msgstr "Nombre:"
+
+msgid "Copy to clipboard"
+msgstr "Copiar al portapapeles"
+
+msgid "Copied!"
+msgstr "¡Copiado!"
+
+msgid "API Key Name"
+msgstr "Nombre de Clave API"
+
+msgid "Enter a descriptive name for this API key"
+msgstr ""
+
+msgid "Enter a descriptive name to help you identify this API key later."
+msgstr ""
+"Introduzca un nombre descriptivo para ayudarle a identificar esta clave API "
+"más adelante."
+
+msgid "Create API Key"
+msgstr "Crear clave API"
+
 msgid "Test & Create Agent"
-msgstr "Probar & Crear Agente"
+msgstr "Probar y crear agente"
 
 msgid "Add Server"
 msgstr "Añadir Servidor"
 
-msgid "Hide new users from login screens"
-msgstr ""
-
 msgid "Test & Add"
 msgstr "Probar y Añadir"
-
-msgid "Edit Administrator"
-msgstr "Editar Administrador"
 
 msgid "New Password (optional)"
 msgstr "Nueva Contraseña (opcional)"
@@ -1614,20 +1971,11 @@ msgstr "Nueva Contraseña (opcional)"
 msgid "Save"
 msgstr "Guardar"
 
-msgid "Edit Identity"
-msgstr "Editar Identidad"
-
 msgid "Nickname"
 msgstr "Apodo"
 
-msgid "Edit Agent"
-msgstr "Editar Agente"
-
-msgid "Name"
-msgstr "Nombre"
-
-msgid "Notification Service"
-msgstr "Servicio de notificaciones"
+msgid "Wizarr shows this name instead of the user name."
+msgstr ""
 
 msgid "Test & Save Changes"
 msgstr "Probar & Guardar Cambios"
@@ -1635,44 +1983,26 @@ msgstr "Probar & Guardar Cambios"
 msgid "Edit Server"
 msgstr "Editar Servidor"
 
-msgid "Loading…"
-msgstr "Cargando…"
+msgid "1 day"
+msgstr "Un día"
 
-msgid "Please select at least one server for the invitation."
-msgstr "Por favor seleccione al menos un servidor para la invitación."
+msgid "Expires in 1 day"
+msgstr ""
+
+msgid "Expires in 1 week"
+msgstr ""
+
+msgid "Expires in 1 month"
+msgstr ""
+
+msgid "Never expires"
+msgstr ""
 
 msgid "Create Invitation"
 msgstr "Crear invitación"
 
 msgid "Invitation Created"
 msgstr "Invitación Creada"
-
-msgid "Invite Code String"
-msgstr "Código de invitación"
-
-msgid "optional"
-msgstr "opcional"
-
-msgid "E.g. XMFGEJIKNQ"
-msgstr "Ejemplo: XMFGEJIKNQ"
-
-msgid "Expiration"
-msgstr "Caducidad"
-
-msgid "1 day"
-msgstr "Un día"
-
-msgid "1 week"
-msgstr "Una semana"
-
-msgid "1 month"
-msgstr "1 mes"
-
-msgid "Wizard bundle"
-msgstr "Paquete Genio"
-
-msgid "Automatic"
-msgstr "Automático"
 
 msgid "Target servers"
 msgstr "Servidores de destino"
@@ -1701,17 +2031,35 @@ msgstr ""
 msgid "Select Libraries"
 msgstr "Seleccionar Bibliotecas"
 
+msgid "Add a media server first."
+msgstr ""
+
+msgid "Please select at least one server for the invitation."
+msgstr "Por favor seleccione al menos un servidor para la invitación."
+
+msgid "Expiration"
+msgstr "Caducidad"
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Preview"
+msgstr "Vista Previa"
+
 msgid "Advanced Options"
 msgstr "Opciones avanzadas"
 
-msgid "Invite Settings"
-msgstr "Ajustes de Invitación"
+msgid "Invite Code String"
+msgstr "Código de invitación"
+
+msgid "optional"
+msgstr "opcional"
+
+msgid "E.g. XMFGEJIKNQ"
+msgstr "Ejemplo: XMFGEJIKNQ"
 
 msgid "Unlimited Usages"
 msgstr "Usos ilimitados"
-
-msgid "Duration"
-msgstr "Duración"
 
 msgid "in days"
 msgstr "en días"
@@ -1722,9 +2070,6 @@ msgid ""
 msgstr ""
 "Cuando está activo, los usuarios invitados serán eliminados del servidor "
 "Plex luego de un número de días. (1-999)"
-
-msgid "LDAP Integration"
-msgstr "Integración con LDAP"
 
 msgid "Create LDAP User"
 msgstr "Crear Usuario LDAP"
@@ -1746,12 +2091,6 @@ msgstr "¡El enlace ha sido copiado al portapapeles!"
 
 msgid "Create Another"
 msgstr "Crear Otra"
-
-msgid "Password Reset Link"
-msgstr "Enlace para Restablecer la Contraseña"
-
-msgid "Generate Password Reset Link"
-msgstr "Generar Enlace para Restablecer la Contraseña"
 
 msgid "Password reset link for"
 msgstr "Enlace para restablecer la contraseña de"
@@ -1786,39 +2125,34 @@ msgstr "Envíalo de forma segura (correo electrónico, mensaje, etc.)"
 msgid "Generate a secure password reset link for"
 msgstr "Generar un enlace seguro para restablecer la contraseña"
 
-msgid "Generate Reset Link"
-msgstr "Generar enlace de restablecimiento"
-
 msgid "The link will be valid for 24 hours and can only be used once."
 msgstr ""
 "El enlace será válido durante 24 horas y solo podrá utilizarse una vez."
 
-msgid "Copy Link"
-msgstr "Copiar enlace"
+msgid "Generate Reset Link"
+msgstr "Generar enlace de restablecimiento"
 
-msgid "Copied!"
-msgstr "¡Copiado!"
+msgid "New Wizard Bundle"
+msgstr ""
 
-msgid "Reset link copied to clipboard!"
-msgstr "¡Enlace de restablecimiento copiado al portapapeles!"
-
-msgid "Please manually copy the link"
-msgstr "Por favor, copie el enlace manualmente"
+msgid "Edit Wizard Bundle"
+msgstr ""
 
 msgid "Import Wizard Steps"
 msgstr "Importar Pasos del Asistente"
 
-msgid "Click to upload"
-msgstr "Click para subir"
+msgid ""
+"This will permanently replace all existing wizard configuration (steps and "
+"bundles). Are you sure you want to continue?"
+msgstr ""
+"Esto reemplazará permanentemente toda la configuración del asistente actual "
+"(pasos y paquetes). ¿Está seguro(a) de continuar?"
 
-msgid "or drag and drop"
-msgstr "o arrastrar y soltar"
+msgid "Import Steps"
+msgstr "Importar Pasos"
 
 msgid "JSON files only"
 msgstr "Solo archivos JSON"
-
-msgid "Import Options"
-msgstr "Opciones para Importar"
 
 msgid ""
 "When checked, existing steps will be replaced. When unchecked, imported "
@@ -1826,9 +2160,6 @@ msgid ""
 msgstr ""
 "Cuando está seleccionado, los pasos existentes serán reemplazados. Cuando no "
 "está seleccionado, los pasos importados se unirán a los existentes."
-
-msgid "Important Notice"
-msgstr "Aviso Importante"
 
 msgid ""
 "This action will modify your wizard steps configuration. Make sure to backup "
@@ -1838,59 +2169,42 @@ msgstr ""
 "Asegúrese de respaldar sus pasos actuales antes de importar si quiere "
 "conservarlos."
 
-msgid "Import Steps"
-msgstr "Importar Pasos"
+msgid "Important Notice"
+msgstr "Aviso Importante"
 
 msgid "Add Preset Wizard Step"
 msgstr "Añadir Preajuste de Pasos del Asistente"
 
-msgid "Choose when this step should be shown to users"
-msgstr "Elija cuándo se debe mostrar este paso a los usuarios"
-
-msgid "Your Discord server ID"
-msgstr "Su ID de servidor de Discord"
-
-msgid "URL to your Seerr/Ombi instance"
-msgstr ""
-
 msgid "Create Step"
 msgstr "Crear Paso"
 
-msgid "Add..."
-msgstr "Añadir..."
-
-msgid "Widgets"
-msgstr "Widgets"
-
-msgid "Recently Added Media"
-msgstr "Contenido Multimedia Añadido Recientemente"
-
-msgid "Show recent content"
-msgstr "Mostrar contenido reciente"
-
-msgid "Collection Media"
+msgid "New Step"
 msgstr ""
 
-msgid "Show media from a Plex collection"
+msgid "Edit Step"
 msgstr ""
 
-msgid "Button"
-msgstr "Botón"
+msgid "Add a new wizard step"
+msgstr "Añadir un nuevo paso al asistente"
 
-msgid "Add a clickable link button"
-msgstr "Añade un botón con enlace"
+msgid "Edit Wizard Step"
+msgstr ""
 
-msgid "Elements"
-msgstr "Elementos"
+msgid "Created"
+msgstr "Creado"
 
-msgid "Card"
-msgstr "Tarjeta"
+msgid "Last used"
+msgstr "Usado por última vez"
 
-msgid "Add a styled content card"
-msgstr "Añadir una tarjeta de contenido con estilo"
+msgid "Never used"
+msgstr ""
 
 msgid "Delete API Key"
 msgstr "Borrar Clave API"
+
+msgid ""
+"Are you sure you want to delete this API key? This action cannot be undone."
+msgstr ""
 
 msgid "No API keys"
 msgstr "No hay claves API"
@@ -1899,90 +2213,122 @@ msgid "Get started by creating a new API key."
 msgstr "Inicie creando una nueva clave API."
 
 msgid "Content Restrictions"
-msgstr ""
+msgstr "Restricciones de contenido"
 
 msgid ""
 "Plex hides content from the invited user with these filters. Separate values "
 "with commas. Leave a field empty for no filter. Requires Plex Pass."
 msgstr ""
-
-msgid "Movies"
-msgstr ""
+"Plex oculta contenido del usuario invitado con estos filtros. Valores "
+"separados por comas. Deja el campo vació para no filtrar. Requiere Plex Pass."
 
 msgid "E.g. G, PG, PG-13"
-msgstr ""
+msgstr "P.ej. G, PG, PG-13"
 
 msgid "E.g. R, NC-17"
-msgstr ""
+msgstr "P. ej. R, NC-17"
 
 msgid "TV Shows"
-msgstr ""
+msgstr "Programas de TV"
 
 msgid "E.g. TV-Y, TV-G"
-msgstr ""
+msgstr "P.ej. TV-Y, TV-G"
 
 msgid "E.g. TV-MA"
-msgstr ""
-
-msgid "Music"
-msgstr ""
+msgstr "P. ej. TV-MA"
 
 msgid "Exclude labels"
-msgstr ""
+msgstr "Excluir etiquetas"
 
 msgid "E.g. private"
-msgstr ""
+msgstr "P. ej. privado"
 
 msgid "Allow only labels"
-msgstr ""
+msgstr "Permitir solo etiquetas"
 
 msgid "E.g. kids"
-msgstr ""
+msgstr "P. ej. niños"
 
 msgid "Allow only ratings"
-msgstr ""
+msgstr "Permitir solo calificaciones"
 
 msgid "Exclude ratings"
+msgstr "Exlcuir calificaciones"
+
+msgid "This page is open in an in-app browser"
 msgstr ""
 
-msgid "Media Servers"
-msgstr "Servidores Multimedia"
+msgid "For the best result, open this page in your default browser."
+msgstr ""
 
-msgid "Type"
-msgstr "Tipo"
+msgid ""
+"Tap the Safari icon or the Share button at the bottom of the screen, then "
+"select \"Open in Safari\"."
+msgstr ""
 
-msgid "URL"
-msgstr "URL"
+msgid "Open in browser"
+msgstr ""
 
-msgid "Verified"
-msgstr "Verificado"
+msgid "Secure invitation system powered by Wizarr"
+msgstr "Sistema de invitaciones seguras provisto por Wizarr"
 
-msgid "Actions"
-msgstr "Acciones"
+msgid "Setup"
+msgstr ""
 
-msgid "Edit"
-msgstr "Editar"
+msgid "Connected"
+msgstr ""
 
-msgid "Delete this server?"
-msgstr "¿Eliminar este servidor?"
+msgid "Connection Error"
+msgstr ""
 
-msgid "No servers configured yet."
-msgstr "No hay servidores configurados aún."
+msgid "E.g. My Plex"
+msgstr ""
+
+msgid "URL (Internal)"
+msgstr ""
+
+msgid "External URL (Optional)"
+msgstr ""
+
+msgid "Hide new users from login screens"
+msgstr "Ocultar nuevos usuarios de las pantallas de inicio de sesión"
+
+msgid "Scan Libraries"
+msgstr ""
+
+msgid "Scanning..."
+msgstr ""
 
 msgid "Administrators"
 msgstr "Administradores"
 
-msgid "Manage Passkeys"
-msgstr "Gestionar Passkeys"
-
-msgid "No administrators yet."
-msgstr "No hay administradores."
+msgid "Manage administrator accounts"
+msgstr ""
 
 msgid "Add Admin"
 msgstr "Añadir Administrador"
 
+msgid "Manage Passkeys"
+msgstr "Gestionar Passkeys"
+
+msgid "Edit Administrator"
+msgstr "Editar Administrador"
+
+#, python-format
+msgid "Are you sure you want to delete %(name)s?"
+msgstr ""
+
+msgid "No administrators yet."
+msgstr "No hay administradores."
+
+msgid "Add Administrator"
+msgstr "Añadir Administrador"
+
 msgid "API Keys"
 msgstr "Claves API"
+
+msgid "Manage API keys for accessing Wizarr programmatically"
+msgstr "Gestionar claves API para acceder a Wizarr por programación"
 
 msgid "Connections"
 msgstr "Conexiones"
@@ -1994,17 +2340,11 @@ msgstr ""
 msgid "Add Connection"
 msgstr "Añadir Conexión"
 
-msgid "Connection Name"
-msgstr "Nombre de Conexión"
-
-msgid "Media Server"
-msgstr "Servidor Multimedia"
-
 msgid "Seerr"
-msgstr ""
+msgstr "Seerr"
 
 msgid "Seerr (Info)"
-msgstr ""
+msgstr "Seerr (Info)"
 
 msgid "Ombi"
 msgstr "Ombi"
@@ -2014,6 +2354,9 @@ msgstr "AudioBookRequest"
 
 msgid "Auto-import enabled"
 msgstr "Atuo-importar activado"
+
+msgid "Edit"
+msgstr "Editar"
 
 msgid "Are you sure you want to delete this connection?"
 msgstr "¿Está seguro(a) de eliminar esta conexión?"
@@ -2031,14 +2374,23 @@ msgstr ""
 msgid "Add Your First Connection"
 msgstr "Añadir Su Primera Conexión"
 
-msgid "General Settings"
-msgstr "Ajustes Generales"
+msgid "Add New Connection"
+msgstr "Añadir Nueva Conexión"
 
-msgid "Configure your application's basic settings and preferences"
-msgstr "Configurar los ajustes y preferencias básicas de su aplicación"
+msgid "Edit Connection"
+msgstr "Editar Conexión"
 
-msgid "Version"
-msgstr "Versión"
+msgid "Delete User"
+msgstr ""
+
+msgid "Disable User (if supported)"
+msgstr ""
+
+msgid "First server (default)"
+msgstr ""
+
+msgid "The server the invite is for"
+msgstr ""
 
 msgid "Display"
 msgstr "Mostrar"
@@ -2046,16 +2398,28 @@ msgstr "Mostrar"
 msgid "Configure how your application appears to users"
 msgstr "Configurar como se muestra su aplicación a los usuarios"
 
+msgid "Display Name"
+msgstr ""
+
+msgid "Join Page Posters"
+msgstr ""
+
 msgid ""
 "Which server's posters fill the background of the public join page. 'The "
 "server the invite is for' shows nothing without a valid invite."
 msgstr ""
+"Los pósters de que servidor llenarán el fondo de la página publica de unión. "
+"'La invitación al servidor es para' no muestra nada sin una invitación "
+"válida."
 
 msgid "Access Control"
 msgstr "Control de Acceso"
 
 msgid "Manage user access and permissions"
 msgstr "Gestionar accesos y permisos de usuarios"
+
+msgid "Protect Wizard Access"
+msgstr ""
 
 msgid "Control access to the wizard setup process"
 msgstr "Controlar el acceso al proceso de configuración del asistente"
@@ -2066,6 +2430,12 @@ msgstr "Gestión de Usuarios"
 msgid "Configure how users are managed when invitations expire"
 msgstr ""
 "Configure cómo se gestionan los usuarios cuando las invitaciones caducan"
+
+msgid "Expiry Action"
+msgstr ""
+
+msgid "Choose what happens to users when their invitation expires"
+msgstr "Elija lo que les sucede a los usuarios cuando expira su invitación"
 
 msgid "Server Capabilities"
 msgstr "Capacidades del Servidor"
@@ -2083,67 +2453,56 @@ msgstr ""
 "Si se selecciona 'Deshabilitar usuario' pero el servidor no admite esta "
 "opción, el usuario se eliminará en su lugar."
 
-msgid "Choose what happens to users when their invitation expires"
-msgstr "Elija lo que les sucede a los usuarios cuando expira su invitación"
+msgid "Clean Expired Users"
+msgstr "Borrar usuarios expirados"
 
 msgid "Immediately process all expired users based on the expiry action above"
 msgstr ""
 "Procese inmediatamente todos los usuarios cuya cuenta haya caducado, "
 "aplicando la acción de caducidad indicada anteriormente"
 
-msgid "API Key Management"
-msgstr "Gestión de Claves API"
+msgid ""
+"Are you sure you want to clean all expired users? This action cannot be "
+"undone."
+msgstr ""
+"¿Está seguro de que desea eliminar todos los usuarios expirados? Esta acción "
+"no se puede deshacer."
 
-msgid "Manage API keys for accessing Wizarr programmatically"
-msgstr "Gestionar claves API para acceder a Wizarr por programación"
-
-msgid "Your API Keys"
-msgstr "Sus Claves API"
-
-msgid "Create and manage API keys for external applications"
-msgstr "Crear y gestionar claves API para aplicaciones externas"
-
-msgid "Loading API keys..."
-msgstr "Cargando claves API..."
+msgid "Version"
+msgstr "Versión"
 
 msgid "Save Settings"
 msgstr "Guardar Ajustes"
 
-msgid "Settings"
-msgstr "Ajustes"
-
-msgid "Manage your application settings and preferences"
-msgstr "Gestionar los ajustes y preferencias de su aplicación"
+msgid "Wizarr"
+msgstr "Wizarr"
 
 msgid "General"
 msgstr "General"
 
+msgid "Wizard"
+msgstr "Genio"
+
 msgid "Alerts"
 msgstr "Alertas"
 
-msgid "Servers"
-msgstr "Servidores"
-
-msgid "Activity"
-msgstr "Actividad"
-
-msgid "Admins"
-msgstr "Administradores"
-
-msgid "Wizard"
-msgstr "Genio"
+msgid "Access"
+msgstr ""
 
 msgid "Audit"
 msgstr "Auditoría"
 
+msgid "Manage your application settings and preferences"
+msgstr "Gestionar los ajustes y preferencias de su aplicación"
+
 msgid "LDAP Settings"
 msgstr "Ajustes LDAP"
 
-msgid "Experimental"
-msgstr "Experimental"
-
 msgid "Configure LDAP for user authentication and management"
 msgstr "Configure LDAP para la autenticación y gestión de usuarios"
+
+msgid "Experimental"
+msgstr "Experimental"
 
 msgid "Enable LDAP"
 msgstr "Habilitar LDAP"
@@ -2157,6 +2516,9 @@ msgstr "Conexión"
 msgid "LDAP server connection"
 msgstr "Conexión al servidor LDAP"
 
+msgid "LDAP Server URL"
+msgstr ""
+
 msgid "e.g., ldap://server:3890 or ldaps://server:6360"
 msgstr "p. ej., ldap://server:3890 o ldaps://server:6360"
 
@@ -2165,6 +2527,12 @@ msgstr "Usar TLS"
 
 msgid "Verify Cert"
 msgstr "Verificar certificado"
+
+msgid "Service Account DN"
+msgstr ""
+
+msgid "Service Account Password"
+msgstr ""
 
 msgid "Encrypted before storage"
 msgstr "Cifrado antes del almacenamiento"
@@ -2175,9 +2543,18 @@ msgstr "Configuración de Usuarios y Grupos"
 msgid "Where to find users and groups"
 msgstr "Donde encontrar usuarios y grupos"
 
+msgid "User Base DN"
+msgstr ""
+
 msgid ""
 "Optional. User sync imports only the users that match this filter and the "
 "user object class. Login does not use this filter."
+msgstr ""
+"Opcional. La sincronización de usuario importa solo usuarios que coinciden "
+"con este filtro y la clase objet de usuario. El inicio de sesión no utiliza "
+"este filtro."
+
+msgid "Group Base DN"
 msgstr ""
 
 msgid "Optional - only needed for admin group restriction"
@@ -2201,12 +2578,27 @@ msgstr ""
 "Los valores predeterminados están optimizados para LLDAP. Cámbielos "
 "únicamente si utiliza un servidor LDAP diferente."
 
+msgid "User Search Filter"
+msgstr ""
+
+msgid "Username Attribute"
+msgstr ""
+
+msgid "Email Attribute"
+msgstr ""
+
+msgid "User Object Class"
+msgstr ""
+
+msgid "Group Object Class"
+msgstr ""
+
+msgid "Group Member Attribute"
+msgstr ""
+
 msgid "Manage all users - both LDAP and local authentication"
 msgstr ""
 "Administrar todos los usuarios - tanto de autenticación LDAP como local"
-
-msgid "Sync from LDAP"
-msgstr "Sincronizar desde LDAP"
 
 msgid ""
 "Users can authenticate via LDAP or locally. Sync automatically imports new "
@@ -2214,6 +2606,9 @@ msgid ""
 msgstr ""
 "Los usuarios pueden autenticarse mediante LDAP o localmente. La "
 "sincronización importa automáticamente los nuevos usuarios desde LDAP."
+
+msgid "Sync from LDAP"
+msgstr "Sincronizar desde LDAP"
 
 msgid "Admin Authentication"
 msgstr "Autenticación del administrador"
@@ -2228,10 +2623,15 @@ msgid "Enable admin login using LDAP credentials"
 msgstr ""
 "Habilitar el inicio de sesión de administrador mediante credenciales LDAP"
 
+msgid "Admin Group DN"
+msgstr ""
+
 msgid ""
 "Required for admin login via LDAP: only members of this LDAP group can sign "
 "in as admins"
 msgstr ""
+"Requerido para el acceso de administrador via LDAP: Solo los miembros de "
+"este grupo LDAP pueden iniciar sesión como administradores"
 
 msgid "Notification Agents"
 msgstr "Agentes de Notificaciones"
@@ -2245,9 +2645,6 @@ msgstr "Añadir Agente"
 
 msgid "Edit agent"
 msgstr "Editar agente"
-
-msgid "Are you sure you want to delete"
-msgstr "Está seguro(a) de eliminar"
 
 msgid "Delete agent"
 msgstr "Eliminar agente"
@@ -2264,11 +2661,102 @@ msgstr "No hay agentes de notificación"
 msgid "Get started by creating your first notification agent"
 msgstr "Inicie creando su primer agente de notificación"
 
+msgid "New Agent"
+msgstr "Nuevo agente"
+
+msgid "Edit Agent"
+msgstr "Editar Agente"
+
+#, python-format
+msgid "%(num)d server"
+msgid_plural "%(num)d servers"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Verified"
+msgstr "Verificado"
+
 msgid "Unverified"
 msgstr "Sin verificar"
 
 msgid "Checking..."
 msgstr "Probando..."
+
+#, python-format
+msgid ""
+"Delete the server %(name)s? Its users, libraries and activity are deleted "
+"too."
+msgstr ""
+
+msgid "Connection Type"
+msgstr ""
+
+msgid "Select the type of connection to configure"
+msgstr "Seleccione el tipo de conexión a configurar"
+
+msgid "Connection Name"
+msgstr "Nombre de Conexión"
+
+msgid "A friendly name to identify this connection"
+msgstr "Un nombre amigable para identificar esta conexión"
+
+msgid "Media Server"
+msgstr "Servidor Multimedia"
+
+msgid "Which media server should trigger invitations to this external service"
+msgstr ""
+"Qué servidor multimedia debería activar las invitaciones a este servicio "
+"externo"
+
+msgid "Seerr Information"
+msgstr "Información de Seerr"
+
+msgid ""
+"Seerr creates an account the first time someone signs in, so by default an "
+"invited user has no account there until they visit and log in themselves. "
+"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
+msgstr ""
+"Seerr crea una cuenta la primera vez que alguien inicia sesión, asi que por "
+"defecto un usuario invitado no tiene cuenta ahí hasta que lo visitan e "
+"inician sesión ellos mismos. Overseerr an Jellyseerr, que se fusionaron en "
+"Seerr, funcionan de la misma forma."
+
+msgid "To have Wizarr create the account instead:"
+msgstr "Hacer que Wizarr cree la cuenta:"
+
+msgid "Set the Service URL below"
+msgstr "Establece la URL de Servicio debajo"
+
+msgid "Turn on account creation below"
+msgstr "Habilita la creación de cuentas debajo"
+
+msgid "In the service, enable Settings → Users → 'Enable New Plex Sign-In'"
+msgstr ""
+"En el servicio, habilita Ajustes → Usuarios → 'Habilitar el Nuevo Inicio de "
+"Sesión con Plex'"
+
+msgid ""
+"This uses the service's own sign-in route, so there is no API key to "
+"configure."
+msgstr ""
+"Esto usa la ruta de inicio de sesión propia del servico, por lo que no hay "
+"que configurar clave API."
+
+msgid "Service URL"
+msgstr ""
+
+msgid ""
+"Must be https if the service has CSRF protection enabled, which sets its "
+"cookies Secure."
+msgstr ""
+"Debe ser https si el servicio tiene la protección CSFR habilitada, que "
+"establece sus cookies Seguras."
+
+msgid "The full URL to your external service instance"
+msgstr "La URL completa de su instancia de servicio externo"
+
+msgid "API key from your external service settings"
+msgstr "Clave API de la configuración de su servicio externo"
 
 msgid "Create a new external service connection for automated user invitations"
 msgstr "Crear una conexión a servicio externo para invitaciones automatizadas"
@@ -2276,39 +2764,175 @@ msgstr "Crear una conexión a servicio externo para invitaciones automatizadas"
 msgid "Update the connection settings"
 msgstr "Actualizar la configuración de la conexión"
 
-msgid "Select the type of connection to configure"
-msgstr "Seleccione el tipo de conexión a configurar"
+#, python-brace-format
+msgid "Passkeys for {}"
+msgstr "Passkeys para {}"
 
-msgid "A friendly name to identify this connection"
-msgstr "Un nombre amigable para identificar esta conexión"
+msgid "Reset All Passkeys"
+msgstr "Restablecer todas las Passkeys"
 
-msgid "Which media server should trigger invitations to this external service"
+#, python-brace-format
+msgid "Are you sure you want to reset ALL passkeys for {}?"
+msgstr "¿Esta seguro(a) de restablecer TODAS las passkeys para {}?"
+
+msgid "This action cannot be undone."
+msgstr "Esta acción no puede deshacerse."
+
+msgid "No passkeys registered for this user."
+msgstr "No hay passkeys registradas para este usuario."
+
+msgid "Passkey Name"
+msgstr "Nombre de Passkey"
+
+msgid "e.g., My iPhone, Work Laptop"
+msgstr "i.e., Mi iPhone, Laptop del Trabajo"
+
+msgid "Create Passkey"
+msgstr "Crear Passkey"
+
+msgid "Try again"
 msgstr ""
-"Qué servidor multimedia debería activar las invitaciones a este servicio "
-"externo"
 
-msgid "To have Wizarr create the account instead:"
+msgid "Added"
+msgstr "Añadida"
+
+msgid "Are you sure you want to delete this passkey?"
+msgstr "¿Está seguro(a) de eliminar esta passkey?"
+
+msgid "No passkeys registered"
+msgstr "No hay passkeys registradas"
+
+msgid "Add your first passkey for enhanced security"
+msgstr "Añada su primera passkey para una mayor seguridad"
+
+msgid "Passkeys"
+msgstr "Passkeys"
+
+msgid "Manage your passkeys for passwordless authentication."
+msgstr "Gestione sus passkeys para autenticación sin contraseñas."
+
+msgid "To use passkeys, please access this page over HTTPS."
+msgstr "Para utilizar passkeys, por favor acceder a esta página vía HTTPS."
+
+msgid "Passkeys require HTTPS connection"
+msgstr "Las Passkeys requieren conexión HTTPS"
+
+msgid "Loading passkeys..."
+msgstr "Cargando passkeys..."
+
+msgid "Add Passkey"
+msgstr "Añadir Passkey"
+
+msgid "Add New Passkey"
+msgstr "Añadir Nueva Passkey"
+
+msgid "WebAuthn not supported in this browser"
 msgstr ""
 
-msgid "Set the Service URL below"
+msgid "Failed to register passkey"
+msgstr "No se pudo registrar la passkey"
+
+msgid "Failed to complete passkey registration"
+msgstr "No se pudo completar el registro de la passkey"
+
+msgid "Creating passkey for"
+msgstr "Creando passkey para"
+
+msgid "Please follow your device's prompts to complete setup"
+msgstr ""
+"Por favor siga las instrucciones en su dispositivo para completar la "
+"configuración"
+
+msgid "Drag to reorder"
 msgstr ""
 
-msgid "Turn on account creation below"
+msgid "Requires interaction"
 msgstr ""
 
-msgid "In the service, enable Settings → Users → 'Enable New Plex Sign-In'"
+msgid "Edit step"
+msgstr "Editar paso"
+
+msgid "Delete step"
+msgstr "Eliminar paso"
+
+msgid "Are you sure you want to delete this step?"
+msgstr "¿Está seguro(a) de eliminar este paso?"
+
+msgid "Markdown"
+msgstr ""
+
+msgid "Add..."
+msgstr "Añadir..."
+
+msgid "Recently Added Media"
+msgstr "Contenido Multimedia Añadido Recientemente"
+
+msgid "Show recent content"
+msgstr "Mostrar contenido reciente"
+
+msgid "Collection Media"
+msgstr "Colección de Medios"
+
+msgid "Show media from a Plex collection"
+msgstr "Muestra medios de una colección de Plex"
+
+msgid "Button"
+msgstr "Botón"
+
+msgid "Add a clickable link button"
+msgstr "Añade un botón con enlace"
+
+msgid "Card"
+msgstr "Tarjeta"
+
+msgid "Add a styled content card"
+msgstr "Añadir una tarjeta de contenido con estilo"
+
+msgid "Before Invite Acceptance"
+msgstr "Antes de Aceptar la Invitación"
+
+msgid "After Invite Acceptance"
+msgstr "Tras Aceptar la Invitación"
+
+msgid "Category"
+msgstr ""
+
+msgid "Choose when this step should be shown to users"
+msgstr "Elija cuándo se debe mostrar este paso a los usuarios"
+
+msgid "Require User Interaction"
 msgstr ""
 
 msgid ""
-"This uses the service's own sign-in route, so there is no API key to "
-"configure."
+"Block the user continuing, until they click a button or link in this step."
 msgstr ""
 
-msgid "The full URL to your external service instance"
-msgstr "La URL completa de su instancia de servicio externo"
+msgid "Description"
+msgstr ""
 
-msgid "API key from your external service settings"
-msgstr "Clave API de la configuración de su servicio externo"
+msgid "Preset"
+msgstr ""
+
+msgid "Discord Server ID"
+msgstr "Identificador del servidor de Discord"
+
+msgid "Your Discord server ID"
+msgstr "Su ID de servidor de Discord"
+
+msgid "URL to your Seerr/Ombi instance"
+msgstr "URL de tu instancia de Seer/Ombi"
+
+msgid "JSON File"
+msgstr ""
+
+msgid "Click to upload"
+msgstr "Click para subir"
+
+msgid "or drag and drop"
+msgstr "o arrastrar y soltar"
+
+msgid "Replace Existing"
+msgstr ""
 
 msgid "Default Steps"
 msgstr "Pasos Predeterminados"
@@ -2319,64 +2943,21 @@ msgstr "Paquetes Personalizados"
 msgid "Import"
 msgstr "Importar"
 
-msgid "Import Configuration"
-msgstr "Importar Configuración"
-
-msgid "Import steps or bundles from JSON file"
-msgstr "Importar pasos o paquetes desde un archivo JSON"
-
-msgid "Create"
-msgstr "Crear"
-
-msgid "Add a new wizard step"
-msgstr "Añadir un nuevo paso al asistente"
-
-msgid "Add Step to Bundle"
-msgstr "Añadir Paso al paquete"
-
-msgid "No bundles available yet"
-msgstr "Aún no hay paquetes disponibles"
-
 msgid "Add Preset"
 msgstr "Añadir ajuste preestablecido"
-
-msgid "Create step from template"
-msgstr "Crear paso desde plantilla"
 
 msgid "Create Bundle"
 msgstr "Crear Paquete"
 
-msgid "Create a collection of steps"
-msgstr "Crear una colección de pasos"
-
-msgid "No bundles found."
-msgstr "No se encontraron paquetes."
-
-msgid "Preview Wizard"
-msgstr "Vista Previa del Asistente"
-
-#, python-format
-msgid "Export %(bundle_name)s Bundle"
-msgstr "Exportar Paquete %(bundle_name)s"
-
-msgid "Are you sure you want to delete this bundle?"
-msgstr "¿Está seguro(a) de eliminar este paquete?"
-
-msgid "Before Invite Acceptance"
-msgstr "Antes de Aceptar la Invitación"
+msgid "Create Wizard Bundle"
+msgstr ""
 
 msgid "Steps shown to users before they accept the invitation"
 msgstr ""
 "Pasos que se muestran a los usuarios antes de que acepten la invitación"
 
-msgid "Are you sure you want to delete this step?"
-msgstr "¿Está seguro(a) de eliminar este paso?"
-
 msgid "No pre-invite steps configured"
 msgstr "No hay pasos de pre-invitación configurados"
-
-msgid "After Invite Acceptance"
-msgstr "Tras Aceptar la Invitación"
 
 msgid "Steps shown to users after they accept the invitation"
 msgstr "Pasos que se muestran a los usuarios después de aceptar la invitación"
@@ -2391,6 +2972,25 @@ msgid "Steps that use custom categories keep their order here."
 msgstr ""
 "Los pasos que utilizan categorías personalizadas conservan su orden aquí."
 
+msgid "Add Step"
+msgstr ""
+
+msgid "Preview Wizard"
+msgstr "Vista Previa del Asistente"
+
+#, python-format
+msgid "Export %(bundle_name)s Bundle"
+msgstr "Exportar Paquete %(bundle_name)s"
+
+msgid "Edit bundle"
+msgstr ""
+
+msgid "Delete bundle"
+msgstr ""
+
+msgid "Are you sure you want to delete this bundle?"
+msgstr "¿Está seguro(a) de eliminar este paquete?"
+
 msgid "Orphaned Steps"
 msgstr "Pasos huérfanos"
 
@@ -2404,14 +3004,23 @@ msgstr ""
 msgid "Step deleted (orphaned)"
 msgstr "Paso eliminado (huérfano)"
 
-msgid "Are you sure you want to remove this orphaned step?"
-msgstr "¿Está seguro(a) de eliminar este paso huérfano?"
-
 msgid "Remove orphaned step"
 msgstr "Eliminar paso huérfano"
 
-msgid "Preview"
-msgstr "Vista Previa"
+msgid "Are you sure you want to remove this orphaned step?"
+msgstr "¿Está seguro(a) de eliminar este paso huérfano?"
+
+msgid "Remove"
+msgstr ""
+
+msgid "No bundles found."
+msgstr "No se encontraron paquetes."
+
+msgid "Wizard Steps"
+msgstr "Pasos del Asistente"
+
+msgid "Create Wizard Step"
+msgstr ""
 
 msgid "Import Wizard Configuration"
 msgstr "Importar Configuración del Asistente"
@@ -2422,6 +3031,9 @@ msgid ""
 msgstr ""
 "Importar pasos o paquetes del asistente desde un archivo JSON para "
 "rápidamente configurar o restaurar su configuración del asistente."
+
+msgid "Import Configuration"
+msgstr "Importar Configuración"
 
 msgid "Select JSON File"
 msgstr "Seleccionar Archivo JSON"
@@ -2484,53 +3096,13 @@ msgstr "Para exportar paquete:"
 msgid "Back to Steps"
 msgstr "Volver a los Pasos"
 
-msgid "Please select a JSON file to import."
-msgstr "Por favor seleccione un archivo JSON para importar."
+#, python-format
+msgid "Export %(server)s Steps"
+msgstr "Exportar Pasos de %(server)s"
 
-msgid "Please select a valid JSON file."
-msgstr "Por favor selecciones un archivo JSON válido."
-
-msgid ""
-"This will permanently replace all existing wizard configuration (steps and "
-"bundles). Are you sure you want to continue?"
-msgstr ""
-"Esto reemplazará permanentemente toda la configuración del asistente actual "
-"(pasos y paquetes). ¿Está seguro(a) de continuar?"
-
-msgid "Wizard Steps"
-msgstr "Pasos del Asistente"
-
-msgid "Manage your wizard steps and bundles for user onboarding"
-msgstr ""
-"Gestionar sus pasos y paquetes del asistente para la incorporación de "
-"usuarios"
-
-msgid "No wizard steps found"
-msgstr "No se encontraron pasos del asistente"
-
-msgid "Get started by creating your first wizard step"
-msgstr "Inicie creando su primer paso del asistente"
-
-msgid "Server"
-msgstr "Servidor"
-
-msgid "steps configured"
-msgstr "pasos configurados"
-
-msgid "Untitled Step"
-msgstr "Paso Sin Título"
-
-msgid "Step"
-msgstr "Paso"
-
-msgid "Edit step"
-msgstr "Editar paso"
-
-msgid "Delete step"
-msgstr "Eliminar paso"
-
-msgid "No steps found."
-msgstr "No se encontraron pasos."
+#, python-format
+msgid "Reset %(server)s Steps to Defaults"
+msgstr "Restablecer los Pasos de %(server)s a los Valores Predeterminados"
 
 #, python-format
 msgid ""
@@ -2541,91 +3113,128 @@ msgstr ""
 "los pasos para %(server)s? Esto eliminará todos los pasos personalizados y "
 "volverá a importar los predeterminados."
 
-#, python-format
-msgid "Reset %(server)s Steps to Defaults"
-msgstr "Restablecer los Pasos de %(server)s a los Valores Predeterminados"
+msgid "Reset"
+msgstr ""
 
-#, python-format
-msgid "Export %(server)s Steps"
-msgstr "Exportar Pasos de %(server)s"
+msgid "No wizard steps found"
+msgstr "No se encontraron pasos del asistente"
+
+msgid "Get started by creating your first wizard step"
+msgstr "Inicie creando su primer paso del asistente"
 
 msgid "Setup Wizarr"
 msgstr "Configurar Wizarr"
+
+msgid "Create the account of the first administrator."
+msgstr ""
 
 msgid "Create an account"
 msgstr "Crear una cuenta"
 
 msgid "Pagination"
+msgstr "Paginación"
+
+msgid "Unknown User"
+msgstr ""
+
+msgid "Deleted"
 msgstr ""
 
 msgid "Show more"
+msgstr "Mostrar más"
+
+#, python-format
+msgid "Error loading expired users: %(error)s"
 msgstr ""
 
-msgid "Unlimited"
-msgstr "Ilimitado"
+msgid "No expired users found"
+msgstr ""
 
-msgid "There are currently no invitations."
-msgstr "Actualmente no hay invitaciones."
+msgid "Users deleted due to expiry will appear here for historical tracking"
+msgstr ""
+
+#, python-format
+msgid "%(num)d expired user in total"
+msgid_plural "%(num)d expired users in total"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Users are automatically deleted when their access expires"
+msgstr ""
+
+#, python-format
+msgid "Error loading expiring users: %(error)s"
+msgstr ""
+
+msgid "No users expiring this week"
+msgstr ""
 
 msgid "Used by"
 msgstr "Usado por"
 
-msgid "Used"
-msgstr "Usado"
-
-msgid "Not used yet"
-msgstr "Aún no se ha utilizado"
-
 msgid "Bundle"
 msgstr "Paquete"
-
-msgid "days"
-msgstr "días"
 
 msgid "Default"
 msgstr "Predeterminado"
 
-msgid "Copy invite link"
-msgstr "Copiar enlace de invitación"
+msgid "Not used yet"
+msgstr "Aún no se ha utilizado"
 
-msgid "Delete invite"
-msgstr "Eliminar invitación"
+msgid "Copy Link"
+msgstr "Copiar enlace"
 
-msgid "There are currently no users."
-msgstr "Actualmente no hay usuarios."
+msgid "There are currently no invitations."
+msgstr "Actualmente no hay invitaciones."
 
-msgid "Edit nickname"
-msgstr "Editar apodo"
+#, python-format
+msgid "Select %(name)s"
+msgstr ""
 
 msgid "Home User"
 msgstr "Usuario local"
 
-msgid "Invited"
-msgstr "Invitado"
-
-msgid "Disabled"
-msgstr "Desactivado"
-
-msgid "Downloads enabled"
-msgstr "Descargas activadas"
-
-msgid "Live TV enabled"
-msgstr "TV En Vivo activada"
+#, python-format
+msgid "Open %(name)s"
+msgstr ""
 
 msgid "View details"
 msgstr "Ver detalles"
 
-msgid "Edit user"
-msgstr "Editar usuario"
+msgid "There are currently no users."
+msgstr "Actualmente no hay usuarios."
 
-msgid "Reset password"
-msgstr "Restablecer contraseña"
+#, python-format
+msgid "Step %(num)d of %(total)d"
+msgstr ""
 
-msgid "Remove user"
-msgstr "Eliminar usuario"
+msgid "Before Invitation"
+msgstr "Antes de la invitación"
+
+msgid "After Invitation"
+msgstr "Después de la invitación"
+
+msgid "You're all set"
+msgstr ""
+
+msgid "Setup complete! Welcome to your media server."
+msgstr "¡Configuración completada! Bienvenido a tu servidor multimedia."
+
+#, python-format
+msgid "Open %(server_type)s"
+msgstr ""
+
+msgid "Get the app"
+msgstr ""
+
+msgid "Open the app of your media server and sign in."
+msgstr ""
+
+msgid "You can close this page."
+msgstr ""
 
 msgid "Setup Guide"
-msgstr ""
+msgstr "Guía de configuración"
 
 msgid "Select your server to open its setup guide."
 msgstr ""
@@ -2643,28 +3252,24 @@ msgid ""
 "help."
 msgstr ""
 
-msgid "Before Invitation"
-msgstr "Antes de la invitación"
-
-msgid "After Invitation"
-msgstr "Después de la invitación"
-
-msgid "Previous"
-msgstr "Anterior"
+msgid "Finish"
+msgstr ""
 
 msgid "Click the link in this step to be able to continue"
 msgstr "Haga click sobre el enlace en este paso para poder continuar"
 
 msgid "What is Audiobookshelf?"
-msgstr ""
+msgstr "¿Qué es Audiobookshelf?"
 
 msgid "Welcome to Our Audiobookshelf Server"
-msgstr ""
+msgstr "Bienvenido a Nuestro Servidor de Audiobookshelf"
 
 msgid ""
 "Great news — you now have access to our **audiobook & podcast library** "
 "through Audiobookshelf!"
 msgstr ""
+"Novedades estupendas: ¡ahora tiene acceso a nuestra **biblioteca audiobook & "
+"podcast** a través de Audiobookshelf!"
 
 msgid ""
 "Audiobookshelf is a self-hosted audiobook and podcast server that lets "
@@ -2673,78 +3278,88 @@ msgid ""
 msgstr ""
 
 msgid "What You'll Get"
-msgstr ""
+msgstr "Qué obtendrá"
 
 msgid "Access to our constantly updated audiobooks and podcasts"
-msgstr ""
+msgstr "Accede a nuestros audiolibtos y podcasts actualizados constantemente"
 
 msgid "Listen on-demand or download for offline listening"
-msgstr ""
+msgstr "Escuche bajo demanda o descargue para escuchar sin conectarse"
 
 msgid "Track your progress across all devices"
-msgstr ""
+msgstr "Seguimiento de su progreso a través de todos los dispositivos"
 
 msgid "Download Audiobookshelf Clients"
-msgstr ""
+msgstr "Descargar Clientes de Audiobookshelf"
 
 msgid ""
 "Audiobookshelf has many clients from which you can listen to our audiobooks!"
 msgstr ""
+"¡Audiobookshelf tiene muchos clientes los cueles pueden escuchar en nuestros "
+"audiolibros!"
 
 msgid "Listen Anywhere"
-msgstr ""
+msgstr "Escuchar donde sea"
 
 msgid ""
 "Audiobookshelf works almost everywhere — install the app on your favourite "
 "devices:"
 msgstr ""
+"Audiobookshelf funciona casi en todos lados — instala la app en tus "
+"dispositivos favoritos:"
 
 msgid "Web App"
-msgstr ""
+msgstr "App Web"
 
 msgid "Tips for the best experience"
-msgstr ""
+msgstr "Consejos para la mejor experiencia"
 
 msgid "Get the best listening experience"
-msgstr ""
+msgstr "Obtenga la mejor experiencia al escuchar"
 
 msgid ""
 "Audiobookshelf offers great features, but here's how to make sure you get "
 "the best experience:"
 msgstr ""
+"Audiobookshelf ofrece características geniales, pero aquí se muestra como "
+"obtener la mejor experiencia:"
 
 msgid "Download for offline listening"
-msgstr ""
+msgstr "Descarga para escucha sin conexión"
 
 msgid "Tap any audiobook → Download to enjoy without internet"
-msgstr ""
+msgstr "Toca cualquier audiolibro → Descarga para disfrutar sin Internet"
 
 msgid "Adjust playback speed"
-msgstr ""
+msgstr "Ajustar velocidad de reproducción"
 
 msgid "Player controls → set speed from 0.5x to 3x"
-msgstr ""
+msgstr "Controles de reproductor → ponga la velocidad desde 0'5x hasta 3x"
 
 msgid "Enable sleep timer"
-msgstr ""
+msgstr "Habilitar cronómetro de dormir"
 
 msgid "Perfect for bedtime listening — auto-stops playback"
 msgstr ""
+"Perfecto para escucha en tiempo de cama — detiene automáticamente la "
+"reproducción"
 
 msgid "Happy listening!"
-msgstr ""
+msgstr "¡Disfrute de la escucha!"
 
 msgid "Go to Audiobookshelf"
-msgstr ""
+msgstr "Ir a Audiobookshelf"
 
 msgid "What is Emby?"
-msgstr ""
+msgstr "¿Qué es Emby?"
 
 msgid "Welcome to Our Emby Server"
-msgstr ""
+msgstr "Bienvenido a Nuestro Servidor Emby"
 
 msgid "Great news — you now have access to our **media library** through Emby!"
 msgstr ""
+"Novedades: ¡ahora tiene acceso a nuestra **biblioteca de medio** por medio "
+"de Emby!"
 
 msgid ""
 "Emby is a powerful media server that lets people share their film and TV "
@@ -3238,6 +3853,381 @@ msgstr ""
 msgid "Open RomM"
 msgstr ""
 
+#, python-brace-format
+#~ msgid "Successfully cleaned {count} expired user(s)."
+#~ msgstr "Se han borrado exitosamente {count} usuarios expirados."
+
+#, python-brace-format
+#~ msgid "Cleaned up {} orphaned step(s)"
+#~ msgstr "Se han eliminado {} paso(s) huérfano(s)"
+
+#~ msgid "Complete your account setup for local servers"
+#~ msgstr "Completar la configuración de su cuenta para servidores locales"
+
+#~ msgid "Complete Your Account Setup"
+#~ msgstr "Completar la Configuración de su Cuenta"
+
+#~ msgid "Plex Authentication Complete!"
+#~ msgstr "¡Autenticación de Plex Completada!"
+
+#~ msgid "Now please set a password for your local server accounts."
+#~ msgstr ""
+#~ "Ahora establezca una contraseña para sus cuentas en servidores locales."
+
+#~ msgid "Local Servers"
+#~ msgstr "Servidores Locales"
+
+#~ msgid "Set Password for Local Servers"
+#~ msgstr "Establecer Contraseña para Servidores Locales"
+
+#~ msgid "Error!"
+#~ msgstr "¡Error!"
+
+#~ msgid "Your username"
+#~ msgstr "Su nombre de usuario"
+
+#~ msgid "Email Address"
+#~ msgstr "Dirección de Correo Electrónico"
+
+#~ msgid "your.email@example.com"
+#~ msgstr "su.correo@ejemplo.com"
+
+#~ msgid "Your password"
+#~ msgstr "Su Contraseña"
+
+#~ msgid "I agree to the"
+#~ msgstr "Estoy de acuerdo con"
+
+#~ msgid "Terms and Conditions"
+#~ msgstr "Términos y Condiciones"
+
+#~ msgid "Complete Setup"
+#~ msgstr "Completar Configuración"
+
+#~ msgid "Setting up..."
+#~ msgstr "Configurando..."
+
+#~ msgid "What happens next?"
+#~ msgstr "¿Qué ocurre ahora?"
+
+#~ msgid "Your Plex account is already set up and ready to use"
+#~ msgstr "Su cuenta de Plex está configurada y lista para usar"
+
+#~ msgid "This password will be used to create accounts on your local servers"
+#~ msgstr ""
+#~ "Esta contraseña se utilizará para crear cuentas en sus servidores locales"
+
+#~ msgid "You'll be redirected to the setup wizard to complete configuration"
+#~ msgstr ""
+#~ "Será redirigido(a) al asistente de configuración para completar la misma"
+
+#~ msgid "Only want to use Plex?"
+#~ msgstr "¿Sólo quiere utilizar Plex?"
+
+#~ msgid "Skip local servers"
+#~ msgstr "Omitir servidores locales"
+
+#~ msgid "Password too short"
+#~ msgstr "La contraseña es muy corta"
+
+#~ msgid "Password strength: Medium"
+#~ msgstr "Robustez de contraseña: Media"
+
+#~ msgid "Password strength: Strong"
+#~ msgstr "Robustez de contraseña: Alta"
+
+#~ msgid "Passwords do not match"
+#~ msgstr "Las contraseñas no coinciden"
+
+#~ msgid "Error:"
+#~ msgstr "Error:"
+
+#~ msgid "Password must be:"
+#~ msgstr "La contraseña debe:"
+
+#~ msgid "Invite User"
+#~ msgstr "Invitar usuario"
+
+#~ msgid "Get ready to join the magic"
+#~ msgstr "Prepárese para unirse a la magia"
+
+#~ msgid "Showing"
+#~ msgstr "Demostración"
+
+#~ msgid "of"
+#~ msgstr "de"
+
+#~ msgid "Page"
+#~ msgstr "Página"
+
+#~ msgid "Library Breakdown"
+#~ msgstr "Desglose de la biblioteca"
+
+#~ msgid "Per Server"
+#~ msgstr "Por Servidor"
+
+#~ msgid "No libraries found"
+#~ msgstr "No se encontraron bibliotecas"
+
+#~ msgid "Configure your media servers to see library statistics"
+#~ msgstr ""
+#~ "Configure sus servidores de medio para ver las estadísticas de la "
+#~ "biblioteca"
+
+#~ msgid "Failed to load libraries"
+#~ msgstr "No se pudieron cargar las bibliotecas"
+
+#~ msgid "Recently Added"
+#~ msgstr "Añadidos Recientemente"
+
+#~ msgid "Showing latest 10 items"
+#~ msgstr "Mostrando los últimos 10 elementos"
+
+#~ msgid "No recent content found"
+#~ msgstr "No se encontró contendido reciente"
+
+#~ msgid "Add some content to your media servers to see it here"
+#~ msgstr "Añada contenido a sus servidores de medios para verlo aquí"
+
+#~ msgid "Failed to load recent content"
+#~ msgstr "La carga de contendido reciente falló"
+
+#~ msgid "Active Sessions"
+#~ msgstr "Sesiones Activas"
+
+#~ msgid "servers online"
+#~ msgstr "servidores en línea"
+
+#~ msgid "server(s) need attention"
+#~ msgstr "servidor(es) necesita(n) atención"
+
+#~ msgid "Server Overview"
+#~ msgstr "Vista general del Servidor"
+
+#~ msgid "Items"
+#~ msgstr "Elementos"
+
+#~ msgid "Server Breakdown"
+#~ msgstr "Fallo del Servidor"
+
+#~ msgid "No active servers found"
+#~ msgstr "No se encontraron servidores activos"
+
+#~ msgid "Failed to load statistics"
+#~ msgstr "Fallo al cargar las estadísticas"
+
+#~ msgid "User Details"
+#~ msgstr "Detalles del Usuario"
+
+#~ msgid "All libraries"
+#~ msgstr "Todas las bibliotecas"
+
+#~ msgid "Permissions"
+#~ msgstr "Permisos"
+
+#~ msgid "Downloads"
+#~ msgstr "Descargas"
+
+#~ msgid "Live TV"
+#~ msgstr "TV En Vivo"
+
+#~ msgid "Camera Upload"
+#~ msgstr "Cargar desde la cámara"
+
+#~ msgid "Basic Access"
+#~ msgstr "Acceso Básico"
+
+#~ msgid "Edit User"
+#~ msgstr "Editar Usuario"
+
+#~ msgid "Close modal"
+#~ msgstr "Cerrar ventana modal"
+
+#~ msgid "Tabs"
+#~ msgstr "Pestañas"
+
+#~ msgid "Permission Management"
+#~ msgstr "Gestión de Permisos"
+
+#~ msgid "Toggle downloads permission"
+#~ msgstr "Alternar permiso de descargas"
+
+#~ msgid "Toggle live TV permission"
+#~ msgstr "Alternar permiso para televisión en vivo"
+
+#~ msgid "Toggle camera upload permission"
+#~ msgstr "Alternar el permiso de carga desde la cámara"
+
+#~ msgid ""
+#~ "Scan libraries from the invitation page to enable library restrictions"
+#~ msgstr ""
+#~ "Analiza las bibliotecas desde la página de invitación para habilitar las "
+#~ "restricciones de biblioteca"
+
+#~ msgid "Current expiry"
+#~ msgstr "Fecha de vencimiento actual"
+
+#~ msgid "No expiry set"
+#~ msgstr "No tiene fecha de vencimiento"
+
+#~ msgid "Failed to delete passkey"
+#~ msgstr "No se pudo eliminar la passkey"
+
+#~ msgid "An error occurred while deleting the passkey"
+#~ msgstr "Ocurrió un error al eliminar la passkey"
+
+#~ msgid "All passkeys have been reset"
+#~ msgstr "Todas las passkeys fueron restablecidas"
+
+#~ msgid "Failed to reset passkeys"
+#~ msgstr "No se pudieron restablecer las passkeys"
+
+#~ msgid "An error occurred while resetting passkeys"
+#~ msgstr "Ocurrió un error al restablecer las passkeys"
+
+#~ msgid ""
+#~ "Set the Service URL and turn on account creation below, and Wizarr signs "
+#~ "them in during the invite so their account exists before they arrive. "
+#~ "This uses the service's own sign-in route rather than an API key, so it "
+#~ "needs 'Enable New Plex Sign-In' under its Settings → Users."
+#~ msgstr ""
+#~ "Establece la URL de servicio y activa la creación de cuentas debajo, y "
+#~ "Wizarr iniciarña la sesión durante la invitación para que su cuenta "
+#~ "exista antes de que lleguen. Esto utiliza la ruta de inicio de sesión "
+#~ "propia del servidio en vez de una clave API, asi que neceista 'Actva el "
+#~ "nuevo Inicio de se sión con Plex' en sus Ajustes → Usuarios."
+
+#~ msgid "API Key Created"
+#~ msgstr "Clave API Creada"
+
+#~ msgid "Edit Identity"
+#~ msgstr "Editar Identidad"
+
+#~ msgid "Invite Settings"
+#~ msgstr "Ajustes de Invitación"
+
+#~ msgid "LDAP Integration"
+#~ msgstr "Integración con LDAP"
+
+#~ msgid "Password Reset Link"
+#~ msgstr "Enlace para Restablecer la Contraseña"
+
+#~ msgid "Generate Password Reset Link"
+#~ msgstr "Generar Enlace para Restablecer la Contraseña"
+
+#~ msgid "Reset link copied to clipboard!"
+#~ msgstr "¡Enlace de restablecimiento copiado al portapapeles!"
+
+#~ msgid "Please manually copy the link"
+#~ msgstr "Por favor, copie el enlace manualmente"
+
+#~ msgid "Import Options"
+#~ msgstr "Opciones para Importar"
+
+#~ msgid "Widgets"
+#~ msgstr "Widgets"
+
+#~ msgid "Elements"
+#~ msgstr "Elementos"
+
+#~ msgid "Media Servers"
+#~ msgstr "Servidores Multimedia"
+
+#~ msgid "Type"
+#~ msgstr "Tipo"
+
+#~ msgid "URL"
+#~ msgstr "URL"
+
+#~ msgid "Actions"
+#~ msgstr "Acciones"
+
+#~ msgid "Delete this server?"
+#~ msgstr "¿Eliminar este servidor?"
+
+#~ msgid "No servers configured yet."
+#~ msgstr "No hay servidores configurados aún."
+
+#~ msgid "General Settings"
+#~ msgstr "Ajustes Generales"
+
+#~ msgid "Configure your application's basic settings and preferences"
+#~ msgstr "Configurar los ajustes y preferencias básicas de su aplicación"
+
+#~ msgid "API Key Management"
+#~ msgstr "Gestión de Claves API"
+
+#~ msgid "Your API Keys"
+#~ msgstr "Sus Claves API"
+
+#~ msgid "Create and manage API keys for external applications"
+#~ msgstr "Crear y gestionar claves API para aplicaciones externas"
+
+#~ msgid "Loading API keys..."
+#~ msgstr "Cargando claves API..."
+
+#~ msgid "Are you sure you want to delete"
+#~ msgstr "Está seguro(a) de eliminar"
+
+#~ msgid "Import steps or bundles from JSON file"
+#~ msgstr "Importar pasos o paquetes desde un archivo JSON"
+
+#~ msgid "Create"
+#~ msgstr "Crear"
+
+#~ msgid "Add Step to Bundle"
+#~ msgstr "Añadir Paso al paquete"
+
+#~ msgid "No bundles available yet"
+#~ msgstr "Aún no hay paquetes disponibles"
+
+#~ msgid "Create step from template"
+#~ msgstr "Crear paso desde plantilla"
+
+#~ msgid "Create a collection of steps"
+#~ msgstr "Crear una colección de pasos"
+
+#~ msgid "Please select a JSON file to import."
+#~ msgstr "Por favor seleccione un archivo JSON para importar."
+
+#~ msgid "Please select a valid JSON file."
+#~ msgstr "Por favor selecciones un archivo JSON válido."
+
+#~ msgid "Manage your wizard steps and bundles for user onboarding"
+#~ msgstr ""
+#~ "Gestionar sus pasos y paquetes del asistente para la incorporación de "
+#~ "usuarios"
+
+#~ msgid "steps configured"
+#~ msgstr "pasos configurados"
+
+#~ msgid "Untitled Step"
+#~ msgstr "Paso Sin Título"
+
+#~ msgid "Step"
+#~ msgstr "Paso"
+
+#~ msgid "No steps found."
+#~ msgstr "No se encontraron pasos."
+
+#~ msgid "days"
+#~ msgstr "días"
+
+#~ msgid "Copy invite link"
+#~ msgstr "Copiar enlace de invitación"
+
+#~ msgid "Invited"
+#~ msgstr "Invitado"
+
+#~ msgid "Downloads enabled"
+#~ msgstr "Descargas activadas"
+
+#~ msgid "Live TV enabled"
+#~ msgstr "TV En Vivo activada"
+
+#~ msgid "Edit user"
+#~ msgstr "Editar usuario"
+
 #~ msgid "No pending 2FA authentication"
 #~ msgstr "No hay autenticación 2FA pendiente"
 
@@ -3438,9 +4428,6 @@ msgstr ""
 #~ msgid "or"
 #~ msgstr "o"
 
-#~ msgid "Video"
-#~ msgstr "Vídeo"
-
 #~ msgid "settings."
 #~ msgstr "ajustes."
 
@@ -3602,9 +4589,6 @@ msgstr ""
 #~ msgid "Request instance (Ombi, Overseerr...)"
 #~ msgstr "Solicitud de la instancia (Ombi, Overseerr...)"
 
-#~ msgid "Discord Server ID"
-#~ msgstr "Identificador del servidor de Discord"
-
 #~ msgid ""
 #~ "Environment Variables are being\n"
 #~ "                    deprecated and replaced by a secure sign-up. Please "
@@ -3664,9 +4648,6 @@ msgstr ""
 
 #~ msgid "Invite Used"
 #~ msgstr "Invitación usada"
-
-#~ msgid "User"
-#~ msgstr "Usuario"
 
 #~ msgid "Passwords do not match."
 #~ msgstr "Las contraseñas no coinciden."
@@ -3942,9 +4923,6 @@ msgstr ""
 #~ msgid "User Policy"
 #~ msgstr "Política de privacidad"
 
-#~ msgid "Home"
-#~ msgstr "Inicio"
-
 #~ msgid "Server settings"
 #~ msgstr "Ajustes del servidor"
 
@@ -4006,9 +4984,6 @@ msgstr ""
 
 #~ msgid "Available"
 #~ msgstr "Disponible"
-
-#~ msgid "Limit"
-#~ msgstr "Límite"
 
 #~ msgid "libs"
 #~ msgstr "bibliotecas"

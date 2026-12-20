@@ -62,7 +62,7 @@ def test_setup_password_stops_working_after_a_password_change(client, session):
         },
     )
     assert b"Password changed successfully" in response.data
-    client.get("/logout")
+    client.post("/logout")
 
     _sign_in(client, SETUP_PASSWORD)
 
@@ -75,7 +75,7 @@ def test_setup_password_stops_working_after_a_password_change(client, session):
 
 def test_setup_password_stops_working_after_the_account_is_deleted(client, session):
     _set_up_admin(client)
-    client.get("/logout")
+    client.post("/logout")
     AdminAccount.query.delete()
     session.commit()
 
@@ -98,7 +98,7 @@ def test_old_password_cannot_skip_the_passkey(client, session):
     )
     account.set_password(NEW_PASSWORD)
     session.commit()
-    client.get("/logout")
+    client.post("/logout")
 
     _sign_in(client, SETUP_PASSWORD)
 

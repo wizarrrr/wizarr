@@ -179,6 +179,9 @@ class LDAPClient:
         for attr in attributes:
             if hasattr(entry, attr):
                 value = getattr(entry, attr).value
+                # A multi-valued attribute gives a list: use its first value.
+                if isinstance(value, list):
+                    value = value[0] if value else None
                 attrs[attr] = str(value) if value else None
 
         return attrs

@@ -80,7 +80,7 @@ def create():
             resp = make_response(
                 render_template("modals/create-notification-agent.html", error=problem)
             )
-            resp.headers["HX-Retarget"] = "#create-modal"
+            resp.headers["HX-Retarget"] = "#create-agent-body"
             return resp
 
         # test the connection
@@ -155,7 +155,7 @@ def create():
                 error="Could not connect – check URL / credentials.",
             )
         )
-        resp.headers["HX-Retarget"] = "#create-modal"
+        resp.headers["HX-Retarget"] = "#create-agent-body"
         return resp
 
     # GET → just render the modal
@@ -197,7 +197,7 @@ def edit(agent_id):
                     "modals/edit-notification-agent.html", agent=agent, error=problem
                 )
             )
-            resp.headers["HX-Retarget"] = "#create-modal"
+            resp.headers["HX-Retarget"] = "#edit-agent-body"
             return resp
 
         # test the connection
@@ -282,7 +282,7 @@ def edit(agent_id):
                 error="Could not connect – check URL / credentials.",
             )
         )
-        resp.headers["HX-Retarget"] = "#create-modal"
+        resp.headers["HX-Retarget"] = "#edit-agent-body"
         return resp
 
     # GET → just render the modal
@@ -297,4 +297,5 @@ def delete_agent():
         # replace peewee delete().where(...).execute()
         (Notification.query.filter_by(id=agent_id).delete(synchronize_session=False))
         db.session.commit()
-    return "", 204
+    # The page swaps the list in again (htmx does not swap a 204 response).
+    return list_agents()

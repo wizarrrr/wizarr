@@ -1,0 +1,49 @@
+{#- The form of a notification agent, for the "New Agent" and "Edit Agent"
+    dialogs of settings/notifications.html. The Alpine component
+    notificationAgentForm (js/pages/settings-notifications.js) shows the
+    fields of the chosen service.
+    prefix: makes the field IDs unique ("create" or "edit"). -#}
+{% from "components/alert.html" import alert %}
+{% from "components/button.html" import button %}
+{% from "components/form.html" import checkbox, field, form as html_form, select %}
+{% from "components/modal.html" import modal_actions %}
+{% set services = [('apprise', 'Apprise'), ('discord', 'Discord'), ('notifiarr', 'Notifiarr'), ('ntfy', 'Ntfy'), ('pushover', 'Pushover'), ('telegram', 'Telegram')] %}
+{% macro agent_form(action, prefix, submit_label, agent=None, error=None) -%}
+  {% set events = agent.notification_events.split(",") if agent and agent.notification_events else ["user_joined", "update_available"] %}
+  <div x-data="notificationAgentForm"
+       data-service="{{ agent.type if agent else '' }}">
+    {% if error %}<div class="mb-4">{{ alert(error, "danger") }}</div>{% endif %}
+    {% call html_form(action, class="space-y-4", attrs={"hx-post": action, "hx-target": "#tab-body", "hx-swap": "innerHTML", "hx-disabled-elt": "find button[type='submit']"}) %}
+      {{ field("name", _("Name"), id=prefix ~ "-agent-name", value=agent.name if agent else None, required=True, placeholder=_("e.g. My Agent")) }}
+      {{ select("notification_service", _("Notification Service"), [("", _("Choose a service"))] + services, id=prefix ~ "-agent-service", selected=agent.type if agent else "", required=True, attrs={"x-model": "service"}) }}
+      <div x-show="service === 'pushover'" x-cloak class="space-y-4">
+        {{ field("pushover_user_key", _("User Key"), id=prefix ~ "-pushover-user-key", value=agent.pushover_user_key if agent else None, attrs={":required": "service === 'pushover'"}) }}
+        {{ field("pushover_api_token", _("API Token"), type="password", id=prefix ~ "-pushover-api-token", value=agent.pushover_api_token if agent else None, attrs={":required": "service === 'pushover'"}) }}
+      </div>
+      <div x-show="service === 'notifiarr'" x-cloak>
+        {{ field("channel_id", _("Channel ID"), id=prefix ~ "-channel-id", value=agent.channel_id if agent else None, attrs={":required": "service === 'notifiarr'"}) }}
+      </div>
+      <div x-show="service === 'telegram'" x-cloak class="space-y-4">
+        {{ field("telegram_bot_token", _("Bot Token"), type="password", id=prefix ~ "-telegram-bot-token", value=agent.telegram_bot_token if agent else None, attrs={":required": "service === 'telegram'"}) }}
+        {{ field("telegram_chat_id", _("Chat ID"), id=prefix ~ "-telegram-chat-id", value=agent.telegram_chat_id if agent else None, attrs={":required": "service === 'telegram'"}) }}
+      </div>
+      <div x-show="service === 'ntfy'" x-cloak class="space-y-4">
+        {{ field("username", _("Username (optional)"), id=prefix ~ "-ntfy-username", value=agent.username if agent else None, autocomplete="off") }}
+        {{ field("password", _("Password (optional)"), type="password", id=prefix ~ "-ntfy-password", value=agent.password if agent else None, autocomplete="new-password") }}
+      </div>
+      {# Pushover has no Agent URL. #}
+      <div x-show="service !== 'pushover'">
+        {{ field("url", _("Agent URL"), id=prefix ~ "-agent-url", value=agent.url if agent else None, attrs={":required": "service !== 'pushover'", ":placeholder": "service === 'apprise' ? 'apprise://hostname/token' : 'https://example.com'"}) }}
+      </div>
+      <fieldset>
+        <legend class="label">{{ _("Notification Events") }}</legend>
+        {{ checkbox("event_user_joined", _("User Joined"), checked="user_joined" in events, value="user_joined", id=prefix ~ "-event-user-joined") }}
+        {{ checkbox("event_update_available", _("Update Available"), checked="update_available" in events, value="update_available", id=prefix ~ "-event-update-available") }}
+      </fieldset>
+      {% call modal_actions() %}
+        {{ button(_("Cancel"), "secondary", attrs={"data-dialog-close": ""}) }}
+        {{ button(submit_label, type="submit") }}
+      {% endcall %}
+    {% endcall %}
+  </div>
+{%- endmacro %}

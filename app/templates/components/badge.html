@@ -1,0 +1,20 @@
+{# Status badges: a pill with a dot (docs/ui-conventions.md).
+   tone: "neutral", "success", "warning", "danger" or "accent". #}
+{% set _tones = {'neutral': ('bg-surface-3 text-fg-muted', 'bg-fg-subtle'), 'success': ('bg-success-soft text-success', 'bg-success-dot'), 'warning': ('bg-warning-soft text-warning', 'bg-warning-dot'), 'danger': ('bg-danger-soft text-danger', 'bg-danger'), 'accent': ('bg-accent-soft text-accent-text', 'bg-accent')} %}
+{% macro badge(label, tone="neutral", dot=True, attrs={}) -%}
+  <span class="badge {{ _tones[tone][0] }}" {{ attrs|xmlattr }}>
+    {% if dot %}<span class="dot {{ _tones[tone][1] }}" aria-hidden="true"></span>{% endif %}
+    {{ label }}
+  </span>
+{%- endmacro %}
+{# The state of an invitation. status comes from the /invite/table route:
+   "active", "used", "expired" or "unlimited". #}
+{% macro invite_status(status) -%}
+  {% set states = {
+    "active": (_("Active"), "success"),
+    "used": (_("Used"), "neutral"),
+    "expired": (_("Expired"), "danger"),
+    "unlimited": (_("Unlimited"), "accent"),
+  } %}
+  {{ badge(states[status][0], states[status][1], attrs={"data-invite-status": status}) }}
+{%- endmacro %}

@@ -1,22 +1,15 @@
-{# Plex content restrictions for one Plex server in the invite modal.
-   The field names are for the invitation, not for the server.
-   validateServerSelection() disables the fields of a server that is not selected. #}
-{% macro restriction_input(server_id, kind, suffix, label, placeholder) %}
-  <div>
-    <label for="plex_{{ kind }}_{{ suffix }}_{{ server_id }}"
-           class="block mb-1 text-xs font-medium text-gray-700 dark:text-gray-300">{{ label }}</label>
-    <input id="plex_{{ kind }}_{{ suffix }}_{{ server_id }}"
-           name="plex_{{ kind }}_{{ suffix }}"
-           type="text"
-           autocomplete="off"
-           placeholder="{{ placeholder }}"
-           class="bg-gray-50 border border-gray-300 text-gray-900 text-base sm:text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary dark:focus:border-primary">
-  </div>
-{% endmacro %}
-<details id="plexRestrictions{{ s.id }}" class="w-full pt-2">
-  <summary class="cursor-pointer text-sm font-medium text-gray-900 dark:text-gray-300">{{ _("Content Restrictions") }}</summary>
-  <div class="mt-3 space-y-4">
-    <p class="text-xs text-gray-500 dark:text-gray-400">
+{# Plex content restrictions for one Plex server in the create-invite sheet.
+   The field names are for the invitation, not for the server. The fieldset
+   around them disables the fields of a server that is not selected. #}
+{% from "components/form.html" import field %}
+{% from "components/icon.html" import icon %}
+<details id="plexRestrictions{{ s.id }}" class="group/restrictions">
+  <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-control text-body font-medium text-fg focus-visible:outline-2 focus-visible:outline-ring">
+    {{ _("Content Restrictions") }}
+    <span class="transition-transform group-open/restrictions:rotate-180">{{ icon("chevron-down") }}</span>
+  </summary>
+  <div class="mt-2 space-y-4">
+    <p class="text-meta text-fg-muted">
       {{ _("Plex hides content from the invited user with these filters. Separate values with commas. Leave a field empty for no filter. Requires Plex Pass.") }}
     </p>
     {% set library_types = [
@@ -25,15 +18,15 @@
       ("music", _("Music"), None, None),
     ] %}
     {% for kind, title, allow_example, exclude_example in library_types %}
-      <fieldset class="space-y-2">
-        <legend class="text-sm font-semibold text-gray-800 dark:text-gray-200">{{ title }}</legend>
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {{ restriction_input(s.id, kind, "exclude_labels", _("Exclude labels"), _("E.g. private")) }}
-          {{ restriction_input(s.id, kind, "allow_labels", _("Allow only labels"), _("E.g. kids")) }}
+      <fieldset class="space-y-3">
+        <legend class="mb-2 text-meta font-semibold text-fg">{{ title }}</legend>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {{ field("plex_" ~ kind ~ "_exclude_labels", _("Exclude labels"), id="plex_" ~ kind ~ "_exclude_labels_" ~ s.id, autocomplete="off", placeholder=_("E.g. private")) }}
+          {{ field("plex_" ~ kind ~ "_allow_labels", _("Allow only labels"), id="plex_" ~ kind ~ "_allow_labels_" ~ s.id, autocomplete="off", placeholder=_("E.g. kids")) }}
           {# Plex has no rating filter for music libraries #}
           {% if allow_example %}
-            {{ restriction_input(s.id, kind, "allow_ratings", _("Allow only ratings"), allow_example) }}
-            {{ restriction_input(s.id, kind, "exclude_ratings", _("Exclude ratings"), exclude_example) }}
+            {{ field("plex_" ~ kind ~ "_allow_ratings", _("Allow only ratings"), id="plex_" ~ kind ~ "_allow_ratings_" ~ s.id, autocomplete="off", placeholder=allow_example) }}
+            {{ field("plex_" ~ kind ~ "_exclude_ratings", _("Exclude ratings"), id="plex_" ~ kind ~ "_exclude_ratings_" ~ s.id, autocomplete="off", placeholder=exclude_example) }}
           {% endif %}
         </div>
       </fieldset>

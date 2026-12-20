@@ -1,0 +1,7 @@
+{# The connection state of a server (GET /settings/servers/<id>/ping). #}
+{% from "components/badge.html" import badge %}
+{% if ok %}
+  {{ badge(_("Connected"), "success") }}
+{% else %}
+  {{ badge(_("Connection Error"), "danger", attrs={"title": error_msg or ""}) }}
+{% endif %}

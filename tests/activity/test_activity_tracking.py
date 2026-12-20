@@ -80,7 +80,8 @@ def test_activity_settings_shows_tracking_state(admin_client, enabled):
 
     assert response.status_code == 200
     toggle = re.search(
-        r'<input id="activity-tracking-enabled"[^>]*>', response.get_data(as_text=True)
+        r'<input\b[^>]*\bid="activity-tracking-enabled"[^>]*>',
+        response.get_data(as_text=True),
     )
     assert toggle is not None
     assert ("checked" in toggle.group(0)) is enabled

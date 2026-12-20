@@ -4,7 +4,10 @@ import os
 import time
 from datetime import UTC, datetime
 
+from flask_babel import format_date, format_time, get_locale
 from markupsafe import Markup, escape
+
+from app.utils.urls import http_url
 
 try:
     from zoneinfo import ZoneInfo
@@ -215,6 +218,34 @@ def local_date(date_value, format_str="%m/%d %H:%M") -> str:
     return str(date_value)
 
 
+def localized_date(date_value, date_format="medium") -> str:
+    """Format the date in the local timezone and in the language of the page.
+
+    "medium" gives "Dec 20, 2026" in English and "20 déc. 2026" in French.
+    """
+    if not date_value:
+        return "—"
+    # to_local() already gives the local time; Flask-Babel must not convert
+    # it again to its own timezone.
+    return format_date(to_local(date_value), date_format, rebase=False)
+
+
+def localized_datetime(date_value) -> str:
+    """Format the date and the time in the local timezone and the page language.
+
+    The medium date and the short time, joined as the language does:
+    "Dec 20, 2026, 3:13 PM" in English, "20 déc. 2026, 15:13" in French.
+    """
+    if not date_value:
+        return "—"
+    value = to_local(date_value)
+    date = format_date(value, "medium", rebase=False)
+    time = format_time(value, "short", rebase=False)
+    locale = get_locale()
+    pattern = str(locale.datetime_formats["medium"]) if locale else "{1} {0}"
+    return pattern.replace("{1}", date).replace("{0}", time)
+
+
 def nl2br(text: str) -> Markup:
     """Convert newlines to HTML <br> tags."""
     if not text:
@@ -251,8 +282,11 @@ def register_filters(app):
     app.jinja_env.filters.setdefault("server_colour", _server_colour)
     app.jinja_env.filters.setdefault("human_date", human_date)
     app.jinja_env.filters.setdefault("local_date", local_date)
+    app.jinja_env.filters.setdefault("localized_date", localized_date)
+    app.jinja_env.filters.setdefault("localized_datetime", localized_datetime)
     app.jinja_env.filters.setdefault("nl2br", nl2br)
     app.jinja_env.filters.setdefault("render_jinja", render_jinja)
+    app.jinja_env.filters.setdefault("http_url", http_url)
 
     # Add Python built-in functions to Jinja globals
     app.jinja_env.globals.setdefault("max", max)

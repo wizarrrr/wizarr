@@ -17,6 +17,7 @@ sys.path.insert(0, str(project_root))
 from app import create_app  # noqa: E402
 from app.extensions import db  # noqa: E402
 from app.models import AdminAccount, Settings, WebAuthnCredential  # noqa: E402
+from app.services import admin_identity  # noqa: E402
 
 
 def print_banner():
@@ -189,7 +190,7 @@ def create_emergency_admin():
         return
 
     # Check if username already exists
-    if AdminAccount.query.filter_by(username=username).first():
+    if admin_identity.accounts_named(username):
         print(f"❌ Username '{username}' already exists.")
         return
 
@@ -206,7 +207,7 @@ def create_emergency_admin():
 
     try:
         emergency_admin = AdminAccount()
-        emergency_admin.username = username
+        emergency_admin.username = admin_identity.normalized(username)
         emergency_admin.set_password(password)
 
         db.session.add(emergency_admin)
