@@ -3,7 +3,6 @@ import os
 
 from flask import (
     Blueprint,
-    current_app,
     g,
     redirect,
     render_template,
@@ -13,14 +12,15 @@ from flask import (
 )
 from flask_babel import _
 from flask_limiter.util import get_remote_address
-from flask_login import login_required, login_user, logout_user
+from flask_login import login_required, logout_user
 
 from app.extensions import db, limiter
 from app.models import AdminAccount, AdminUser
 from app.security.rate_limits import untrusted_proxy_request
-from app.services import cloudflare_access
+from app.services import admin_identity, cloudflare_access
 
 from . import two_factor
+from .sessions import remember_cookie_deleted, sign_in
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -36,13 +36,16 @@ def _client_ip() -> str:
 
 
 def _sign_in_key() -> str:
-    """Rate limit key of a sign-in: the client IP and the username as typed.
+    """Rate limit key of a sign-in: the client IP and the typed username.
+
+    The username is in the form in which the sign-in compares names
+    (admin_identity), so that names that sign in as one admin share a limit.
 
     Failed attempts for one username do not block the other admins, also
     when all visitors share one IP (a reverse proxy without
     TRUST_PROXY_HEADERS).
     """
-    username = (request.form.get("username") or "").strip().lower()[:150]
+    username = admin_identity.identity_key(request.form.get("username"))[:150]
     return f"{get_remote_address()}|{username}"
 
 
@@ -93,12 +96,12 @@ def login():
             "Admin login via Cloudflare Access: %s",
             claims.get("email") or claims.get("common_name") or "unknown",
         )
-        login_user(AdminUser())
+        sign_in(AdminUser())
         _sign_in_ok()
         return redirect("/")
 
     if os.getenv("DISABLE_BUILTIN_AUTH", "").lower() == "true":
-        login_user(AdminUser(), remember=bool(request.form.get("remember")))
+        sign_in(AdminUser(), remember=bool(request.form.get("remember")))
         _sign_in_ok()
         return redirect("/")
 
@@ -155,9 +158,9 @@ def login():
         )
 
     # ── 1) Multi-admin accounts (preferred) ────────────────────────────
-    if (
-        account := AdminAccount.query.filter_by(username=username).first()
-    ) and account.check_password(password):
+    if (account := admin_identity.account_named(username)) and account.check_password(
+        password
+    ):
         # Check if this account has passkeys registered - if so, require 2FA
         from app.models import WebAuthnCredential
 
@@ -169,7 +172,7 @@ def login():
                 "login.html", show_2fa=True, username=username, has_passkeys=True
             )
         # No passkeys, allow direct login
-        login_user(account, remember=bool(request.form.get("remember")))
+        sign_in(account, remember=bool(request.form.get("remember")))
         return redirect("/")
 
     # Log failed login with IP
@@ -213,12 +216,7 @@ def complete_2fa():
             401,
         )
 
-    # Give the signed-in admin a new session id.
-    regenerate = getattr(current_app.session_interface, "regenerate", None)
-    if regenerate is not None:
-        regenerate(session)
-
-    login_user(account, remember=remember)
+    sign_in(account, remember=remember)
     _sign_in_ok()
     return redirect("/")
 
@@ -226,11 +224,19 @@ def complete_2fa():
 # ── Logout ────────────────────────────────────────────────────────────
 
 
-@auth_bp.route("/logout", methods=["GET"])
+@auth_bp.route("/logout", methods=["GET", "POST"])
 @login_required
 def logout():
-    """Terminate session and redirect to login page."""
+    """Sign out with a POST, which needs the CSRF token.
+
+    A GET shows a page with the Logout button (the same POST form), and the
+    admin stays signed in. Old bookmarks of /logout open that page.
+    """
+    if request.method != "POST":
+        return render_template("logout.html")
     logout_user()
-    # The CSRF token and any pending sign-in state end with the session.
+    # The CSRF token and any pending sign-in state end with the session. The
+    # response deletes the "remember me" cookie (remember_cookie_deleted),
+    # because session.clear() removes the mark that Flask-Login reads for it.
     session.clear()
-    return redirect(url_for("auth.login"))
+    return remember_cookie_deleted(redirect(url_for("auth.login")))

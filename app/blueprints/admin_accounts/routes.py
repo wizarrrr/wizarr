@@ -20,6 +20,7 @@ from app.blueprints.auth.sessions import is_current_admin, keep_signed_in
 from app.extensions import db, limiter
 from app.forms.admin import AdminCreateForm, AdminUpdateForm
 from app.models import AdminAccount, WebAuthnCredential
+from app.services import admin_identity
 
 admin_accounts_bp = Blueprint("admin_accounts", __name__, url_prefix="/settings/admins")
 
@@ -40,14 +41,14 @@ def list_admins():
 def create_admin():
     form = AdminCreateForm()
     if form.validate_on_submit():
-        if AdminAccount.query.filter_by(username=form.username.data).first():
+        if admin_identity.accounts_named(form.username.data):
             form.username.errors = [
                 *list(form.username.errors),
                 "Username already exists.",
             ]
         else:
             acc = AdminAccount()
-            acc.username = form.username.data
+            acc.username = admin_identity.normalized(form.username.data)
             if form.password.data:
                 acc.set_password(form.password.data)
             db.session.add(acc)
@@ -67,15 +68,19 @@ def edit_admin(admin_id):
     acc = db.get_or_404(AdminAccount, admin_id)
     form = AdminUpdateForm(obj=acc)
     if form.validate_on_submit():
-        # Username uniqueness check
-        other = AdminAccount.query.filter_by(username=form.username.data).first()
-        if other and other.id != acc.id:
+        # Username uniqueness check, in any form (admin_identity). An account
+        # can keep its name when another account has the same name.
+        renamed = not admin_identity.same_name(form.username.data, acc.username)
+        others = [
+            a for a in admin_identity.accounts_named(form.username.data) if a != acc
+        ]
+        if renamed and others:
             form.username.errors = [
                 *list(form.username.errors),
                 "Username already taken",
             ]
         else:
-            acc.username = form.username.data
+            acc.username = admin_identity.normalized(form.username.data)
             if form.password.data:
                 acc.set_password(form.password.data)
             db.session.commit()

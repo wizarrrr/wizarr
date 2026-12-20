@@ -29,7 +29,7 @@ from webauthn.helpers.structs import (
 )
 
 from app.blueprints.auth import two_factor
-from app.blueprints.auth.sessions import keep_signed_in
+from app.blueprints.auth.sessions import keep_signed_in, sign_in
 from app.extensions import db, limiter
 from app.models import AdminAccount, Settings, WebAuthnCredential
 
@@ -451,9 +451,7 @@ def authenticate_complete():
             two_factor.mark_verified(pending_2fa_user_id)
             return jsonify({"verified": True, "redirect": url_for("auth.complete_2fa")})
         # Usernameless mode - login directly
-        from flask_login import login_user
-
-        login_user(admin_account, remember=True)
+        sign_in(admin_account, remember=True)
         return jsonify({"verified": True, "redirect": url_for("admin.dashboard")})
 
     except Exception:

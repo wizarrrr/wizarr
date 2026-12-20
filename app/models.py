@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from flask_login import UserMixin
+from sqlalchemy.orm import validates
 
 from .extensions import db
 
@@ -892,6 +893,14 @@ class ActivitySession(db.Model):
         db.Index("ix_activity_session_updated_at", "updated_at"),
     )
 
+    @validates("artwork_url", "thumbnail_url")
+    def _validate_image_url(self, _key: str, url: str | None) -> str | None:
+        # These URLs are stored without credentials. The image proxy adds the
+        # credential of the media server at fetch time.
+        from app.services.image_proxy import ImageProxyService
+
+        return ImageProxyService.strip_stored_url(url, self.server_id)
+
     def get_transcoding_info(self) -> dict[str, Any]:
         if not self.transcoding_info:
             return {}
@@ -937,6 +946,10 @@ class ActivitySession(db.Model):
         return None
 
     def to_dict(self) -> dict[str, Any]:
+        # The image URLs are shown without credentials, also when a row that
+        # the migration did not change has one.
+        from app.services.image_proxy import ImageProxyService
+
         return {
             "id": self.id,
             "server_id": self.server_id,
@@ -958,8 +971,12 @@ class ActivitySession(db.Model):
             "player_version": self.player_version,
             "transcoding_info": self.get_transcoding_info(),
             "metadata": self.get_metadata(),
-            "artwork_url": self.artwork_url,
-            "thumbnail_url": self.thumbnail_url,
+            "artwork_url": ImageProxyService.strip_stored_url(
+                self.artwork_url, self.server_id
+            ),
+            "thumbnail_url": ImageProxyService.strip_stored_url(
+                self.thumbnail_url, self.server_id
+            ),
             "duration_minutes": self.duration_minutes,
             "display_duration_seconds": self.display_duration_seconds,
             "is_active": self.is_active,

@@ -25,8 +25,9 @@ the proxy makes the connection, and Wizarr checks only the URL text.
 from __future__ import annotations
 
 import ipaddress
+import re
 import socket
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
 import requests
 from flask_babel import gettext as _
@@ -189,6 +190,62 @@ class _GuardedHTTPSConnectionPool(HTTPSConnectionPool):
     ConnectionCls = _GuardedHTTPSConnection  # ty: ignore[invalid-assignment]
 
 
+# A URL in the text of an error: an absolute URL, or the path that urllib3
+# shows after "url: ".
+_URL_IN_TEXT = re.compile(
+    r"""(?:\b[a-z][a-z0-9+.-]*://|(?<=url: )/)[^\s'"<>()]*""", re.IGNORECASE
+)
+
+
+def _without_credentials(match: re.Match) -> str:
+    url = match.group(0)
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return re.split(r"[?#;]", url, maxsplit=1)[0]
+    netloc = parts.netloc.rpartition("@")[2]
+    path = parts.path.split(";", 1)[0]
+    return urlunsplit((parts.scheme, netloc, path, "", ""))
+
+
+def redact_urls(text: str) -> str:
+    """Remove the user info, the query and the fragment of each URL in *text*.
+
+    Some media clients send a credential in the query of a request (the
+    Subsonic u, t and s, the apiKey of Kavita). Error texts and log lines
+    show the URL without it.
+    """
+    return _URL_IN_TEXT.sub(_without_credentials, text)
+
+
+def redact_exception(exc: BaseException) -> BaseException:
+    """Remove URL credentials from the text of *exc* and its chained errors.
+
+    Changes the exception in place, so that its type and attributes stay.
+    Returns *exc*.
+    """
+    pending, seen = [exc], set()
+    while pending:
+        error = pending.pop()
+        if error is None or id(error) in seen:
+            continue
+        seen.add(id(error))
+        error.args = tuple(redact_urls(str(arg)) for arg in error.args)
+        pending += [error.__cause__, error.__context__]
+    return exc
+
+
+class _RedactedErrorResponse(requests.Response):
+    """A response whose raise_for_status() text has no URL credentials."""
+
+    def raise_for_status(self):
+        try:
+            super().raise_for_status()
+        except requests.HTTPError as exc:
+            redact_exception(exc)
+            raise
+
+
 class _GuardedAdapter(HTTPAdapter):
     def init_poolmanager(self, *args, **kwargs):
         super().init_poolmanager(*args, **kwargs)
@@ -202,6 +259,14 @@ class _GuardedAdapter(HTTPAdapter):
             return super().send(request, *args, **kwargs)
         except _BlockedAddress:
             raise BlockedURLError(_blocked_message(), request=request) from None
+        except requests.RequestException as exc:
+            redact_exception(exc)
+            raise
+
+    def build_response(self, req, resp):
+        response = super().build_response(req, resp)
+        response.__class__ = _RedactedErrorResponse
+        return response
 
 
 def _origin(url: str) -> tuple[str, str, int] | None:

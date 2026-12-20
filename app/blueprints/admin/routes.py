@@ -33,6 +33,7 @@ from app.models import (
     invitation_servers,
     invitation_users,
 )
+from app.services import admin_identity
 from app.services.expiry import get_expiring_this_week_users
 from app.services.identity_linking import link_user_accounts, primary_account
 from app.services.invites import create_invite
@@ -82,6 +83,7 @@ def dashboard():
         sponsors=sponsors,
         version=__version__,
         manifest_last_fetch=manifest_last_fetch,
+        duplicate_admins=admin_identity.duplicate_groups(),
     )
 
 

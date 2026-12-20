@@ -16,10 +16,10 @@ from flask import (
     url_for,
 )
 from flask_babel import _
-from flask_login import current_user
+from flask_login import current_user, login_required
 from sqlalchemy.orm import joinedload
 
-from app.extensions import db
+from app.extensions import db, login_manager
 from app.models import (
     Invitation,
     MediaServer,
@@ -924,6 +924,19 @@ def no_access():
 
 @wizard_bp.route("/<server>/<int:idx>")
 def step(server, idx):
+    """Preview of all steps of a server type.
+
+    With "Protect Wizard Access" on, only admins can open it: an invitee uses
+    the wizard of the invitation (pre_wizard, post_wizard, combo,
+    bundle_view). With it off, other visitors can open only the setup guides
+    of the help page (public_wizard_guides): not the "custom" steps of the
+    bundles, and not a server type without a server.
+    """
+    if not current_user.is_authenticated:
+        if wizard_acl_enabled():
+            return login_manager.unauthorized()
+        if server not in {guide.server_type for guide in public_wizard_guides()}:
+            abort(404)
     cfg = _settings()
     steps, phases = _gather_steps_with_phases(
         server,
@@ -1328,8 +1341,12 @@ def bundle_view(idx: int):
 
 
 @wizard_bp.route("/bundle-preview/<int:bundle_id>/<int:idx>")
+@login_required
 def bundle_preview(bundle_id: int, idx: int):
     """Admin preview for custom bundles.
+
+    Only admins can open it: an invitee sees the bundle of the invitation
+    through bundle_view.
 
     Displays all bundle steps (both pre_invite and post_invite) in sequence,
     similar to how the regular wizard preview works for server-specific steps.

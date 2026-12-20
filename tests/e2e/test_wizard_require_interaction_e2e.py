@@ -17,7 +17,7 @@ with contextlib.suppress(RuntimeError):
     multiprocessing.set_start_method("fork", force=True)
 
 from app.extensions import db
-from app.models import Settings, WizardStep
+from app.models import MediaServer, Settings, WizardStep
 
 HTMX_ASSET = Path(__file__).resolve().parents[2] / "app/static/js/vendor/htmx.min.js"
 
@@ -53,6 +53,13 @@ def gated_wizard(live_server):
             db.session.add(acl)
         old_acl_value = acl.value
         acl.value = "false"
+        # The public wizard shows the guides of the server types that have a
+        # server (public_wizard_guides).
+        db.session.add(
+            MediaServer(
+                name="Gate test", server_type=SERVER_TYPE, url="http://gate.lan"
+            )
+        )
         for position, (markdown, require_interaction) in enumerate(steps):
             db.session.add(
                 WizardStep(
@@ -69,6 +76,7 @@ def gated_wizard(live_server):
 
     with live_server.app.app_context():
         WizardStep.query.filter_by(server_type=SERVER_TYPE).delete()
+        MediaServer.query.filter_by(server_type=SERVER_TYPE).delete()
         acl = Settings.query.filter_by(key="wizard_acl_enabled").one()
         if acl_created:
             db.session.delete(acl)
