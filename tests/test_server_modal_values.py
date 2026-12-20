@@ -15,7 +15,7 @@ from app.models import MediaServer
 @pytest.fixture(autouse=True)
 def _failing_connection(monkeypatch):
     monkeypatch.setattr(
-        "app.blueprints.media_servers.routes.check_server_connection",
+        "app.services.server_form.check_server_connection",
         lambda *_args: (False, "Connection refused"),
     )
 
