@@ -13,7 +13,7 @@ LAYOUTS = sorted(
 def test_the_layouts_are_found():
     names = {path.relative_to(TEMPLATES).as_posix() for path in LAYOUTS}
 
-    assert {"base.html", "error/404.html", "error/500.html"} <= names
+    assert {"base.html", "error/_layout.html"} <= names
 
 
 @pytest.mark.parametrize("layout", LAYOUTS, ids=lambda path: path.name)
