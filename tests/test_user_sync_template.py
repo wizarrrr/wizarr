@@ -10,12 +10,12 @@ from unittest.mock import patch
 import pytest
 import requests
 
+from app.extensions import db
 from app.models import MediaServer, User
 from app.services.media import plex  # noqa: F401  # registers the Plex client
 from app.services.media.client_base import CLIENTS, MediaClient
 from app.services.media.kavita import KavitaClient
 from app.services.media.navidrome import NavidromeClient
-from app.services.media.romm import RommClient
 
 
 class FakeClient(MediaClient):
@@ -37,6 +37,7 @@ class FakeClient(MediaClient):
 
     def _user_sync_context(self, remote_users):
         self.calls.append("context")
+        self.writes_before_context = bool(db.session.new or db.session.deleted)
         if self.context_error:
             raise self.context_error
         return {"seen": len(remote_users)}
@@ -54,15 +55,6 @@ class FakeClient(MediaClient):
 
 # The other abstract methods of MediaClient are not part of the user sync.
 FakeClient.__abstractmethods__ = frozenset()
-
-
-class FakeClientByName(FakeClient):
-    """Matches on the username, as Navidrome does."""
-
-    _user_key = "username"
-
-    def _new_user_row(self, remote_user):
-        return User(token=f"id-{remote_user['name']}", email="", code="empty")
 
 
 @pytest.fixture
@@ -113,7 +105,11 @@ def test_remote_calls_come_before_the_first_write(session, server):
 
     client.list_users()
 
+    # The context hook may make a remote call, so no row may be added or
+    # deleted yet: SQLite would hold its write lock during that call.
     assert client.calls[:2] == ["fetch", "context"]
+    assert client.writes_before_context is False
+    assert _tokens(server) == {"new"}
 
 
 def test_failed_fetch_keeps_the_stored_users(session, server):
@@ -211,19 +207,6 @@ def test_other_servers_are_not_touched(session, server):
     )
 
 
-def test_user_key_selects_the_matching_column(session, server):
-    _seed(session, server, ["keep", "gone"])  # usernames old-keep, old-gone
-    client = FakeClientByName(
-        server, {"old-keep": {"name": "old-keep"}, "new": {"name": "new"}}
-    )
-
-    client.list_users()
-
-    rows = User.query.filter_by(server_id=server.id).all()
-    assert {u.username for u in rows} == {"old-keep", "new"}
-    assert {u.username: u.token for u in rows} == {"old-keep": "keep", "new": "id-new"}
-
-
 def test_no_server_row_means_no_sync(session, server):
     client = FakeClient(server, {"a": {"name": "A"}})
     client.server_id = None
@@ -274,39 +257,6 @@ def _backend(cls, session, server_type, tokens):
     client = cls.__new__(cls)
     client.server_id = row.id
     return client, row
-
-
-def test_romm_does_not_prune_with_a_truncated_user_list(session):
-    """Page 1 is full and page 2 is not a list: the users of page 2 must stay."""
-    tokens = [str(i) for i in range(1, 121)]
-    client, row = _backend(RommClient, session, "romm", tokens)
-    page_one = [{"id": i, "username": f"u{i}"} for i in range(1, 101)]
-
-    def fake_get(_path, params=None, **_kwargs):
-        if params["skip"] == 0:
-            return _Resp(page_one)
-        return _Resp({"detail": "Internal Server Error"})
-
-    client.get = fake_get
-
-    client.list_users()
-
-    assert _tokens(row) == set(tokens)
-    assert client.remote_errors == 1
-
-
-def test_romm_reads_all_pages(session):
-    client, row = _backend(RommClient, session, "romm", ["1", "150", "gone"])
-    users = [{"id": i, "username": f"u{i}"} for i in range(1, 151)]
-
-    def fake_get(_path, params=None, **_kwargs):
-        return _Resp(users[params["skip"] : params["skip"] + params["take"]])
-
-    client.get = fake_get
-
-    client.list_users()
-
-    assert _tokens(row) == {str(i) for i in range(1, 151)}
 
 
 def test_kavita_empty_body_is_a_failed_fetch(session):

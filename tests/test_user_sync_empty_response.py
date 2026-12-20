@@ -87,11 +87,11 @@ def test_genuine_removal_still_prunes(session):
 
 # ─── The same bug was latent in every other backend ─────────────────────────
 #
-# They all share one shape: build a dict of remote users, then prune every local
-# user whose key is absent from it. A successful-but-empty fetch made that dict
-# empty and deleted everyone. The base-class guard (_skip_prune_on_empty_remote)
-# now covers them all; these tests drive each real list_users with an empty
-# remote set and assert the local rows survive.
+# Each backend built a dict of remote users, then pruned every local user whose
+# key was absent from it. A successful-but-empty fetch made that dict empty and
+# deleted everyone. The shared MediaClient.list_users now runs the guard
+# (_skip_prune_on_empty_remote) for all of them; these tests drive each real
+# backend's fetch hook with an empty remote set and assert the local rows survive.
 
 
 class _EmptyResp:
