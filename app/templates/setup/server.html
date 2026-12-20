@@ -43,7 +43,7 @@
         <legend class="label">{{ _("Server Type") }}</legend>
         <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {% for value, _label in server_types %}
-            <label class="flex min-h-14 cursor-pointer items-center gap-3 rounded-card bg-surface-2 p-3 ring-ring hover:bg-surface-3 outline-offset-2 has-checked:ring-2 has-focus-visible:outline-2 has-focus-visible:outline-ring">
+            <label class="flex cursor-pointer flex-col items-center gap-2 rounded-card bg-surface-2 px-2 py-3 text-center ring-ring hover:bg-surface-3 outline-offset-2 has-checked:ring-2 has-focus-visible:outline-2 has-focus-visible:outline-ring">
               <input type="radio"
                      name="server_type"
                      value="{{ value }}"
@@ -53,7 +53,7 @@
                      {% if typed.server_type == value %}checked{% endif %}
                      required>
               {{ server_logo(value) }}
-              <span class="min-w-0 truncate text-body font-semibold text-fg">{{ server_label(value) }}</span>
+              <span class="max-w-full text-meta font-semibold break-words text-fg sm:text-body">{{ server_label(value) }}</span>
             </label>
           {% endfor %}
         </div>
@@ -99,7 +99,7 @@
                   class="htmx-indicator text-meta text-fg-muted"
                   role="status">{{ _("Testing connection...") }}</span>
           </div>
-          <div id="connection-result" aria-live="polite"></div>
+          <div id="connection-result" class="empty:hidden" aria-live="polite"></div>
         </div>
       </div>
       {% call actions(later=url_for('setup.done')) %}

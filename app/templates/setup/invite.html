@@ -28,7 +28,7 @@
                x-ref="source"
                class="field min-w-0 flex-1"
                value="{{ link }}">
-        {{ button(_("Copy") , icon="copy", attrs={"@click": "copy()"}) }}
+        {{ button(_("Copy") , "secondary", icon="copy", attrs={"@click": "copy()"}) }}
       </div>
       <p id="successfully_copied"
          role="status"
@@ -40,7 +40,7 @@
       {{ link_button(_("Continue") , url_for('setup.done'), "primary", icon_end="arrow-right", attrs={"id": "setup-invite-continue"}) }}
     {% endcall %}
   {% else %}
-    {{ step_header(_("First invitation") , _("Make a link that invites one person to your server.")) }}
+    {{ step_header(_("First invitation") , _("Make a link to invite people to your server.")) }}
     {% call form(url_for('setup.invite'), class="mt-6 space-y-5", attrs={"id": "setup-invite-form"}) %}
       {% if error %}{{ alert(error, "danger") }}{% endif %}
       <div class="flex items-center gap-3 rounded-card bg-surface-2 p-3">
