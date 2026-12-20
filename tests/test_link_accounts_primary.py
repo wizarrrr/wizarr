@@ -68,7 +68,11 @@ def test_card_shows_the_real_email_and_keeps_jellyfin_reset(
 
     html = admin_client.get("/users/table").get_data(as_text=True)
 
-    assert 'truncate">john@example.com</p>' in html
-    assert 'truncate">empty</p>' not in html
-    # The Jellyfin account is not the primary account, but it can still reset.
-    assert f"/users/{jf_user.id}/reset-password-modal" in html
+    assert ">john@example.com</p>" in html
+    assert ">empty</p>" not in html
+    # The Jellyfin account is not the primary account, but the person page
+    # can still reset its password.
+    page = admin_client.get(
+        f"/user/{plex_user.id}", headers={"HX-Request": "true"}
+    ).get_data(as_text=True)
+    assert f"/users/{jf_user.id}/reset-password-modal" in page
