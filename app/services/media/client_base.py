@@ -16,7 +16,7 @@ import re
 import threading
 from abc import ABC, abstractmethod
 from http.cookiejar import DefaultCookiePolicy
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import requests
 
@@ -230,6 +230,133 @@ class MediaClient(ABC):
             )
             return True
         return False
+
+    # ------------------------------------------------------------------
+    # User sync
+    # ------------------------------------------------------------------
+
+    # The ``User`` column that holds the keys of ``_fetch_remote_users``.
+    # Most servers store their own user id in ``token``.
+    _user_key: str = "token"
+
+    def _get_server_users(self) -> list[User]:
+        """Return the stored users of this server."""
+        server_id = getattr(self, "server_id", None)
+        return db.session.query(User).filter(User.server_id == server_id).all()
+
+    def list_users(self) -> list[User]:
+        """Sync the users of this server to the database and return them.
+
+        The steps are the same for every server type, so they are here and
+        not in the backends. A backend gives only the hooks below. It has no
+        fetch, prune and upsert loop of its own, and so it cannot leave out
+        one of these rules:
+
+        - All remote calls come before the first database write. SQLite
+          keeps its write lock from the first write until the commit, so a
+          slow server would block all other writers.
+        - When the fetch fails, the stored users stay as they are. The call
+          counts as a remote error, so the sync throttle tries again.
+        - An empty result never prunes (``_skip_prune_on_empty_remote``).
+        - A database error rolls back the whole sync.
+
+        Do not override this method in a backend.
+        """
+        server_id = getattr(self, "server_id", None)
+        if not server_id:
+            # Legacy Settings fallback: there is no server row to sync to.
+            return []
+
+        name = type(self).__name__
+        try:
+            remote_users = self._fetch_remote_users()
+        except Exception as exc:
+            logging.warning("%s: failed to list users: %s", name, exc)
+            self.remote_errors += 1
+            return self._get_server_users()
+
+        known_users = self._get_server_users()
+        if self._skip_prune_on_empty_remote(not remote_users, known_users):
+            return known_users
+
+        try:
+            context = self._user_sync_context(remote_users)
+        except Exception as exc:
+            logging.warning("%s: failed to prepare the user sync: %s", name, exc)
+            self.remote_errors += 1
+            return known_users
+
+        try:
+            # Use the rows that are already loaded, not one query for each
+            # remote user. The rows are of this server only, so a user with
+            # the same key on another server does not match.
+            synced_users: list[User] = []
+            for row in known_users:
+                if getattr(row, self._user_key) in remote_users:
+                    synced_users.append(row)
+                else:
+                    db.session.delete(row)
+
+            known_keys = {getattr(row, self._user_key) for row in synced_users}
+            for key, remote_user in remote_users.items():
+                if key not in known_keys:
+                    row = self._new_user_row(key, remote_user)
+                    setattr(row, self._user_key, key)
+                    row.server_id = server_id
+                    db.session.add(row)
+                    synced_users.append(row)
+
+            for row in synced_users:
+                remote_user = remote_users[getattr(row, self._user_key)]
+                self._apply_remote_user(row, remote_user, context)
+
+            db.session.commit()
+            logging.info("%s: synced %d users to the database", name, len(remote_users))
+        except Exception as exc:
+            logging.error("%s: failed to store the synced users: %s", name, exc)
+            db.session.rollback()
+
+        return self._get_server_users()
+
+    def _fetch_remote_users(self) -> dict[str, Any]:
+        """Return all users of the server as ``{key: remote user}``.
+
+        A key is the value of the ``_user_key`` column of the matching
+        ``User`` row, with the same type as the column (a string).
+
+        Return the complete list or raise. ``list_users`` deletes each stored
+        user whose key is not in the result, so a partial result (one page
+        that failed, a payload with an unexpected form) must be an exception
+        and not a shorter dict. Make all remote calls here or in
+        ``_user_sync_context``. No database write is open at that time.
+        """
+        raise NotImplementedError
+
+    def _new_user_row(self, key: str, remote_user: Any) -> User:
+        """Return a new, unsaved ``User`` for a remote user that has no row.
+
+        ``list_users`` sets the ``_user_key`` column and ``server_id`` and
+        adds the row to the session. ``_apply_remote_user`` runs for the new
+        row too.
+        """
+        raise NotImplementedError
+
+    def _user_sync_context(self, remote_users: dict[str, Any]) -> Any:  # noqa: ARG002
+        """Return data that ``_apply_remote_user`` needs for all users.
+
+        Optional. It runs one time, after the fetch and before the first
+        database write, so this is the place for one more remote call or for
+        a query that must not run again for each user.
+        """
+        return None
+
+    def _apply_remote_user(self, user: User, remote_user: Any, context: Any) -> None:
+        """Copy the remote state (name, permissions, libraries) to ``user``.
+
+        It runs for each stored and each new user that is on the server.
+        Make no remote call here: a database write is open.
+        """
+        raise NotImplementedError
 
     def generate_image_proxy_url(self, image_url: str) -> str:
         """
@@ -500,11 +627,6 @@ class MediaClient(ABC):
         """
         # Default implementation uses token (works for most servers)
         return user.token if user.token else None
-
-    @abstractmethod
-    def list_users(self, *args, **kwargs):
-        """Return a list of users for this media server. Subclasses must implement."""
-        raise NotImplementedError
 
     @abstractmethod
     def now_playing(self):
