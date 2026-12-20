@@ -25,6 +25,7 @@ from flask import (
     Blueprint,
     current_app,
     flash,
+    get_template_attribute,
     redirect,
     render_template,
     request,
@@ -235,9 +236,9 @@ def server():
             ok, error = server_form.check_connection(data)
             if ok:
                 if not (data.get("server_name") or "").strip():
-                    data["server_name"] = dict(server_type_choices())[
-                        data["server_type"]
-                    ]
+                    # The name of the type, as the type picker shows it.
+                    label = get_template_attribute("public/macros.html", "server_label")
+                    data["server_name"] = str(label(data["server_type"])).strip()
                 server_form.create_server(data)
                 _set_pending(True)
                 db.session.commit()

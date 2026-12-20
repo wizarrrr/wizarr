@@ -429,6 +429,15 @@ def test_step_2_saves_the_server_like_the_servers_dialog(setup_admin, no_sync):
     assert _pending() == "true"
 
 
+def test_step_2_names_the_server_after_its_type(setup_admin, no_sync):
+    form = {"server_type": "romm", "server_url": "http://romm.lan"}
+
+    with patch(CHECK, return_value=(True, "")):
+        setup_admin.post("/setup/server", data=form)
+
+    assert MediaServer.query.one().name == "RomM"
+
+
 def test_step_2_syncs_the_users_of_the_new_server(setup_admin):
     with patch(CHECK, return_value=(True, "")), patch(USER_SYNC) as sync:
         setup_admin.post("/setup/server", data={**JELLYFIN, "server_name": "Den"})
