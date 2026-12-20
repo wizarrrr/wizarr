@@ -134,8 +134,7 @@ def test_notice_only_behind_a_proxy_without_trusted_headers(app, admin_user):
         with browser.session_transaction() as sess:
             sess["_user_id"] = admin_user.get_id()
             sess["_fresh"] = True
-        # The notice is in the "Needs you" card of the dashboard.
-        pages[name] = browser.get("/needs-you-card", headers=headers).data
+        pages[name] = browser.get("/admin", headers=headers).data
 
     assert NOTICE in pages["proxy, not trusted"]
     assert NOTICE not in pages["no proxy"]

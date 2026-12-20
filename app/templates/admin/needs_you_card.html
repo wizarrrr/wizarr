@@ -1,7 +1,11 @@
 {#- The "Needs you" card of Home (GET /needs-you-card). needs comes from
     app/services/needs_you.py; proxy_headers_notice and insecure_cookie_notice
     come from the context processors of app/security. With nothing to show,
-    the card is empty. -#}
+    the card is empty. The badge counts the items that show (itemCount): a
+    closed proxy notice does not count, and without items the card hides.
+    The notices are also above each admin section (admin.html), with the IDs
+    duplicate-admins-notice and proxy-headers-notice; here they use
+    data-needs-you. -#}
 {% from "components/badge.html" import badge %}
 {% from "components/icon.html" import icon %}
 {% set proxy_notice = proxy_headers_notice or insecure_cookie_notice %}
@@ -9,6 +13,7 @@
 {% set tones = {"danger": "text-danger", "warning": "text-warning", "info": "text-accent-text"} %}
 {% macro item(icon_name, tone, title, id=None, action=None, attrs={}) -%}
   <li class="flex flex-wrap items-start gap-x-3 gap-y-2 px-4 py-4 sm:flex-nowrap sm:px-5"
+      data-count-item
       {% if id %}id="{{ id }}"{% endif %}
       {{ attrs|xmlattr }}>
     <span class="mt-0.5 shrink-0 {{ tones[tone] }}">{{ icon(icon_name) }}</span>
@@ -27,10 +32,13 @@
   </li>
 {%- endmacro %}
 {% if count %}
-  <section class="card overflow-hidden" aria-labelledby="needs-you-title">
+  <section class="card overflow-hidden"
+           aria-labelledby="needs-you-title"
+           x-data="itemCount"
+           x-show="count > 0">
     <header class="flex items-center gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
       <h2 id="needs-you-title" class="text-heading font-semibold text-fg">{{ _("Needs you") }}</h2>
-      {{ badge(count|string, "warning", dot=False) }}
+      {{ badge(count|string, "warning", dot=False, attrs={"x-text": "count"}) }}
     </header>
     <ul class="mt-2 divide-y divide-line">
       {% for server in needs.offline_servers %}
@@ -40,7 +48,7 @@
         {% endcall %}
       {% endfor %}
       {% if needs.duplicate_admins %}
-        {% call item("shield-check", "danger", _("Duplicate admin accounts"), id="duplicate-admins-notice", action={"label": _("Admins"), "hash": "#settings", "url": "/settings"}) %}
+        {% call item("shield-check", "danger", _("Duplicate admin accounts"), action={"label": _("Admins"), "hash": "#settings", "url": "/settings"}, attrs={"data-needs-you": "duplicate-admins"}) %}
           <p>
             {{ _("These admin accounts have the same name or the same LDAP entry. Each line is one person. Delete the accounts that are not in use in Settings > Admins.") }}
           </p>
@@ -58,11 +66,11 @@
       {% endif %}
       {% if proxy_notice %}
         {% set proxy_notice_key = "wizarr-proxy-notice-dismissed" ~ ("-https" if insecure_cookie_notice else "") %}
-        <li id="proxy-headers-notice"
-            class="flex items-start gap-3 px-4 py-4 sm:px-5"
+        <li class="flex items-start gap-3 px-4 py-4 sm:px-5"
+            data-count-item
+            data-needs-you="proxy"
             x-data="dismissible"
-            data-dismiss-key="{{ proxy_notice_key }}"
-            x-show="shown">
+            data-dismiss-key="{{ proxy_notice_key }}">
           <span class="mt-0.5 shrink-0 text-danger">{{ icon("lock-closed") }}</span>
           <div class="min-w-0 flex-1">
             <p class="text-body font-semibold text-fg">{{ _("Reverse proxy") }}</p>
@@ -113,6 +121,7 @@
       {% endif %}
       {% if needs.update_available %}
         <li class="flex flex-wrap items-start gap-x-3 gap-y-2 px-4 py-4 sm:flex-nowrap sm:px-5"
+            data-count-item
             data-needs-you="update">
           <span class="mt-0.5 shrink-0 text-accent-text">{{ icon("arrow-up-circle") }}</span>
           <div class="min-w-0 flex-1 basis-52">

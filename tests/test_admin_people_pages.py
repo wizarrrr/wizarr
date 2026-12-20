@@ -338,3 +338,37 @@ def test_home_loads_the_needs_you_card(admin_client):
     body = admin_client.get("/home", headers=HX).get_data(as_text=True)
 
     assert 'hx-get="/needs-you-card"' in body
+
+
+def test_needs_you_keeps_the_duplicate_admins_and_the_proxy_notice(
+    app, admin_client, session, no_health
+):
+    from app.models import AdminAccount
+
+    session.add(AdminAccount(username="TESTADMIN"))
+    session.commit()
+
+    body = admin_client.get(
+        "/needs-you-card", headers={"X-Forwarded-For": "203.0.113.9"}
+    ).get_data(as_text=True)
+
+    assert 'data-needs-you="duplicate-admins"' in body
+    assert 'data-needs-you="proxy"' in body
+    # The shell has these IDs; the card must not repeat them on Home.
+    assert 'id="duplicate-admins-notice"' not in body
+    assert 'id="proxy-headers-notice"' not in body
+    # The badge counts the shown items in the browser (a closed notice
+    # does not count).
+    assert 'x-data="itemCount"' in body
+    assert body.count("data-count-item") == 2
+
+
+def test_admin_shell_shows_the_update_notice(admin_client, monkeypatch):
+    monkeypatch.setattr(
+        "app.blueprints.admin.routes.check_update_available", lambda version: True
+    )
+
+    body = admin_client.get("/admin").get_data(as_text=True)
+
+    assert 'id="update-notice"' in body
+    assert body.index('id="update-notice"') < body.index('id="content"')

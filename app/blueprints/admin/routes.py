@@ -34,6 +34,7 @@ from app.models import (
     invitation_servers,
     invitation_users,
 )
+from app.services import admin_identity
 from app.services.expiry import get_expiring_this_week_users
 from app.services.identity_linking import link_user_accounts, primary_account
 from app.services.invites import create_invite
@@ -45,6 +46,7 @@ from app.services.media.service import (
     upsert_scanned_libraries,
 )
 from app.services.update_check import (
+    check_update_available,
     get_manifest_last_fetch,
     get_sponsors,
 )
@@ -69,12 +71,16 @@ _PLACEHOLDER_CODES = ("None", "empty")
 @admin_bp.route("/admin")
 @login_required
 def dashboard():
-    # The update and security notices are in the "Needs you" card of Home.
+    # The update and security notices show above each section (admin.html),
+    # and also in the "Needs you" card of Home.
+    version = os.getenv("APP_VERSION", "dev")
     return render_template(
         "admin.html",
         sponsors=get_sponsors(),
-        version=os.getenv("APP_VERSION", "dev"),
+        version=version,
         manifest_last_fetch=get_manifest_last_fetch(),
+        update_available=check_update_available(version),
+        duplicate_admins=admin_identity.duplicate_groups(),
     )
 
 

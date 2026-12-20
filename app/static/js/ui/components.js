@@ -153,6 +153,48 @@ document.addEventListener('alpine:init', function () {
     // Copy a text: x-data="copyText" data-copy="the text" (or an element
     // with x-ref="source"), @click="copy()" on the button, and
     // x-show="copied" on the "Copied!" text (in a role="status" element).
+    // A notice that the admin can close: x-data="dismissible" with
+    // data-dismiss-key="<localStorage key>" and @click="dismiss()" on the
+    // close button. The notice gets "hidden" and stays closed. Each notice
+    // with the same key closes too, and the "dismissed" event (bubbles)
+    // lets an itemCount list count again.
+    Alpine.data('dismissible', function () {
+        return {
+            key: '',
+            init() {
+                this.key = this.$root.dataset.dismissKey;
+                if (localStorage.getItem(this.key)) this.hide();
+                window.addEventListener('wizarr:dismiss', (event) => {
+                    if (event.detail === this.key) this.hide();
+                });
+            },
+            dismiss() {
+                localStorage.setItem(this.key, '1');
+                window.dispatchEvent(new CustomEvent('wizarr:dismiss', { detail: this.key }));
+            },
+            hide() {
+                this.$root.hidden = true;
+                this.$root.dispatchEvent(new CustomEvent('dismissed', { bubbles: true }));
+            },
+        };
+    });
+
+    // A list that shows how many items it has: x-data="itemCount" on the
+    // box, data-count-item on each item, x-text="count" on the number and
+    // x-show="count > 0" on the box. An item with "hidden" does not count.
+    Alpine.data('itemCount', function () {
+        return {
+            count: 0,
+            init() {
+                this.update();
+                this.$root.addEventListener('dismissed', () => this.update());
+            },
+            update() {
+                this.count = this.$root.querySelectorAll('[data-count-item]:not([hidden])').length;
+            },
+        };
+    });
+
     Alpine.data('copyText', function () {
         return {
             copied: false,

@@ -4,27 +4,7 @@
  * - The Now Playing cards: the time and the progress bar of a playing
  *   session move each second, until the next refresh of the cards.
  * - A poster that does not load gets its fallback (data-fallback-src).
- * - dismissible: a notice that the admin can close; the choice stays in
- *   localStorage under data-dismiss-key.
  */
-function register() {
-    window.Alpine.data('dismissible', () => ({
-        shown: true,
-        key: '',
-        init() {
-            this.key = this.$el.dataset.dismissKey;
-            this.shown = !localStorage.getItem(this.key);
-        },
-        dismiss() {
-            this.shown = false;
-            localStorage.setItem(this.key, '1');
-        },
-    }));
-}
-
-if (window.Alpine) register();
-else document.addEventListener('alpine:init', register);
-
 let timers = [];
 
 function clock(ms) {

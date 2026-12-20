@@ -174,6 +174,73 @@
       </div>
     </aside>
     <main id="main" class="min-w-0 flex-1 overflow-y-auto pt-16 lg:pt-0">
+      {# Security and update notices: above every section, as #content
+         changes below them. "Needs you" on Home lists them too. #}
+      {% set proxy_notice = proxy_headers_notice or insecure_cookie_notice %}
+      {% if duplicate_admins or proxy_notice or update_available %}
+        <div id="admin-notices"
+             class="mx-auto w-full max-w-7xl space-y-2 px-4 pt-4 sm:px-6 lg:px-10 lg:pt-6">
+          {% if duplicate_admins %}
+            <div id="duplicate-admins-notice"
+                 role="status"
+                 class="flex items-start gap-3 rounded-card bg-danger-soft px-4 py-3 text-meta text-fg">
+              <span class="shrink-0 text-danger">{{ icon("shield-check") }}</span>
+              <div class="min-w-0 flex-1">
+                <p class="font-semibold">{{ _("Duplicate admin accounts") }}</p>
+                <p>
+                  {{ _("These admin accounts have the same name or the same LDAP entry. Each line is one person. Delete the accounts that are not in use in Settings > Admins.") }}
+                </p>
+                <ul class="mt-1 list-disc ps-5">
+                  {% for group in duplicate_admins %}
+                    <li>
+                      {% for account in group %}
+                        {{ account.username }} (#{{ account.id }})
+                        {%- if not loop.last %},{% endif %}
+                      {% endfor %}
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+          {% endif %}
+          {% if proxy_notice %}
+            <div id="proxy-headers-notice"
+                 role="status"
+                 class="flex items-start gap-3 rounded-card bg-warning-soft px-4 py-3 text-meta text-fg"
+                 x-data="dismissible"
+                 data-dismiss-key="wizarr-proxy-notice-dismissed{{ '-https' if insecure_cookie_notice }}">
+              <span class="shrink-0 text-warning">{{ icon("lock-closed") }}</span>
+              <p class="min-w-0 flex-1">
+                {{ _("Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is off. The rate limits then count all visitors together. Set TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr.") }}
+                {% if insecure_cookie_notice %}
+                  {{ _("The proxy uses HTTPS, but Wizarr sends the sign-in cookies without the Secure attribute.") }}
+                {% endif %}
+                <a href="https://docs.wizarr.dev/getting-started/reverse-proxy"
+                   target="_blank"
+                   rel="noopener"
+                   class="font-semibold underline underline-offset-2">{{ _("Read more") }}</a>
+              </p>
+              <button type="button"
+                      class="btn btn-icon btn-ghost -my-2 -me-2 shrink-0"
+                      aria-label="{{ _('Close') }}"
+                      title="{{ _('Close') }}"
+                      @click="dismiss()">{{ icon("x-mark") }}</button>
+            </div>
+          {% endif %}
+          {% if update_available %}
+            <div id="update-notice"
+                 role="status"
+                 class="flex items-center gap-3 rounded-card bg-surface-2 px-4 py-3 text-meta text-fg">
+              <span class="shrink-0 text-accent-text">{{ icon("arrow-up-circle") }}</span>
+              <p class="min-w-0 flex-1 font-semibold">{{ _("A new update is available!") }}</p>
+              <a href="https://docs.wizarr.dev/getting-started/installation"
+                 target="_blank"
+                 rel="noopener"
+                 class="font-semibold underline underline-offset-2">{{ _("Read more") }}</a>
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
       <div id="content"
            tabindex="-1"
            class="mx-auto w-full max-w-7xl px-4 py-6 outline-none sm:px-6 lg:px-10 lg:py-10"></div>

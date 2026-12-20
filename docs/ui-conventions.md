@@ -175,6 +175,8 @@ copy). Use the named components; do not write objects in `x-data`.
 | `tabs('first')` / `tabs('first', 'tab-body')` | `x-bind="tablist"`, `x-bind="tab('name')"`, `x-bind="tabpanel('name')"`; the second argument is for htmx tabs that load into one element |
 | `copyText` | `data-copy="text"` (or `x-ref="source"`), `@click="copy()"`, `x-show="copied"` in a `role="status"` element |
 | `confirm` | on a plain form or link: `x-data="confirm" data-confirm="..." data-confirm-label="..."` |
+| `dismissible` | a notice that stays closed: `data-dismiss-key="<localStorage key>"`, `@click="dismiss()"` on the close button |
+| `itemCount` | a list that counts its shown items: `data-count-item` on each item, `x-text="count"`, `x-show="count > 0"` |
 
 Add a new component to `js/ui/components.js` when two pages need it. Give
 texts to components with `data-*` attributes, so that the template

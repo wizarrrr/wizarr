@@ -115,8 +115,7 @@ def _dashboard(flask_app, admin_user, headers) -> bytes:
     with browser.session_transaction() as sess:
         sess["_user_id"] = admin_user.get_id()
         sess["_fresh"] = True
-    # The notice is in the "Needs you" card of the dashboard.
-    response = browser.get("/needs-you-card", headers=headers)
+    response = browser.get("/admin", headers=headers)
     assert response.status_code == 200
     return response.data
 
