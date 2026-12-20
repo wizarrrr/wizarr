@@ -155,7 +155,7 @@ class RommClient(RestApiMixin):
 
         return {str(u.get("id") or u["username"]): u for u in remote_users}
 
-    def _new_user_row(self, key: str, remote_user: dict[str, Any]) -> User:  # noqa: ARG002
+    def _new_user_row(self, remote_user: dict[str, Any]) -> User:
         return User(
             username=remote_user.get("username", "romm-user"),
             email=remote_user.get("email", ""),

@@ -150,9 +150,10 @@ class NavidromeClient(RestApiMixin):
 
         return {u["username"]: u for u in users_data}
 
-    def _new_user_row(self, key: str, remote_user: dict) -> User:
+    def _new_user_row(self, remote_user: dict) -> User:
         return User(
-            token=key,  # Use username as token for Navidrome
+            username=remote_user["username"],
+            token=remote_user["username"],  # Use username as token for Navidrome
             email=remote_user.get("email", ""),
             code="empty",
         )
@@ -161,7 +162,7 @@ class NavidromeClient(RestApiMixin):
         self,
         user: User,
         remote_user: dict,
-        context: object,  # noqa: ARG002
+        context: Any,  # noqa: ARG002
     ) -> None:
         user.email = remote_user.get("email", user.email)
 

@@ -119,7 +119,7 @@ class DropClient(RestApiMixin):
             )
         return {str(u.get("id")): u for u in remote_users if u.get("id")}
 
-    def _new_user_row(self, key: str, remote_user: dict[str, Any]) -> User:  # noqa: ARG002
+    def _new_user_row(self, remote_user: dict[str, Any]) -> User:
         return User(
             username=remote_user.get("username", "drop-user"),
             email=remote_user.get("email", ""),

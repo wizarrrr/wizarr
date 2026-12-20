@@ -366,7 +366,7 @@ class AudiobookshelfClient(RestApiMixin):
         raw_users = data if isinstance(data, list) else data.get("users", [])
         return {u["id"]: u for u in raw_users}
 
-    def _new_user_row(self, key: str, remote_user: dict) -> User:  # noqa: ARG002
+    def _new_user_row(self, remote_user: dict) -> User:
         return User(
             username=remote_user.get("username", "abs-user"),
             email=remote_user.get("email", ""),

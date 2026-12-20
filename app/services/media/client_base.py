@@ -325,7 +325,7 @@ class MediaClient(ABC):
             known_keys = {getattr(row, self._user_key) for row in synced_users}
             for key, remote_user in remote_users.items():
                 if key not in known_keys:
-                    row = self._new_user_row(key, remote_user)
+                    row = self._new_user_row(remote_user)
                     setattr(row, self._user_key, key)
                     row.server_id = server_id
                     db.session.add(row)
@@ -363,7 +363,7 @@ class MediaClient(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def _new_user_row(self, key: str, remote_user: Any) -> User:
+    def _new_user_row(self, remote_user: Any) -> User:
         """Return a new, unsaved ``User`` for a remote user that has no row.
 
         ``list_users`` sets the ``_user_key`` column and ``server_id`` and

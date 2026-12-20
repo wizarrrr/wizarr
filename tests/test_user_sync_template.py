@@ -41,8 +41,8 @@ class FakeClient(MediaClient):
             raise self.context_error
         return {"seen": len(remote_users)}
 
-    def _new_user_row(self, key, remote_user):
-        self.calls.append(f"new:{key}")
+    def _new_user_row(self, remote_user):
+        self.calls.append(f"new:{remote_user['name']}")
         return User(username=remote_user["name"], email="", code="empty")
 
     def _apply_remote_user(self, user, remote_user, context):
@@ -61,8 +61,8 @@ class FakeClientByName(FakeClient):
 
     _user_key = "username"
 
-    def _new_user_row(self, key, remote_user):
-        return User(token=f"id-{key}", email="", code="empty")
+    def _new_user_row(self, remote_user):
+        return User(token=f"id-{remote_user['name']}", email="", code="empty")
 
 
 @pytest.fixture
@@ -103,7 +103,7 @@ def test_sync_prunes_adds_and_updates(session, server):
     assert all(u.server_id == server.id for u in users)
     assert all(u.notes == "context saw 2" for u in users)
     # A row is made only for the user that had none.
-    assert [c for c in client.calls if c.startswith("new:")] == ["new:new"]
+    assert [c for c in client.calls if c.startswith("new:")] == ["new:New"]
     assert client.remote_errors == 0
 
 

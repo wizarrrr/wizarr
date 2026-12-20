@@ -229,7 +229,7 @@ class KomgaClient(RestApiMixin):
         """Return the Komga users by id."""
         return {u["id"]: u for u in self.get("/api/v2/users").json()}
 
-    def _new_user_row(self, key: str, remote_user: dict) -> User:  # noqa: ARG002
+    def _new_user_row(self, remote_user: dict) -> User:
         return User(
             username=remote_user["email"],
             email=remote_user["email"],

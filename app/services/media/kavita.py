@@ -1,7 +1,7 @@
 import hashlib
 import logging
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlparse
 
 import structlog
@@ -632,7 +632,7 @@ class KavitaClient(RestApiMixin):
 
         return {str(u["id"]): u for u in kavita_users}
 
-    def _new_user_row(self, key: str, remote_user: dict) -> User:  # noqa: ARG002
+    def _new_user_row(self, remote_user: dict) -> User:
         return User(
             username=remote_user.get("username")
             or remote_user.get("userName", "kavita-user"),
@@ -644,7 +644,7 @@ class KavitaClient(RestApiMixin):
         self,
         user: User,
         remote_user: dict,  # noqa: ARG002
-        context: object,  # noqa: ARG002
+        context: Any,  # noqa: ARG002
     ) -> None:
         permissions = StandardizedPermissions.for_basic_server(
             server_type="kavita",

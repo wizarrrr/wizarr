@@ -1291,7 +1291,7 @@ class PlexClient(MediaClient):
 
         return self._filter_users_for_server(admin_users, self.server.machineIdentifier)
 
-    def _new_user_row(self, key: str, remote_user: Any) -> User:  # noqa: ARG002
+    def _new_user_row(self, remote_user: Any) -> User:
         return User(
             username=getattr(remote_user, "title", "Unknown"),
             token="None",  # noqa: S106  # Placeholder string, not actual password
