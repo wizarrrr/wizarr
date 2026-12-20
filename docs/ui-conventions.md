@@ -130,6 +130,9 @@ shows its column name: give each `cell()` its column label.
 - htmx: load content with `hx-get` and `hx-target="#<id>-body"`. The swap
   opens the dialog. To close it from the server, send the response header
   `HX-Trigger: ui:close-dialog`.
+- A side sheet (a dialog at the end side, full height; full screen on
+  phones): add the class `ui-sheet` to a `ui-dialog`. Example: the
+  create-invite sheet in `modals/invite_sheet.html`.
 - To ask before an action: `window.uiConfirm(message, label)` gives a
   `Promise<boolean>`. On an htmx element, add `data-confirm-dialog` to
   `hx-confirm="..."` to use the same dialog (and `data-confirm-label`).
