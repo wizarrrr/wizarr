@@ -7,7 +7,8 @@ fake backend, so they hold for every server type.
 import pytest
 
 from app.models import MediaServer, User
-from app.services.media.client_base import MediaClient
+from app.services.media import plex  # noqa: F401  # registers the Plex client
+from app.services.media.client_base import CLIENTS, MediaClient
 
 
 class FakeClient(MediaClient):
@@ -197,3 +198,18 @@ def test_no_server_row_means_no_sync(session, server):
 
     assert client.list_users() == []
     assert client.calls == []
+
+
+# ─── No backend can opt out ─────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("server_type", sorted(CLIENTS))
+def test_no_registered_client_overrides_the_shared_sync(server_type):
+    """A backend gives hooks. It must not bring its own prune loop."""
+    client_cls = CLIENTS[server_type]
+
+    assert client_cls.list_users is MediaClient.list_users
+    assert client_cls._get_server_users is MediaClient._get_server_users
+    assert client_cls._skip_prune_on_empty_remote is (
+        MediaClient._skip_prune_on_empty_remote
+    )

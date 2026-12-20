@@ -151,8 +151,8 @@ class MediaClient(ABC):
     # with ``__new__`` (as in tests) also have it.
     timeout: float | tuple[float, float] = DEFAULT_TIMEOUT
 
-    # Number of failed remote calls of this instance. Some ``list_users()``
-    # methods catch a remote error and return the stored users. The user sync
+    # Number of failed remote calls of this instance. ``list_users()``
+    # catches a remote error and returns the stored users. The user sync
     # throttle reads this value, so that it does not count such a call as a
     # successful sync.
     remote_errors: int = 0
@@ -260,7 +260,9 @@ class MediaClient(ABC):
         - An empty result never prunes (``_skip_prune_on_empty_remote``).
         - A database error rolls back the whole sync.
 
-        Do not override this method in a backend.
+        Do not override this method in a backend. A test in
+        ``tests/test_user_sync_template.py`` fails for a registered client
+        that does.
         """
         server_id = getattr(self, "server_id", None)
         if not server_id:
@@ -318,6 +320,7 @@ class MediaClient(ABC):
 
         return self._get_server_users()
 
+    @abstractmethod
     def _fetch_remote_users(self) -> dict[str, Any]:
         """Return all users of the server as ``{key: remote user}``.
 
@@ -332,6 +335,7 @@ class MediaClient(ABC):
         """
         raise NotImplementedError
 
+    @abstractmethod
     def _new_user_row(self, key: str, remote_user: Any) -> User:
         """Return a new, unsaved ``User`` for a remote user that has no row.
 
@@ -350,6 +354,7 @@ class MediaClient(ABC):
         """
         return None
 
+    @abstractmethod
     def _apply_remote_user(self, user: User, remote_user: Any, context: Any) -> None:
         """Copy the remote state (name, permissions, libraries) to ``user``.
 
