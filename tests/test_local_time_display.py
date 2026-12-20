@@ -93,10 +93,12 @@ def test_user_details_show_the_joined_date_not_the_raw_timestamp(
     session.add(user)
     session.commit()
 
-    modal = admin_client.get(f"/user/{user.id}/details").get_data(as_text=True)
+    page = admin_client.get(
+        f"/user/{user.id}", headers={"HX-Request": "true"}
+    ).get_data(as_text=True)
 
-    assert "Jan 14, 2025" in modal
-    assert "825771" not in modal
+    assert "Jan 14, 2025" in page
+    assert "825771" not in page
 
 
 def test_user_modal_expiry_round_trips_in_local_time(admin_client, app, edmonton):
@@ -118,7 +120,9 @@ def test_user_modal_expiry_round_trips_in_local_time(admin_client, app, edmonton
         db.session.commit()
         user_id = user.id
 
-    modal = admin_client.get(f"/user/{user_id}").data.decode("utf-8")
+    modal = admin_client.get(
+        f"/user/{user_id}", headers={"HX-Request": "true"}
+    ).data.decode("utf-8")
     assert 'value="2025-01-15T00:00"' in modal
 
     # The admin types midnight local on Mar 1 (MST); that is 07:00 UTC.

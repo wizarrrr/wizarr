@@ -9,6 +9,7 @@ from flask import (
     Blueprint,
     Response,
     jsonify,
+    make_response,
     redirect,
     render_template,
     request,
@@ -33,7 +34,6 @@ from app.models import (
     invitation_servers,
     invitation_users,
 )
-from app.services import admin_identity
 from app.services.expiry import get_expiring_this_week_users
 from app.services.identity_linking import link_user_accounts, primary_account
 from app.services.invites import create_invite
@@ -45,14 +45,11 @@ from app.services.media.service import (
     upsert_scanned_libraries,
 )
 from app.services.update_check import (
-    check_update_available,
     get_manifest_last_fetch,
     get_sponsors,
 )
 from app.services.user_email import (
     InvalidEmailError,
-    current_email,
-    editable_email_accounts,
     set_user_email,
 )
 
@@ -72,18 +69,12 @@ _PLACEHOLDER_CODES = ("None", "empty")
 @admin_bp.route("/admin")
 @login_required
 def dashboard():
-    __version__ = os.getenv("APP_VERSION", "dev")
-    update_available = check_update_available(__version__)
-    sponsors = get_sponsors()
-    manifest_last_fetch = get_manifest_last_fetch()
-
+    # The update and security notices are in the "Needs you" card of Home.
     return render_template(
         "admin.html",
-        update_available=update_available,
-        sponsors=sponsors,
-        version=__version__,
-        manifest_last_fetch=manifest_last_fetch,
-        duplicate_admins=admin_identity.duplicate_groups(),
+        sponsors=get_sponsors(),
+        version=os.getenv("APP_VERSION", "dev"),
+        manifest_last_fetch=get_manifest_last_fetch(),
     )
 
 
@@ -96,6 +87,15 @@ def home():
 
     servers = MediaServer.query.order_by(MediaServer.name).all()
     return render_template("admin/home.html", servers=servers)
+
+
+@admin_bp.route("/needs-you-card")
+@login_required
+def needs_you_card():
+    """The "Needs you" card of Home: what the admin must look at."""
+    from app.services import needs_you
+
+    return render_template("admin/needs_you_card.html", needs=needs_you.collect())
 
 
 # HTMX endpoint for now playing cards
@@ -204,18 +204,23 @@ def invite():
         link = f"{host_url}/j/{invite.code}"
 
         invitations = Invitation.query.order_by(Invitation.created.desc()).all()
-        return render_template(
-            "modals/invite.html",
-            link=link,
-            invitations=invitations,
-            server_type=server_type,
-            allow_downloads=allow_downloads,
-            allow_live_tv=allow_live_tv,
-            servers=servers,
-            chosen_server_id=target_server.id if target_server else None,
-            bundles=bundles,
-            ldap_enabled=ldap_enabled,
+        response = make_response(
+            render_template(
+                "modals/invite.html",
+                link=link,
+                invitations=invitations,
+                server_type=server_type,
+                allow_downloads=allow_downloads,
+                allow_live_tv=allow_live_tv,
+                servers=servers,
+                chosen_server_id=target_server.id if target_server else None,
+                bundles=bundles,
+                ldap_enabled=ldap_enabled,
+            )
         )
+        # The invitations table of People loads again on this event.
+        response.headers["HX-Trigger"] = "refreshInviteTable"
+        return response
 
     # GET → initial render
     from app.models import WizardBundle
@@ -240,7 +245,9 @@ def invites():
     if not request.headers.get("HX-Request"):
         return redirect(url_for(".dashboard"))
     servers = MediaServer.query.order_by(MediaServer.name).all()
-    return render_template("admin/invites.html", servers=servers)
+    return render_template(
+        "admin/invites.html", servers=servers, counts=_people_counts()
+    )
 
 
 @admin_bp.route("/invite/table", methods=["POST"])
@@ -533,7 +540,26 @@ def users():
         "admin/users.html",
         servers=servers,
         expiring_users=expiring_users,
+        counts=_people_counts(),
     )
+
+
+@admin_bp.route("/expired-users")
+@login_required
+def expired_users():
+    """People, "Expired" tab. The rows load from /expired-users/table."""
+    if not request.headers.get("HX-Request"):
+        return redirect(url_for(".dashboard") + "#expired")
+    return render_template("admin/expired_users.html", counts=_people_counts())
+
+
+def _people_counts() -> dict[str, int]:
+    """The numbers on the tabs of People."""
+    return {
+        "members": User.query.count(),
+        "invitations": Invitation.query.count(),
+        "expired": ExpiredUser.query.count(),
+    }
 
 
 def _display_group_key(identity_id, email, user_id) -> str:
@@ -650,9 +676,13 @@ def users_table():
         key=lambda u: rank.get(_display_group_key(u.identity_id, u.email, u.id), 0)
     )
 
+    # The status column compares the expiry (naive UTC in the database).
+    now = datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
     return render_template(
         "tables/user_card.html",
         users=grouped,
+        now=now,
+        soon=now + datetime.timedelta(days=7),
         page=page,
         total=total,
         total_pages=total_pages,
@@ -665,8 +695,9 @@ def users_table():
 @login_required
 def user_detail(db_id: int):
     """
-    • GET  → return the enhanced per-server expiry edit modal
-    • POST → update per-server expiry then return the entire card grid
+    • GET  → the person page (admin/user.html); a full page load goes to
+      the admin shell, which loads the page for the hash #user/<id>
+    • POST → update the e-mail, the expiry or the notes
     """
 
     user = db.get_or_404(User, db_id)
@@ -715,44 +746,13 @@ def user_detail(db_id: int):
         response.headers["HX-Trigger"] = "closeModal, refreshUserTable"
         return response
 
-    # ── GET → serve the enhanced modal with server information ────────
-    # Get related accounts if this user is linked via Identity (multi-server setup)
-    related_users = []
-    if user.identity_id:
-        # Get all users that share the same identity (same person across servers)
-        related_users = User.query.filter_by(identity_id=user.identity_id).all()
-    else:
-        # Single user, no identity linking
-        related_users = [user]
+    # ── GET → the person page (a section of the admin shell) ─────────
+    if not request.headers.get("HX-Request"):
+        return redirect(url_for(".dashboard") + f"#user/{user.id}")
 
-    # Pre-load libraries for each user to avoid client-side fetching
-    user_libraries_map = {}
-    for related_user in related_users:
-        if related_user.server:
-            libraries = (
-                Library.query.filter_by(server_id=related_user.server.id, enabled=True)
-                .order_by(Library.name)
-                .all()
-            )
-            accessible_libraries = related_user.get_accessible_libraries()
-            user_libraries_map[related_user.id] = {
-                "libraries": libraries,
-                "accessible_libraries": accessible_libraries or [],
-            }
-        else:
-            user_libraries_map[related_user.id] = {
-                "libraries": [],
-                "accessible_libraries": [],
-            }
+    from app.services import person_page
 
-    return render_template(
-        "admin/user_modal.html",
-        user=user,
-        related_users=related_users,
-        user_libraries_map=user_libraries_map,
-        email_editable=bool(editable_email_accounts(user)),
-        email_value=current_email(user),
-    )
+    return render_template("admin/user.html", **person_page.context(user))
 
 
 def _invalid_email_response() -> Response:
@@ -1280,18 +1280,9 @@ def _group_users_for_display(user_list):
 @admin_bp.route("/user/<int:db_id>/details")
 @login_required
 def user_details_modal(db_id: int):
-    """Return a read-only modal with extended information about a user."""
-    from app.services.user_details import UserDetailsService
-
-    service = UserDetailsService()
-    details = service.get_user_details(db_id)
-
-    return render_template(
-        "admin/user_details_modal.html",
-        user=details.user,
-        join_date=details.join_date,
-        accounts_info=details.accounts_info,
-    )
+    """The old user details modal is now the person page."""
+    db.get_or_404(User, db_id)
+    return redirect(url_for(".user_detail", db_id=db_id))
 
 
 # ──────────────────────────────────────────────────────────────────────

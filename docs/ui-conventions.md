@@ -151,6 +151,9 @@ shows its column name: give each `cell()` its column label.
 - htmx: load content with `hx-get` and `hx-target="#<id>-body"`. The swap
   opens the dialog. To close it from the server, send the response header
   `HX-Trigger: ui:close-dialog`.
+- A side sheet (a dialog at the end side, full height; full screen on
+  phones): add the class `ui-sheet` to a `ui-dialog`. Example: the
+  create-invite sheet in `modals/invite_sheet.html`.
 - To ask before an action: `window.uiConfirm(message, label)` gives a
   `Promise<boolean>`. On an htmx element, add `data-confirm-dialog` to
   `hx-confirm="..."` to use the same dialog (and `data-confirm-label`).
@@ -176,6 +179,12 @@ translates them. Put `x-cloak` on elements that start hidden.
 - Page JS goes in `app/static/js/pages/<page>.js`, loaded by the page
   (`<script type="module" src="...">` in `{% block layout_scripts %}`, with
   `{{ super() }}`). See `js/pages/components-demo.js`.
+- Admin sections are fragments in `#content`. Alpine starts before module
+  scripts run, so a fragment must not load its own module: add the module
+  name to `admin/_page_scripts.html`. The shell and the full `/settings/`
+  page load these modules one time, before htmx loads a section. Register
+  an Alpine component with `window.Alpine.data(...)` when `window.Alpine`
+  exists, else in an `alpine:init` listener (see `js/pages/home.js`).
 - A template keeps 20 lines of inline script or fewer. Give data with
   `data-*` attributes or a `<script type="application/json">` tag.
 - A module runs one time for each full page load. For content that htmx
@@ -200,6 +209,14 @@ translates them. Put `x-cloak` on elements that start hidden.
 | Login / profile | `#username`, `#password`, `#password-login`, `#passkey-login`, `#current-password`, `#new-password`, `#confirm-password`, `#password-result` | `tests/e2e/test_auth_flows_csrf_e2e.py`, `tests/test_passkey_2fa.py` |
 | Everywhere | `#request-guard-banner`, the `csrf-token` meta tag | `request-guard.js`, `tests/e2e/test_request_guard_e2e.py` |
 
+- Admin side after the redesign: the shell has no `.mobile-nav-btn`; each
+  `.nav-btn` link has `data-nav-match` (the hashes that make it current)
+  and gets `aria-current="page"`. `#invite-modal`, `#invite-dialog` and
+  `#inviteModalContent` (the create-invite sheet) are in `admin.html`.
+  People is `/users`, `/invites` and `/expired-users` (hashes `#users`,
+  `#invites`, `#expired`); the person page is `/user/<id>` (hash
+  `#user/<id>`). Servers is `/settings/servers` (hash `#servers`);
+  `#create-server-modal` is the body of its dialog.
 - An htmx endpoint returns a fragment, not a page with `base.html`.
 - A GET request never changes data (`tests/test_get_routes_read_only.py`).
 - In an attribute, write a JSON value with `| tojson | forceescape` (see the
@@ -238,11 +255,11 @@ translates them. Put `x-cloak` on elements that start hidden.
 The redesign removes Flowbite. Do not add new uses. When a page no longer
 uses it, delete its code; the last change removes the dependency.
 
-- Flowbite CSS plugin: `style.css` (`@plugin 'flowbite/plugin'` and
-  `@source '../node_modules/flowbite/**/*.js'`). It styles all native form
-  controls; remove it when the forms use the `form.html` macros.
-- Flowbite JS: loaded in `base.html`; `admin/home.html` re-initialises
-  popovers, but no template has `data-popover-target` now (dead code).
-- It is in `app/static/package.json` and `app/static/copy-assets.js`.
+- Flowbite CSS plugin: `style.css` (`@plugin 'flowbite/plugin'`). It styles
+  all native form controls; remove it when the forms use the `form.html`
+  macros. The admin pages do not need it any more; the invitee pages
+  (login, invite, password and wizard pages) still do.
+- Flowbite JS: removed. No template uses it.
+- It is in `app/static/package.json`.
 - Use the CSS animations of the tokens (`rise`, `drift`) for motion. Do not
   add an animation library.

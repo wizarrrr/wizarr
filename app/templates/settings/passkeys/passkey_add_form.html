@@ -1,0 +1,12 @@
+{#- The body of the "Add New Passkey" dialog (#passkey-dialog-body of
+    passkey_management.html): the name of the new passkey. -#}
+{% from "components/button.html" import button %}
+{% from "components/form.html" import field, form as html_form %}
+{% from "components/modal.html" import modal_actions %}
+{% call html_form("/webauthn/register-start", class="space-y-4", attrs={"hx-post": "/webauthn/register-start", "hx-target": "#passkey-dialog-body", "hx-swap": "innerHTML"}) %}
+  {{ field("name", _("Passkey Name"), id="passkey-name", required=True, autocomplete="off", placeholder=_("e.g., My iPhone, Work Laptop")) }}
+  {% call modal_actions() %}
+    {{ button(_("Cancel"), "secondary", attrs={"data-dialog-close": ""}) }}
+    {{ button(_("Create Passkey"), type="submit") }}
+  {% endcall %}
+{% endcall %}

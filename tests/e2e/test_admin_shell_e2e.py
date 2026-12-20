@@ -1,0 +1,113 @@
+"""The admin shell in a real browser: the phone drawer, the theme toggle,
+the create-invite sheet and the People tabs. The app runs in a thread of
+this process, on the database of the session app, with CSRF on.
+"""
+
+import re
+import threading
+
+import pytest
+from playwright.sync_api import Page, expect  # type: ignore
+from werkzeug.serving import make_server
+
+from app import create_app
+from app.models import Invitation, MediaServer
+from tests.conftest import TestConfig
+
+
+class CsrfConfig(TestConfig):
+    WTF_CSRF_ENABLED = True
+
+
+@pytest.fixture(scope="module")
+def admin_url(app):
+    server = make_server("127.0.0.1", 0, create_app(CsrfConfig), threaded=True)  # type: ignore[arg-type]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield f"http://127.0.0.1:{server.server_port}"
+    server.shutdown()
+
+
+@pytest.fixture
+def signed_in(page: Page, admin_url, admin_user):
+    page.goto(f"{admin_url}/login")
+    page.fill("#username", "testadmin")
+    page.fill("#password", "TestPass123")
+    page.click("#password-login")
+    page.wait_for_url(lambda url: "/login" not in url)
+    return page
+
+
+def test_phone_drawer_opens_and_closes_after_a_navigation(signed_in: Page, admin_url):
+    signed_in.set_viewport_size({"width": 390, "height": 844})
+    signed_in.goto(f"{admin_url}/admin")
+    menu = signed_in.get_by_role("button", name="Menu")
+    people = signed_in.locator(".nav-btn[data-nav-match^='#users']")
+
+    expect(people).to_be_hidden()
+    menu.click()
+    expect(menu).to_have_attribute("aria-expanded", "true")
+    people.click()
+
+    expect(signed_in.locator("#content h1")).to_have_text("People")
+    expect(people).to_be_hidden()
+    expect(people).to_have_attribute("aria-current", "page")
+
+
+def test_theme_toggle_has_a_name_and_a_state(signed_in: Page, admin_url):
+    signed_in.goto(f"{admin_url}/admin")
+    toggle = signed_in.get_by_role("button", name="Dark mode")
+    before = toggle.get_attribute("aria-pressed")
+
+    toggle.click()
+
+    expect(toggle).not_to_have_attribute("aria-pressed", before or "")
+
+
+def test_new_invite_sheet_creates_an_invitation(signed_in: Page, admin_url, session):
+    session.add(
+        MediaServer(
+            name="Sheet Server",
+            server_type="jellyfin",
+            url="http://sheet.local",
+            api_key="k",
+            verified=True,
+        )
+    )
+    session.commit()
+    signed_in.goto(f"{admin_url}/admin#invites")
+    expect(signed_in.locator("#invite_table")).to_contain_text(
+        "There are currently no invitations."
+    )
+
+    signed_in.click("#sidebar-new-invite")
+    sheet = signed_in.locator("#invite-dialog")
+    expect(sheet).to_be_visible()
+    expect(sheet.get_by_text("You've been invited!")).to_be_visible()
+    expect(sheet.locator("text=Expires in 1 day")).to_be_visible()
+    sheet.get_by_text("1 week", exact=True).click()
+    expect(sheet.locator("text=Expires in 1 week")).to_be_visible()
+    sheet.get_by_role("button", name="Create Invitation").click()
+
+    expect(sheet.locator("#link")).to_have_value(re.compile(r"/j/\w+$"))
+    code = signed_in.locator("#link").input_value().rsplit("/", 1)[-1]
+    # The table of People loads again (refreshInviteTable).
+    expect(signed_in.locator("#invite_table")).to_contain_text(code)
+    assert session.query(Invitation).filter_by(code=code).count() == 1
+
+
+def test_people_tabs_switch_and_keep_their_hash(signed_in: Page, admin_url):
+    signed_in.goto(f"{admin_url}/admin#users")
+    expect(
+        signed_in.locator("a.chip[aria-current='page'][href='#users']")
+    ).to_be_visible()
+
+    signed_in.click("a.chip[href='#expired']")
+
+    expect(
+        signed_in.locator("a.chip[aria-current='page'][href='#expired']")
+    ).to_be_visible()
+    assert signed_in.url.endswith("/admin#expired")
+    expect(signed_in.locator("#expired_users_table")).to_contain_text(
+        "No expired users found"
+    )

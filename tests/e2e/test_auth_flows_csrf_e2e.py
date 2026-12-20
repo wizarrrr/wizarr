@@ -75,9 +75,10 @@ def test_last_admin_delete_shows_its_error(page: Page, guarded_url, admin_user):
     page.wait_for_url(lambda url: "/login" not in url)
     page.goto(f"{guarded_url}/settings/")
     page.evaluate("() => htmx.ajax('GET', '/settings/admins', {target: '#tab-body'})")
-    page.on("dialog", lambda dialog: dialog.accept())
 
     page.click(f"[data-admin-id='{admin_user.id}'] button[hx-delete]")
+    # The delete button asks first with the confirm dialog of the page.
+    page.click("#ui-confirm [data-confirm-button]")
 
     expect(page.locator("#tab-body")).to_contain_text(
         "You cannot delete the last admin account."

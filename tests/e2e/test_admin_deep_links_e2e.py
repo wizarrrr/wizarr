@@ -19,6 +19,8 @@ from tests.conftest import TestConfig
 SECTIONS = {
     "#invites": "/invites",
     "#users": "/users",
+    "#expired": "/expired-users",
+    "#servers": "/settings/servers",
     "#activity": "/activity",
     "#settings": "/settings",
     "#profile": "/profile",
@@ -78,3 +80,21 @@ def test_admin_without_a_hash_opens_the_dashboard(signed_in: Page, admin_url):
 
     assert not set(SECTIONS.values()) & set(paths)
     expect(signed_in.locator("#nowPlayingContent")).to_have_count(1)
+
+
+def test_reload_of_a_person_link_opens_the_person_page(
+    signed_in: Page, admin_url, session
+):
+    from app.models import User
+
+    user = User(token="t-deep", username="deep_link", code="None")
+    session.add(user)
+    session.commit()
+
+    paths = _paths_requested_by(
+        signed_in, f"{admin_url}/admin#user/{user.id}", f"/user/{user.id}", reload=True
+    )
+
+    assert "/home" not in paths
+    expect(signed_in.locator("#person-page")).to_contain_text("deep_link")
+    expect(signed_in.locator(".nav-btn[aria-current='page']")).to_have_text("People")

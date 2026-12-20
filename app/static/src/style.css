@@ -5,7 +5,7 @@
 
 @source '../../templates/**/*.html';
 @source '../../templates/*.html';
-@source '../node_modules/flowbite/**/*.js';
+@source '../../activity/templates/**/*.html';
 @source '../../../wizard_steps/**/*.md';
 @source '../js/ui/*.js';
 @source '../js/pages/*.js';
@@ -367,6 +367,14 @@
   label.chip:has(:checked) {
     @apply bg-fg text-canvas hover:bg-fg;
   }
+  /* A tick in a label chip, shown while its checkbox is on: the state is
+     not only a colour. */
+  .chip-tick {
+    @apply hidden;
+  }
+  label.chip:has(:checked) .chip-tick {
+    @apply inline;
+  }
 
   /* Badges: status pills. Add a colour pair, for example
      bg-success-soft text-success, and a .dot. */
@@ -468,6 +476,14 @@
   .ui-dialog::backdrop {
     background-color: var(--c-scrim, rgb(10 12 16 / 0.6));
     backdrop-filter: blur(4px);
+  }
+  /* A sheet: a dialog at the end side of the screen, full height. On phones
+     it fills the screen. Use it with ui-dialog. */
+  .ui-sheet {
+    @apply my-0! me-0! ms-auto! flex h-dvh max-h-dvh w-full max-w-full flex-col overflow-hidden rounded-none sm:max-w-xl sm:rounded-s-sheet;
+  }
+  .ui-sheet:not([open]) {
+    display: none;
   }
 }
 

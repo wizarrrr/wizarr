@@ -8,7 +8,6 @@ from flask import (
     make_response,
     redirect,
     render_template,
-    render_template_string,
     request,
     url_for,
 )
@@ -339,20 +338,7 @@ def ping_server(server_id):
 
     # If HTMX request, return a badge HTML snippet so it can replace itself.
     if request.headers.get("HX-Request"):
-        if ok:
-            cls = "bg-green-100 text-green-800 dark:bg-green-700 dark:text-green-100"
-            text = "Connected"
-        else:
-            cls = "bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-100"
-            text = "Connection Error"
-
-        return render_template_string(
-            '<span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium '
-            + cls
-            + '" title="{{ error_msg }}">{{ text }}</span>',
-            text=text,
-            error_msg=error_msg or "",
-        )
+        return render_template("servers/_ping_badge.html", ok=ok, error_msg=error_msg)
 
     # Non-HTMX fallback (e.g., API call)
     return jsonify({"connected": ok, "error": error_msg if not ok else None})

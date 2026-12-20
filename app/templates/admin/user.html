@@ -1,0 +1,287 @@
+{#- The person page (GET /user/<id>, hash #user/<id>). It joins the old user
+    details, edit and nickname modals. The data comes from
+    app/services/person_page.py. The page loads again after a save that
+    sends "closeModal" (expiry, notes, e-mail, nickname, delete);
+    js/pages/person.js has the expiry presets and goes back to People after
+    a delete. -#}
+{% from "components/badge.html" import badge %}
+{% from "components/button.html" import button, icon_button %}
+{% from "components/card.html" import card %}
+{% from "components/empty_state.html" import empty_state %}
+{% from "components/form.html" import field, toggle %}
+{% from "components/icon.html" import icon %}
+{% from "components/modal.html" import modal %}
+{% from "admin/_macros.html" import avatar, server_logo %}
+{% set states = {
+  "active": (_("Active"), "success"),
+  "expiring": (_("Expiring soon"), "warning"),
+  "expired": (_("Expired"), "danger"),
+  "disabled": (_("Disabled"), "neutral"),
+} %}
+<div id="person-page"
+     class="space-y-6"
+     hx-get="{{ url_for('admin.user_detail', db_id=user.id) }}"
+     hx-trigger="closeModal from:body"
+     hx-select="#person-page"
+     hx-swap="outerHTML"
+     data-people-url="/users">
+  <a href="#users"
+     hx-get="/users"
+     hx-target="#content"
+     hx-swap="innerHTML scroll:#main:top"
+     hx-push-url="#users"
+     class="inline-flex min-h-11 items-center gap-2 rounded-control text-body font-medium text-fg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring">
+    <span class="rtl:-scale-x-100">{{ icon("arrow-left") }}</span>
+    {{ _("People") }}
+  </a>
+  {# Header #}
+  <section class="relative isolate overflow-hidden rounded-sheet bg-surface p-5 shadow-card sm:p-8">
+    {% set backdrop = recent_activity[0].poster_token if recent_activity else None %}
+    {% if backdrop %}
+      <div class="absolute inset-0 -z-10 scale-110 bg-cover bg-center opacity-20 blur-2xl"
+           style="background-image: url('{{ url_for('public.image_proxy') }}?token={{ backdrop }}')"
+           aria-hidden="true"></div>
+    {% endif %}
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+      {{ avatar(display_name, user.photo, "xl") }}
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1">
+          <h1 class="truncate text-title font-bold text-fg">{{ display_name }}</h1>
+          {{ icon_button(_("Edit nickname"), "pencil", attrs={"hx-get": url_for('admin.edit_user_nickname', user_id=user.id), "hx-target": "#nickname-dialog-body", "hx-swap": "innerHTML"}) }}
+        </div>
+        <p class="truncate text-body text-fg-muted">
+          {{ user.username }}
+          {%- if email_value or user.email %}{{ " · " }}{{ email_value or user.email }}{% endif %}
+        </p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {{ badge(states[status][0], states[status][1]) }}
+          {% if user.is_ldap_user %}{{ badge("LDAP", "neutral", dot=False) }}{% endif %}
+          {% if watching %}
+            <span class="badge bg-success-soft text-success">
+              <span class="dot bg-success-dot" aria-hidden="true"></span>
+              {{ _("Watching %(title)s", title=watching.media_title) }}
+            </span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {% if reset_account %}
+          {{ button(_("Reset password"), "secondary", icon="key", attrs={"hx-get": url_for('admin.reset_password_modal', user_id=reset_account.id), "hx-target": "#reset-dialog-body", "hx-swap": "innerHTML"}) }}
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  <div class="grid gap-6 lg:grid-cols-3">
+    <div class="space-y-6 lg:col-span-2">
+      {# Recent activity #}
+      <section aria-labelledby="recent-activity-title">
+        <h2 id="recent-activity-title"
+            class="mb-3 text-heading font-semibold text-fg">{{ _("Recent activity") }}</h2>
+        {% if recent_activity %}
+          <ul class="grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-6">
+            {% for item in recent_activity %}
+              {% set s = item.session %}
+              <li class="min-w-0">
+                <div class="aspect-[2/3] overflow-hidden rounded-card bg-surface-3">
+                  {% if item.poster_token %}
+                    <img src="{{ url_for('public.image_proxy') }}?token={{ item.poster_token }}"
+                         alt=""
+                         loading="lazy"
+                         class="size-full object-cover">
+                  {% else %}
+                    <div class="grid size-full place-items-center text-fg-subtle">{{ icon('photo', 'size-8') }}</div>
+                  {% endif %}
+                </div>
+                <p class="mt-2 truncate text-meta font-semibold text-fg">
+                  {% if s.series_name %}
+                    {{ s.series_name }}
+                    {%- if s.season_number and s.episode_number %}{{ " · " }}S{{ s.season_number }} E{{ s.episode_number }}{% endif %}
+                  {% else %}
+                    {{ s.media_title }}
+                  {% endif %}
+                </p>
+                <p class="text-meta text-fg-muted">{{ s.started_at|local_date("%Y-%m-%d %H:%M") }}</p>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="card">{{ empty_state(_("No activity yet"), _("What this person watches shows here."), icon="play") }}</div>
+        {% endif %}
+      </section>
+      {# One card for each server account #}
+      <section aria-labelledby="accounts-title">
+        <h2 id="accounts-title" class="mb-3 text-heading font-semibold text-fg">{{ _("Account Details") }}</h2>
+        <div class="grid gap-4 md:grid-cols-2">
+          {% for account in related_users %}
+            {% set server = account.server %}
+            <article class="card p-5" data-account-id="{{ account.id }}">
+              <header class="flex items-start gap-3">
+                {% if server %}
+                  {{ server_logo(server.server_type) }}
+                {% else %}
+                  {{ server_logo("local") }}
+                {% endif %}
+                <div class="min-w-0 flex-1">
+                  <h3 class="truncate text-body font-semibold text-fg">{{ server.name if server else _("Local") }}</h3>
+                  <p class="truncate text-meta text-fg-muted">{{ account.username }}</p>
+                </div>
+                {% if account.is_disabled %}
+                  {{ badge(_("Disabled"), "neutral") }}
+                {% else %}
+                  {{ badge(_("Active"), "success") }}
+                {% endif %}
+              </header>
+              {% if server and server.server_type in permission_types %}
+                <div class="mt-4 divide-y divide-line">
+                  {% set permissions = [("allow_downloads", _("Allow Downloads"), True)] %}
+                  {% if server.server_type in ["plex", "jellyfin", "emby"] %}
+                    {% if permissions.append(("allow_live_tv", _("Allow Live TV"), True)) %}{% endif %}
+                  {% endif %}
+                  {% if server.server_type == "plex" %}
+                    {% if permissions.append(("allow_camera_upload", _("Allow Camera Upload"), True)) %}{% endif %}
+                  {% endif %}
+                  {% for permission, label, _shown in permissions %}
+                    {# The switch sends enabled=true when on, nothing when off. #}
+                    <form hx-post="{{ url_for('admin.update_user_permissions', db_id=account.id) }}"
+                          hx-trigger="change"
+                          hx-swap="none"
+                          data-permission-form>
+                      <input type="hidden" name="permission_type" value="{{ permission }}">
+                      {{ toggle("enabled", label, checked=account[permission], value="true", id=permission ~ "_" ~ account.id) }}
+                    </form>
+                  {% endfor %}
+                </div>
+              {% endif %}
+              {% set lib_data = user_libraries_map.get(account.id, {}) %}
+              {% set libraries = lib_data.get("libraries", []) %}
+              {% set accessible = lib_data.get("accessible_libraries", []) %}
+              <div class="mt-4">
+                <h4 class="label">{{ _("Library Access") }}</h4>
+                {% if libraries %}
+                  <form id="library-form-{{ account.id }}"
+                        class="flex flex-wrap gap-2"
+                        hx-post="{{ url_for('admin.update_user_libraries', db_id=account.id) }}"
+                        hx-trigger="change"
+                        hx-swap="none">
+                    {% for library in libraries %}
+                      <label for="library_{{ account.id }}_{{ library.id }}" class="chip">
+                        <input type="checkbox"
+                               id="library_{{ account.id }}_{{ library.id }}"
+                               name="library_ids[]"
+                               value="{{ library.id }}"
+                               class="sr-only"
+                               {% if not accessible or library.name in accessible %}checked{% endif %}>
+                        <span class="chip-tick">{{ icon('check', 'size-4') }}</span>
+                        {{ library.name }}
+                      </label>
+                    {% endfor %}
+                  </form>
+                  <p class="mt-2 text-meta text-fg-muted">{{ _("Click to toggle library access. Updates save automatically.") }}</p>
+                {% else %}
+                  <p class="text-meta text-fg-muted">{{ _("No libraries available") }}</p>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+    <div class="space-y-6">
+      {% if email_editable %}
+        {% call card(_("Email")) %}
+          <form hx-post="{{ url_for('admin.user_detail', db_id=user.id) }}"
+                hx-swap="none">
+            <label for="user_email" class="sr-only">{{ _("Email") }}</label>
+            <div class="flex gap-2">
+              <input id="user_email"
+                     name="email"
+                     type="email"
+                     value="{{ email_value }}"
+                     placeholder="name@example.com"
+                     autocomplete="off"
+                     aria-describedby="user-email-help user-email-error"
+                     class="field min-w-0 flex-1">
+              {{ button(_("Update"), type="submit") }}
+            </div>
+            <p id="user-email-error"
+               class="mt-2 text-meta font-medium text-danger"
+               role="alert"></p>
+            <p id="user-email-help" class="mt-1 text-meta text-fg-muted">
+              {{ _("Wizarr keeps this address for the Jellyfin, Emby and local accounts of this user. Wizarr does not send it to the media server.") }}
+            </p>
+          </form>
+        {% endcall %}
+      {% endif %}
+      {% call card(_("Expiry Management")) %}
+        <div class="space-y-5">
+          {% for account in related_users %}
+            <form hx-post="{{ url_for('admin.user_detail', db_id=account.id) }}"
+                  hx-swap="none"
+                  x-data="expiryForm">
+              {% if related_users|length > 1 %}
+                <p class="mb-2 text-meta font-semibold text-fg">{{ account.server.name if account.server else _("Local") }}</p>
+              {% endif %}
+              <p class="text-body text-fg-muted">
+                {{ _("Expires") }}:
+                <strong class="text-fg">{{ account.expires|localized_date if account.expires else _("Never") }}</strong>
+              </p>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button type="button" class="chip" @click="preset(7)">{{ _("1 week") }}</button>
+                <button type="button" class="chip" @click="preset(30)">{{ _("1 month") }}</button>
+                <button type="button" class="chip" @click="preset(null)">{{ _("Never") }}</button>
+              </div>
+              <div class="mt-3 flex items-end gap-2">
+                {{ field("expires", _("Expiry date"), type="datetime-local", id="expires_" ~ account.id, value=account.expires|local_date('%Y-%m-%dT%H:%M') if account.expires else "", class="min-w-0 flex-1", attrs={"x-ref": "date"}) }}
+                {{ button(_("Update"), "secondary", type="submit") }}
+              </div>
+            </form>
+          {% endfor %}
+        </div>
+      {% endcall %}
+      {% call card(_("Notes")) %}
+        <form hx-post="{{ url_for('admin.user_detail', db_id=user.id) }}"
+              hx-swap="none"
+              class="space-y-3">
+          <label for="notes" class="sr-only">{{ _("User notes") }}</label>
+          <textarea id="notes"
+                    name="notes"
+                    rows="4"
+                    placeholder="{{ _('Add notes about this user...') }}"
+                    class="field">{{ user.notes|default('', true) }}</textarea>
+          <div class="flex justify-end">{{ button(_("Update Notes"), "secondary", type="submit") }}</div>
+        </form>
+      {% endcall %}
+      {% call card(_("Invitation")) %}
+        <dl class="space-y-2 text-body">
+          <div>
+            <dt class="text-meta text-fg-muted">{{ _("Invite Code") }}</dt>
+            <dd class="font-mono font-semibold text-fg">
+              {{ invite_code or "—" }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-meta text-fg-muted">{{ _("Joined") }}</dt>
+            <dd class="text-fg">
+              {{ join_date|localized_date if join_date else _("Unknown") }}
+            </dd>
+          </div>
+          {% if invitation and invitation.wizard_bundle %}
+            <div>
+              <dt class="text-meta text-fg-muted">{{ _("Wizard bundle") }}</dt>
+              <dd class="text-fg">
+                {{ invitation.wizard_bundle.name }}
+              </dd>
+            </div>
+          {% endif %}
+        </dl>
+      {% endcall %}
+      {{ button(_("Delete"), "danger", icon="trash", class="w-full", attrs={"hx-get": url_for('admin.delete_user_modal', user_id=user.id), "hx-target": "#delete-user-dialog-body", "hx-swap": "innerHTML"}) }}
+    </div>
+  </div>
+  {% call modal("nickname-dialog", _("Edit nickname"), size="sm") %}
+  {% endcall %}
+  {% call modal("reset-dialog", _("Reset password")) %}
+  {% endcall %}
+  {% call modal("delete-user-dialog", _("Remove User"), size="sm") %}
+  {% endcall %}
+</div>

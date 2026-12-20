@@ -35,6 +35,18 @@ def list_admins():
     return render_template("settings/admins.html", admins=admins)
 
 
+def _dialog_form(html: str, dialog_body: str):
+    """The form of a dialog in settings/admins.html.
+
+    The form posts with #tab-body as its target, for the admin list after a
+    save. A form with errors goes back to the dialog body instead.
+    """
+    response = make_response(html)
+    if request.method == "POST" and request.headers.get("HX-Request"):
+        response.headers["HX-Retarget"] = dialog_body
+    return response
+
+
 # ── Create ─────────────────────────────────────────────────────────────
 @admin_accounts_bp.route("/create", methods=["GET", "POST"])
 @login_required
@@ -56,9 +68,9 @@ def create_admin():
             flash(_("Admin created"), "success")
             return redirect(url_for("admin_accounts.list_admins"))
     # GET or POST-with-errors: render modal
-    if request.headers.get("HX-Request"):
-        return render_template("modals/create-admin.html", form=form)
-    return render_template("modals/create-admin.html", form=form)
+    return _dialog_form(
+        render_template("modals/create-admin.html", form=form), "#create-admin-body"
+    )
 
 
 # ── Edit ───────────────────────────────────────────────────────────────
@@ -89,9 +101,10 @@ def edit_admin(admin_id):
                 keep_signed_in()
             flash(_("Admin updated"), "success")
             return redirect(url_for("admin_accounts.list_admins"))
-    if request.headers.get("HX-Request"):
-        return render_template("modals/edit-admin.html", form=form, admin=acc)
-    return render_template("modals/edit-admin.html", form=form, admin=acc)
+    return _dialog_form(
+        render_template("modals/edit-admin.html", form=form, admin=acc),
+        "#edit-admin-body",
+    )
 
 
 # ── Delete ─────────────────────────────────────────────────────────────
@@ -188,7 +201,7 @@ def change_password():
 
     if not isinstance(current_user, AdminAccount):
         return render_template(
-            "components/password_result.html",
+            "settings/passkeys/password_result.html",
             error="Only admin accounts can change passwords",
         )
 
@@ -199,22 +212,24 @@ def change_password():
     # Validation
     if not current_password or not new_password or not confirm_password:
         return render_template(
-            "components/password_result.html", error="All password fields are required"
+            "settings/passkeys/password_result.html",
+            error="All password fields are required",
         )
 
     if new_password != confirm_password:
         return render_template(
-            "components/password_result.html", error="New passwords do not match"
+            "settings/passkeys/password_result.html", error="New passwords do not match"
         )
 
     if not current_user.check_password(current_password):
         return render_template(
-            "components/password_result.html", error="Current password is incorrect"
+            "settings/passkeys/password_result.html",
+            error="Current password is incorrect",
         )
 
     if len(new_password) < 6:
         return render_template(
-            "components/password_result.html",
+            "settings/passkeys/password_result.html",
             error="New password must be at least 6 characters long",
         )
 
@@ -224,12 +239,13 @@ def change_password():
         # The new password ends the other sessions of the account.
         keep_signed_in()
         return render_template(
-            "components/password_result.html", success="Password changed successfully"
+            "settings/passkeys/password_result.html",
+            success="Password changed successfully",
         )
     except Exception:
         db.session.rollback()
         return render_template(
-            "components/password_result.html", error="Failed to change password"
+            "settings/passkeys/password_result.html", error="Failed to change password"
         )
 
 
@@ -265,8 +281,8 @@ def admin_passkeys(admin_id):
 
     if request.headers.get("HX-Request"):
         return render_template(
-            "components/admin_passkeys.html", admin=admin, passkeys=passkeys
+            "settings/passkeys/admin_passkeys.html", admin=admin, passkeys=passkeys
         )
     return render_template(
-        "components/admin_passkeys.html", admin=admin, passkeys=passkeys
+        "settings/passkeys/admin_passkeys.html", admin=admin, passkeys=passkeys
     )

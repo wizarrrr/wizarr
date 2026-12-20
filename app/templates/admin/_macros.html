@@ -1,0 +1,53 @@
+{#- Small building blocks of the admin pages: server logo tiles, server
+    chips and avatars. The class names are complete strings, so that
+    Tailwind finds them (docs/ui-conventions.md). -#}
+{% set _tiles = {
+  "plex": "bg-plex/15",
+  "jellyfin": "bg-jellyfin/15",
+  "emby": "bg-emby/15",
+  "audiobookshelf": "bg-abs/15",
+  "abs": "bg-abs/15"
+} %}
+{% set _logos = {
+  "plex": "plex.svg",
+  "jellyfin": "jellyfin.svg",
+  "emby": "emby.svg",
+  "audiobookshelf": "audiobookshelf.svg",
+  "abs": "audiobookshelf.svg"
+} %}
+{% set _sizes = {'sm': ('size-6 rounded-md', 'size-4', 'text-[0.625rem]'), 'md': ('size-10 rounded-control', 'size-6', 'text-meta'), 'lg': ('size-12 rounded-control', 'size-7', 'text-body')} %}
+{# The logo of a server type on a tile in its colour at 15 %. Decorative:
+   give the server name in the text next to it. #}
+{% macro server_logo(server_type, size="md", class="") -%}
+  {% set kind = (server_type or "")|lower %}
+  {% set box, logo_size, letter_size = _sizes[size] %}
+  <span class="grid shrink-0 place-items-center {{ box }} {{ _tiles.get(kind, 'bg-surface-3') }} {{ class }}"
+        aria-hidden="true">
+    {% if kind in _logos %}
+      <img src="{{ url_for('static', filename='img/svg-logos/' ~ _logos[kind]) }}"
+           alt=""
+           class="{{ logo_size }}">
+    {% else %}
+      <span class="font-bold text-fg-muted {{ letter_size }}">{{ kind[:1]|upper or "?" }}</span>
+    {% endif %}
+  </span>
+{%- endmacro %}
+{# A chip with the logo and the name of a server. #}
+{% macro server_chip(server_type, name) -%}
+  <span class="chip ps-1.5">
+    {{ server_logo(server_type, "sm") }}
+    <span class="truncate">{{ name }}</span>
+  </span>
+{%- endmacro %}
+{# A round avatar: the photo, or the first letter of the name. #}
+{% macro avatar(name, photo=None, size="md") -%}
+  {% set box = {"sm": "size-8 text-meta", "md": "size-10 text-body", "lg": "size-16 text-title", "xl": "size-20 text-display"}[size] %}
+  {% if photo %}
+    <img src="{{ photo }}"
+         alt=""
+         class="{{ box }} shrink-0 rounded-full object-cover">
+  {% else %}
+    <span class="{{ box }} grid shrink-0 place-items-center rounded-full bg-surface-3 font-bold text-fg"
+          aria-hidden="true">{{ (name or "?")[:1]|upper }}</span>
+  {% endif %}
+{%- endmacro %}
