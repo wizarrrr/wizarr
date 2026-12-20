@@ -1,0 +1,4 @@
+{#- The result of "Clean Expired Users" (settings/general.html).
+    Expects: message (str), tone ("success", "info" or "danger"). -#}
+{% from "components/alert.html" import alert %}
+{{ alert(message, tone) }}
