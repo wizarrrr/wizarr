@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 19:17+0000\n"
+"POT-Creation-Date: 2026-12-20 20:28+0100\n"
 "PO-Revision-Date: 2026-12-05 17:25+0000\n"
 "Last-Translator: ugyes <ugyes@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/wizarr/wizarr-"
@@ -128,8 +128,369 @@ msgstr "A sorban lévő vagy futó feladatot nem lehet eltávolítani."
 msgid "An internal error has occurred."
 msgstr "Belső hiba lépett fel."
 
+msgid "Unable to load activity data"
+msgstr ""
+
+msgid "No activity found"
+msgstr ""
+
+msgid "No media sessions found for the selected period"
+msgstr ""
+
+msgid "User"
+msgstr ""
+
+msgid "Server"
+msgstr "Szerver"
+
+msgid "Media"
+msgstr ""
+
+msgid "Playback"
+msgstr ""
+
+msgid "Device"
+msgstr ""
+
+msgid "Duration"
+msgstr "Időtartam"
+
+msgid "Started"
+msgstr ""
+
+msgid "Activity"
+msgstr "Aktivitás"
+
 msgid "Unknown"
 msgstr "Ismeretlen"
+
+msgid "View session details"
+msgstr ""
+
+msgid "Unknown Device"
+msgstr ""
+
+msgid "Live"
+msgstr ""
+
+msgid "N/A"
+msgstr ""
+
+#, python-format
+msgid "Showing %(start)d to %(end)d of %(num)d session"
+msgid_plural "Showing %(start)d to %(end)d of %(num)d sessions"
+msgstr[0] ""
+
+msgid "Queued"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "Unknown Server"
+msgstr ""
+
+msgid "Range"
+msgstr ""
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] ""
+
+msgid "Limit"
+msgstr "Korlátlan"
+
+msgid "Unlimited"
+msgstr "Korlátlan"
+
+msgid "Finished"
+msgstr ""
+
+msgid "Processed"
+msgstr ""
+
+msgid "Stored"
+msgstr ""
+
+msgid "Remove this import job?"
+msgstr ""
+
+msgid "Remove job"
+msgstr ""
+
+msgid "Import progress"
+msgstr ""
+
+msgid "Import in progress…"
+msgstr ""
+
+msgid "No historical import jobs yet."
+msgstr ""
+
+msgid "Video"
+msgstr ""
+
+msgid "Audio"
+msgstr ""
+
+msgid "Resolution"
+msgstr ""
+
+msgid "Container"
+msgstr ""
+
+msgid "Raw stream payload"
+msgstr ""
+
+msgid "Close"
+msgstr "Bezár"
+
+msgid "Total Sessions"
+msgstr ""
+
+msgid "Active Users"
+msgstr ""
+
+msgid "Total Stream Time"
+msgstr ""
+
+msgid "Avg Session Length"
+msgstr ""
+
+msgid "Activity Over Time"
+msgstr ""
+
+msgid "Media Type Distribution"
+msgstr ""
+
+msgid "Streaming Time Distribution (24h)"
+msgstr ""
+
+msgid "Activity by Day of Week"
+msgstr ""
+
+msgid "Most Streamed Content"
+msgstr ""
+
+#, python-format
+msgid "%(num)d play"
+msgid_plural "%(num)d plays"
+msgstr[0] ""
+
+msgid "No content data available"
+msgstr ""
+
+msgid "Most Active Users"
+msgstr ""
+
+#, python-format
+msgid "%(num)d session"
+msgid_plural "%(num)d sessions"
+msgstr[0] ""
+
+#, python-format
+msgid "%(duration)s streamed"
+msgstr ""
+
+msgid "No user data available"
+msgstr ""
+
+msgid "Server Activity"
+msgstr ""
+
+msgid "Sessions"
+msgstr ""
+
+msgid "Users"
+msgstr "Felhasználók"
+
+msgid "Stream Time"
+msgstr ""
+
+msgid "No server data available"
+msgstr ""
+
+msgid "All Servers"
+msgstr ""
+
+msgid "Search by username..."
+msgstr ""
+
+msgid "Media type"
+msgstr ""
+
+msgid "All Media Types"
+msgstr ""
+
+msgid "Movies"
+msgstr "Filmek"
+
+msgid "TV Episodes"
+msgstr ""
+
+msgid "Music"
+msgstr ""
+
+msgid "Audiobooks"
+msgstr ""
+
+msgid "Sort by"
+msgstr ""
+
+msgid "Start Time · Newest first"
+msgstr ""
+
+msgid "Start Time · Oldest first"
+msgstr ""
+
+msgid "User · A → Z"
+msgstr ""
+
+msgid "User · Z → A"
+msgstr ""
+
+msgid "Playback · Transcoding first"
+msgstr ""
+
+msgid "Playback · Direct play first"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Refresh activity list"
+msgstr ""
+
+msgid "Updates ready. Select Refresh to show them."
+msgstr ""
+
+msgid "Loading activity data..."
+msgstr ""
+
+msgid "Session Details"
+msgstr ""
+
+msgid "Monitor media playback activity and statistics"
+msgstr ""
+
+msgid "Time range"
+msgstr ""
+
+msgid "Last 24 hours"
+msgstr ""
+
+msgid "Last 7 days"
+msgstr ""
+
+msgid "Last 30 days"
+msgstr ""
+
+msgid "Last year"
+msgstr ""
+
+msgid "All time"
+msgstr ""
+
+msgid "Dashboard"
+msgstr "Kezelőpult"
+
+msgid "History"
+msgstr ""
+
+msgid "Activity Tracking"
+msgstr ""
+
+msgid "Control background playback tracking for all media servers"
+msgstr ""
+
+msgid "Track playback activity"
+msgstr ""
+
+msgid ""
+"Turn this off to stop background server checks and activity history updates. "
+"Existing activity data stays available."
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Data Management"
+msgstr ""
+
+msgid ""
+"Cleanup live telemetry and import historical sessions from connected servers"
+msgstr ""
+
+msgid "Live Activity Data"
+msgstr ""
+
+msgid "Remove all current monitoring records."
+msgstr ""
+
+msgid ""
+"Are you sure you want to delete all activity monitoring data? This action "
+"cannot be undone."
+msgstr ""
+
+msgid "Delete Live Data"
+msgstr ""
+
+msgid "Historical Data Import"
+msgstr ""
+
+msgid ""
+"Fetch watched history from Plex, Jellyfin, Emby, or AudiobookShelf to enrich "
+"analytics and dashboards"
+msgstr ""
+
+msgid "Select a server..."
+msgstr ""
+
+msgid "Compatible Servers"
+msgstr ""
+
+msgid "Import Range (days)"
+msgstr ""
+
+msgid "Choose how many days of history to fetch (1–365)"
+msgstr ""
+
+msgid "Result Limit (optional)"
+msgstr ""
+
+msgid "Leave empty for unlimited"
+msgstr ""
+
+msgid ""
+"Default is unlimited – set a number to restrict how many entries are imported"
+msgstr ""
+
+msgid "Import Historical Data"
+msgstr ""
+
+msgid "Importing..."
+msgstr ""
+
+msgid ""
+"No verified Plex, Jellyfin, Emby, or AudiobookShelf servers available. Add "
+"and verify a server to enable historical imports."
+msgstr ""
+
+msgid "Import Jobs"
+msgstr ""
+
+msgid "Track queued, running, and recently completed imports"
+msgstr ""
+
+msgid "Loading recent jobs..."
+msgstr ""
 
 msgid "Never"
 msgstr "Soha"
@@ -222,6 +583,11 @@ msgstr "Felhasználói DN nem található az LDAP-válaszban"
 msgid "User is not authorized as an administrator"
 msgstr "A felhasználó nem rendelkezik rendszergazdai jogosultsággal"
 
+msgid ""
+"The directory entry has no username. Check the username attribute in the "
+"LDAP settings."
+msgstr ""
+
 msgid "Passkey required"
 msgstr "Jelszókulcs szükséges"
 
@@ -271,6 +637,9 @@ msgstr "Kérlek frissítsd az oldalt és próbálkozz újra (CSRF token lejárt)
 msgid "Invalid form data: %(errors)s"
 msgstr "Érvénytelen űrlap adat: %(errors)s"
 
+msgid "External URL must start with http:// or https://"
+msgstr ""
+
 msgid ""
 "There was an issue setting up your access. Please contact your server admin."
 msgstr ""
@@ -317,22 +686,13 @@ msgstr "Hiba"
 msgid "Library scan failed"
 msgstr "A könyvtár vizsgálat sikertelen"
 
-#, python-brace-format
-msgid "Successfully cleaned {count} expired user(s)."
-msgstr "{count} lejárt felhasználó törlésre került."
+#, python-format
+msgid "Successfully cleaned %(num)d expired user."
+msgid_plural "Successfully cleaned %(num)d expired users."
+msgstr[0] ""
 
 msgid "No expired users found to clean."
 msgstr "Nincs lejárt felhasználó, akit törölni kellene."
-
-msgid ""
-"Are you sure you want to clean all expired users? This action cannot be "
-"undone."
-msgstr ""
-"Biztosan törölni szeretné az összes lejárt felhasználót? Ez a művelet "
-"visszafordíthatatlan."
-
-msgid "Clean Expired Users"
-msgstr "Lejárt felhasználók törlése"
 
 #, python-brace-format
 msgid "Failed to clean expired users: {error}"
@@ -397,9 +757,6 @@ msgstr ""
 "A varázsló lépései nem tölthetők be. A telepítés befejeződött! Üdvözöljük a "
 "médiaszerverén!"
 
-msgid "Setup complete! Welcome to your media server."
-msgstr "A telepítés befejeződött! Üdvözöljük a médiaszerverén!"
-
 msgid "Unable to load wizard configuration. Please try again."
 msgstr ""
 "A telepítő beállításait nem sikerült betölteni. Kérjük, próbálja meg újra."
@@ -420,9 +777,10 @@ msgstr ""
 "A módosítás nem menthető el, mert ütközik a varázsló egyéb adataival. "
 "Frissítse az oldalt, majd próbálja meg újra."
 
-#, python-brace-format
-msgid "Cleaned up {} orphaned step(s)"
-msgstr "{} darab árva lépés eltávolítva"
+#, python-format
+msgid "Cleaned up %(num)d orphaned step"
+msgid_plural "Cleaned up %(num)d orphaned steps"
+msgstr[0] ""
 
 msgid "Step created"
 msgstr "Lépés létrehozva"
@@ -686,6 +1044,63 @@ msgstr "Kérjük, javítsa ki a kiemelt mezőket."
 msgid "Admin"
 msgstr "Admin"
 
+msgid "Home"
+msgstr "Kezdőlap"
+
+msgid "People"
+msgstr ""
+
+msgid "Servers"
+msgstr "Szerverek"
+
+msgid "Settings"
+msgstr "Beállítások"
+
+msgid "Skip to content"
+msgstr ""
+
+msgid "Menu"
+msgstr ""
+
+msgid "New Invite"
+msgstr "Új meghívás"
+
+msgid "Main menu"
+msgstr ""
+
+msgid "Sections"
+msgstr ""
+
+msgid "support development"
+msgstr ""
+
+#, python-format
+msgid "If you like Wizarr, please %(support)s."
+msgstr ""
+
+msgid "Thank you"
+msgstr ""
+
+msgid "Account"
+msgstr ""
+
+msgid "Profile"
+msgstr "Profil"
+
+msgid "Logout"
+msgstr "Kijelentkezés"
+
+msgid "Dark mode"
+msgstr ""
+
+msgid "Duplicate admin accounts"
+msgstr ""
+
+msgid ""
+"These admin accounts have the same name or the same LDAP entry. Each line is "
+"one person. Delete the accounts that are not in use in Settings > Admins."
+msgstr ""
+
 msgid ""
 "Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
 "off. The rate limits then count all visitors together. Set "
@@ -697,26 +1112,52 @@ msgstr ""
 "be a TRUST_PROXY_HEADERS=true értéket, ha a Wizarr-hoz kizárólag a proxy-n "
 "keresztül lehet hozzáférni."
 
+msgid ""
+"The proxy uses HTTPS, but Wizarr sends the sign-in cookies without the "
+"Secure attribute."
+msgstr ""
+
 msgid "Read more"
 msgstr ""
 
-msgid "Close"
-msgstr "Bezár"
+msgid "A new update is available!"
+msgstr ""
 
-msgid "Profile"
-msgstr "Profil"
+msgid "Something's missing."
+msgstr "Valami hiányzik."
 
-msgid "Logout"
-msgstr "Kijelentkezés"
+msgid "Sorry, we can't find that page. It doesn't seem to exist!"
+msgstr "Sajnáljuk, nem találjuk az oldalt. Úgy tűnik, hogy nem létezik!"
+
+msgid "Please copy this link manually:"
+msgstr ""
 
 msgid "Complete your access"
 msgstr "Fejezd be a hozzáférésed"
 
+#, python-format
+msgid "This invitation gives you %(num)d server."
+msgid_plural "This invitation gives you %(num)d servers."
+msgstr[0] ""
+
+#, python-format
+msgid "Signed in with Plex as %(username)s"
+msgstr ""
+
+msgid "Done"
+msgstr "Kész"
+
 msgid "Choose a password for the remaining servers"
 msgstr "Válassz jelszót a fennmaradó szerverekhez"
 
+msgid "Create a password"
+msgstr "Jelszó létrehozása"
+
 msgid "Confirm Password"
 msgstr "Jelszó újra"
+
+msgid "Confirm your password"
+msgstr "Erősítse meg a jelszavát"
 
 msgid "Generate a strong random password instead"
 msgstr "Generálj egy erős, véletlenszerű jelszót inkább"
@@ -727,96 +1168,14 @@ msgstr "Folytatás"
 msgid "Invitation Code"
 msgstr "Meghívó kód"
 
-msgid "Wizarr"
-msgstr "Wizarr"
-
 msgid "Enter Code to Continue"
 msgstr "Írja be a kódot a folytatáshoz"
 
+msgid "Type the code from your invitation."
+msgstr ""
+
 msgid "Enter your code"
 msgstr "Írja be a kódját"
-
-msgid "Complete your account setup for local servers"
-msgstr "Fejezze be a fiók beállítását a helyi szerverekhez"
-
-msgid "Complete Your Account Setup"
-msgstr "Fejezze be a fiók beállítását"
-
-msgid "Plex Authentication Complete!"
-msgstr "A Plex hitelesítése befejeződött!"
-
-msgid "Now please set a password for your local server accounts."
-msgstr "Kérjük, állítson be jelszót a helyi szerverfiókjaihoz."
-
-msgid "Local Servers"
-msgstr "Helyi szerverek"
-
-msgid "Set Password for Local Servers"
-msgstr "Jelszó beállítása a helyi szerverekhez"
-
-msgid "Error!"
-msgstr "Hiba!"
-
-msgid "Your username"
-msgstr "Felhasználóneve"
-
-msgid "Email Address"
-msgstr "E-mail-cím"
-
-msgid "your.email@example.com"
-msgstr "your.email@example.com"
-
-msgid "Your password"
-msgstr "Jelszava"
-
-msgid "Confirm your password"
-msgstr "Erősítse meg a jelszavát"
-
-msgid "I agree to the"
-msgstr "Egyetértek a"
-
-msgid "Terms and Conditions"
-msgstr "Általános szerződési feltételek"
-
-msgid "Complete Setup"
-msgstr "Beállítás befejezése"
-
-msgid "Setting up..."
-msgstr "Beállítás folyamatban..."
-
-msgid "What happens next?"
-msgstr "Mi fog történni ezután?"
-
-msgid "Your Plex account is already set up and ready to use"
-msgstr "A Plex-fiókja már be van állítva és használatra kész"
-
-msgid "This password will be used to create accounts on your local servers"
-msgstr ""
-"Ezt a jelszót a helyi szerverein történő fiókok létrehozásához fogjuk "
-"használni"
-
-msgid "You'll be redirected to the setup wizard to complete configuration"
-msgstr ""
-"A rendszer átirányítja Önt a telepítővarázslóba, ahol befejezheti a "
-"telepítést"
-
-msgid "Only want to use Plex?"
-msgstr "Csak a Plexet szeretné használni?"
-
-msgid "Skip local servers"
-msgstr "Helyi szerverek kihagyása"
-
-msgid "Password too short"
-msgstr "Jelszó túl rövid"
-
-msgid "Password strength: Medium"
-msgstr "A jelszó erőssége: Közepes"
-
-msgid "Password strength: Strong"
-msgstr "A jelszó erőssége: Erős"
-
-msgid "Passwords do not match"
-msgstr "A jelszavak nem egyeznek"
 
 msgid "Invalid Invitation"
 msgstr "Érvénytelen meghívó"
@@ -825,11 +1184,85 @@ msgid ""
 "This invitation link is no longer valid. Please request a new invitation."
 msgstr "Ez a meghívó link már nem érvényes. Kérjen új meghívót!"
 
-msgid "Two-Factor Authentication"
-msgstr "Kétfaktoros hitelesítés"
+msgid "Ask the person who invited you for a new invitation."
+msgstr ""
+
+msgid "Accept Invitation"
+msgstr "Meghívó elfogadása"
+
+#, python-format
+msgid "You've been invited to join the %(name)s server!"
+msgstr "Meghívást kaptál a %(name)s szerverre!"
+
+msgid "You've been invited!"
+msgstr "Meghívták!"
+
+msgid "Join the ultimate media server experience."
+msgstr ""
+
+#, fuzzy
+msgid "To join"
+msgstr "Csatlakozzon a"
+
+#, python-format
+msgid "and %(num)d more"
+msgid_plural "and %(num)d more"
+msgstr[0] ""
+
+msgid "Expires"
+msgstr "Lejár"
+
+msgid "Pop-up blocked. Allow pop-ups for this site and try again."
+msgstr ""
+"A felugró ablakok blokkolva vannak. Engedélyezze a felugró ablakokat ezen a "
+"webhelyen, majd próbálja meg újra."
+
+msgid "Sign-in cancelled. Hit Join Server to try again."
+msgstr ""
+"A bejelentkezés megszakadt. Kattintson a „Csatlakozás a szerverhez” gombra "
+"az ismétléshez."
+
+msgid "Plex sign-in failed. Try again, or contact your server admin."
+msgstr ""
+"A Plex bejelentkezés nem sikerült. Próbálja meg újra, vagy lépjen "
+"kapcsolatba a szerver rendszergazdájával."
+
+msgid "Join Server"
+msgstr "Csatlakozás a szerverhez"
+
+msgid "Previous"
+msgstr "Előző"
+
+msgid "Create Account"
+msgstr "Fiók létrehozása"
+
+#, fuzzy
+msgid "Set up your magical account"
+msgstr "Fiók beállítása"
+
+msgid "Creating account..."
+msgstr "Fiók létrehozása..."
+
+msgid "Enter your username"
+msgstr "Írja be a felhasználónevét"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "Enter your email"
+msgstr "Írja be az e-mail címét"
+
+msgid "Invite Code"
+msgstr "Meghívó kód"
+
+msgid "Enter invite code"
+msgstr "Írja be a meghívó kódot"
 
 msgid "Login"
 msgstr "Bejelentkezés"
+
+msgid "Two-Factor Authentication"
+msgstr "Kétfaktoros hitelesítés"
 
 msgid "This is the administrator login page."
 msgstr "Ez az adminisztrátori bejelentkezési oldal."
@@ -837,13 +1270,13 @@ msgstr "Ez az adminisztrátori bejelentkezési oldal."
 msgid "Go to your media server instead"
 msgstr "Inkább térjen át a saját médiaszerverére"
 
-#, python-brace-format
-msgid "Welcome back, {}!"
-msgstr "Üdvözlünk újra, {}!"
-
 msgid "Please authenticate with your passkey to complete login."
 msgstr ""
 "Kérjük, hitelesítse magát Passkey segítségével a bejelentkezés befejezéséhez."
+
+#, python-brace-format
+msgid "Welcome back, {}!"
+msgstr "Üdvözlünk újra, {}!"
 
 msgid "Authentication Method"
 msgstr "Hitelesítési módszer"
@@ -860,6 +1293,15 @@ msgstr "Emlékezz rám"
 msgid "Sign in"
 msgstr "Bejelentkezés"
 
+msgid "Authenticating..."
+msgstr ""
+
+msgid "Failed to complete 2FA login"
+msgstr "A kétfaktoros hitelesítéssel történő bejelentkezés nem sikerült"
+
+msgid "Passkey authentication failed. Please try again or use your password."
+msgstr ""
+
 msgid "Authenticate with Passkey"
 msgstr ""
 
@@ -872,20 +1314,14 @@ msgstr "Vagy"
 msgid "Sign in with Passkey"
 msgstr ""
 
-msgid "Authenticating..."
+msgid "Do you want to sign out?"
 msgstr ""
 
-msgid "Failed to complete 2FA login"
-msgstr "A kétfaktoros hitelesítéssel történő bejelentkezés nem sikerült"
-
-msgid "Passkey authentication failed. Please try again or use your password."
-msgstr ""
+msgid "Cancel"
+msgstr "Mégse"
 
 msgid "Password Reset Error"
 msgstr "Jelszó-visszaállítási hiba"
-
-msgid "Error:"
-msgstr "Hiba:"
 
 msgid "This password reset link is invalid."
 msgstr "Ez a jelszó-visszaállítási link érvénytelen."
@@ -937,14 +1373,11 @@ msgstr "Ez a link lejár"
 msgid "Enter new password (8-128 characters)"
 msgstr "Írja be az új jelszót (8–128 karakter)"
 
-msgid "Confirm new password"
-msgstr "Új jelszó megerősítése"
-
-msgid "Password must be:"
-msgstr "Jelszónak a következőnek kell lennie:"
-
 msgid "Between 8 and 128 characters"
 msgstr "8 és 128 karakter között"
+
+msgid "Confirm new password"
+msgstr "Új jelszó megerősítése"
 
 msgid "Match the confirmation"
 msgstr ""
@@ -964,21 +1397,15 @@ msgstr "sikeresen visszaállítva."
 msgid "You can now use your new password to log in to your media server."
 msgstr "Mostantól az új jelszavával jelentkezhet be a médiaszerverére."
 
-msgid "What's next?"
-msgstr ""
-
 msgid "Log in to your media server with your username and new password."
 msgstr ""
 "Jelentkezzen be a médiaszerverére a felhasználónevével és az új jelszavával."
 
+msgid "What's next?"
+msgstr ""
+
 msgid "Signing you in"
 msgstr "Bejelentkezés"
-
-msgid "Finishing up with Plex. This only takes a moment."
-msgstr ""
-
-msgid "Back to your invitation"
-msgstr ""
 
 msgid "Nothing to finish"
 msgstr "Nincs mit befejezni"
@@ -1002,6 +1429,12 @@ msgid "We did not hear back from Plex. Please try signing in again."
 msgstr ""
 "Nem kaptunk választ a Plex-től. Kérjük, próbáljon meg újra bejelentkezni."
 
+msgid "Finishing up with Plex. This only takes a moment."
+msgstr ""
+
+msgid "Back to your invitation"
+msgstr ""
+
 msgid "Administrator"
 msgstr ""
 
@@ -1017,77 +1450,14 @@ msgstr "Új jelszó megerősítése"
 msgid "Change Password"
 msgstr "Jelszó módosítása"
 
-#, python-format
-msgid "You've been invited to join the %(name)s server!"
-msgstr "Meghívást kaptál a %(name)s szerverre!"
-
-msgid "You've been invited!"
-msgstr "Meghívták!"
-
-#, fuzzy
-msgid "To join"
-msgstr "Csatlakozzon a"
-
-msgid "Join the ultimate media server experience."
+msgid "Members"
 msgstr ""
 
-msgid "Join Server"
-msgstr "Csatlakozás a szerverhez"
+msgid "Invitations"
+msgstr "Meghívások"
 
-msgid "Secure invitation system powered by Wizarr"
+msgid "Everyone who can watch, and the invitations on the way."
 msgstr ""
-
-msgid "Pop-up blocked. Allow pop-ups for this site and try again."
-msgstr ""
-"A felugró ablakok blokkolva vannak. Engedélyezze a felugró ablakokat ezen a "
-"webhelyen, majd próbálja meg újra."
-
-msgid "Sign-in cancelled. Hit Join Server to try again."
-msgstr ""
-"A bejelentkezés megszakadt. Kattintson a „Csatlakozás a szerverhez” gombra "
-"az ismétléshez."
-
-msgid "Plex sign-in failed. Try again, or contact your server admin."
-msgstr ""
-"A Plex bejelentkezés nem sikerült. Próbálja meg újra, vagy lépjen "
-"kapcsolatba a szerver rendszergazdájával."
-
-msgid "Invite User"
-msgstr "Felhasználó Meghívása"
-
-msgid "Accept Invitation"
-msgstr "Meghívó elfogadása"
-
-msgid "Get ready to join the magic"
-msgstr ""
-
-msgid "Create Account"
-msgstr "Fiók létrehozása"
-
-#, fuzzy
-msgid "Set up your magical account"
-msgstr "Fiók beállítása"
-
-msgid "Enter your username"
-msgstr "Írja be a felhasználónevét"
-
-msgid "Email"
-msgstr "E-mail"
-
-msgid "Enter your email"
-msgstr "Írja be az e-mail címét"
-
-msgid "Create a password"
-msgstr "Jelszó létrehozása"
-
-msgid "Invite Code"
-msgstr "Meghívó kód"
-
-msgid "Enter invite code"
-msgstr "Írja be a meghívó kódot"
-
-msgid "Creating account..."
-msgstr "Fiók létrehozása..."
 
 msgid "Latest Accepted Invites"
 msgstr "Utoljára Jóváhagyott Meghívások"
@@ -1095,17 +1465,12 @@ msgstr "Utoljára Jóváhagyott Meghívások"
 msgid "Recently joined"
 msgstr "Utoljára csatlakozott"
 
-msgid "Showing"
+#, python-format
+msgid "Showing %(start)d-%(end)d of %(total)d"
 msgstr ""
-
-msgid "of"
-msgstr "-ból"
 
 msgid "Prev"
 msgstr "Előző"
-
-msgid "Page"
-msgstr "Oldal"
 
 msgid "Next"
 msgstr "Következő"
@@ -1116,35 +1481,47 @@ msgstr "Nincsenek utoljára jóváhagyott meghívások"
 msgid "Accepted invitations will appear here"
 msgstr "A jóváhagyott meghívások itt fognak megjelenni"
 
-msgid "Dashboard"
-msgstr "Kezelőpult"
-
-msgid "New Invite"
-msgstr "Új meghívás"
+msgid "Loading expired users history..."
+msgstr ""
 
 msgid "Now Playing"
 msgstr "Most játszott"
 
-msgid "Invitations"
-msgstr "Meghívások"
+msgid "Loading…"
+msgstr "Betöltés…"
 
-msgid "Library Breakdown"
-msgstr "Könyvtár lebontás"
+msgid "Delete invite"
+msgstr "Meghívó törlése"
 
-msgid "Per Server"
-msgstr "Per Szerver"
+msgid "Needs you"
+msgstr ""
 
-msgid "No libraries found"
-msgstr "Nem található könyvtár"
+msgid "Server is currently unreachable"
+msgstr "A szerver jelenleg nem elérhető"
 
-msgid "Configure your media servers to see library statistics"
-msgstr "A könyvtár statisztikák megjelenítéséhez hozz létre a média szervert"
+msgid "Admins"
+msgstr "Adminisztrátorok"
 
-msgid "Failed to load libraries"
-msgstr "Könyvtárak betöltése sikertelen"
+msgid "Reverse proxy"
+msgstr ""
 
-msgid "Unknown error occurred"
-msgstr "Ismeretlen hiba történt"
+#, python-format
+msgid "%(num)d user expiring within the next week"
+msgid_plural "%(num)d users expiring within the next week"
+msgstr[0] ""
+
+#, python-format
+msgid "%(num)d invitation ends soon without use"
+msgid_plural "%(num)d invitations end soon without use"
+msgstr[0] ""
+
+#, python-format
+msgid "%(num)d invitation expired this week without use"
+msgid_plural "%(num)d invitations expired this week without use"
+msgstr[0] ""
+
+msgid "Update Wizarr to get the new features and fixes."
+msgstr ""
 
 msgid "Unable to load now playing"
 msgstr "Nem lehet betölteni a most játszottakat"
@@ -1159,23 +1536,80 @@ msgstr "Senki nem néz éppen semmit"
 msgid "No active media sessions found across your servers"
 msgstr "Nincsenek aktív média folyamok a szervereiden"
 
-msgid "Recently Added"
-msgstr "Frissen hozzáadva"
+msgid "Transcode"
+msgstr ""
 
-msgid "Showing latest 10 items"
-msgstr "A legfrissebb 10 megjelenítése"
+msgid "Direct Play"
+msgstr ""
 
-msgid "No recent content found"
-msgstr "Nem található friss tartalom"
+msgid "Direct Stream"
+msgstr ""
 
-msgid "Add some content to your media servers to see it here"
-msgstr "Adj hozzá tartalmat a média szervereidhez, hogy itt megjelenjenek"
+msgid "Details"
+msgstr ""
 
-msgid "Failed to load recent content"
-msgstr "Nem sikerült betölteni a friss tartalmakat"
+msgid "Playing"
+msgstr ""
+
+msgid "Paused"
+msgstr ""
+
+msgid "Progress"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Client"
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "Audio Codec"
+msgstr ""
+
+msgid "Bitrate"
+msgstr ""
+
+msgid "Format"
+msgstr ""
+
+msgid "File Size"
+msgstr ""
+
+msgid "Files"
+msgstr ""
+
+#, python-format
+msgid "%(current)d of %(total)d"
+msgstr ""
+
+msgid "Current File"
+msgstr ""
+
+msgid "Video Codec"
+msgstr ""
+
+msgid "Stream Type"
+msgstr ""
+
+msgid "Transcoding Speed"
+msgstr ""
+
+msgid "Session ID"
+msgstr ""
+
+msgid "Position"
+msgstr ""
 
 msgid "Server Health"
 msgstr "Szerver állapot"
+
+#, python-format
+msgid "%(online)d of %(num)d server online"
+msgid_plural "%(online)d of %(num)d servers online"
+msgstr[0] ""
 
 msgid "Online"
 msgstr "Online"
@@ -1189,20 +1623,10 @@ msgstr "Aktív"
 msgid "Transcoding"
 msgstr "Transzkódolás"
 
-msgid "Users"
-msgstr "Felhasználók"
-
-msgid "Active Sessions"
-msgstr "Aktív folyamok"
-
-msgid "Server is currently unreachable"
-msgstr "A szerver jelenleg nem elérhető"
-
-msgid "servers online"
-msgstr "online szerverek"
-
-msgid "server(s) need attention"
-msgstr "szerver(ek) figyelmet igényel(nek)"
+#, python-format
+msgid "%(num)d server needs attention"
+msgid_plural "%(num)d servers need attention"
+msgstr[0] ""
 
 msgid "No servers configured"
 msgstr "Nincs konfigurált szerver"
@@ -1213,56 +1637,52 @@ msgstr "Adj hozzá média szervert, hogy lásd az állapotukat"
 msgid "Failed to load server health"
 msgstr "Nem sikerült betölteni a szerver állapotát"
 
-msgid "Server Overview"
-msgstr "Szerver áttekintés"
+msgid "Unknown error occurred"
+msgstr "Ismeretlen hiba történt"
 
-msgid "Items"
-msgstr "Elemek"
+msgid "Expiring soon"
+msgstr ""
 
-msgid "Server Breakdown"
-msgstr "Szerverleállás"
+msgid "Disabled"
+msgstr ""
 
-msgid "No active servers found"
-msgstr "Nincsenek aktív szerverek"
+msgid "Edit nickname"
+msgstr ""
 
-msgid "Failed to load statistics"
-msgstr "Nem sikerült betölteni a statisztikákat"
+#, python-format
+msgid "Watching %(title)s"
+msgstr ""
 
-msgid "User Details"
-msgstr "Felhasználó részletek"
+msgid "Reset password"
+msgstr "Jelszó visszaállítása"
 
-msgid "Joined"
-msgstr "Csatlakozott"
+msgid "Recent activity"
+msgstr ""
+
+msgid "No activity yet"
+msgstr ""
+
+msgid "What this person watches shows here."
+msgstr ""
 
 msgid "Account Details"
 msgstr "Fiók részletek"
 
-msgid "Expires"
-msgstr "Lejár"
+msgid "Local"
+msgstr "Helyi"
 
-msgid "All libraries"
-msgstr "Minden könyvtár"
+msgid "Allow Camera Upload"
+msgstr "Kamerafeltöltés engedélyezése"
 
-msgid "Permissions"
-msgstr "Engedélyek"
+#, fuzzy
+msgid "Library Access"
+msgstr "Könyvtárak"
 
-msgid "Downloads"
-msgstr "Letöltések"
-
-msgid "Live TV"
-msgstr "Élő TV"
-
-msgid "Camera Upload"
-msgstr "Kamera feltöltések"
-
-msgid "Basic Access"
-msgstr "Alap hozzáférés"
-
-msgid "Edit User"
-msgstr "Felhasználó szerkesztése"
-
-msgid "Close modal"
+msgid "Click to toggle library access. Updates save automatically."
 msgstr ""
+
+msgid "No libraries available"
+msgstr "Nincs elérhető könyvtár"
 
 msgid "Update"
 msgstr "Frissítés"
@@ -1274,54 +1694,20 @@ msgstr ""
 "A Wizarr ezt a címet tárolja a felhasználó Jellyfin-, Emby- és helyi "
 "fiókjaihoz. A Wizarr nem továbbítja ezt a címet a médiaszervernek."
 
-msgid "Tabs"
-msgstr ""
-
-msgid "Local"
-msgstr "Helyi"
-
-msgid "Notes"
-msgstr "Megjegyzések"
-
-msgid "Permission Management"
-msgstr "Engedélyek kezelése"
-
-msgid "Toggle downloads permission"
-msgstr ""
-
-msgid "Toggle live TV permission"
-msgstr ""
-
-msgid "Allow Camera Upload"
-msgstr "Kamerafeltöltés engedélyezése"
-
-msgid "Toggle camera upload permission"
-msgstr ""
-
-#, fuzzy
-msgid "Library Access"
-msgstr "Könyvtárak"
-
-msgid "No libraries available"
-msgstr "Nincs elérhető könyvtár"
-
-msgid "Scan libraries from the invitation page to enable library restrictions"
-msgstr ""
-
-msgid "Click to toggle library access. Updates save automatically."
-msgstr ""
-
 msgid "Expiry Management"
 msgstr "Lejárat kezelése"
+
+msgid "1 week"
+msgstr "1 hét"
+
+msgid "1 month"
+msgstr "1 hónap"
 
 msgid "Expiry date"
 msgstr "Lejárati dátum"
 
-msgid "Current expiry"
-msgstr "Jelenlegi lejárat"
-
-msgid "No expiry set"
-msgstr "Nincs lejárat beállítva"
+msgid "Notes"
+msgstr "Megjegyzések"
 
 msgid "User notes"
 msgstr "Felhasználói megjegyzések"
@@ -1332,117 +1718,74 @@ msgstr "Adj hozzá megjegyzést ehhez a felhasználóhoz..."
 msgid "Update Notes"
 msgstr "Megjegyzés frissítése"
 
-msgid "Sync users from media servers"
-msgstr "Felhasználók szinkronizálása a médiaszerverekről"
+msgid "Invitation"
+msgstr ""
 
-msgid "Sync"
-msgstr "Szinkronizálás"
+msgid "Joined"
+msgstr "Csatlakozott"
 
-msgid "Link"
-msgstr "Össze csatolás"
-
-msgid "Unlink"
-msgstr "Csatlakozás bontása"
+msgid "Wizard bundle"
+msgstr ""
 
 msgid "Delete"
 msgstr "Töröl"
 
-#, python-brace-format
-msgid "Passkeys for {}"
-msgstr "Belépési kulcsok a {}-hoz"
+msgid "Remove user"
+msgstr "Felhasználó eltávolítása"
 
-msgid "Created"
-msgstr "Létrehozva"
+msgid "Sync"
+msgstr "Szinkronizálás"
 
-msgid "Last used"
-msgstr "Utoljára használva"
+msgid "Sync users from media servers"
+msgstr "Felhasználók szinkronizálása a médiaszerverekről"
 
-msgid "Reset All Passkeys"
-msgstr "Minden hozzáférési kulcs visszaállítása"
-
-msgid "No passkeys registered for this user."
-msgstr "Nincs hozzáférési kulcs regisztrálva ehhez a felhasználóhoz."
-
-msgid "Are you sure you want to delete this passkey?"
-msgstr "Biztosan szeretnéd törölni ezt a hozzáférési kulcsot?"
-
-msgid "Failed to delete passkey"
-msgstr "A hozzáférési kulcs törlése sikertelen"
-
-msgid "An error occurred while deleting the passkey"
-msgstr "Hiba történt a hozzáférési kulcs törlésekor"
-
-#, python-brace-format
-msgid "Are you sure you want to reset ALL passkeys for {}?"
-msgstr ""
-"Biztos vagy benne, hogy MINDEN hozzáférési kulcsot szeretnél törölni ehhez "
-"{}?"
-
-msgid "This action cannot be undone."
-msgstr "Ezt a lépést nem lehet vissza vonni."
-
-msgid "All passkeys have been reset"
-msgstr "Minden hozzáférési kulcs vissza állítva"
-
-msgid "Failed to reset passkeys"
-msgstr "A hozzáférési kulcs vissza állítása sikertelen"
-
-msgid "An error occurred while resetting passkeys"
-msgstr "Hiba lépett fel a hozzáférési kulcsok visszaállításakor"
-
-msgid "Add New Passkey"
-msgstr "Új hozzáférési kulcs hozzáadása"
-
-msgid "Passkey Name"
-msgstr "Hozzáférési kulcs neve"
-
-msgid "e.g., My iPhone, Work Laptop"
-msgstr "pl. Telefonom, Munkahelyi Laptop"
-
-msgid "Cancel"
-msgstr "Mégse"
-
-msgid "Create Passkey"
-msgstr "Hozzáférési kulcs létrehozása"
-
-msgid "Added"
-msgstr "Hozzáadva"
-
-msgid "No passkeys registered"
-msgstr "Nincs hozzáférési kulcs regisztrálva"
-
-msgid "Add your first passkey for enhanced security"
-msgstr "Hozd létre az első hozzáférési kulcsod a nagyobb biztonságért"
-
-msgid "Passkeys"
-msgstr "Hozzáférési kulcsok"
-
-msgid "Passkeys require HTTPS connection"
-msgstr "A hozzáférési kulcsokhoz HTTPS kapcsolat kell"
-
-msgid "Add Passkey"
-msgstr "Hozzáférési kulcs hozzáadása"
-
-msgid "To use passkeys, please access this page over HTTPS."
-msgstr ""
-"A hozzáférési kulcs használatához, nyisd meg az oldalt HTTPS-en keresztül."
-
-msgid "Manage your passkeys for passwordless authentication."
+msgid "Search users..."
 msgstr ""
 
-msgid "Loading passkeys..."
+msgid "Name (A-Z)"
 msgstr ""
 
-msgid "Creating passkey for"
+msgid "Name (Z-A)"
 msgstr ""
 
-msgid "Please follow your device's prompts to complete setup"
+msgid "Invited (oldest first)"
 msgstr ""
 
-msgid "Failed to register passkey"
+msgid "Invited (newest first)"
 msgstr ""
 
-msgid "Failed to complete passkey registration"
+msgid "Expires (soonest first)"
+msgstr ""
+
+msgid "Expires (latest first)"
+msgstr ""
+
+msgid "Selected"
+msgstr ""
+
+msgid "Link"
+msgstr "Össze csatolás"
+
+msgid "Link the selected accounts to one person"
+msgstr ""
+
+msgid "Unlink"
+msgstr "Csatlakozás bontása"
+
+msgid ""
+"Delete the selected users from their media servers? This cannot be undone."
+msgstr ""
+
+msgid "Plex API request limit reached. Please try again later."
+msgstr ""
+
+msgid "An error occurred. Please try again later."
+msgstr ""
+
+msgid "Used"
+msgstr "Használt"
+
+msgid "Show password"
 msgstr ""
 
 msgid "Request refused."
@@ -1457,12 +1800,6 @@ msgstr "Engedély megtagadva."
 msgid "You are attempting to do something you shouldn't be doing..."
 msgstr "Olyasmit próbálsz csinálni, amit nem kellene..."
 
-msgid "Something's missing."
-msgstr "Valami hiányzik."
-
-msgid "Sorry, we can't find that page. It doesn't seem to exist!"
-msgstr "Sajnáljuk, nem találjuk az oldalt. Úgy tűnik, hogy nem létezik!"
-
 msgid "Slow down."
 msgstr ""
 
@@ -1472,107 +1809,17 @@ msgstr "Belső szerver hiba."
 msgid " Something has gone wrong. Please try again later."
 msgstr " Valami elromlott. Kérjük, próbálja meg később újra."
 
-msgid "Add steps to bundle"
+msgid "Name"
+msgstr "Név"
+
+msgid "e.g. My Agent"
 msgstr ""
 
-msgid "Untitled"
-msgstr "Cím nélkül"
+msgid "Notification Service"
+msgstr "Értesítési szolgáltatás"
 
-msgid "All steps are already included."
+msgid "Choose a service"
 msgstr ""
-
-msgid "Add"
-msgstr ""
-
-msgid "Add New Connection"
-msgstr "Új kapcsolat hozzáadása"
-
-msgid "Edit Connection"
-msgstr "Kapcsolat szerkesztése"
-
-msgid "Seerr Information"
-msgstr "Seerr információ"
-
-msgid ""
-"Seerr creates an account the first time someone signs in, so by default an "
-"invited user has no account there until they visit and log in themselves. "
-"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
-msgstr ""
-"A Seerr akkor hoz létre fiókot, amikor valaki először bejelentkezik, így "
-"alapértelmezés szerint egy meghívott felhasználónak nincs fiókja a "
-"rendszerben, amíg meg nem látogatja az oldalt és be nem jelentkezik. Az "
-"Overseerr és a Jellyseerr – amelyek összeolvadtak a Seerr-ré – ugyanúgy "
-"működnek."
-
-msgid ""
-"Set the Service URL and turn on account creation below, and Wizarr signs "
-"them in during the invite so their account exists before they arrive. This "
-"uses the service's own sign-in route rather than an API key, so it needs "
-"'Enable New Plex Sign-In' under its Settings → Users."
-msgstr ""
-"Állítsa be az alábbiakban a szolgáltatás URL-jét, és engedélyezze a fiók "
-"létrehozását; így a Wizarr a meghívás során bejelentkezik a felhasználók "
-"nevében, így fiókjuk már létezik, mire megérkeznek. Ez a szolgáltatás saját "
-"bejelentkezési útvonalát használja API-kulcs helyett, ezért a Beállítások → "
-"Felhasználók menüpont alatt engedélyezni kell az „Új Plex-bejelentkezés "
-"engedélyezése” opciót."
-
-msgid ""
-"Must be https if the service has CSRF protection enabled, which sets its "
-"cookies Secure."
-msgstr ""
-"Ha a szolgáltatásnál engedélyezve van a CSRF-védelem – ami a cookie-kat "
-"„Secure”ként állítja be –, akkor https-kapcsolatot kell használni."
-
-msgid "Testing connection..."
-msgstr "Kapcsolat ellenőrzése..."
-
-msgid "Create Connection"
-msgstr "Kapcsolat létrehozása"
-
-msgid "Update Connection"
-msgstr "Kapcsolat frissítése"
-
-msgid "Test Connection"
-msgstr "Kapcsolat tesztelése"
-
-msgid "Add Administrator"
-msgstr ""
-
-msgid "API Key Created"
-msgstr "API-kulcs létrehozva"
-
-msgid "Create API Key"
-msgstr "API-kulcs létrehozása"
-
-msgid "API Key Created Successfully"
-msgstr "API-kulcs létrehozása sikeresen megtörtént"
-
-msgid ""
-"Your API key has been created. Please copy it now as it will not be shown "
-"again."
-msgstr ""
-"API-kulcsa létrehozásra került. Kérjük, másolja ki most, mivel ezután az már "
-"nem fog megjelenni."
-
-msgid "Copy to clipboard"
-msgstr "Másolás a vágólapra"
-
-msgid "Name:"
-msgstr "Név:"
-
-msgid "Done"
-msgstr "Kész"
-
-msgid "API Key Name"
-msgstr "API-kulcs neve"
-
-msgid "Enter a descriptive name to help you identify this API key later."
-msgstr ""
-"Adjon meg egy leíró nevet, amely később segít azonosítani ezt az API-kulcsot."
-
-msgid "New Agent"
-msgstr "Új ügynök"
 
 msgid "User Key"
 msgstr "Felhasználói kulcs"
@@ -1607,20 +1854,70 @@ msgstr "Felhasználó csatlakozott"
 msgid "Update Available"
 msgstr "Frissítés érhető el"
 
+msgid "Add steps to bundle"
+msgstr ""
+
+msgid "Untitled"
+msgstr "Cím nélkül"
+
+msgid "All steps are already included."
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Testing connection..."
+msgstr "Kapcsolat ellenőrzése..."
+
+msgid "Test Connection"
+msgstr "Kapcsolat tesztelése"
+
+msgid "Create Connection"
+msgstr "Kapcsolat létrehozása"
+
+msgid "Update Connection"
+msgstr "Kapcsolat frissítése"
+
+msgid ""
+"Your API key has been created. Please copy it now as it will not be shown "
+"again."
+msgstr ""
+"API-kulcsa létrehozásra került. Kérjük, másolja ki most, mivel ezután az már "
+"nem fog megjelenni."
+
+msgid "API Key Created Successfully"
+msgstr "API-kulcs létrehozása sikeresen megtörtént"
+
+msgid "Name:"
+msgstr "Név:"
+
+msgid "Copy to clipboard"
+msgstr "Másolás a vágólapra"
+
+msgid "Copied!"
+msgstr "Másolva!"
+
+msgid "API Key Name"
+msgstr "API-kulcs neve"
+
+msgid "Enter a descriptive name for this API key"
+msgstr ""
+
+msgid "Enter a descriptive name to help you identify this API key later."
+msgstr ""
+"Adjon meg egy leíró nevet, amely később segít azonosítani ezt az API-kulcsot."
+
+msgid "Create API Key"
+msgstr "API-kulcs létrehozása"
+
 msgid "Test & Create Agent"
 msgstr "Teszt és ügynök létrehozása"
 
 msgid "Add Server"
 msgstr "Szerver hozzáadása"
 
-msgid "Hide new users from login screens"
-msgstr "Az új felhasználók elrejtése a bejelentkezési képernyőkről"
-
 msgid "Test & Add"
 msgstr "Teszt és hozzáadás"
-
-msgid "Edit Administrator"
-msgstr ""
 
 msgid "New Password (optional)"
 msgstr "Új jelszó (opcionális)"
@@ -1628,20 +1925,11 @@ msgstr "Új jelszó (opcionális)"
 msgid "Save"
 msgstr "Mentés"
 
-msgid "Edit Identity"
-msgstr "Identitás szerkesztése"
-
 msgid "Nickname"
 msgstr "Becenév"
 
-msgid "Edit Agent"
-msgstr "Ügynök szerkesztése"
-
-msgid "Name"
-msgstr "Név"
-
-msgid "Notification Service"
-msgstr "Értesítési szolgáltatás"
+msgid "Wizarr shows this name instead of the user name."
+msgstr ""
 
 msgid "Test & Save Changes"
 msgstr "Teszt és változások mentése"
@@ -1649,44 +1937,26 @@ msgstr "Teszt és változások mentése"
 msgid "Edit Server"
 msgstr "Szerver szerkesztése"
 
-msgid "Loading…"
-msgstr "Betöltés…"
+msgid "1 day"
+msgstr "1 nap"
 
-msgid "Please select at least one server for the invitation."
-msgstr "Kérjük, válasszon ki legalább egy szervert a meghívóhoz."
+msgid "Expires in 1 day"
+msgstr ""
+
+msgid "Expires in 1 week"
+msgstr ""
+
+msgid "Expires in 1 month"
+msgstr ""
+
+msgid "Never expires"
+msgstr ""
 
 msgid "Create Invitation"
 msgstr "Meghívó létrehozása"
 
 msgid "Invitation Created"
 msgstr "Meghívó létrehozva"
-
-msgid "Invite Code String"
-msgstr "Meghívó kódsorozat"
-
-msgid "optional"
-msgstr "opcionális"
-
-msgid "E.g. XMFGEJIKNQ"
-msgstr "E.g. XMFGEJIKNQ"
-
-msgid "Expiration"
-msgstr "Lejárat"
-
-msgid "1 day"
-msgstr "1 nap"
-
-msgid "1 week"
-msgstr "1 hét"
-
-msgid "1 month"
-msgstr "1 hónap"
-
-msgid "Wizard bundle"
-msgstr ""
-
-msgid "Automatic"
-msgstr "Automatikus"
 
 msgid "Target servers"
 msgstr "Cél szerverek"
@@ -1715,17 +1985,35 @@ msgstr ""
 msgid "Select Libraries"
 msgstr "Könyvtárak kiválasztása"
 
+msgid "Add a media server first."
+msgstr ""
+
+msgid "Please select at least one server for the invitation."
+msgstr "Kérjük, válasszon ki legalább egy szervert a meghívóhoz."
+
+msgid "Expiration"
+msgstr "Lejárat"
+
+msgid "Automatic"
+msgstr "Automatikus"
+
+msgid "Preview"
+msgstr "Előnézet"
+
 msgid "Advanced Options"
 msgstr "Speciális beállítások"
 
-msgid "Invite Settings"
-msgstr "Meghívó beállítások"
+msgid "Invite Code String"
+msgstr "Meghívó kódsorozat"
+
+msgid "optional"
+msgstr "opcionális"
+
+msgid "E.g. XMFGEJIKNQ"
+msgstr "E.g. XMFGEJIKNQ"
 
 msgid "Unlimited Usages"
 msgstr "Korlátlan használat"
-
-msgid "Duration"
-msgstr "Időtartam"
 
 msgid "in days"
 msgstr "napokban"
@@ -1736,9 +2024,6 @@ msgid ""
 msgstr ""
 "Ha ezt beállítja, a meghívott felhasználók egy bizonyos számú nap elteltével "
 "törlésre kerülnek a Plex-kiszolgálóról. (1–999)"
-
-msgid "LDAP Integration"
-msgstr "LDAP-integráció"
 
 msgid "Create LDAP User"
 msgstr "LDAP felhasználó létrehozása"
@@ -1761,12 +2046,6 @@ msgstr "A linket a vágólapra másoltuk!"
 
 msgid "Create Another"
 msgstr "Új létrehozása"
-
-msgid "Password Reset Link"
-msgstr "Jelszó-visszaállítási link"
-
-msgid "Generate Password Reset Link"
-msgstr "Jelszó-visszaállítási link létrehozása"
 
 msgid "Password reset link for"
 msgstr "Jelszó-visszaállítási link a következőhöz"
@@ -1801,38 +2080,31 @@ msgstr "Biztonságosan küldje el (e-mailben, üzenetben stb.)"
 msgid "Generate a secure password reset link for"
 msgstr "Biztonságos jelszó-visszaállítási link létrehozása a következő számára"
 
-msgid "Generate Reset Link"
-msgstr "Visszaállítási link létrehozása"
-
 msgid "The link will be valid for 24 hours and can only be used once."
 msgstr "A link 24 órán át érvényes, és csak egyszer használható fel."
 
-msgid "Copy Link"
-msgstr "Link másolása"
+msgid "Generate Reset Link"
+msgstr "Visszaállítási link létrehozása"
 
-msgid "Copied!"
-msgstr "Másolva!"
+msgid "New Wizard Bundle"
+msgstr ""
 
-msgid "Reset link copied to clipboard!"
-msgstr "A visszaállítási linket a vágólapra másoltuk!"
-
-msgid "Please manually copy the link"
-msgstr "Kérjük, másolja át kézzel a linket"
+msgid "Edit Wizard Bundle"
+msgstr ""
 
 msgid "Import Wizard Steps"
 msgstr ""
 
-msgid "Click to upload"
-msgstr "Kattintson a feltöltéshez"
+msgid ""
+"This will permanently replace all existing wizard configuration (steps and "
+"bundles). Are you sure you want to continue?"
+msgstr ""
 
-msgid "or drag and drop"
+msgid "Import Steps"
 msgstr ""
 
 msgid "JSON files only"
 msgstr "Csak JSON-fájlok"
-
-msgid "Import Options"
-msgstr "Importálási beállítások"
 
 msgid ""
 "When checked, existing steps will be replaced. When unchecked, imported "
@@ -1840,9 +2112,6 @@ msgid ""
 msgstr ""
 "Ha be van jelölve, a meglévő lépések felülíródnak. Ha nincs bejelölve, az "
 "importált lépések összevonásra kerülnek a meglévőkkel."
-
-msgid "Important Notice"
-msgstr "Fontos tudnivaló"
 
 msgid ""
 "This action will modify your wizard steps configuration. Make sure to backup "
@@ -1852,59 +2121,42 @@ msgstr ""
 "őrizni a jelenlegi lépéseket, az importálás előtt feltétlenül készítsen "
 "róluk biztonsági másolatot."
 
-msgid "Import Steps"
-msgstr ""
+msgid "Important Notice"
+msgstr "Fontos tudnivaló"
 
 msgid "Add Preset Wizard Step"
 msgstr ""
 
-msgid "Choose when this step should be shown to users"
-msgstr ""
-
-msgid "Your Discord server ID"
-msgstr ""
-
-msgid "URL to your Seerr/Ombi instance"
-msgstr "Seerr/Ombi instanciájának URL-címe"
-
 msgid "Create Step"
 msgstr "Lépés létrehozása"
 
-msgid "Add..."
+msgid "New Step"
 msgstr ""
 
-msgid "Widgets"
+msgid "Edit Step"
 msgstr ""
 
-msgid "Recently Added Media"
-msgstr "Legutóbb hozzáadott média"
-
-msgid "Show recent content"
-msgstr "Legújabb tartalmak megjelenítése"
-
-msgid "Collection Media"
+msgid "Add a new wizard step"
 msgstr ""
 
-msgid "Show media from a Plex collection"
-msgstr "Média megjelenítése Plex gyűjteményből"
+msgid "Edit Wizard Step"
+msgstr ""
 
-msgid "Button"
-msgstr "Gomb"
+msgid "Created"
+msgstr "Létrehozva"
 
-msgid "Add a clickable link button"
-msgstr "Kattintható linkgomb hozzáadása"
+msgid "Last used"
+msgstr "Utoljára használva"
 
-msgid "Elements"
-msgstr "Elemek"
-
-msgid "Card"
-msgstr "Kártya"
-
-msgid "Add a styled content card"
-msgstr "Stílusos tartalomkártya hozzáadása"
+msgid "Never used"
+msgstr ""
 
 msgid "Delete API Key"
 msgstr "API-kulcs törlése"
+
+msgid ""
+"Are you sure you want to delete this API key? This action cannot be undone."
+msgstr ""
 
 msgid "No API keys"
 msgstr ""
@@ -1923,9 +2175,6 @@ msgstr ""
 "elől. Az értékeket vesszővel válassza el egymástól. Ha nem szeretne szűrőt "
 "alkalmazni, hagyja üresen a mezőt. Plex Pass előfizetés szükséges."
 
-msgid "Movies"
-msgstr "Filmek"
-
 msgid "E.g. G, PG, PG-13"
 msgstr "Pl. hu/6, hu/12"
 
@@ -1939,9 +2188,6 @@ msgid "E.g. TV-Y, TV-G"
 msgstr ""
 
 msgid "E.g. TV-MA"
-msgstr ""
-
-msgid "Music"
 msgstr ""
 
 msgid "Exclude labels"
@@ -1962,44 +2208,80 @@ msgstr ""
 msgid "Exclude ratings"
 msgstr "Értékelések kizárása"
 
-msgid "Media Servers"
-msgstr "Médiaszerverek"
+msgid "This page is open in an in-app browser"
+msgstr ""
 
-msgid "Type"
-msgstr "Típus"
+msgid "For the best result, open this page in your default browser."
+msgstr ""
 
-msgid "URL"
-msgstr "URL"
+msgid ""
+"Tap the Safari icon or the Share button at the bottom of the screen, then "
+"select \"Open in Safari\"."
+msgstr ""
 
-msgid "Verified"
-msgstr "Ellenőrzött"
+msgid "Open in browser"
+msgstr ""
 
-msgid "Actions"
-msgstr "Akciók"
+msgid "Secure invitation system powered by Wizarr"
+msgstr ""
 
-msgid "Edit"
-msgstr "Szerkesztés"
+msgid "Setup"
+msgstr ""
 
-msgid "Delete this server?"
-msgstr "Törölje ezt a szervert?"
+msgid "Connected"
+msgstr ""
 
-msgid "No servers configured yet."
-msgstr "Még nincs beállítva szerver."
+msgid "Connection Error"
+msgstr ""
+
+msgid "E.g. My Plex"
+msgstr ""
+
+msgid "URL (Internal)"
+msgstr ""
+
+msgid "External URL (Optional)"
+msgstr ""
+
+msgid "Hide new users from login screens"
+msgstr "Az új felhasználók elrejtése a bejelentkezési képernyőkről"
+
+msgid "Scan Libraries"
+msgstr ""
+
+msgid "Scanning..."
+msgstr ""
 
 msgid "Administrators"
 msgstr "Adminisztrátorok"
 
-msgid "Manage Passkeys"
-msgstr ""
-
-msgid "No administrators yet."
+msgid "Manage administrator accounts"
 msgstr ""
 
 msgid "Add Admin"
 msgstr "Admin hozzáadása"
 
+msgid "Manage Passkeys"
+msgstr ""
+
+msgid "Edit Administrator"
+msgstr ""
+
+#, python-format
+msgid "Are you sure you want to delete %(name)s?"
+msgstr ""
+
+msgid "No administrators yet."
+msgstr ""
+
+msgid "Add Administrator"
+msgstr ""
+
 msgid "API Keys"
 msgstr "API-kulcsok"
+
+msgid "Manage API keys for accessing Wizarr programmatically"
+msgstr ""
 
 msgid "Connections"
 msgstr "Kapcsolatok"
@@ -2009,12 +2291,6 @@ msgstr ""
 
 msgid "Add Connection"
 msgstr "Kapcsolat hozzáadása"
-
-msgid "Connection Name"
-msgstr "Kapcsolat neve"
-
-msgid "Media Server"
-msgstr "Médiaszerver"
 
 msgid "Seerr"
 msgstr "Seerr"
@@ -2031,6 +2307,9 @@ msgstr "Audiobookrequest"
 msgid "Auto-import enabled"
 msgstr "Automatikus importálás engedélyezve"
 
+msgid "Edit"
+msgstr "Szerkesztés"
+
 msgid "Are you sure you want to delete this connection?"
 msgstr "Biztosan törölni szeretné ezt a kapcsolatot?"
 
@@ -2045,19 +2324,34 @@ msgstr ""
 msgid "Add Your First Connection"
 msgstr "Adja hozzá az első kapcsolatot"
 
-msgid "General Settings"
-msgstr "Általános beállítások"
+msgid "Add New Connection"
+msgstr "Új kapcsolat hozzáadása"
 
-msgid "Configure your application's basic settings and preferences"
+msgid "Edit Connection"
+msgstr "Kapcsolat szerkesztése"
+
+msgid "Delete User"
 msgstr ""
 
-msgid "Version"
-msgstr "Verzió"
+msgid "Disable User (if supported)"
+msgstr ""
+
+msgid "First server (default)"
+msgstr ""
+
+msgid "The server the invite is for"
+msgstr ""
 
 msgid "Display"
 msgstr ""
 
 msgid "Configure how your application appears to users"
+msgstr ""
+
+msgid "Display Name"
+msgstr ""
+
+msgid "Join Page Posters"
 msgstr ""
 
 msgid ""
@@ -2071,6 +2365,9 @@ msgstr ""
 msgid "Manage user access and permissions"
 msgstr ""
 
+msgid "Protect Wizard Access"
+msgstr ""
+
 msgid "Control access to the wizard setup process"
 msgstr ""
 
@@ -2078,6 +2375,12 @@ msgid "User Management"
 msgstr "Felhasználókezelés"
 
 msgid "Configure how users are managed when invitations expire"
+msgstr ""
+
+msgid "Expiry Action"
+msgstr ""
+
+msgid "Choose what happens to users when their invitation expires"
 msgstr ""
 
 msgid "Server Capabilities"
@@ -2094,65 +2397,54 @@ msgid ""
 "will be deleted instead."
 msgstr ""
 
-msgid "Choose what happens to users when their invitation expires"
-msgstr ""
+msgid "Clean Expired Users"
+msgstr "Lejárt felhasználók törlése"
 
 msgid "Immediately process all expired users based on the expiry action above"
 msgstr ""
 
-msgid "API Key Management"
+msgid ""
+"Are you sure you want to clean all expired users? This action cannot be "
+"undone."
 msgstr ""
+"Biztosan törölni szeretné az összes lejárt felhasználót? Ez a művelet "
+"visszafordíthatatlan."
 
-msgid "Manage API keys for accessing Wizarr programmatically"
-msgstr ""
-
-msgid "Your API Keys"
-msgstr ""
-
-msgid "Create and manage API keys for external applications"
-msgstr ""
-
-msgid "Loading API keys..."
-msgstr "API-kulcsok betöltése..."
+msgid "Version"
+msgstr "Verzió"
 
 msgid "Save Settings"
 msgstr "Beállítások mentése"
 
-msgid "Settings"
-msgstr "Beállítások"
-
-msgid "Manage your application settings and preferences"
-msgstr ""
+msgid "Wizarr"
+msgstr "Wizarr"
 
 msgid "General"
+msgstr ""
+
+msgid "Wizard"
 msgstr ""
 
 msgid "Alerts"
 msgstr ""
 
-msgid "Servers"
-msgstr "Szerverek"
-
-msgid "Activity"
-msgstr "Aktivitás"
-
-msgid "Admins"
-msgstr "Adminisztrátorok"
-
-msgid "Wizard"
+msgid "Access"
 msgstr ""
 
 msgid "Audit"
 msgstr "Audit"
 
+msgid "Manage your application settings and preferences"
+msgstr ""
+
 msgid "LDAP Settings"
 msgstr "LDAP beállítások"
 
-msgid "Experimental"
-msgstr "Kísérleti"
-
 msgid "Configure LDAP for user authentication and management"
 msgstr ""
+
+msgid "Experimental"
+msgstr "Kísérleti"
 
 msgid "Enable LDAP"
 msgstr ""
@@ -2166,6 +2458,9 @@ msgstr "Kapcsolat"
 msgid "LDAP server connection"
 msgstr "LDAP-szerver kapcsolat"
 
+msgid "LDAP Server URL"
+msgstr ""
+
 msgid "e.g., ldap://server:3890 or ldaps://server:6360"
 msgstr "pl. ldap://szerver:3890 vagy ldaps://szerver:6360"
 
@@ -2173,6 +2468,12 @@ msgid "Use TLS"
 msgstr "TLS használata"
 
 msgid "Verify Cert"
+msgstr ""
+
+msgid "Service Account DN"
+msgstr ""
+
+msgid "Service Account Password"
 msgstr ""
 
 msgid "Encrypted before storage"
@@ -2184,6 +2485,9 @@ msgstr "Felhasználó és csoportbeállítások"
 msgid "Where to find users and groups"
 msgstr ""
 
+msgid "User Base DN"
+msgstr ""
+
 msgid ""
 "Optional. User sync imports only the users that match this filter and the "
 "user object class. Login does not use this filter."
@@ -2191,6 +2495,9 @@ msgstr ""
 "Opcionális. A felhasználószinkronizálás csak azokat a felhasználókat "
 "importálja, amelyek megfelelnek ennek a szűrőnek és a felhasználói "
 "objektumosztálynak. A bejelentkezés nem használja ezt a szűrőt."
+
+msgid "Group Base DN"
+msgstr ""
 
 msgid "Optional - only needed for admin group restriction"
 msgstr ""
@@ -2211,17 +2518,35 @@ msgstr ""
 "Az alapértelmezett beállítások az LLDAP-hez vannak optimalizálva. Csak akkor "
 "módosítsa azokat, ha más LDAP-kiszolgálót használ."
 
+msgid "User Search Filter"
+msgstr ""
+
+msgid "Username Attribute"
+msgstr ""
+
+msgid "Email Attribute"
+msgstr ""
+
+msgid "User Object Class"
+msgstr ""
+
+msgid "Group Object Class"
+msgstr ""
+
+msgid "Group Member Attribute"
+msgstr ""
+
 msgid "Manage all users - both LDAP and local authentication"
 msgstr ""
 "Összes felhasználó kezelése – mind LDAP-n keresztül, mind helyi "
 "hitelesítéssel"
 
-msgid "Sync from LDAP"
-msgstr ""
-
 msgid ""
 "Users can authenticate via LDAP or locally. Sync automatically imports new "
 "users from LDAP."
+msgstr ""
+
+msgid "Sync from LDAP"
 msgstr ""
 
 msgid "Admin Authentication"
@@ -2234,6 +2559,9 @@ msgid "Allow Admin Login via LDAP"
 msgstr ""
 
 msgid "Enable admin login using LDAP credentials"
+msgstr ""
+
+msgid "Admin Group DN"
 msgstr ""
 
 msgid ""
@@ -2253,9 +2581,6 @@ msgstr "Ügynök hozzáadása"
 msgid "Edit agent"
 msgstr "Ügynök szerkesztése"
 
-msgid "Are you sure you want to delete"
-msgstr ""
-
 msgid "Delete agent"
 msgstr "Ügynök törlése"
 
@@ -2271,26 +2596,63 @@ msgstr "Nincs értesítési ügynök"
 msgid "Get started by creating your first notification agent"
 msgstr "Kezdje azzal, hogy létrehozza az első értesítési ügynökét"
 
+msgid "New Agent"
+msgstr "Új ügynök"
+
+msgid "Edit Agent"
+msgstr "Ügynök szerkesztése"
+
+#, python-format
+msgid "%(num)d server"
+msgid_plural "%(num)d servers"
+msgstr[0] ""
+
+msgid "Verified"
+msgstr "Ellenőrzött"
+
 msgid "Unverified"
 msgstr "Nem ellenőrzött"
 
 msgid "Checking..."
 msgstr "Ellenőrzés..."
 
-msgid "Create a new external service connection for automated user invitations"
+#, python-format
+msgid ""
+"Delete the server %(name)s? Its users, libraries and activity are deleted "
+"too."
 msgstr ""
 
-msgid "Update the connection settings"
-msgstr "Kapcsolati beállítások frissítése"
+msgid "Connection Type"
+msgstr ""
 
 msgid "Select the type of connection to configure"
 msgstr "Válassza ki a beállítani kívánt kapcsolat típusát"
 
+msgid "Connection Name"
+msgstr "Kapcsolat neve"
+
 msgid "A friendly name to identify this connection"
 msgstr ""
 
+msgid "Media Server"
+msgstr "Médiaszerver"
+
 msgid "Which media server should trigger invitations to this external service"
 msgstr ""
+
+msgid "Seerr Information"
+msgstr "Seerr információ"
+
+msgid ""
+"Seerr creates an account the first time someone signs in, so by default an "
+"invited user has no account there until they visit and log in themselves. "
+"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
+msgstr ""
+"A Seerr akkor hoz létre fiókot, amikor valaki először bejelentkezik, így "
+"alapértelmezés szerint egy meghívott felhasználónak nincs fiókja a "
+"rendszerben, amíg meg nem látogatja az oldalt és be nem jelentkezik. Az "
+"Overseerr és a Jellyseerr – amelyek összeolvadtak a Seerr-ré – ugyanúgy "
+"működnek."
 
 msgid "To have Wizarr create the account instead:"
 msgstr ""
@@ -2309,10 +2671,198 @@ msgid ""
 "configure."
 msgstr ""
 
+msgid "Service URL"
+msgstr ""
+
+msgid ""
+"Must be https if the service has CSRF protection enabled, which sets its "
+"cookies Secure."
+msgstr ""
+"Ha a szolgáltatásnál engedélyezve van a CSRF-védelem – ami a cookie-kat "
+"„Secure”ként állítja be –, akkor https-kapcsolatot kell használni."
+
 msgid "The full URL to your external service instance"
 msgstr ""
 
 msgid "API key from your external service settings"
+msgstr ""
+
+msgid "Create a new external service connection for automated user invitations"
+msgstr ""
+
+msgid "Update the connection settings"
+msgstr "Kapcsolati beállítások frissítése"
+
+#, python-brace-format
+msgid "Passkeys for {}"
+msgstr "Belépési kulcsok a {}-hoz"
+
+msgid "Reset All Passkeys"
+msgstr "Minden hozzáférési kulcs visszaállítása"
+
+#, python-brace-format
+msgid "Are you sure you want to reset ALL passkeys for {}?"
+msgstr ""
+"Biztos vagy benne, hogy MINDEN hozzáférési kulcsot szeretnél törölni ehhez "
+"{}?"
+
+msgid "This action cannot be undone."
+msgstr "Ezt a lépést nem lehet vissza vonni."
+
+msgid "No passkeys registered for this user."
+msgstr "Nincs hozzáférési kulcs regisztrálva ehhez a felhasználóhoz."
+
+msgid "Passkey Name"
+msgstr "Hozzáférési kulcs neve"
+
+msgid "e.g., My iPhone, Work Laptop"
+msgstr "pl. Telefonom, Munkahelyi Laptop"
+
+msgid "Create Passkey"
+msgstr "Hozzáférési kulcs létrehozása"
+
+msgid "Try again"
+msgstr ""
+
+msgid "Added"
+msgstr "Hozzáadva"
+
+msgid "Are you sure you want to delete this passkey?"
+msgstr "Biztosan szeretnéd törölni ezt a hozzáférési kulcsot?"
+
+msgid "No passkeys registered"
+msgstr "Nincs hozzáférési kulcs regisztrálva"
+
+msgid "Add your first passkey for enhanced security"
+msgstr "Hozd létre az első hozzáférési kulcsod a nagyobb biztonságért"
+
+msgid "Passkeys"
+msgstr "Hozzáférési kulcsok"
+
+msgid "Manage your passkeys for passwordless authentication."
+msgstr ""
+
+msgid "To use passkeys, please access this page over HTTPS."
+msgstr ""
+"A hozzáférési kulcs használatához, nyisd meg az oldalt HTTPS-en keresztül."
+
+msgid "Passkeys require HTTPS connection"
+msgstr "A hozzáférési kulcsokhoz HTTPS kapcsolat kell"
+
+msgid "Loading passkeys..."
+msgstr ""
+
+msgid "Add Passkey"
+msgstr "Hozzáférési kulcs hozzáadása"
+
+msgid "Add New Passkey"
+msgstr "Új hozzáférési kulcs hozzáadása"
+
+msgid "WebAuthn not supported in this browser"
+msgstr ""
+
+msgid "Failed to register passkey"
+msgstr ""
+
+msgid "Failed to complete passkey registration"
+msgstr ""
+
+msgid "Creating passkey for"
+msgstr ""
+
+msgid "Please follow your device's prompts to complete setup"
+msgstr ""
+
+msgid "Drag to reorder"
+msgstr ""
+
+msgid "Requires interaction"
+msgstr ""
+
+msgid "Edit step"
+msgstr "Lépés szerkesztése"
+
+msgid "Delete step"
+msgstr "Lépés törlése"
+
+msgid "Are you sure you want to delete this step?"
+msgstr ""
+
+msgid "Markdown"
+msgstr ""
+
+msgid "Add..."
+msgstr ""
+
+msgid "Recently Added Media"
+msgstr "Legutóbb hozzáadott média"
+
+msgid "Show recent content"
+msgstr "Legújabb tartalmak megjelenítése"
+
+msgid "Collection Media"
+msgstr ""
+
+msgid "Show media from a Plex collection"
+msgstr "Média megjelenítése Plex gyűjteményből"
+
+msgid "Button"
+msgstr "Gomb"
+
+msgid "Add a clickable link button"
+msgstr "Kattintható linkgomb hozzáadása"
+
+msgid "Card"
+msgstr "Kártya"
+
+msgid "Add a styled content card"
+msgstr "Stílusos tartalomkártya hozzáadása"
+
+msgid "Before Invite Acceptance"
+msgstr "A meghívó elfogadása előtt"
+
+#, fuzzy
+msgid "After Invite Acceptance"
+msgstr "Meghívó kód"
+
+msgid "Category"
+msgstr ""
+
+msgid "Choose when this step should be shown to users"
+msgstr ""
+
+msgid "Require User Interaction"
+msgstr ""
+
+msgid ""
+"Block the user continuing, until they click a button or link in this step."
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Preset"
+msgstr ""
+
+msgid "Discord Server ID"
+msgstr ""
+
+msgid "Your Discord server ID"
+msgstr ""
+
+msgid "URL to your Seerr/Ombi instance"
+msgstr "Seerr/Ombi instanciájának URL-címe"
+
+msgid "JSON File"
+msgstr ""
+
+msgid "Click to upload"
+msgstr "Kattintson a feltöltéshez"
+
+msgid "or drag and drop"
+msgstr ""
+
+msgid "Replace Existing"
 msgstr ""
 
 msgid "Default Steps"
@@ -2324,64 +2874,20 @@ msgstr ""
 msgid "Import"
 msgstr ""
 
-msgid "Import Configuration"
-msgstr ""
-
-msgid "Import steps or bundles from JSON file"
-msgstr ""
-
-msgid "Create"
-msgstr "Létrehozás"
-
-msgid "Add a new wizard step"
-msgstr ""
-
-msgid "Add Step to Bundle"
-msgstr "Lépés hozzáadása a csomaghoz"
-
-msgid "No bundles available yet"
-msgstr ""
-
 msgid "Add Preset"
-msgstr ""
-
-msgid "Create step from template"
 msgstr ""
 
 msgid "Create Bundle"
 msgstr "Csomag létrehozása"
 
-msgid "Create a collection of steps"
+msgid "Create Wizard Bundle"
 msgstr ""
-
-msgid "No bundles found."
-msgstr ""
-
-msgid "Preview Wizard"
-msgstr ""
-
-#, python-format
-msgid "Export %(bundle_name)s Bundle"
-msgstr ""
-
-msgid "Are you sure you want to delete this bundle?"
-msgstr ""
-
-msgid "Before Invite Acceptance"
-msgstr "A meghívó elfogadása előtt"
 
 msgid "Steps shown to users before they accept the invitation"
 msgstr ""
 
-msgid "Are you sure you want to delete this step?"
-msgstr ""
-
 msgid "No pre-invite steps configured"
 msgstr "Nincs beállítva meghívás előtti lépés"
-
-#, fuzzy
-msgid "After Invite Acceptance"
-msgstr "Meghívó kód"
 
 msgid "Steps shown to users after they accept the invitation"
 msgstr ""
@@ -2395,6 +2901,25 @@ msgstr ""
 msgid "Steps that use custom categories keep their order here."
 msgstr ""
 
+msgid "Add Step"
+msgstr ""
+
+msgid "Preview Wizard"
+msgstr ""
+
+#, python-format
+msgid "Export %(bundle_name)s Bundle"
+msgstr ""
+
+msgid "Edit bundle"
+msgstr ""
+
+msgid "Delete bundle"
+msgstr ""
+
+msgid "Are you sure you want to delete this bundle?"
+msgstr ""
+
 msgid "Orphaned Steps"
 msgstr "Árva lépések"
 
@@ -2406,14 +2931,23 @@ msgstr ""
 msgid "Step deleted (orphaned)"
 msgstr ""
 
-msgid "Are you sure you want to remove this orphaned step?"
-msgstr ""
-
 msgid "Remove orphaned step"
 msgstr ""
 
-msgid "Preview"
-msgstr "Előnézet"
+msgid "Are you sure you want to remove this orphaned step?"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "No bundles found."
+msgstr ""
+
+msgid "Wizard Steps"
+msgstr ""
+
+msgid "Create Wizard Step"
+msgstr ""
 
 msgid "Import Wizard Configuration"
 msgstr ""
@@ -2421,6 +2955,9 @@ msgstr ""
 msgid ""
 "Import wizard steps or bundles from a JSON file to quickly set up or restore "
 "your wizard configuration."
+msgstr ""
+
+msgid "Import Configuration"
 msgstr ""
 
 msgid "Select JSON File"
@@ -2474,49 +3011,12 @@ msgstr ""
 msgid "Back to Steps"
 msgstr ""
 
-msgid "Please select a JSON file to import."
+#, python-format
+msgid "Export %(server)s Steps"
 msgstr ""
 
-msgid "Please select a valid JSON file."
-msgstr ""
-
-msgid ""
-"This will permanently replace all existing wizard configuration (steps and "
-"bundles). Are you sure you want to continue?"
-msgstr ""
-
-msgid "Wizard Steps"
-msgstr ""
-
-msgid "Manage your wizard steps and bundles for user onboarding"
-msgstr ""
-
-msgid "No wizard steps found"
-msgstr ""
-
-msgid "Get started by creating your first wizard step"
-msgstr ""
-
-msgid "Server"
-msgstr "Szerver"
-
-msgid "steps configured"
-msgstr ""
-
-#, fuzzy
-msgid "Untitled Step"
-msgstr "Korlátlan használat"
-
-msgid "Step"
-msgstr ""
-
-msgid "Edit step"
-msgstr "Lépés szerkesztése"
-
-msgid "Delete step"
-msgstr "Lépés törlése"
-
-msgid "No steps found."
+#, python-format
+msgid "Reset %(server)s Steps to Defaults"
 msgstr ""
 
 #, python-format
@@ -2525,16 +3025,20 @@ msgid ""
 "will delete all custom steps and reimport the default ones."
 msgstr ""
 
-#, python-format
-msgid "Reset %(server)s Steps to Defaults"
+msgid "Reset"
 msgstr ""
 
-#, python-format
-msgid "Export %(server)s Steps"
+msgid "No wizard steps found"
+msgstr ""
+
+msgid "Get started by creating your first wizard step"
 msgstr ""
 
 msgid "Setup Wizarr"
 msgstr "Wizarr beállítása"
+
+msgid "Create the account of the first administrator."
+msgstr ""
 
 msgid "Create an account"
 msgstr "Fiók létrehozása"
@@ -2542,71 +3046,103 @@ msgstr "Fiók létrehozása"
 msgid "Pagination"
 msgstr ""
 
+msgid "Unknown User"
+msgstr ""
+
+msgid "Deleted"
+msgstr ""
+
 msgid "Show more"
 msgstr ""
 
-msgid "Unlimited"
-msgstr "Korlátlan"
+#, python-format
+msgid "Error loading expired users: %(error)s"
+msgstr ""
 
-msgid "There are currently no invitations."
-msgstr "Jelenleg nincsenek meghívók."
+msgid "No expired users found"
+msgstr ""
+
+msgid "Users deleted due to expiry will appear here for historical tracking"
+msgstr ""
+
+#, python-format
+msgid "%(num)d expired user in total"
+msgid_plural "%(num)d expired users in total"
+msgstr[0] ""
+
+msgid "Users are automatically deleted when their access expires"
+msgstr ""
+
+#, python-format
+msgid "Error loading expiring users: %(error)s"
+msgstr ""
+
+msgid "No users expiring this week"
+msgstr ""
 
 msgid "Used by"
 msgstr "Használja"
 
-msgid "Used"
-msgstr "Használt"
-
-msgid "Not used yet"
-msgstr "Még nem használt"
-
 msgid "Bundle"
 msgstr "Csomag"
-
-msgid "days"
-msgstr "napok"
 
 msgid "Default"
 msgstr "Alapértelmezett"
 
-msgid "Copy invite link"
-msgstr ""
+msgid "Not used yet"
+msgstr "Még nem használt"
 
-msgid "Delete invite"
-msgstr "Meghívó törlése"
+msgid "Copy Link"
+msgstr "Link másolása"
 
-msgid "There are currently no users."
-msgstr "Jelenleg nincsenek felhasználók."
+msgid "There are currently no invitations."
+msgstr "Jelenleg nincsenek meghívók."
 
-msgid "Edit nickname"
+#, python-format
+msgid "Select %(name)s"
 msgstr ""
 
 msgid "Home User"
 msgstr "Otthoni felhasználó"
 
-msgid "Invited"
-msgstr "Meghívott"
-
-msgid "Disabled"
-msgstr ""
-
-msgid "Downloads enabled"
-msgstr ""
-
-msgid "Live TV enabled"
+#, python-format
+msgid "Open %(name)s"
 msgstr ""
 
 msgid "View details"
 msgstr "Részletek megtekintése"
 
-msgid "Edit user"
-msgstr "Felhasználó szerkesztése"
+msgid "There are currently no users."
+msgstr "Jelenleg nincsenek felhasználók."
 
-msgid "Reset password"
-msgstr "Jelszó visszaállítása"
+#, python-format
+msgid "Step %(num)d of %(total)d"
+msgstr ""
 
-msgid "Remove user"
-msgstr "Felhasználó eltávolítása"
+msgid "Before Invitation"
+msgstr "Meghívás előtt"
+
+msgid "After Invitation"
+msgstr "Meghívás után"
+
+msgid "You're all set"
+msgstr ""
+
+msgid "Setup complete! Welcome to your media server."
+msgstr "A telepítés befejeződött! Üdvözöljük a médiaszerverén!"
+
+#, python-format
+msgid "Open %(server_type)s"
+msgstr ""
+
+msgid "Get the app"
+msgstr ""
+
+msgid "Open the app of your media server and sign in."
+msgstr ""
+
+msgid "You can close this page."
+msgstr ""
 
 msgid "Setup Guide"
 msgstr ""
@@ -2627,14 +3163,8 @@ msgid ""
 "help."
 msgstr ""
 
-msgid "Before Invitation"
-msgstr "Meghívás előtt"
-
-msgid "After Invitation"
-msgstr "Meghívás után"
-
-msgid "Previous"
-msgstr "Előző"
+msgid "Finish"
+msgstr ""
 
 msgid "Click the link in this step to be able to continue"
 msgstr ""
@@ -3295,6 +3825,297 @@ msgstr "Nagyszerű hír! Mostantól hozzáférhet a játékgyűjteményünkhöz.
 msgid "Open RomM"
 msgstr "RomM megnyitása"
 
+#, python-brace-format
+#~ msgid "Successfully cleaned {count} expired user(s)."
+#~ msgstr "{count} lejárt felhasználó törlésre került."
+
+#, python-brace-format
+#~ msgid "Cleaned up {} orphaned step(s)"
+#~ msgstr "{} darab árva lépés eltávolítva"
+
+#~ msgid "Complete your account setup for local servers"
+#~ msgstr "Fejezze be a fiók beállítását a helyi szerverekhez"
+
+#~ msgid "Complete Your Account Setup"
+#~ msgstr "Fejezze be a fiók beállítását"
+
+#~ msgid "Plex Authentication Complete!"
+#~ msgstr "A Plex hitelesítése befejeződött!"
+
+#~ msgid "Now please set a password for your local server accounts."
+#~ msgstr "Kérjük, állítson be jelszót a helyi szerverfiókjaihoz."
+
+#~ msgid "Local Servers"
+#~ msgstr "Helyi szerverek"
+
+#~ msgid "Set Password for Local Servers"
+#~ msgstr "Jelszó beállítása a helyi szerverekhez"
+
+#~ msgid "Error!"
+#~ msgstr "Hiba!"
+
+#~ msgid "Your username"
+#~ msgstr "Felhasználóneve"
+
+#~ msgid "Email Address"
+#~ msgstr "E-mail-cím"
+
+#~ msgid "your.email@example.com"
+#~ msgstr "your.email@example.com"
+
+#~ msgid "Your password"
+#~ msgstr "Jelszava"
+
+#~ msgid "I agree to the"
+#~ msgstr "Egyetértek a"
+
+#~ msgid "Terms and Conditions"
+#~ msgstr "Általános szerződési feltételek"
+
+#~ msgid "Complete Setup"
+#~ msgstr "Beállítás befejezése"
+
+#~ msgid "Setting up..."
+#~ msgstr "Beállítás folyamatban..."
+
+#~ msgid "What happens next?"
+#~ msgstr "Mi fog történni ezután?"
+
+#~ msgid "Your Plex account is already set up and ready to use"
+#~ msgstr "A Plex-fiókja már be van állítva és használatra kész"
+
+#~ msgid "This password will be used to create accounts on your local servers"
+#~ msgstr ""
+#~ "Ezt a jelszót a helyi szerverein történő fiókok létrehozásához fogjuk "
+#~ "használni"
+
+#~ msgid "You'll be redirected to the setup wizard to complete configuration"
+#~ msgstr ""
+#~ "A rendszer átirányítja Önt a telepítővarázslóba, ahol befejezheti a "
+#~ "telepítést"
+
+#~ msgid "Only want to use Plex?"
+#~ msgstr "Csak a Plexet szeretné használni?"
+
+#~ msgid "Skip local servers"
+#~ msgstr "Helyi szerverek kihagyása"
+
+#~ msgid "Password too short"
+#~ msgstr "Jelszó túl rövid"
+
+#~ msgid "Password strength: Medium"
+#~ msgstr "A jelszó erőssége: Közepes"
+
+#~ msgid "Password strength: Strong"
+#~ msgstr "A jelszó erőssége: Erős"
+
+#~ msgid "Passwords do not match"
+#~ msgstr "A jelszavak nem egyeznek"
+
+#~ msgid "Error:"
+#~ msgstr "Hiba:"
+
+#~ msgid "Password must be:"
+#~ msgstr "Jelszónak a következőnek kell lennie:"
+
+#~ msgid "Invite User"
+#~ msgstr "Felhasználó Meghívása"
+
+#~ msgid "of"
+#~ msgstr "-ból"
+
+#~ msgid "Page"
+#~ msgstr "Oldal"
+
+#~ msgid "Library Breakdown"
+#~ msgstr "Könyvtár lebontás"
+
+#~ msgid "Per Server"
+#~ msgstr "Per Szerver"
+
+#~ msgid "No libraries found"
+#~ msgstr "Nem található könyvtár"
+
+#~ msgid "Configure your media servers to see library statistics"
+#~ msgstr ""
+#~ "A könyvtár statisztikák megjelenítéséhez hozz létre a média szervert"
+
+#~ msgid "Failed to load libraries"
+#~ msgstr "Könyvtárak betöltése sikertelen"
+
+#~ msgid "Recently Added"
+#~ msgstr "Frissen hozzáadva"
+
+#~ msgid "Showing latest 10 items"
+#~ msgstr "A legfrissebb 10 megjelenítése"
+
+#~ msgid "No recent content found"
+#~ msgstr "Nem található friss tartalom"
+
+#~ msgid "Add some content to your media servers to see it here"
+#~ msgstr "Adj hozzá tartalmat a média szervereidhez, hogy itt megjelenjenek"
+
+#~ msgid "Failed to load recent content"
+#~ msgstr "Nem sikerült betölteni a friss tartalmakat"
+
+#~ msgid "Active Sessions"
+#~ msgstr "Aktív folyamok"
+
+#~ msgid "servers online"
+#~ msgstr "online szerverek"
+
+#~ msgid "server(s) need attention"
+#~ msgstr "szerver(ek) figyelmet igényel(nek)"
+
+#~ msgid "Server Overview"
+#~ msgstr "Szerver áttekintés"
+
+#~ msgid "Items"
+#~ msgstr "Elemek"
+
+#~ msgid "Server Breakdown"
+#~ msgstr "Szerverleállás"
+
+#~ msgid "No active servers found"
+#~ msgstr "Nincsenek aktív szerverek"
+
+#~ msgid "Failed to load statistics"
+#~ msgstr "Nem sikerült betölteni a statisztikákat"
+
+#~ msgid "User Details"
+#~ msgstr "Felhasználó részletek"
+
+#~ msgid "All libraries"
+#~ msgstr "Minden könyvtár"
+
+#~ msgid "Permissions"
+#~ msgstr "Engedélyek"
+
+#~ msgid "Downloads"
+#~ msgstr "Letöltések"
+
+#~ msgid "Live TV"
+#~ msgstr "Élő TV"
+
+#~ msgid "Camera Upload"
+#~ msgstr "Kamera feltöltések"
+
+#~ msgid "Basic Access"
+#~ msgstr "Alap hozzáférés"
+
+#~ msgid "Edit User"
+#~ msgstr "Felhasználó szerkesztése"
+
+#~ msgid "Permission Management"
+#~ msgstr "Engedélyek kezelése"
+
+#~ msgid "Current expiry"
+#~ msgstr "Jelenlegi lejárat"
+
+#~ msgid "No expiry set"
+#~ msgstr "Nincs lejárat beállítva"
+
+#~ msgid "Failed to delete passkey"
+#~ msgstr "A hozzáférési kulcs törlése sikertelen"
+
+#~ msgid "An error occurred while deleting the passkey"
+#~ msgstr "Hiba történt a hozzáférési kulcs törlésekor"
+
+#~ msgid "All passkeys have been reset"
+#~ msgstr "Minden hozzáférési kulcs vissza állítva"
+
+#~ msgid "Failed to reset passkeys"
+#~ msgstr "A hozzáférési kulcs vissza állítása sikertelen"
+
+#~ msgid "An error occurred while resetting passkeys"
+#~ msgstr "Hiba lépett fel a hozzáférési kulcsok visszaállításakor"
+
+#~ msgid ""
+#~ "Set the Service URL and turn on account creation below, and Wizarr signs "
+#~ "them in during the invite so their account exists before they arrive. "
+#~ "This uses the service's own sign-in route rather than an API key, so it "
+#~ "needs 'Enable New Plex Sign-In' under its Settings → Users."
+#~ msgstr ""
+#~ "Állítsa be az alábbiakban a szolgáltatás URL-jét, és engedélyezze a fiók "
+#~ "létrehozását; így a Wizarr a meghívás során bejelentkezik a felhasználók "
+#~ "nevében, így fiókjuk már létezik, mire megérkeznek. Ez a szolgáltatás "
+#~ "saját bejelentkezési útvonalát használja API-kulcs helyett, ezért a "
+#~ "Beállítások → Felhasználók menüpont alatt engedélyezni kell az „Új Plex-"
+#~ "bejelentkezés engedélyezése” opciót."
+
+#~ msgid "API Key Created"
+#~ msgstr "API-kulcs létrehozva"
+
+#~ msgid "Edit Identity"
+#~ msgstr "Identitás szerkesztése"
+
+#~ msgid "Invite Settings"
+#~ msgstr "Meghívó beállítások"
+
+#~ msgid "LDAP Integration"
+#~ msgstr "LDAP-integráció"
+
+#~ msgid "Password Reset Link"
+#~ msgstr "Jelszó-visszaállítási link"
+
+#~ msgid "Generate Password Reset Link"
+#~ msgstr "Jelszó-visszaállítási link létrehozása"
+
+#~ msgid "Reset link copied to clipboard!"
+#~ msgstr "A visszaállítási linket a vágólapra másoltuk!"
+
+#~ msgid "Please manually copy the link"
+#~ msgstr "Kérjük, másolja át kézzel a linket"
+
+#~ msgid "Import Options"
+#~ msgstr "Importálási beállítások"
+
+#~ msgid "Elements"
+#~ msgstr "Elemek"
+
+#~ msgid "Media Servers"
+#~ msgstr "Médiaszerverek"
+
+#~ msgid "Type"
+#~ msgstr "Típus"
+
+#~ msgid "URL"
+#~ msgstr "URL"
+
+#~ msgid "Actions"
+#~ msgstr "Akciók"
+
+#~ msgid "Delete this server?"
+#~ msgstr "Törölje ezt a szervert?"
+
+#~ msgid "No servers configured yet."
+#~ msgstr "Még nincs beállítva szerver."
+
+#~ msgid "General Settings"
+#~ msgstr "Általános beállítások"
+
+#~ msgid "Loading API keys..."
+#~ msgstr "API-kulcsok betöltése..."
+
+#~ msgid "Create"
+#~ msgstr "Létrehozás"
+
+#~ msgid "Add Step to Bundle"
+#~ msgstr "Lépés hozzáadása a csomaghoz"
+
+#, fuzzy
+#~ msgid "Untitled Step"
+#~ msgstr "Korlátlan használat"
+
+#~ msgid "days"
+#~ msgstr "napok"
+
+#~ msgid "Invited"
+#~ msgstr "Meghívott"
+
+#~ msgid "Edit user"
+#~ msgstr "Felhasználó szerkesztése"
+
 #~ msgid "No pending 2FA authentication"
 #~ msgstr "Nincs függőben lévő 2FA hitelesítés"
 
@@ -3386,9 +4207,6 @@ msgstr "RomM megnyitása"
 #~ "Kérés\n"
 #~ "                példány (Ombi, Overseerr...)"
 
-#~ msgid "Home"
-#~ msgstr "Kezdőlap"
-
 #~ msgid "Server settings"
 #~ msgstr "Szerver beállítások"
 
@@ -3450,9 +4268,6 @@ msgstr "RomM megnyitása"
 
 #~ msgid "Available"
 #~ msgstr "Elérhető"
-
-#~ msgid "Limit"
-#~ msgstr "Korlátlan"
 
 #~ msgid "libs"
 #~ msgstr "Könyvtárak"

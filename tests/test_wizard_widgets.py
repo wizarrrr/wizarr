@@ -79,13 +79,16 @@ def test_collection_widget_rejects_missing_collection_name():
 
 
 def test_wizard_step_editor_offers_collection_widget():
+    # The step editor has an "Add..." button for the widget; the page JS
+    # puts the widget syntax into the Markdown editor.
+    app_dir = Path(__file__).parents[1] / "app"
     template = (
-        Path(__file__).parents[1]
-        / "app"
-        / "templates"
-        / "modals"
-        / "wizard-step-form.html"
+        app_dir / "templates" / "settings" / "wizard" / "_macros.html"
     ).read_text(encoding="utf-8")
+    page_js = (app_dir / "static" / "js" / "pages" / "wizard-admin.js").read_text(
+        encoding="utf-8"
+    )
 
-    assert "insertWidget('collection_media')" in template
-    assert 'widget:collection_media collection="Collection Name" limit=15' in template
+    assert '("collection_media", _("Collection Media")' in template
+    assert 'data-insert-snippet="{{ snippet }}"' in template
+    assert 'widget:collection_media collection="Collection Name" limit=15' in page_js

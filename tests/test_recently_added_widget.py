@@ -319,12 +319,14 @@ def test_widget_passes_libraries_and_limit_to_the_client(session):
 
 
 def test_wizard_step_editor_offers_libraries_argument():
-    template = (
+    # The "Add..." buttons of the step editor take the snippet from the page JS.
+    page_js = (
         Path(__file__).parents[1]
         / "app"
-        / "templates"
-        / "modals"
-        / "wizard-step-form.html"
+        / "static"
+        / "js"
+        / "pages"
+        / "wizard-admin.js"
     ).read_text(encoding="utf-8")
 
-    assert 'widget:recently_added_media libraries="" limit=6' in template
+    assert 'widget:recently_added_media libraries="" limit=6' in page_js

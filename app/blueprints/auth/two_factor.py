@@ -28,11 +28,18 @@ def _is_fresh(timestamp, max_age: int) -> bool:
 
 
 def start(user_id: int, remember: bool) -> None:
-    """Start a 2FA sign-in for this account after its password check."""
+    """Start a 2FA sign-in for this account after its password check.
+
+    The session gets a new id and a new CSRF token (renew_session). The
+    passkey step and /complete-2fa then use the new id.
+    """
+    from .sessions import renew_session
+
     clear()
     session[PENDING_USER_KEY] = user_id
     session[PENDING_REMEMBER_KEY] = remember
     session[PENDING_AT_KEY] = time.time()
+    renew_session()
 
 
 def pending_user_id() -> int | None:

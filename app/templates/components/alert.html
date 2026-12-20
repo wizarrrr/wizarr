@@ -1,0 +1,25 @@
+{# A notice in the page. tone: "info", "success", "warning" or "danger".
+   Warnings and errors use role="alert", so a screen reader reads them at once.
+   dismissible: a close button (Alpine "disclosure" component). #}
+{% from "components/icon.html" import icon as _icon %}
+{% set _tones = {'info': ('bg-surface-3', 'text-fg-muted', 'information-circle', 'status'), 'success': ('bg-success-soft', 'text-success', 'check-circle', 'status'), 'warning': ('bg-warning-soft', 'text-warning', 'exclamation-triangle', 'alert'), 'danger': ('bg-danger-soft', 'text-danger', 'x-circle', 'alert')} %}
+{% macro alert(message=None, tone="info", title=None, dismissible=False, attrs={}) -%}
+  {% set box, icon_colour, icon_name, role = _tones[tone] %}
+  <div role="{{ role }}"
+       class="flex gap-3 rounded-card p-4 text-fg {{ box }}"
+       {% if dismissible %}x-data="disclosure(true)" x-show="open"{% endif %}
+       {{ attrs|xmlattr }}>
+    <span class="shrink-0 {{ icon_colour }}">{{ _icon(icon_name) }}</span>
+    <div class="min-w-0 flex-1 text-body">
+      {% if title %}<p class="font-semibold">{{ title }}</p>{% endif %}
+      {% if message %}<p>{{ message }}</p>{% endif %}
+      {% if caller is defined %}{{ caller() }}{% endif %}
+    </div>
+    {% if dismissible %}
+      <button type="button"
+              class="btn btn-icon btn-ghost -my-2 -me-2"
+              aria-label="{{ _('Close') }}"
+              @click="close()">{{ _icon("x-mark") }}</button>
+    {% endif %}
+  </div>
+{%- endmacro %}

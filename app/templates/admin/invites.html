@@ -1,85 +1,41 @@
-<section class="py-8 animate__animated animate__fadeIn animate__faster">
-  <div class="container px-4 mx-auto">
-    <!-- Header with New Invite button -->
-    <div class="flex justify-between items-center mb-6">
-      <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{{ _("Invitations") }}</h1>
-      <button id="newInviteBtn"
-              class="bg-primary hover:bg-primary_hover text-white font-medium px-6 py-3 rounded-lg shadow-lg transition-all duration-200 flex items-center gap-2"
-              onclick="openInviteModal()">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-        </svg>
-        {{ _("New Invite") }}
-      </button>
-    </div>
-    <div class="flex gap-4 mb-4">
+{#- People > Invitations (GET /invites). The table loads from POST
+    /invite/table, and loads again on refreshInviteTable (a new invitation). -#}
+{% extends "admin/_people.html" %}
+{% from "components/button.html" import button %}
+{% from "components/modal.html" import modal %}
+{% block people_tab %}invitations{% endblock people_tab %}
+{% block people_actions %}
+  {{ button(_("New Invite"), icon="plus", attrs={"id": "newInviteBtn", "hx-get": "/invite", "hx-target": "#inviteModalContent", "hx-swap": "innerHTML"}) }}
+{% endblock people_actions %}
+{% block people_body %}
+  <div class="space-y-4">
+    <div class="flex flex-col gap-3 sm:flex-row">
+      <label for="invite_server_filter" class="sr-only">{{ _("Server") }}</label>
       <select id="invite_server_filter"
               name="server"
-              class="w-full sm:w-56 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              class="field sm:w-72"
               hx-post="/invite/table"
               hx-target="#invite_table"
               hx-swap="outerHTML"
               hx-include="#invite_server_filter">
-        <option value="">All Servers</option>
-        {% for s in servers %}<option value="{{ s.id }}">{{ s.name }} ({{ s.server_type }})</option>{% endfor %}
+        <option value="">{{ _("All Servers") }}</option>
+        {% for s in servers %}<option value="{{ s.id }}">{{ s.name }} ({{ s.server_type|title }})</option>{% endfor %}
       </select>
     </div>
     <div hx-post="/invite/table"
-         hx-trigger="load"
+         hx-trigger="load, refreshInviteTable from:body"
          hx-target="#invite_table"
          hx-swap="outerHTML settle:0ms"
-         hx-include="#invite_server_filter"
-         class="p-4 mb-6 overflow-x-auto">
-      <div id="invite_table"></div>
+         hx-include="#invite_server_filter,#invite_page">
+      <div id="invite_table">
+        <div class="card flex min-h-40 items-center justify-center" role="status">
+          <span class="size-6 animate-spin rounded-full border-2 border-surface-4 border-t-fg-muted"
+                aria-hidden="true"></span>
+          <span class="sr-only">{{ _("Loading…") }}</span>
+        </div>
+      </div>
     </div>
   </div>
-  <!-- Invite Modal -->
-  <div id="invite-modal"></div>
-</section>
-<script>
-    // Modal functions
-    function openInviteModal() {
-        // Load invite form into the modal container
-        htmx.ajax('GET', '/invite', {
-            target: '#invite-modal',
-            swap: 'innerHTML'
-        });
-    }
-
-    function closeInviteModal() {
-        const inviteModal = document.getElementById('invite-modal');
-        if (inviteModal) inviteModal.innerHTML = '';
-    }
-
-    // Close modal on escape key. HTMX navigation runs this script again on
-    // each visit, so add the listener one time only. home.html uses the same flag.
-    if (!window.wizarrInviteModalEscapeListener) {
-        window.wizarrInviteModalEscapeListener = true;
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                closeInviteModal();
-            }
-        });
-    }
-
-    function tableCopyLink(invite_code) {
-        var url = window.location.origin;
-        var icon = document.getElementById("icon_" + invite_code);
-
-        // Copy the invite link using the fallback-enabled function
-        copyToClipboard(url + "/j/" + invite_code, (success) => {
-            if (success) {
-                // Add class="text-green-500" to icon
-                icon.classList.add("text-green-500");
-                // wait for 1 second
-                setTimeout(function() {
-                    // remove class="text-green-500" from icon
-                    icon.classList.remove("text-green-500");
-                }, 1000);
-            } else {
-                // Fallback already shows alert, but we can add additional feedback here if needed
-                console.error("Copy failed for invite:", invite_code);
-            }
-        });
-    }
-</script>
+  {% call modal("delete-invite-dialog", _("Delete invite"), size="sm") %}
+  {% endcall %}
+{% endblock people_body %}

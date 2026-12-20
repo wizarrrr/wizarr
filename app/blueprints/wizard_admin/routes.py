@@ -12,6 +12,7 @@ from flask import (
     abort,
     flash,
     jsonify,
+    make_response,
     redirect,
     render_template,
     request,
@@ -19,6 +20,7 @@ from flask import (
     url_for,
 )
 from flask_babel import gettext as _
+from flask_babel import ngettext
 from flask_login import login_required
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
@@ -90,6 +92,20 @@ def _commit_reorder():
     if not _commit_or_rollback():
         return jsonify({"status": "error"}), 409
     return jsonify({"status": "ok"})
+
+
+def _list_after_dialog(view):
+    """Return a list view after a form of the #step-modal dialog was saved.
+
+    The dialog forms post into the dialog body, so that a form with errors
+    shows again in the dialog. After a save, the list replaces the settings
+    tab body instead, and the dialog closes (js/ui/dialog.js).
+    """
+    response = make_response(view())
+    response.headers["HX-Retarget"] = "#tab-body"
+    response.headers["HX-Reswap"] = "innerHTML"
+    response.headers["HX-Trigger"] = "ui:close-dialog"
+    return response
 
 
 def _next_free_position(server_type: str, category: str) -> int:
@@ -218,7 +234,12 @@ def list_bundles():
             db.session.delete(orphaned)
         if _commit_or_rollback():
             flash(
-                _("Cleaned up {} orphaned step(s)").format(len(orphaned_steps)), "info"
+                ngettext(
+                    "Cleaned up %(num)d orphaned step",
+                    "Cleaned up %(num)d orphaned steps",
+                    len(orphaned_steps),
+                ),
+                "info",
             )
 
     bundles = WizardBundle.query.order_by(WizardBundle.id).all()
@@ -296,7 +317,7 @@ def create_step():
 
         # HTMX target refresh depending on origin
         if request.headers.get("HX-Request"):
-            return list_bundles() if bundle_id else list_steps()
+            return _list_after_dialog(list_bundles if bundle_id else list_steps)
 
         return redirect(
             url_for(
@@ -372,7 +393,7 @@ def create_preset():
 
             # HTMX refresh
             if request.headers.get("HX-Request"):
-                return list_steps()
+                return _list_after_dialog(list_steps)
             return redirect(url_for("wizard_admin.list_steps"))
 
         except KeyError as e:
@@ -419,7 +440,7 @@ def edit_step(step_id: int):
 
         # HTMX refresh
         if request.headers.get("HX-Request"):
-            return list_bundles() if simple else list_steps()
+            return _list_after_dialog(list_bundles if simple else list_steps)
 
         return redirect(
             url_for(
@@ -539,7 +560,7 @@ def create_bundle():
         # can refresh the table without a full page reload. Otherwise fall back
         # to a normal redirect.
         if request.headers.get("HX-Request"):
-            return list_bundles()
+            return _list_after_dialog(list_bundles)
 
         return redirect(url_for("wizard_admin.list_bundles"))
 
@@ -569,7 +590,7 @@ def edit_bundle(bundle_id: int):
         # can refresh the table without a full page reload. Otherwise fall back
         # to a normal redirect.
         if request.headers.get("HX-Request"):
-            return list_bundles()
+            return _list_after_dialog(list_bundles)
 
         return redirect(url_for("wizard_admin.list_bundles"))
 
@@ -733,7 +754,7 @@ def add_steps(bundle_id: int):
     if _commit_or_rollback():
         flash(_("Steps added"), "success")
     if request.headers.get("HX-Request"):
-        return list_bundles()
+        return _list_after_dialog(list_bundles)
     return redirect(url_for("wizard_admin.list_bundles"))
 
 
@@ -894,7 +915,7 @@ def import_steps():
 
     # Return updated view
     if request.headers.get("HX-Request"):
-        return list_steps()
+        return _list_after_dialog(list_steps)
     return redirect(url_for("wizard_admin.list_steps"))
 
 

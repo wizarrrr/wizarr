@@ -12,12 +12,15 @@ import pytest
 from app.models import (
     Invitation,
     MediaServer,
+    Settings,
     WizardBundle,
     WizardBundleStep,
     WizardStep,
 )
 
 STEP_TEXT = "Private setup instructions"
+PRE_TEXT = "Read this before you join"
+OWN_BUNDLE_TEXT = "Steps of the bundle of this invitation"
 JOIN_REFERER = "https://example.invalid/j/anything"
 
 
@@ -77,13 +80,22 @@ def test_stored_code_of_a_used_invitation_does_not_open_the_wizard(
     assert response.location == "/wizard/help"
 
 
-def test_invitee_who_opened_the_invitation_sees_the_wizard(client, wizard):
+def test_invitee_who_opened_the_invitation_sees_the_wizard(client, session, wizard):
+    session.add(
+        WizardStep(
+            server_type="jellyfin",
+            category="pre_invite",
+            position=0,
+            markdown=f"# Before\n\n{PRE_TEXT}",
+        )
+    )
+    session.commit()
     client.get("/j/WIZARD01")
 
-    response = client.get(wizard["step"])
+    response = client.get("/wizard/", follow_redirects=True)
 
     assert response.status_code == 200
-    assert STEP_TEXT.encode() in response.data
+    assert PRE_TEXT.encode() in response.data
 
 
 def test_invitee_sees_the_wizard_after_signup(client, wizard):
@@ -118,3 +130,109 @@ def test_admin_sees_the_previews(admin_client, wizard, target):
 
     assert response.status_code == 200
     assert STEP_TEXT.encode() in response.data
+
+
+# ── The previews are for admins ─────────────────────────────────────────────
+
+
+def _refused_to_login(response) -> bool:
+    return response.status_code == 302 and "/login" in response.location
+
+
+@pytest.mark.parametrize("target", ["step", "bundle_preview"])
+def test_invitee_cannot_open_the_previews(client, wizard, target):
+    """The previews show each server type and each bundle, by id."""
+    client.get("/j/WIZARD01")
+
+    response = client.get(wizard[target])
+
+    assert _refused_to_login(response)
+
+
+@pytest.mark.parametrize("target", ["step", "bundle_preview"])
+def test_invitee_after_signup_cannot_open_the_previews(client, wizard, target):
+    with client.session_transaction() as sess:
+        sess["wizard_access"] = "WIZARD01"
+
+    response = client.get(wizard[target])
+
+    assert _refused_to_login(response)
+
+
+def test_invitee_with_a_bundle_sees_only_that_bundle(client, session, wizard):
+    own_step = WizardStep(
+        server_type="jellyfin",
+        category="pre_invite",
+        position=0,
+        markdown=f"# Own\n\n{OWN_BUNDLE_TEXT}",
+    )
+    own_bundle = WizardBundle(name="Own bundle")
+    session.add_all([own_step, own_bundle])
+    session.flush()
+    session.add(
+        WizardBundleStep(bundle_id=own_bundle.id, step_id=own_step.id, position=0)
+    )
+    Invitation.query.filter_by(code="WIZARD01").one().wizard_bundle_id = own_bundle.id
+    session.commit()
+    client.get("/j/WIZARD01")
+
+    own = client.get("/wizard/", follow_redirects=True)
+    other = client.get(wizard["bundle_preview"])
+
+    assert own.status_code == 200
+    assert OWN_BUNDLE_TEXT.encode() in own.data
+    assert STEP_TEXT.encode() not in own.data
+    assert _refused_to_login(other)
+
+
+def test_public_wizard_keeps_its_guides_but_not_the_bundle_preview(
+    client, session, wizard
+):
+    """With "Protect Wizard Access" off, the server steps are public guides."""
+    session.add(Settings(key="wizard_acl_enabled", value="false"))
+    session.commit()
+
+    guide = client.get(wizard["step"])
+    bundle = client.get(wizard["bundle_preview"])
+
+    assert guide.status_code == 200
+    assert STEP_TEXT.encode() in guide.data
+    assert _refused_to_login(bundle)
+
+
+@pytest.mark.parametrize("server_type", ["custom", "plex", "JELLYFIN"])
+def test_public_wizard_opens_only_the_guides_of_the_help_page(
+    client, session, wizard, server_type
+):
+    """Bundle steps have the type "custom". There is no Plex server."""
+    bundle_step = WizardStep(
+        server_type=server_type.lower(),
+        category="post_invite",
+        position=5,
+        markdown="# Bundle\n\nBundle-only step",
+    )
+    session.add_all([bundle_step, Settings(key="wizard_acl_enabled", value="false")])
+    session.commit()
+
+    response = client.get(f"/wizard/{server_type}/0")
+
+    assert response.status_code == 404
+    assert b"Bundle-only step" not in response.data
+    assert client.get(wizard["step"]).status_code == 200  # the Jellyfin guide
+
+
+def test_admin_opens_the_preview_of_each_server_type(admin_client, session, wizard):
+    session.add(
+        WizardStep(
+            server_type="custom",
+            category="post_invite",
+            position=0,
+            markdown="# Bundle\n\nBundle-only step",
+        )
+    )
+    session.commit()
+
+    response = admin_client.get("/wizard/custom/0")
+
+    assert response.status_code == 200
+    assert b"Bundle-only step" in response.data

@@ -27,3 +27,4 @@
 
 * [Translate](contribute/translate.md)
 * [Development](contribute/development.md)
+* [UI conventions](ui-conventions.md)

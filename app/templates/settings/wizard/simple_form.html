@@ -1,32 +1,18 @@
-{# templates/settings/wizard/simple_form.html #}
-<section class="max-w-3xl mx-auto py-6">
-  <h1 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">
-    {{ _(action == 'create' and 'Create Step' or 'Edit Step') }}
-  </h1>
-  <form method="post" class="space-y-4">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div>
-      {{ form.title.label(class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300") }}
-      {{ form.title(class="w-full border rounded p-2 dark:bg-gray-700 dark:border-gray-600") }}
-    </div>
-    <div>
-      {{ form.markdown.label(class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300") }}
-      {{ form.markdown(rows="10", class="w-full border rounded p-2 font-mono dark:bg-gray-700 dark:border-gray-600") }}
-    </div>
-    <div class="flex items-start gap-3">
-      {{ form.require_interaction(class="h-5 w-5 text-primary rounded focus:ring-primary") }}
-      <div class="flex flex-col">
-        <label for="{{ form.require_interaction.id }}"
-               class="text-sm font-medium text-gray-700 dark:text-gray-300 select-none">
-          {{ form.require_interaction.label.text }}
-        </label>
-        <span class="text-xs text-gray-500 dark:text-gray-400">{{ form.require_interaction.description }}</span>
+{# Create or edit a step of a bundle as a full page (no htmx). #}
+{% extends "settings/wizard/_page.html" %}
+{% from "components/button.html" import button, link_button %}
+{% from "components/card.html" import card %}
+{% from "settings/wizard/_macros.html" import step_fields %}
+{% set page_title = _("Create Step") if action == "create" else _("Edit Step") %}
+{% block page %}
+  {% call card() %}
+    <form method="post" class="space-y-5">
+      {{ form.hidden_tag() }}
+      {{ step_fields(form) }}
+      <div class="flex flex-wrap gap-2">
+        {{ button(_("Save"), type="submit") }}
+        {{ link_button(_("Cancel"), url_for("wizard_admin.list_bundles"), "ghost") }}
       </div>
-    </div>
-    <div class="flex gap-2">
-      <button type="submit" class="px-4 py-2 rounded bg-primary text-white">{{ _("Save") }}</button>
-      <a href="{{ url_for('wizard_admin.list_bundles') }}"
-         class="ml-2 text-gray-600 hover:underline">{{ _("Cancel") }}</a>
-    </div>
-  </form>
-</section>
+    </form>
+  {% endcall %}
+{% endblock page %}

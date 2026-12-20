@@ -26,3 +26,18 @@ def test_runtime_image_does_not_ship_node_modules():
     )
     # ... and the build context never contains a local node_modules.
     assert "**/node_modules" in dockerignore
+
+
+def test_runtime_image_ships_the_built_static_files():
+    # The builder stage runs "npm run build": copy-assets.js copies the fonts
+    # and the vendor scripts from node_modules to app/static. The runtime
+    # stage must take app/ from the builder stage.
+    instructions = re.sub(r"\\\n\s*", " ", DOCKERFILE.read_text())
+    builder_stage = instructions.split(" AS builder\n", 1)[1].split("\nFROM ", 1)[0]
+
+    assert re.search(
+        r"^RUN .*npm --prefix app/static/? run build\b", builder_stage, re.MULTILINE
+    )
+    assert re.search(
+        r"^COPY .*--from=builder /app/app /app/app$", instructions, re.MULTILINE
+    )

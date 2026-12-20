@@ -1,34 +1,25 @@
-{# Render library checkboxes grouped by server #}
-{# Marker so the invite form can distinguish "opened the picker and cleared it"
-   (reject, must choose >=1) from "never opened it" (fall back to all enabled). #}
+{# The library chips of the servers of the create-invite sheet
+   (POST /invite/scan-libraries). The hidden marker tells the form the
+   difference between "opened the picker and cleared it" (refused: choose
+   one or more) and "never opened it" (all enabled libraries). #}
+{% from "components/icon.html" import icon %}
 <input type="hidden" name="library_picker_used" value="1">
-{% if servers|length > 1 %}
-  <div class="mb-2 text-xs text-gray-500 dark:text-gray-400">
-    Libraries are grouped by server. Each library can be selected independently.
-  </div>
-{% endif %}
 {% for srv in servers %}
-  {% if servers|length > 1 %}
-    <div class="px-3 py-1 text-xs font-semibold text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-700">
-      {{ srv.name }}
-    </div>
-  {% endif %}
-  <ul class="max-h-48 px-3 py-2 overflow-y-auto text-sm text-gray-700 dark:text-gray-200">
+  {% if servers|length > 1 %}<p class="mb-2 text-meta font-semibold text-fg">{{ srv.name }}</p>{% endif %}
+  <div class="flex flex-wrap gap-2 {{ 'mb-3' if not loop.last }}">
     {% for lib in server_libs[srv.id] %}
-      <li>
-        <div class="flex items-center ps-2 rounded hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer">
-          <input id="lib{{ srv.id }}-{{ lib.id }}"
-                 type="checkbox"
-                 name="libraries"
-                 value="{{ lib.id }}"
-                 {% if lib.enabled %}checked{% endif %}
-                 class="w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded focus:ring-primary dark:focus:ring-primary dark:ring-offset-gray-700 focus:ring-2 dark:bg-gray-600 dark:border-gray-500">
-          <label for="lib{{ srv.id }}-{{ lib.id }}"
-                 class="w-full py-2 ml-2 text-sm font-medium text-gray-900 rounded dark:text-gray-300 truncate cursor-pointer">
-            {{ lib.name }}
-          </label>
-        </div>
-      </li>
+      <label for="lib{{ srv.id }}-{{ lib.id }}" class="chip">
+        <input id="lib{{ srv.id }}-{{ lib.id }}"
+               type="checkbox"
+               name="libraries"
+               value="{{ lib.id }}"
+               class="sr-only"
+               {% if lib.enabled %}checked{% endif %}>
+        <span class="chip-tick">{{ icon('check', 'size-4') }}</span>
+        {{ lib.name }}
+      </label>
+    {% else %}
+      <p class="text-meta text-fg-muted">{{ _("No libraries available") }}</p>
     {% endfor %}
-  </ul>
+  </div>
 {% endfor %}

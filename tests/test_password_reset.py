@@ -186,7 +186,7 @@ class TestPasswordResetAPIEndpoints:
         response = admin_client.get(f"/users/{user.id}/reset-password-modal")
 
         assert response.status_code == 200
-        assert b"Generate Password Reset Link" in response.data
+        assert b"Generate Reset Link" in response.data
 
     def test_generate_reset_link_endpoint(self, admin_client, user):
         response = admin_client.post(f"/users/{user.id}/generate-reset-link")

@@ -107,8 +107,9 @@
   }
 
   /**
-   * Creates a dismissible banner informing the user they're in an in-app browser
-   * and providing instructions or a link to open in their default browser
+   * Shows a dismissible banner that tells the user to open the page in the
+   * default browser. The markup and its translated texts come from the
+   * <template id="inapp-escape-banner"> of the page (public/_inapp_escape.html).
    */
   function createEscapeBanner(link, platform) {
     // Check if banner already exists
@@ -116,112 +117,31 @@
       return;
     }
 
-    // Create banner element
-    const banner = document.createElement('div');
-    banner.id = 'wizarr-inapp-banner';
-    banner.className = 'fixed top-0 left-0 right-0 z-50 p-4 bg-blue-600 dark:bg-blue-700 text-white shadow-lg';
-    banner.style.cssText = 'animation: slideDown 0.3s ease-out;';
-
-    // Create banner content based on platform
-    let bannerContent = '';
-
-    if (platform === 'android') {
-      bannerContent = `
-        <div class="max-w-screen-xl mx-auto flex items-start justify-between gap-4">
-          <div class="flex-1">
-            <p class="text-sm font-medium mb-2">
-              You're viewing this in an in-app browser
-            </p>
-            <p class="text-xs opacity-90 mb-3">
-              For the best experience, please open this page in your default browser
-            </p>
-            <a
-              href="${link}"
-              target="_blank"
-              class="inline-flex items-center px-4 py-2 text-sm font-medium text-blue-600 bg-white rounded-lg hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-blue-300"
-            >
-              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-              </svg>
-              Open in Browser
-            </a>
-          </div>
-          <button
-            onclick="document.getElementById('wizarr-inapp-banner').remove();"
-            type="button"
-            class="flex-shrink-0 text-white hover:bg-blue-700 dark:hover:bg-blue-800 rounded-lg p-1.5 inline-flex items-center"
-          >
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-            </svg>
-            <span class="sr-only">Close banner</span>
-          </button>
-        </div>
-      `;
-    } else if (platform === 'ios') {
-      bannerContent = `
-        <div class="max-w-screen-xl mx-auto flex items-start justify-between gap-4">
-          <div class="flex-1">
-            <p class="text-sm font-medium mb-2">
-              You're viewing this in an in-app browser
-            </p>
-            <p class="text-xs opacity-90">
-              Tap the <strong>Safari icon</strong> or <strong>Share button</strong> at the bottom of the screen and select "Open in Safari" for the best experience
-            </p>
-          </div>
-          <button
-            onclick="document.getElementById('wizarr-inapp-banner').remove();"
-            type="button"
-            class="flex-shrink-0 text-white hover:bg-blue-700 dark:hover:bg-blue-800 rounded-lg p-1.5 inline-flex items-center"
-          >
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-            </svg>
-            <span class="sr-only">Close banner</span>
-          </button>
-        </div>
-      `;
+    const template = document.getElementById('inapp-escape-banner');
+    if (!template) {
+      return;
     }
+    const banner = template.content.firstElementChild.cloneNode(true);
 
-    banner.innerHTML = bannerContent;
-
-    // Add animation styles
-    const style = document.createElement('style');
-    style.textContent = `
-      @keyframes slideDown {
-        from {
-          transform: translateY(-100%);
-          opacity: 0;
-        }
-        to {
-          transform: translateY(0);
-          opacity: 1;
-        }
+    // Keep the instructions for this platform only
+    banner.querySelectorAll('[data-platform]').forEach(function(element) {
+      if (element.dataset.platform !== platform) {
+        element.remove();
       }
-    `;
-    document.head.appendChild(style);
+    });
+    const openLink = banner.querySelector('[data-inapp-link]');
+    if (openLink) {
+      openLink.href = link;
+    }
+    banner.querySelector('[data-inapp-close]').addEventListener('click', function() {
+      banner.remove();
+      document.body.style.paddingTop = '';
+    });
 
     // Insert banner at the top of the body
     document.body.insertBefore(banner, document.body.firstChild);
 
     // Add padding to body to prevent content from being hidden
-    const bodyPaddingTop = banner.offsetHeight;
-    document.body.style.paddingTop = `${bodyPaddingTop}px`;
-
-    // Remove padding when banner is closed
-    const observer = new MutationObserver(function(mutations) {
-      mutations.forEach(function(mutation) {
-        if (mutation.removedNodes.length > 0) {
-          mutation.removedNodes.forEach(function(node) {
-            if (node.id === 'wizarr-inapp-banner') {
-              document.body.style.paddingTop = '';
-              observer.disconnect();
-            }
-          });
-        }
-      });
-    });
-
-    observer.observe(document.body, { childList: true });
+    document.body.style.paddingTop = `${banner.offsetHeight}px`;
   }
 })();

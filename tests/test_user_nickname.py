@@ -46,13 +46,15 @@ def _load(model, pk):
     return row
 
 
-def test_single_account_user_card_has_edit_button(admin_client, app, server):
+def test_single_account_person_page_has_edit_button(admin_client, app, server):
     with app.app_context():
         user = _user(server, "solo", "solo@example.com")
         user_id = user.id
         assert user.identity_id is None
 
-    body = admin_client.get("/users/table").get_data(as_text=True)
+    body = admin_client.get(
+        f"/user/{user_id}", headers={"HX-Request": "true"}
+    ).get_data(as_text=True)
     assert f"/user/{user_id}/nickname" in body
 
 

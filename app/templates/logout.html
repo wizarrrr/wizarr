@@ -1,0 +1,20 @@
+{# Sign-out confirmation (GET /logout). Signing out is a POST with the
+   CSRF token. #}
+{% extends "public/layout.html" %}
+{% from "components/button.html" import button, link_button %}
+{% block title %}
+  {{ _("Logout") }}
+{% endblock title %}
+{% block card %}
+  <header class="text-center">
+    <h1 class="text-title font-bold text-balance text-fg">{{ _("Logout") }}</h1>
+    <p class="mt-1.5 text-body text-fg-muted">{{ _("Do you want to sign out?") }}</p>
+  </header>
+  <div class="mt-6">
+    <form action="{{ url_for('auth.logout') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {{ button(_("Logout") , type="submit", class="w-full") }}
+    </form>
+  </div>
+  {{ link_button(_("Cancel") , url_for("admin.dashboard") , "ghost", class="mt-3 w-full") }}
+{% endblock card %}

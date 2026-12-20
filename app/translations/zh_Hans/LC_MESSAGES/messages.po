@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 19:17+0000\n"
+"POT-Creation-Date: 2026-12-20 20:28+0100\n"
 "PO-Revision-Date: 2026-12-02 13:54+0000\n"
 "Last-Translator: 万玉玺 "
 "<wanyuxi88d6d13adf3f084cd6@users.noreply.hosted.weblate.org>\n"
@@ -124,8 +124,369 @@ msgstr "无法删除仍在队列中或正在运行的任务。"
 msgid "An internal error has occurred."
 msgstr "发生了一个内部错误。"
 
+msgid "Unable to load activity data"
+msgstr ""
+
+msgid "No activity found"
+msgstr ""
+
+msgid "No media sessions found for the selected period"
+msgstr ""
+
+msgid "User"
+msgstr "用户"
+
+msgid "Server"
+msgstr "服务器"
+
+msgid "Media"
+msgstr ""
+
+msgid "Playback"
+msgstr ""
+
+msgid "Device"
+msgstr ""
+
+msgid "Duration"
+msgstr "有效期"
+
+msgid "Started"
+msgstr ""
+
+msgid "Activity"
+msgstr "活动"
+
 msgid "Unknown"
 msgstr "未知"
+
+msgid "View session details"
+msgstr ""
+
+msgid "Unknown Device"
+msgstr ""
+
+msgid "Live"
+msgstr ""
+
+msgid "N/A"
+msgstr ""
+
+#, python-format
+msgid "Showing %(start)d to %(end)d of %(num)d session"
+msgid_plural "Showing %(start)d to %(end)d of %(num)d sessions"
+msgstr[0] ""
+
+msgid "Queued"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "Unknown Server"
+msgstr ""
+
+msgid "Range"
+msgstr ""
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] ""
+
+msgid "Limit"
+msgstr "限制"
+
+msgid "Unlimited"
+msgstr "无限制"
+
+msgid "Finished"
+msgstr ""
+
+msgid "Processed"
+msgstr ""
+
+msgid "Stored"
+msgstr ""
+
+msgid "Remove this import job?"
+msgstr ""
+
+msgid "Remove job"
+msgstr ""
+
+msgid "Import progress"
+msgstr ""
+
+msgid "Import in progress…"
+msgstr ""
+
+msgid "No historical import jobs yet."
+msgstr ""
+
+msgid "Video"
+msgstr ""
+
+msgid "Audio"
+msgstr ""
+
+msgid "Resolution"
+msgstr ""
+
+msgid "Container"
+msgstr ""
+
+msgid "Raw stream payload"
+msgstr ""
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Total Sessions"
+msgstr ""
+
+msgid "Active Users"
+msgstr ""
+
+msgid "Total Stream Time"
+msgstr ""
+
+msgid "Avg Session Length"
+msgstr ""
+
+msgid "Activity Over Time"
+msgstr ""
+
+msgid "Media Type Distribution"
+msgstr ""
+
+msgid "Streaming Time Distribution (24h)"
+msgstr ""
+
+msgid "Activity by Day of Week"
+msgstr ""
+
+msgid "Most Streamed Content"
+msgstr ""
+
+#, python-format
+msgid "%(num)d play"
+msgid_plural "%(num)d plays"
+msgstr[0] ""
+
+msgid "No content data available"
+msgstr ""
+
+msgid "Most Active Users"
+msgstr ""
+
+#, python-format
+msgid "%(num)d session"
+msgid_plural "%(num)d sessions"
+msgstr[0] ""
+
+#, python-format
+msgid "%(duration)s streamed"
+msgstr ""
+
+msgid "No user data available"
+msgstr ""
+
+msgid "Server Activity"
+msgstr ""
+
+msgid "Sessions"
+msgstr ""
+
+msgid "Users"
+msgstr "用户"
+
+msgid "Stream Time"
+msgstr ""
+
+msgid "No server data available"
+msgstr ""
+
+msgid "All Servers"
+msgstr ""
+
+msgid "Search by username..."
+msgstr ""
+
+msgid "Media type"
+msgstr ""
+
+msgid "All Media Types"
+msgstr ""
+
+msgid "Movies"
+msgstr "电影"
+
+msgid "TV Episodes"
+msgstr ""
+
+msgid "Music"
+msgstr "音乐"
+
+msgid "Audiobooks"
+msgstr ""
+
+msgid "Sort by"
+msgstr ""
+
+msgid "Start Time · Newest first"
+msgstr ""
+
+msgid "Start Time · Oldest first"
+msgstr ""
+
+msgid "User · A → Z"
+msgstr ""
+
+msgid "User · Z → A"
+msgstr ""
+
+msgid "Playback · Transcoding first"
+msgstr ""
+
+msgid "Playback · Direct play first"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Refresh activity list"
+msgstr ""
+
+msgid "Updates ready. Select Refresh to show them."
+msgstr ""
+
+msgid "Loading activity data..."
+msgstr ""
+
+msgid "Session Details"
+msgstr ""
+
+msgid "Monitor media playback activity and statistics"
+msgstr ""
+
+msgid "Time range"
+msgstr ""
+
+msgid "Last 24 hours"
+msgstr ""
+
+msgid "Last 7 days"
+msgstr ""
+
+msgid "Last 30 days"
+msgstr ""
+
+msgid "Last year"
+msgstr ""
+
+msgid "All time"
+msgstr ""
+
+msgid "Dashboard"
+msgstr "仪表板"
+
+msgid "History"
+msgstr ""
+
+msgid "Activity Tracking"
+msgstr ""
+
+msgid "Control background playback tracking for all media servers"
+msgstr ""
+
+msgid "Track playback activity"
+msgstr ""
+
+msgid ""
+"Turn this off to stop background server checks and activity history updates. "
+"Existing activity data stays available."
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Data Management"
+msgstr ""
+
+msgid ""
+"Cleanup live telemetry and import historical sessions from connected servers"
+msgstr ""
+
+msgid "Live Activity Data"
+msgstr ""
+
+msgid "Remove all current monitoring records."
+msgstr ""
+
+msgid ""
+"Are you sure you want to delete all activity monitoring data? This action "
+"cannot be undone."
+msgstr ""
+
+msgid "Delete Live Data"
+msgstr ""
+
+msgid "Historical Data Import"
+msgstr ""
+
+msgid ""
+"Fetch watched history from Plex, Jellyfin, Emby, or AudiobookShelf to enrich "
+"analytics and dashboards"
+msgstr ""
+
+msgid "Select a server..."
+msgstr ""
+
+msgid "Compatible Servers"
+msgstr ""
+
+msgid "Import Range (days)"
+msgstr ""
+
+msgid "Choose how many days of history to fetch (1–365)"
+msgstr ""
+
+msgid "Result Limit (optional)"
+msgstr ""
+
+msgid "Leave empty for unlimited"
+msgstr ""
+
+msgid ""
+"Default is unlimited – set a number to restrict how many entries are imported"
+msgstr ""
+
+msgid "Import Historical Data"
+msgstr ""
+
+msgid "Importing..."
+msgstr ""
+
+msgid ""
+"No verified Plex, Jellyfin, Emby, or AudiobookShelf servers available. Add "
+"and verify a server to enable historical imports."
+msgstr ""
+
+msgid "Import Jobs"
+msgstr ""
+
+msgid "Track queued, running, and recently completed imports"
+msgstr ""
+
+msgid "Loading recent jobs..."
+msgstr ""
 
 msgid "Never"
 msgstr "从不"
@@ -211,6 +572,11 @@ msgstr "在 LDAP 响应中未找到用户 DN"
 msgid "User is not authorized as an administrator"
 msgstr "用户未被授权为管理员"
 
+msgid ""
+"The directory entry has no username. Check the username attribute in the "
+"LDAP settings."
+msgstr ""
+
 msgid "Passkey required"
 msgstr "需要通行密钥"
 
@@ -258,6 +624,9 @@ msgstr "请刷新页面并重试（CSRF 令牌已过期）"
 msgid "Invalid form data: %(errors)s"
 msgstr "表单数据无效：%(errors)s"
 
+msgid "External URL must start with http:// or https://"
+msgstr ""
+
 msgid ""
 "There was an issue setting up your access. Please contact your server admin."
 msgstr "设置您的访问权限时出现问题。请联系您的服务器管理员。"
@@ -303,20 +672,13 @@ msgstr "错误"
 msgid "Library scan failed"
 msgstr "媒体库扫描失败"
 
-#, python-brace-format
-msgid "Successfully cleaned {count} expired user(s)."
-msgstr "已成功清理 {count} 个过期用户。"
+#, python-format
+msgid "Successfully cleaned %(num)d expired user."
+msgid_plural "Successfully cleaned %(num)d expired users."
+msgstr[0] ""
 
 msgid "No expired users found to clean."
 msgstr "未发现需要清理的过期用户。"
-
-msgid ""
-"Are you sure you want to clean all expired users? This action cannot be "
-"undone."
-msgstr "你确定要清理所有过期用户吗？此操作无法撤销。"
-
-msgid "Clean Expired Users"
-msgstr "清理过期用户"
 
 #, python-brace-format
 msgid "Failed to clean expired users: {error}"
@@ -379,9 +741,6 @@ msgid ""
 "Unable to load wizard steps. Setup complete! Welcome to your media server."
 msgstr "无法加载向导步骤。设置已完成！欢迎使用您的媒体服务器。"
 
-msgid "Setup complete! Welcome to your media server."
-msgstr "设置已完成！欢迎使用您的媒体服务器。"
-
 msgid "Unable to load wizard configuration. Please try again."
 msgstr "无法加载向导配置。请重试。"
 
@@ -399,9 +758,10 @@ msgid ""
 "the page and try again."
 msgstr "无法保存更改，因为与其他设置向导数据冲突。请刷新页面后重试。"
 
-#, python-brace-format
-msgid "Cleaned up {} orphaned step(s)"
-msgstr "清理了 {} 个孤立步骤"
+#, python-format
+msgid "Cleaned up %(num)d orphaned step"
+msgid_plural "Cleaned up %(num)d orphaned steps"
+msgstr[0] ""
 
 msgid "Step created"
 msgstr "步骤已创建"
@@ -654,6 +1014,63 @@ msgstr "请更正高亮的字段。"
 msgid "Admin"
 msgstr "管理员"
 
+msgid "Home"
+msgstr "主页"
+
+msgid "People"
+msgstr ""
+
+msgid "Servers"
+msgstr "服务器设置"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Skip to content"
+msgstr ""
+
+msgid "Menu"
+msgstr ""
+
+msgid "New Invite"
+msgstr "新建邀请"
+
+msgid "Main menu"
+msgstr ""
+
+msgid "Sections"
+msgstr ""
+
+msgid "support development"
+msgstr ""
+
+#, python-format
+msgid "If you like Wizarr, please %(support)s."
+msgstr ""
+
+msgid "Thank you"
+msgstr ""
+
+msgid "Account"
+msgstr ""
+
+msgid "Profile"
+msgstr "个人资料"
+
+msgid "Logout"
+msgstr "注销"
+
+msgid "Dark mode"
+msgstr ""
+
+msgid "Duplicate admin accounts"
+msgstr ""
+
+msgid ""
+"These admin accounts have the same name or the same LDAP entry. Each line is "
+"one person. Delete the accounts that are not in use in Settings > Admins."
+msgstr ""
+
 msgid ""
 "Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
 "off. The rate limits then count all visitors together. Set "
@@ -663,26 +1080,52 @@ msgstr ""
 "制会将所有访问者一并计算。当只有代理能够访问 Wizarr 时，请设置 "
 "TRUST_PROXY_HEADERS=true。"
 
+msgid ""
+"The proxy uses HTTPS, but Wizarr sends the sign-in cookies without the "
+"Secure attribute."
+msgstr ""
+
 msgid "Read more"
 msgstr "了解更多"
 
-msgid "Close"
-msgstr "关闭"
+msgid "A new update is available!"
+msgstr ""
 
-msgid "Profile"
-msgstr "个人资料"
+msgid "Something's missing."
+msgstr "缺少了一些东西。"
 
-msgid "Logout"
-msgstr "注销"
+msgid "Sorry, we can't find that page. It doesn't seem to exist!"
+msgstr "抱歉，我们找不到那个页面。它似乎不存在！"
+
+msgid "Please copy this link manually:"
+msgstr ""
 
 msgid "Complete your access"
 msgstr "完成您的访问权限设置"
 
+#, python-format
+msgid "This invitation gives you %(num)d server."
+msgid_plural "This invitation gives you %(num)d servers."
+msgstr[0] ""
+
+#, python-format
+msgid "Signed in with Plex as %(username)s"
+msgstr ""
+
+msgid "Done"
+msgstr "完成"
+
 msgid "Choose a password for the remaining servers"
 msgstr "为剩余的服务器选择一个密码"
 
+msgid "Create a password"
+msgstr "创建一个密码"
+
 msgid "Confirm Password"
 msgstr "确认密码"
+
+msgid "Confirm your password"
+msgstr "确认您的密码"
 
 msgid "Generate a strong random password instead"
 msgstr "生成一个强随机密码代替"
@@ -693,92 +1136,14 @@ msgstr "继续"
 msgid "Invitation Code"
 msgstr "邀请代码"
 
-msgid "Wizarr"
-msgstr "Wizarr"
-
 msgid "Enter Code to Continue"
 msgstr "输入邀请代码以继续"
 
+msgid "Type the code from your invitation."
+msgstr ""
+
 msgid "Enter your code"
 msgstr "输入您的邀请代码"
-
-msgid "Complete your account setup for local servers"
-msgstr "完成本地服务器的账户设置"
-
-msgid "Complete Your Account Setup"
-msgstr "完成您的账户设置"
-
-msgid "Plex Authentication Complete!"
-msgstr "Plex 认证已完成！"
-
-msgid "Now please set a password for your local server accounts."
-msgstr "现在请为您的本地服务器账户设置密码。"
-
-msgid "Local Servers"
-msgstr "本地服务器"
-
-msgid "Set Password for Local Servers"
-msgstr "为本地服务器设置密码"
-
-msgid "Error!"
-msgstr "错误！"
-
-msgid "Your username"
-msgstr "您的用户名"
-
-msgid "Email Address"
-msgstr "电子邮箱地址"
-
-msgid "your.email@example.com"
-msgstr "your.email@example.com"
-
-msgid "Your password"
-msgstr "您的密码"
-
-msgid "Confirm your password"
-msgstr "确认您的密码"
-
-msgid "I agree to the"
-msgstr "我同意"
-
-msgid "Terms and Conditions"
-msgstr "条款和条件"
-
-msgid "Complete Setup"
-msgstr "完成设置"
-
-msgid "Setting up..."
-msgstr "正在设置..."
-
-msgid "What happens next?"
-msgstr "接下来会发生什么？"
-
-msgid "Your Plex account is already set up and ready to use"
-msgstr "您的Plex账户已经设置好，可以使用了"
-
-msgid "This password will be used to create accounts on your local servers"
-msgstr "此密码将用于在您的本地服务器上创建账户"
-
-msgid "You'll be redirected to the setup wizard to complete configuration"
-msgstr "您将被重定向到设置向导以完成配置"
-
-msgid "Only want to use Plex?"
-msgstr "只想使用Plex吗？"
-
-msgid "Skip local servers"
-msgstr "跳过本地服务器"
-
-msgid "Password too short"
-msgstr "密码太短"
-
-msgid "Password strength: Medium"
-msgstr "密码强度：中等"
-
-msgid "Password strength: Strong"
-msgstr "密码强度：强"
-
-msgid "Passwords do not match"
-msgstr "密码不匹配"
 
 msgid "Invalid Invitation"
 msgstr "无效的邀请"
@@ -787,11 +1152,77 @@ msgid ""
 "This invitation link is no longer valid. Please request a new invitation."
 msgstr "此邀请链接已失效。请申请一个新的邀请。"
 
-msgid "Two-Factor Authentication"
-msgstr "双重身份验证"
+msgid "Ask the person who invited you for a new invitation."
+msgstr ""
+
+msgid "Accept Invitation"
+msgstr "接受邀请"
+
+#, python-format
+msgid "You've been invited to join the %(name)s server!"
+msgstr "您已经被邀请加入 %(name)s 服务器！"
+
+msgid "You've been invited!"
+msgstr "您已收到邀请！"
+
+msgid "Join the ultimate media server experience."
+msgstr "加入终极媒体服务器体验。"
+
+msgid "To join"
+msgstr "加入"
+
+#, python-format
+msgid "and %(num)d more"
+msgid_plural "and %(num)d more"
+msgstr[0] ""
+
+msgid "Expires"
+msgstr "到期时间"
+
+msgid "Pop-up blocked. Allow pop-ups for this site and try again."
+msgstr "弹窗被阻止。请允许此网站使用弹窗后重试。"
+
+msgid "Sign-in cancelled. Hit Join Server to try again."
+msgstr "登录已取消。点击加入服务器以重试。"
+
+msgid "Plex sign-in failed. Try again, or contact your server admin."
+msgstr "Plex 登录失败。请重试，或联系服务器管理员。"
+
+msgid "Join Server"
+msgstr "加入服务器"
+
+msgid "Previous"
+msgstr "上一步"
+
+msgid "Create Account"
+msgstr "创建账户"
+
+msgid "Set up your magical account"
+msgstr "设置你的魔法账户"
+
+msgid "Creating account..."
+msgstr "正在创建账户..."
+
+msgid "Enter your username"
+msgstr "输入您的用户名"
+
+msgid "Email"
+msgstr "邮件"
+
+msgid "Enter your email"
+msgstr "输入您的邮箱地址"
+
+msgid "Invite Code"
+msgstr "邀请代码"
+
+msgid "Enter invite code"
+msgstr "输入邀请代码"
 
 msgid "Login"
 msgstr "登录"
+
+msgid "Two-Factor Authentication"
+msgstr "双重身份验证"
 
 msgid "This is the administrator login page."
 msgstr "这是管理员登录页面。"
@@ -799,12 +1230,12 @@ msgstr "这是管理员登录页面。"
 msgid "Go to your media server instead"
 msgstr "前往媒体服务器"
 
+msgid "Please authenticate with your passkey to complete login."
+msgstr "请使用您的通行密钥进行身份验证以完成登录。"
+
 #, python-brace-format
 msgid "Welcome back, {}!"
 msgstr "欢迎回来，{}！"
-
-msgid "Please authenticate with your passkey to complete login."
-msgstr "请使用您的通行密钥进行身份验证以完成登录。"
 
 msgid "Authentication Method"
 msgstr "身份验证方式"
@@ -821,6 +1252,15 @@ msgstr "记住我"
 msgid "Sign in"
 msgstr "登录"
 
+msgid "Authenticating..."
+msgstr "正在验证中..."
+
+msgid "Failed to complete 2FA login"
+msgstr "无法完成双重认证登录"
+
+msgid "Passkey authentication failed. Please try again or use your password."
+msgstr "密钥认证失败。请重试或使用您的密码。"
+
 msgid "Authenticate with Passkey"
 msgstr "使用通行密钥进行身份验证"
 
@@ -833,20 +1273,14 @@ msgstr "或"
 msgid "Sign in with Passkey"
 msgstr "使用通行密钥登录"
 
-msgid "Authenticating..."
-msgstr "正在验证中..."
+msgid "Do you want to sign out?"
+msgstr ""
 
-msgid "Failed to complete 2FA login"
-msgstr "无法完成双重认证登录"
-
-msgid "Passkey authentication failed. Please try again or use your password."
-msgstr "密钥认证失败。请重试或使用您的密码。"
+msgid "Cancel"
+msgstr "取消"
 
 msgid "Password Reset Error"
 msgstr "密码重置错误"
-
-msgid "Error:"
-msgstr "错误："
 
 msgid "This password reset link is invalid."
 msgstr "该密码重置链接无效或已过期。"
@@ -898,14 +1332,11 @@ msgstr "该链接有效期至："
 msgid "Enter new password (8-128 characters)"
 msgstr "请输入新密码（8-128个字符）"
 
-msgid "Confirm new password"
-msgstr "确认新密码"
-
-msgid "Password must be:"
-msgstr "密码必须符合以下要求："
-
 msgid "Between 8 and 128 characters"
 msgstr "长度需为 8 至 128 个字符"
+
+msgid "Confirm new password"
+msgstr "确认新密码"
 
 msgid "Match the confirmation"
 msgstr "两次输入的密码必须一致"
@@ -925,20 +1356,14 @@ msgstr "的密码已成功重置。"
 msgid "You can now use your new password to log in to your media server."
 msgstr "密码已重置成功，您现在可以使用新密码登录媒体服务器。"
 
-msgid "What's next?"
-msgstr "接下来做什么？"
-
 msgid "Log in to your media server with your username and new password."
 msgstr "请使用您的用户名和新密码登录媒体服务器。"
 
+msgid "What's next?"
+msgstr "接下来做什么？"
+
 msgid "Signing you in"
 msgstr "正在为你登录"
-
-msgid "Finishing up with Plex. This only takes a moment."
-msgstr "正在完成 Plex 的设置，只需片刻。"
-
-msgid "Back to your invitation"
-msgstr "返回你的邀请"
 
 msgid "Nothing to finish"
 msgstr "没有待完成的事项"
@@ -961,6 +1386,12 @@ msgstr "耗时过长"
 msgid "We did not hear back from Plex. Please try signing in again."
 msgstr "未收到 Plex 的响应。请重新登录。"
 
+msgid "Finishing up with Plex. This only takes a moment."
+msgstr "正在完成 Plex 的设置，只需片刻。"
+
+msgid "Back to your invitation"
+msgstr "返回你的邀请"
+
 msgid "Administrator"
 msgstr "管理员"
 
@@ -976,69 +1407,14 @@ msgstr "确认新密码"
 msgid "Change Password"
 msgstr "更改密码"
 
-#, python-format
-msgid "You've been invited to join the %(name)s server!"
-msgstr "您已经被邀请加入 %(name)s 服务器！"
+msgid "Members"
+msgstr ""
 
-msgid "You've been invited!"
-msgstr "您已收到邀请！"
+msgid "Invitations"
+msgstr "邀请"
 
-msgid "To join"
-msgstr "加入"
-
-msgid "Join the ultimate media server experience."
-msgstr "加入终极媒体服务器体验。"
-
-msgid "Join Server"
-msgstr "加入服务器"
-
-msgid "Secure invitation system powered by Wizarr"
-msgstr "由Wizarr提供支持的安全邀请系统"
-
-msgid "Pop-up blocked. Allow pop-ups for this site and try again."
-msgstr "弹窗被阻止。请允许此网站使用弹窗后重试。"
-
-msgid "Sign-in cancelled. Hit Join Server to try again."
-msgstr "登录已取消。点击加入服务器以重试。"
-
-msgid "Plex sign-in failed. Try again, or contact your server admin."
-msgstr "Plex 登录失败。请重试，或联系服务器管理员。"
-
-msgid "Invite User"
-msgstr "邀请用户"
-
-msgid "Accept Invitation"
-msgstr "接受邀请"
-
-msgid "Get ready to join the magic"
-msgstr "准备好加入这场魔法吧"
-
-msgid "Create Account"
-msgstr "创建账户"
-
-msgid "Set up your magical account"
-msgstr "设置你的魔法账户"
-
-msgid "Enter your username"
-msgstr "输入您的用户名"
-
-msgid "Email"
-msgstr "邮件"
-
-msgid "Enter your email"
-msgstr "输入您的邮箱地址"
-
-msgid "Create a password"
-msgstr "创建一个密码"
-
-msgid "Invite Code"
-msgstr "邀请代码"
-
-msgid "Enter invite code"
-msgstr "输入邀请代码"
-
-msgid "Creating account..."
-msgstr "正在创建账户..."
+msgid "Everyone who can watch, and the invitations on the way."
+msgstr ""
 
 msgid "Latest Accepted Invites"
 msgstr "最新接受的邀请"
@@ -1046,17 +1422,12 @@ msgstr "最新接受的邀请"
 msgid "Recently joined"
 msgstr "最近加入的"
 
-msgid "Showing"
-msgstr "正在显示"
-
-msgid "of"
-msgstr "台服务器中有"
+#, python-format
+msgid "Showing %(start)d-%(end)d of %(total)d"
+msgstr ""
 
 msgid "Prev"
 msgstr "上一页"
-
-msgid "Page"
-msgstr "页"
 
 msgid "Next"
 msgstr "下一步"
@@ -1067,35 +1438,47 @@ msgstr "暂无最近接受的邀请"
 msgid "Accepted invitations will appear here"
 msgstr "接受的邀请将显示在此处"
 
-msgid "Dashboard"
-msgstr "仪表板"
-
-msgid "New Invite"
-msgstr "新建邀请"
+msgid "Loading expired users history..."
+msgstr ""
 
 msgid "Now Playing"
 msgstr "正在播放"
 
-msgid "Invitations"
-msgstr "邀请"
+msgid "Loading…"
+msgstr "加载中……"
 
-msgid "Library Breakdown"
-msgstr "媒体库分析"
+msgid "Delete invite"
+msgstr "删除邀请"
 
-msgid "Per Server"
-msgstr "每个服务器"
+msgid "Needs you"
+msgstr ""
 
-msgid "No libraries found"
-msgstr "未找到媒体库"
+msgid "Server is currently unreachable"
+msgstr "服务器当前无法访问"
 
-msgid "Configure your media servers to see library statistics"
-msgstr "配置您的媒体服务器以查看媒体库统计数据"
+msgid "Admins"
+msgstr "管理员设置"
 
-msgid "Failed to load libraries"
-msgstr "加载库失败"
+msgid "Reverse proxy"
+msgstr ""
 
-msgid "Unknown error occurred"
-msgstr "发生未知错误"
+#, python-format
+msgid "%(num)d user expiring within the next week"
+msgid_plural "%(num)d users expiring within the next week"
+msgstr[0] ""
+
+#, python-format
+msgid "%(num)d invitation ends soon without use"
+msgid_plural "%(num)d invitations end soon without use"
+msgstr[0] ""
+
+#, python-format
+msgid "%(num)d invitation expired this week without use"
+msgid_plural "%(num)d invitations expired this week without use"
+msgstr[0] ""
+
+msgid "Update Wizarr to get the new features and fixes."
+msgstr ""
 
 msgid "Unable to load now playing"
 msgstr "无法加载当前播放内容"
@@ -1109,23 +1492,80 @@ msgstr "当前无人播放"
 msgid "No active media sessions found across your servers"
 msgstr "在您的服务器上未找到任何活跃的媒体会话"
 
-msgid "Recently Added"
-msgstr "最近添加的"
+msgid "Transcode"
+msgstr ""
 
-msgid "Showing latest 10 items"
-msgstr "显示最新的10个项目"
+msgid "Direct Play"
+msgstr ""
 
-msgid "No recent content found"
-msgstr "未找到最近的内容"
+msgid "Direct Stream"
+msgstr ""
 
-msgid "Add some content to your media servers to see it here"
-msgstr "添加一些内容到您的媒体服务器中，以便在此处查看"
+msgid "Details"
+msgstr ""
 
-msgid "Failed to load recent content"
-msgstr "加载最近的内容失败"
+msgid "Playing"
+msgstr ""
+
+msgid "Paused"
+msgstr ""
+
+msgid "Progress"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Client"
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "Audio Codec"
+msgstr ""
+
+msgid "Bitrate"
+msgstr ""
+
+msgid "Format"
+msgstr ""
+
+msgid "File Size"
+msgstr ""
+
+msgid "Files"
+msgstr ""
+
+#, python-format
+msgid "%(current)d of %(total)d"
+msgstr ""
+
+msgid "Current File"
+msgstr ""
+
+msgid "Video Codec"
+msgstr ""
+
+msgid "Stream Type"
+msgstr ""
+
+msgid "Transcoding Speed"
+msgstr ""
+
+msgid "Session ID"
+msgstr ""
+
+msgid "Position"
+msgstr ""
 
 msgid "Server Health"
 msgstr "服务器健康状况"
+
+#, python-format
+msgid "%(online)d of %(num)d server online"
+msgid_plural "%(online)d of %(num)d servers online"
+msgstr[0] ""
 
 msgid "Online"
 msgstr "在线"
@@ -1139,20 +1579,10 @@ msgstr "活动中的"
 msgid "Transcoding"
 msgstr "转码播放"
 
-msgid "Users"
-msgstr "用户"
-
-msgid "Active Sessions"
-msgstr "活跃会话"
-
-msgid "Server is currently unreachable"
-msgstr "服务器当前无法访问"
-
-msgid "servers online"
-msgstr "台在线"
-
-msgid "server(s) need attention"
-msgstr "服务器需要注意"
+#, python-format
+msgid "%(num)d server needs attention"
+msgid_plural "%(num)d servers need attention"
+msgstr[0] ""
 
 msgid "No servers configured"
 msgstr "没有配置服务器"
@@ -1163,56 +1593,51 @@ msgstr "添加媒体服务器以监控其健康状况"
 msgid "Failed to load server health"
 msgstr "加载服务器健康状况失败"
 
-msgid "Server Overview"
-msgstr "服务器概览"
+msgid "Unknown error occurred"
+msgstr "发生未知错误"
 
-msgid "Items"
-msgstr "项目"
+msgid "Expiring soon"
+msgstr ""
 
-msgid "Server Breakdown"
-msgstr "服务器明细"
+msgid "Disabled"
+msgstr "已禁用"
 
-msgid "No active servers found"
-msgstr "未找到活跃的服务器"
+msgid "Edit nickname"
+msgstr "编辑昵称"
 
-msgid "Failed to load statistics"
-msgstr "加载统计数据失败"
+#, python-format
+msgid "Watching %(title)s"
+msgstr ""
 
-msgid "User Details"
-msgstr "用户详情"
+msgid "Reset password"
+msgstr "重置密码"
 
-msgid "Joined"
-msgstr "加入时间"
+msgid "Recent activity"
+msgstr ""
+
+msgid "No activity yet"
+msgstr ""
+
+msgid "What this person watches shows here."
+msgstr ""
 
 msgid "Account Details"
 msgstr "账户详情"
 
-msgid "Expires"
-msgstr "到期时间"
+msgid "Local"
+msgstr "本地"
 
-msgid "All libraries"
-msgstr "所有媒体库"
+msgid "Allow Camera Upload"
+msgstr "允许使用相机上传"
 
-msgid "Permissions"
-msgstr "权限"
+msgid "Library Access"
+msgstr "媒体库访问权限"
 
-msgid "Downloads"
-msgstr "下载"
+msgid "Click to toggle library access. Updates save automatically."
+msgstr "点击可切换媒体库访问权限，修改将自动保存。"
 
-msgid "Live TV"
-msgstr "直播电视"
-
-msgid "Camera Upload"
-msgstr "照片上传"
-
-msgid "Basic Access"
-msgstr "基本权限"
-
-msgid "Edit User"
-msgstr "编辑用户"
-
-msgid "Close modal"
-msgstr "关闭弹窗"
+msgid "No libraries available"
+msgstr "暂无可用媒体库"
 
 msgid "Update"
 msgstr "更新"
@@ -1224,53 +1649,20 @@ msgstr ""
 "Wizarr 会为该用户的 Jellyfin、Emby 和本地账户保留此地址。Wizarr 不会将其发送"
 "到媒体服务器。"
 
-msgid "Tabs"
-msgstr "标签页"
-
-msgid "Local"
-msgstr "本地"
-
-msgid "Notes"
-msgstr "备注"
-
-msgid "Permission Management"
-msgstr "权限管理"
-
-msgid "Toggle downloads permission"
-msgstr "启用/禁用下载权限"
-
-msgid "Toggle live TV permission"
-msgstr "允许观看直播电视"
-
-msgid "Allow Camera Upload"
-msgstr "允许使用相机上传"
-
-msgid "Toggle camera upload permission"
-msgstr "允许相机自动上传"
-
-msgid "Library Access"
-msgstr "媒体库访问权限"
-
-msgid "No libraries available"
-msgstr "暂无可用媒体库"
-
-msgid "Scan libraries from the invitation page to enable library restrictions"
-msgstr "请从邀请页面扫描媒体库以启用媒体库访问限制"
-
-msgid "Click to toggle library access. Updates save automatically."
-msgstr "点击可切换媒体库访问权限，修改将自动保存。"
-
 msgid "Expiry Management"
 msgstr "到期管理"
+
+msgid "1 week"
+msgstr "1个星期"
+
+msgid "1 month"
+msgstr "1个月"
 
 msgid "Expiry date"
 msgstr "有效期日期"
 
-msgid "Current expiry"
-msgstr "当前有效期"
-
-msgid "No expiry set"
-msgstr "未设置有效期"
+msgid "Notes"
+msgstr "备注"
 
 msgid "User notes"
 msgstr "用户备注"
@@ -1281,115 +1673,75 @@ msgstr "添加关于此用户的备注..."
 msgid "Update Notes"
 msgstr "更新备注"
 
-msgid "Sync users from media servers"
-msgstr "从媒体服务器同步用户"
+msgid "Invitation"
+msgstr ""
 
-msgid "Sync"
-msgstr "同步"
+msgid "Joined"
+msgstr "加入时间"
 
-msgid "Link"
-msgstr "链接"
-
-msgid "Unlink"
-msgstr "解除链接"
+msgid "Wizard bundle"
+msgstr "向导组合包"
 
 msgid "Delete"
 msgstr "删除"
 
-#, python-brace-format
-msgid "Passkeys for {}"
-msgstr "{} 的通行密钥"
+msgid "Remove user"
+msgstr "移除用户"
 
-msgid "Created"
-msgstr "创建时间"
+msgid "Sync"
+msgstr "同步"
 
-msgid "Last used"
-msgstr "上次使用时间"
+msgid "Sync users from media servers"
+msgstr "从媒体服务器同步用户"
 
-msgid "Reset All Passkeys"
-msgstr "重置所有通行密钥"
+msgid "Search users..."
+msgstr ""
 
-msgid "No passkeys registered for this user."
-msgstr "该用户未注册任何通行密钥。"
+msgid "Name (A-Z)"
+msgstr ""
 
-msgid "Are you sure you want to delete this passkey?"
-msgstr "你确定要删除这个通行密钥吗？"
+msgid "Name (Z-A)"
+msgstr ""
 
-msgid "Failed to delete passkey"
-msgstr "删除通行密钥失败"
+msgid "Invited (oldest first)"
+msgstr ""
 
-msgid "An error occurred while deleting the passkey"
-msgstr "删除通行密钥时发生错误"
+msgid "Invited (newest first)"
+msgstr ""
 
-#, python-brace-format
-msgid "Are you sure you want to reset ALL passkeys for {}?"
-msgstr "您确定要重置 {} 的所有通行密钥吗？"
+msgid "Expires (soonest first)"
+msgstr ""
 
-msgid "This action cannot be undone."
-msgstr "此操作无法撤销。"
+msgid "Expires (latest first)"
+msgstr ""
 
-msgid "All passkeys have been reset"
-msgstr "所有通行密钥已重置"
+msgid "Selected"
+msgstr ""
 
-msgid "Failed to reset passkeys"
-msgstr "重置通行密钥失败"
+msgid "Link"
+msgstr "链接"
 
-msgid "An error occurred while resetting passkeys"
-msgstr "重置通行密钥时发生错误"
+msgid "Link the selected accounts to one person"
+msgstr ""
 
-msgid "Add New Passkey"
-msgstr "添加新的通行密钥"
+msgid "Unlink"
+msgstr "解除链接"
 
-msgid "Passkey Name"
-msgstr "通行密钥名称"
+msgid ""
+"Delete the selected users from their media servers? This cannot be undone."
+msgstr ""
 
-msgid "e.g., My iPhone, Work Laptop"
-msgstr "例如，我的iPhone，工作笔记本电脑"
+msgid "Plex API request limit reached. Please try again later."
+msgstr ""
 
-msgid "Cancel"
-msgstr "取消"
+msgid "An error occurred. Please try again later."
+msgstr ""
 
-msgid "Create Passkey"
-msgstr "创建通行密钥"
+msgid "Used"
+msgstr "已使用"
 
-msgid "Added"
-msgstr "添加时间"
-
-msgid "No passkeys registered"
-msgstr "没有注册的通行密钥"
-
-msgid "Add your first passkey for enhanced security"
-msgstr "添加您的第一个通行密钥以增强安全性"
-
-msgid "Passkeys"
-msgstr "通行密钥"
-
-msgid "Passkeys require HTTPS connection"
-msgstr "通行密钥需要 HTTPS 连接"
-
-msgid "Add Passkey"
-msgstr "添加通行密钥"
-
-msgid "To use passkeys, please access this page over HTTPS."
-msgstr "要使用通行密钥，请通过 HTTPS 访问此页面。"
-
-msgid "Manage your passkeys for passwordless authentication."
-msgstr "管理您的通行密钥以实现无密码认证。"
-
-msgid "Loading passkeys..."
-msgstr "正在加载通行密钥..."
-
-msgid "Creating passkey for"
-msgstr "正在创建通行密钥为"
-
-msgid "Please follow your device's prompts to complete setup"
-msgstr "请按照您设备上的提示完成设置"
-
-msgid "Failed to register passkey"
-msgstr "注册通行密钥失败"
-
-msgid "Failed to complete passkey registration"
-msgstr "完成通行密钥注册失败"
+msgid "Show password"
+msgstr ""
 
 msgid "Request refused."
 msgstr "请求被拒绝。"
@@ -1403,12 +1755,6 @@ msgstr "权限被拒绝。"
 msgid "You are attempting to do something you shouldn't be doing..."
 msgstr "你正在尝试做一些你不应该做的事情……"
 
-msgid "Something's missing."
-msgstr "缺少了一些东西。"
-
-msgid "Sorry, we can't find that page. It doesn't seem to exist!"
-msgstr "抱歉，我们找不到那个页面。它似乎不存在！"
-
 msgid "Slow down."
 msgstr "请慢一点。"
 
@@ -1418,98 +1764,17 @@ msgstr "内部服务器错误。"
 msgid " Something has gone wrong. Please try again later."
 msgstr " 出了点问题。请稍后再试。"
 
-msgid "Add steps to bundle"
-msgstr "将步骤添加到组合包中"
+msgid "Name"
+msgstr "名称"
 
-msgid "Untitled"
-msgstr "无标题"
-
-msgid "All steps are already included."
-msgstr "所有步骤都已包含在内。"
-
-msgid "Add"
-msgstr "添加"
-
-msgid "Add New Connection"
-msgstr "添加新连接"
-
-msgid "Edit Connection"
-msgstr "编辑连接"
-
-msgid "Seerr Information"
-msgstr "Seerr 信息"
-
-msgid ""
-"Seerr creates an account the first time someone signs in, so by default an "
-"invited user has no account there until they visit and log in themselves. "
-"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
+msgid "e.g. My Agent"
 msgstr ""
-"Seerr 会在用户首次登录时创建账户，因此默认情况下，受邀用户在自行访问并登录之"
-"前在那里没有账户。已并入 Seerr 的 Overseerr 和 Jellyseerr 也是同样的工作方"
-"式。"
 
-msgid ""
-"Set the Service URL and turn on account creation below, and Wizarr signs "
-"them in during the invite so their account exists before they arrive. This "
-"uses the service's own sign-in route rather than an API key, so it needs "
-"'Enable New Plex Sign-In' under its Settings → Users."
+msgid "Notification Service"
+msgstr "通知服务"
+
+msgid "Choose a service"
 msgstr ""
-"在下方设置服务 URL 并开启创建账户，Wizarr 会在邀请过程中为他们登录，这样账户"
-"在他们到达之前就已创建好。此方式使用服务自身的登录路径而非 API 密钥，因此需要"
-"在其设置 → 用户中启用 '启用新的 Plex 登录'。"
-
-msgid ""
-"Must be https if the service has CSRF protection enabled, which sets its "
-"cookies Secure."
-msgstr ""
-"如果服务启用了 CSRF 保护（会将其 Cookie 设为 Secure），则必须使用 https。"
-
-msgid "Testing connection..."
-msgstr "正在测试连接..."
-
-msgid "Create Connection"
-msgstr "创建连接"
-
-msgid "Update Connection"
-msgstr "更新连接"
-
-msgid "Test Connection"
-msgstr "测试连接"
-
-msgid "Add Administrator"
-msgstr "添加管理员"
-
-msgid "API Key Created"
-msgstr "API密钥已创建"
-
-msgid "Create API Key"
-msgstr "创建API密钥"
-
-msgid "API Key Created Successfully"
-msgstr "API密钥创建成功"
-
-msgid ""
-"Your API key has been created. Please copy it now as it will not be shown "
-"again."
-msgstr "您的API密钥已创建。请现在复制它，因为之后将不会再次显示。"
-
-msgid "Copy to clipboard"
-msgstr "复制到剪贴板"
-
-msgid "Name:"
-msgstr "名称："
-
-msgid "Done"
-msgstr "完成"
-
-msgid "API Key Name"
-msgstr "API 密钥名称"
-
-msgid "Enter a descriptive name to help you identify this API key later."
-msgstr "输入一个描述性的名称，以便您以后能更容易识别这个 API 密钥。"
-
-msgid "New Agent"
-msgstr "新代理"
 
 msgid "User Key"
 msgstr "用户密钥"
@@ -1544,20 +1809,67 @@ msgstr "用户加入"
 msgid "Update Available"
 msgstr "有更新可用"
 
+msgid "Add steps to bundle"
+msgstr "将步骤添加到组合包中"
+
+msgid "Untitled"
+msgstr "无标题"
+
+msgid "All steps are already included."
+msgstr "所有步骤都已包含在内。"
+
+msgid "Add"
+msgstr "添加"
+
+msgid "Testing connection..."
+msgstr "正在测试连接..."
+
+msgid "Test Connection"
+msgstr "测试连接"
+
+msgid "Create Connection"
+msgstr "创建连接"
+
+msgid "Update Connection"
+msgstr "更新连接"
+
+msgid ""
+"Your API key has been created. Please copy it now as it will not be shown "
+"again."
+msgstr "您的API密钥已创建。请现在复制它，因为之后将不会再次显示。"
+
+msgid "API Key Created Successfully"
+msgstr "API密钥创建成功"
+
+msgid "Name:"
+msgstr "名称："
+
+msgid "Copy to clipboard"
+msgstr "复制到剪贴板"
+
+msgid "Copied!"
+msgstr "已复制！"
+
+msgid "API Key Name"
+msgstr "API 密钥名称"
+
+msgid "Enter a descriptive name for this API key"
+msgstr ""
+
+msgid "Enter a descriptive name to help you identify this API key later."
+msgstr "输入一个描述性的名称，以便您以后能更容易识别这个 API 密钥。"
+
+msgid "Create API Key"
+msgstr "创建API密钥"
+
 msgid "Test & Create Agent"
 msgstr "测试并创建代理"
 
 msgid "Add Server"
 msgstr "添加服务器"
 
-msgid "Hide new users from login screens"
-msgstr "在登录界面隐藏新用户"
-
 msgid "Test & Add"
 msgstr "测试并创建"
-
-msgid "Edit Administrator"
-msgstr "编辑管理员"
 
 msgid "New Password (optional)"
 msgstr "新密码（可选）"
@@ -1565,20 +1877,11 @@ msgstr "新密码（可选）"
 msgid "Save"
 msgstr "保存"
 
-msgid "Edit Identity"
-msgstr "编辑身份信息"
-
 msgid "Nickname"
 msgstr "昵称"
 
-msgid "Edit Agent"
-msgstr "编辑代理"
-
-msgid "Name"
-msgstr "名称"
-
-msgid "Notification Service"
-msgstr "通知服务"
+msgid "Wizarr shows this name instead of the user name."
+msgstr ""
 
 msgid "Test & Save Changes"
 msgstr "测试并保存更改"
@@ -1586,44 +1889,26 @@ msgstr "测试并保存更改"
 msgid "Edit Server"
 msgstr "编辑服务器"
 
-msgid "Loading…"
-msgstr "加载中……"
+msgid "1 day"
+msgstr "1天"
 
-msgid "Please select at least one server for the invitation."
-msgstr "请至少选择一个服务器进行邀请。"
+msgid "Expires in 1 day"
+msgstr ""
+
+msgid "Expires in 1 week"
+msgstr ""
+
+msgid "Expires in 1 month"
+msgstr ""
+
+msgid "Never expires"
+msgstr ""
 
 msgid "Create Invitation"
 msgstr "创建邀请"
 
 msgid "Invitation Created"
 msgstr "邀请已创建"
-
-msgid "Invite Code String"
-msgstr "邀请代码"
-
-msgid "optional"
-msgstr "可选"
-
-msgid "E.g. XMFGEJIKNQ"
-msgstr "例如XMFGEJIKNQ"
-
-msgid "Expiration"
-msgstr "到期时间"
-
-msgid "1 day"
-msgstr "1天"
-
-msgid "1 week"
-msgstr "1个星期"
-
-msgid "1 month"
-msgstr "1个月"
-
-msgid "Wizard bundle"
-msgstr "向导组合包"
-
-msgid "Automatic"
-msgstr "自动"
 
 msgid "Target servers"
 msgstr "目标服务器"
@@ -1650,17 +1935,35 @@ msgstr "可同时进行流媒体播放的设备数量。设置为 0 表示无限
 msgid "Select Libraries"
 msgstr "选择媒体库"
 
+msgid "Add a media server first."
+msgstr ""
+
+msgid "Please select at least one server for the invitation."
+msgstr "请至少选择一个服务器进行邀请。"
+
+msgid "Expiration"
+msgstr "到期时间"
+
+msgid "Automatic"
+msgstr "自动"
+
+msgid "Preview"
+msgstr "预览"
+
 msgid "Advanced Options"
 msgstr "高级选项"
 
-msgid "Invite Settings"
-msgstr "邀请设置"
+msgid "Invite Code String"
+msgstr "邀请代码"
+
+msgid "optional"
+msgstr "可选"
+
+msgid "E.g. XMFGEJIKNQ"
+msgstr "例如XMFGEJIKNQ"
 
 msgid "Unlimited Usages"
 msgstr "不限制使用次数"
-
-msgid "Duration"
-msgstr "有效期"
 
 msgid "in days"
 msgstr "以天为单位"
@@ -1669,9 +1972,6 @@ msgid ""
 "When set, invited user(s) will be removed from the Plex server after a "
 "number of days. (1-999)"
 msgstr "设置后，受邀用户将在若干天后从 Plex 服务器中移除。（1-999 天）"
-
-msgid "LDAP Integration"
-msgstr "LDAP 集成"
 
 msgid "Create LDAP User"
 msgstr "创建 LDAP 用户"
@@ -1693,12 +1993,6 @@ msgstr "链接已复制到剪贴板！"
 
 msgid "Create Another"
 msgstr "创建另一个"
-
-msgid "Password Reset Link"
-msgstr "密码重置链接"
-
-msgid "Generate Password Reset Link"
-msgstr "生成密码重置链接"
 
 msgid "Password reset link for"
 msgstr "密码重置链接："
@@ -1731,46 +2025,36 @@ msgstr "请通过安全方式发送（如电子邮件、消息等）"
 msgid "Generate a secure password reset link for"
 msgstr "为以下用户生成安全的密码重置链接："
 
-msgid "Generate Reset Link"
-msgstr "生成重置链接"
-
 msgid "The link will be valid for 24 hours and can only be used once."
 msgstr "该链接有效期为24小时，且只能使用一次。"
 
-msgid "Copy Link"
-msgstr "复制链接"
+msgid "Generate Reset Link"
+msgstr "生成重置链接"
 
-msgid "Copied!"
-msgstr "已复制！"
+msgid "New Wizard Bundle"
+msgstr ""
 
-msgid "Reset link copied to clipboard!"
-msgstr "重置链接已复制到剪贴板！"
-
-msgid "Please manually copy the link"
-msgstr "请手动复制链接"
+msgid "Edit Wizard Bundle"
+msgstr ""
 
 msgid "Import Wizard Steps"
 msgstr "导入向导步骤"
 
-msgid "Click to upload"
-msgstr "点击上传"
+msgid ""
+"This will permanently replace all existing wizard configuration (steps and "
+"bundles). Are you sure you want to continue?"
+msgstr "这将永久替换所有现有的向导配置（步骤和组合包）。您确定要继续吗？"
 
-msgid "or drag and drop"
-msgstr "或拖放文件"
+msgid "Import Steps"
+msgstr "导入步骤"
 
 msgid "JSON files only"
 msgstr "仅限 JSON 文件"
-
-msgid "Import Options"
-msgstr "导入选项"
 
 msgid ""
 "When checked, existing steps will be replaced. When unchecked, imported "
 "steps will be merged with existing ones."
 msgstr "选中时，将替换现有步骤。未选中时，导入的步骤将与现有步骤合并。"
-
-msgid "Important Notice"
-msgstr "重要通知"
 
 msgid ""
 "This action will modify your wizard steps configuration. Make sure to backup "
@@ -1778,59 +2062,42 @@ msgid ""
 msgstr ""
 "此操作将修改您的向导步骤配置。如果您希望保留当前步骤，请在导入前务必备份。"
 
-msgid "Import Steps"
-msgstr "导入步骤"
+msgid "Important Notice"
+msgstr "重要通知"
 
 msgid "Add Preset Wizard Step"
 msgstr "添加预设向导步骤"
 
-msgid "Choose when this step should be shown to users"
-msgstr "选择此步骤应在何时显示给用户"
-
-msgid "Your Discord server ID"
-msgstr "您的Discord服务器ID"
-
-msgid "URL to your Seerr/Ombi instance"
-msgstr "你的 Seerr/Ombi 实例的 URL"
-
 msgid "Create Step"
 msgstr "创建步骤"
 
-msgid "Add..."
-msgstr "添加..."
+msgid "New Step"
+msgstr ""
 
-msgid "Widgets"
-msgstr "小部件"
+msgid "Edit Step"
+msgstr ""
 
-msgid "Recently Added Media"
-msgstr "最近添加的媒体"
+msgid "Add a new wizard step"
+msgstr "添加新的向导步骤"
 
-msgid "Show recent content"
-msgstr "显示最近的内容"
+msgid "Edit Wizard Step"
+msgstr ""
 
-msgid "Collection Media"
-msgstr "媒体合集"
+msgid "Created"
+msgstr "创建时间"
 
-msgid "Show media from a Plex collection"
-msgstr "显示 Plex 合集中的媒体"
+msgid "Last used"
+msgstr "上次使用时间"
 
-msgid "Button"
-msgstr "按钮"
-
-msgid "Add a clickable link button"
-msgstr "添加一个可点击的链接按钮"
-
-msgid "Elements"
-msgstr "元素"
-
-msgid "Card"
-msgstr "卡片"
-
-msgid "Add a styled content card"
-msgstr "添加一个带有样式的卡片内容"
+msgid "Never used"
+msgstr ""
 
 msgid "Delete API Key"
 msgstr "删除API密钥"
+
+msgid ""
+"Are you sure you want to delete this API key? This action cannot be undone."
+msgstr ""
 
 msgid "No API keys"
 msgstr "没有API密钥"
@@ -1848,9 +2115,6 @@ msgstr ""
 "Plex 会根据这些过滤器对受邀用户隐藏内容。多个值请用逗号分隔。留空表示不过滤。"
 "需要 Plex Pass。"
 
-msgid "Movies"
-msgstr "电影"
-
 msgid "E.g. G, PG, PG-13"
 msgstr "例如 G、PG、PG-13"
 
@@ -1865,9 +2129,6 @@ msgstr "例如 TV-Y、TV-G"
 
 msgid "E.g. TV-MA"
 msgstr "例如 TV-MA"
-
-msgid "Music"
-msgstr "音乐"
 
 msgid "Exclude labels"
 msgstr "排除标签"
@@ -1887,44 +2148,80 @@ msgstr "仅允许以下分级"
 msgid "Exclude ratings"
 msgstr "排除分级"
 
-msgid "Media Servers"
-msgstr "媒体服务器"
+msgid "This page is open in an in-app browser"
+msgstr ""
 
-msgid "Type"
-msgstr "类型"
+msgid "For the best result, open this page in your default browser."
+msgstr ""
 
-msgid "URL"
-msgstr "网址URL"
+msgid ""
+"Tap the Safari icon or the Share button at the bottom of the screen, then "
+"select \"Open in Safari\"."
+msgstr ""
 
-msgid "Verified"
-msgstr "已验证"
+msgid "Open in browser"
+msgstr ""
 
-msgid "Actions"
-msgstr "操作"
+msgid "Secure invitation system powered by Wizarr"
+msgstr "由Wizarr提供支持的安全邀请系统"
 
-msgid "Edit"
-msgstr "编辑"
+msgid "Setup"
+msgstr ""
 
-msgid "Delete this server?"
-msgstr "删除此服务器？"
+msgid "Connected"
+msgstr ""
 
-msgid "No servers configured yet."
-msgstr "尚未配置任何服务器。"
+msgid "Connection Error"
+msgstr ""
+
+msgid "E.g. My Plex"
+msgstr ""
+
+msgid "URL (Internal)"
+msgstr ""
+
+msgid "External URL (Optional)"
+msgstr ""
+
+msgid "Hide new users from login screens"
+msgstr "在登录界面隐藏新用户"
+
+msgid "Scan Libraries"
+msgstr ""
+
+msgid "Scanning..."
+msgstr ""
 
 msgid "Administrators"
 msgstr "管理员"
 
-msgid "Manage Passkeys"
-msgstr "管理通行密钥"
-
-msgid "No administrators yet."
-msgstr "目前还没有管理员。"
+msgid "Manage administrator accounts"
+msgstr ""
 
 msgid "Add Admin"
 msgstr "添加管理员"
 
+msgid "Manage Passkeys"
+msgstr "管理通行密钥"
+
+msgid "Edit Administrator"
+msgstr "编辑管理员"
+
+#, python-format
+msgid "Are you sure you want to delete %(name)s?"
+msgstr ""
+
+msgid "No administrators yet."
+msgstr "目前还没有管理员。"
+
+msgid "Add Administrator"
+msgstr "添加管理员"
+
 msgid "API Keys"
 msgstr "API 密钥"
+
+msgid "Manage API keys for accessing Wizarr programmatically"
+msgstr "管理用于以编程方式访问Wizarr的API密钥"
 
 msgid "Connections"
 msgstr "连接"
@@ -1934,12 +2231,6 @@ msgstr "管理外部服务连接以实现自动化用户邀请"
 
 msgid "Add Connection"
 msgstr "添加连接"
-
-msgid "Connection Name"
-msgstr "连接名称"
-
-msgid "Media Server"
-msgstr "媒体服务器"
 
 msgid "Seerr"
 msgstr "Seerr"
@@ -1956,6 +2247,9 @@ msgstr "Audiobookrequest"
 msgid "Auto-import enabled"
 msgstr "自动导入已启用"
 
+msgid "Edit"
+msgstr "编辑"
+
 msgid "Are you sure you want to delete this connection?"
 msgstr "你确定要删除这个连接吗？"
 
@@ -1970,20 +2264,35 @@ msgstr "连接您的外部服务，以便在为特定媒体服务器创建邀请
 msgid "Add Your First Connection"
 msgstr "添加您的第一个连接"
 
-msgid "General Settings"
-msgstr "常规设置"
+msgid "Add New Connection"
+msgstr "添加新连接"
 
-msgid "Configure your application's basic settings and preferences"
-msgstr "配置您的应用程序的基本设置和偏好"
+msgid "Edit Connection"
+msgstr "编辑连接"
 
-msgid "Version"
-msgstr "版本"
+msgid "Delete User"
+msgstr ""
+
+msgid "Disable User (if supported)"
+msgstr ""
+
+msgid "First server (default)"
+msgstr ""
+
+msgid "The server the invite is for"
+msgstr ""
 
 msgid "Display"
 msgstr "显示设置"
 
 msgid "Configure how your application appears to users"
 msgstr "配置您的应用程序呈现给用户的外观方式"
+
+msgid "Display Name"
+msgstr ""
+
+msgid "Join Page Posters"
+msgstr ""
 
 msgid ""
 "Which server's posters fill the background of the public join page. 'The "
@@ -1998,6 +2307,9 @@ msgstr "访问控制"
 msgid "Manage user access and permissions"
 msgstr "管理用户访问权限和许可"
 
+msgid "Protect Wizard Access"
+msgstr ""
+
 msgid "Control access to the wizard setup process"
 msgstr "控制对向导设置过程的访问权限"
 
@@ -2006,6 +2318,12 @@ msgstr "用户管理"
 
 msgid "Configure how users are managed when invitations expire"
 msgstr "配置邀请过期时如何管理用户"
+
+msgid "Expiry Action"
+msgstr ""
+
+msgid "Choose what happens to users when their invitation expires"
+msgstr "选择用户邀请过期时的处理方式"
 
 msgid "Server Capabilities"
 msgstr "服务器功能"
@@ -2021,65 +2339,52 @@ msgid ""
 "will be deleted instead."
 msgstr "如果选择了“禁用用户”但服务器不支持此功能，则用户将被删除。"
 
-msgid "Choose what happens to users when their invitation expires"
-msgstr "选择用户邀请过期时的处理方式"
+msgid "Clean Expired Users"
+msgstr "清理过期用户"
 
 msgid "Immediately process all expired users based on the expiry action above"
 msgstr "立即根据上述到期操作处理所有已过期用户"
 
-msgid "API Key Management"
-msgstr "API密钥管理"
+msgid ""
+"Are you sure you want to clean all expired users? This action cannot be "
+"undone."
+msgstr "你确定要清理所有过期用户吗？此操作无法撤销。"
 
-msgid "Manage API keys for accessing Wizarr programmatically"
-msgstr "管理用于以编程方式访问Wizarr的API密钥"
-
-msgid "Your API Keys"
-msgstr "您的API密钥"
-
-msgid "Create and manage API keys for external applications"
-msgstr "为外部应用程序创建和管理API密钥"
-
-msgid "Loading API keys..."
-msgstr "正在加载API密钥..."
+msgid "Version"
+msgstr "版本"
 
 msgid "Save Settings"
 msgstr "保存设置"
 
-msgid "Settings"
-msgstr "设置"
-
-msgid "Manage your application settings and preferences"
-msgstr "管理您的应用程序设置和偏好设置"
+msgid "Wizarr"
+msgstr "Wizarr"
 
 msgid "General"
 msgstr "常规设置"
 
+msgid "Wizard"
+msgstr "向导设置"
+
 msgid "Alerts"
 msgstr "提醒设置"
 
-msgid "Servers"
-msgstr "服务器设置"
-
-msgid "Activity"
-msgstr "活动"
-
-msgid "Admins"
-msgstr "管理员设置"
-
-msgid "Wizard"
-msgstr "向导设置"
+msgid "Access"
+msgstr ""
 
 msgid "Audit"
 msgstr "审计"
 
+msgid "Manage your application settings and preferences"
+msgstr "管理您的应用程序设置和偏好设置"
+
 msgid "LDAP Settings"
 msgstr "LDAP 设置"
 
-msgid "Experimental"
-msgstr "实验性"
-
 msgid "Configure LDAP for user authentication and management"
 msgstr "配置 LDAP 用于用户认证与管理"
+
+msgid "Experimental"
+msgstr "实验性"
 
 msgid "Enable LDAP"
 msgstr "启用 LDAP"
@@ -2093,6 +2398,9 @@ msgstr "连接"
 msgid "LDAP server connection"
 msgstr "LDAP 服务器连接"
 
+msgid "LDAP Server URL"
+msgstr ""
+
 msgid "e.g., ldap://server:3890 or ldaps://server:6360"
 msgstr "例如：ldap://server:3890 或 ldaps://server:6360"
 
@@ -2101,6 +2409,12 @@ msgstr "使用 TLS"
 
 msgid "Verify Cert"
 msgstr "验证证书"
+
+msgid "Service Account DN"
+msgstr ""
+
+msgid "Service Account Password"
+msgstr ""
 
 msgid "Encrypted before storage"
 msgstr "存储前加密"
@@ -2111,11 +2425,17 @@ msgstr "用户和组设置"
 msgid "Where to find users and groups"
 msgstr "在哪里查找用户和组"
 
+msgid "User Base DN"
+msgstr ""
+
 msgid ""
 "Optional. User sync imports only the users that match this filter and the "
 "user object class. Login does not use this filter."
 msgstr ""
 "可选。用户同步仅导入符合此过滤器和用户对象类的用户。登录不使用此过滤器。"
+
+msgid "Group Base DN"
+msgstr ""
 
 msgid "Optional - only needed for admin group restriction"
 msgstr "可选——仅在需要管理员组限制时使用"
@@ -2134,17 +2454,35 @@ msgid ""
 "server."
 msgstr "默认设置已针对 LLDAP 优化，仅在使用其他 LDAP 服务器时修改。"
 
+msgid "User Search Filter"
+msgstr ""
+
+msgid "Username Attribute"
+msgstr ""
+
+msgid "Email Attribute"
+msgstr ""
+
+msgid "User Object Class"
+msgstr ""
+
+msgid "Group Object Class"
+msgstr ""
+
+msgid "Group Member Attribute"
+msgstr ""
+
 msgid "Manage all users - both LDAP and local authentication"
 msgstr "管理所有用户，包括 LDAP 和本地身份验证用户"
-
-msgid "Sync from LDAP"
-msgstr "从 LDAP 同步"
 
 msgid ""
 "Users can authenticate via LDAP or locally. Sync automatically imports new "
 "users from LDAP."
 msgstr ""
 "用户可以通过 LDAP 或本地进行身份验证。同步功能会自动从 LDAP 导入新用户。"
+
+msgid "Sync from LDAP"
+msgstr "从 LDAP 同步"
 
 msgid "Admin Authentication"
 msgstr "管理员身份验证"
@@ -2157,6 +2495,9 @@ msgstr "允许管理员通过 LDAP 登录"
 
 msgid "Enable admin login using LDAP credentials"
 msgstr "启用管理员通过 LDAP 凭据登录"
+
+msgid "Admin Group DN"
+msgstr ""
 
 msgid ""
 "Required for admin login via LDAP: only members of this LDAP group can sign "
@@ -2176,9 +2517,6 @@ msgstr "添加代理"
 msgid "Edit agent"
 msgstr "编辑代理"
 
-msgid "Are you sure you want to delete"
-msgstr "您确定要删除吗"
-
 msgid "Delete agent"
 msgstr "删除代理"
 
@@ -2194,26 +2532,61 @@ msgstr "没有通知代理程序"
 msgid "Get started by creating your first notification agent"
 msgstr "通过创建您的第一个通知代理程序开始使用"
 
+msgid "New Agent"
+msgstr "新代理"
+
+msgid "Edit Agent"
+msgstr "编辑代理"
+
+#, python-format
+msgid "%(num)d server"
+msgid_plural "%(num)d servers"
+msgstr[0] ""
+
+msgid "Verified"
+msgstr "已验证"
+
 msgid "Unverified"
 msgstr "未验证"
 
 msgid "Checking..."
 msgstr "正在检查..."
 
-msgid "Create a new external service connection for automated user invitations"
-msgstr "创建一个新的外部服务连接，用于自动发送用户邀请"
+#, python-format
+msgid ""
+"Delete the server %(name)s? Its users, libraries and activity are deleted "
+"too."
+msgstr ""
 
-msgid "Update the connection settings"
-msgstr "更新连接设置"
+msgid "Connection Type"
+msgstr ""
 
 msgid "Select the type of connection to configure"
 msgstr "选择要配置的连接类型"
 
+msgid "Connection Name"
+msgstr "连接名称"
+
 msgid "A friendly name to identify this connection"
 msgstr "一个友好的名称来标识此连接"
 
+msgid "Media Server"
+msgstr "媒体服务器"
+
 msgid "Which media server should trigger invitations to this external service"
 msgstr "哪个媒体服务器应该触发对此外部服务的邀请"
+
+msgid "Seerr Information"
+msgstr "Seerr 信息"
+
+msgid ""
+"Seerr creates an account the first time someone signs in, so by default an "
+"invited user has no account there until they visit and log in themselves. "
+"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
+msgstr ""
+"Seerr 会在用户首次登录时创建账户，因此默认情况下，受邀用户在自行访问并登录之"
+"前在那里没有账户。已并入 Seerr 的 Overseerr 和 Jellyseerr 也是同样的工作方"
+"式。"
 
 msgid "To have Wizarr create the account instead:"
 msgstr "若要改为由 Wizarr 创建账户："
@@ -2232,11 +2605,194 @@ msgid ""
 "configure."
 msgstr "这使用该服务自带的登录方式，无需配置 API 密钥。"
 
+msgid "Service URL"
+msgstr ""
+
+msgid ""
+"Must be https if the service has CSRF protection enabled, which sets its "
+"cookies Secure."
+msgstr ""
+"如果服务启用了 CSRF 保护（会将其 Cookie 设为 Secure），则必须使用 https。"
+
 msgid "The full URL to your external service instance"
 msgstr "您外部服务实例的完整 URL"
 
 msgid "API key from your external service settings"
 msgstr "您外部服务设置中的 API 密钥"
+
+msgid "Create a new external service connection for automated user invitations"
+msgstr "创建一个新的外部服务连接，用于自动发送用户邀请"
+
+msgid "Update the connection settings"
+msgstr "更新连接设置"
+
+#, python-brace-format
+msgid "Passkeys for {}"
+msgstr "{} 的通行密钥"
+
+msgid "Reset All Passkeys"
+msgstr "重置所有通行密钥"
+
+#, python-brace-format
+msgid "Are you sure you want to reset ALL passkeys for {}?"
+msgstr "您确定要重置 {} 的所有通行密钥吗？"
+
+msgid "This action cannot be undone."
+msgstr "此操作无法撤销。"
+
+msgid "No passkeys registered for this user."
+msgstr "该用户未注册任何通行密钥。"
+
+msgid "Passkey Name"
+msgstr "通行密钥名称"
+
+msgid "e.g., My iPhone, Work Laptop"
+msgstr "例如，我的iPhone，工作笔记本电脑"
+
+msgid "Create Passkey"
+msgstr "创建通行密钥"
+
+msgid "Try again"
+msgstr ""
+
+msgid "Added"
+msgstr "添加时间"
+
+msgid "Are you sure you want to delete this passkey?"
+msgstr "你确定要删除这个通行密钥吗？"
+
+msgid "No passkeys registered"
+msgstr "没有注册的通行密钥"
+
+msgid "Add your first passkey for enhanced security"
+msgstr "添加您的第一个通行密钥以增强安全性"
+
+msgid "Passkeys"
+msgstr "通行密钥"
+
+msgid "Manage your passkeys for passwordless authentication."
+msgstr "管理您的通行密钥以实现无密码认证。"
+
+msgid "To use passkeys, please access this page over HTTPS."
+msgstr "要使用通行密钥，请通过 HTTPS 访问此页面。"
+
+msgid "Passkeys require HTTPS connection"
+msgstr "通行密钥需要 HTTPS 连接"
+
+msgid "Loading passkeys..."
+msgstr "正在加载通行密钥..."
+
+msgid "Add Passkey"
+msgstr "添加通行密钥"
+
+msgid "Add New Passkey"
+msgstr "添加新的通行密钥"
+
+msgid "WebAuthn not supported in this browser"
+msgstr ""
+
+msgid "Failed to register passkey"
+msgstr "注册通行密钥失败"
+
+msgid "Failed to complete passkey registration"
+msgstr "完成通行密钥注册失败"
+
+msgid "Creating passkey for"
+msgstr "正在创建通行密钥为"
+
+msgid "Please follow your device's prompts to complete setup"
+msgstr "请按照您设备上的提示完成设置"
+
+msgid "Drag to reorder"
+msgstr ""
+
+msgid "Requires interaction"
+msgstr ""
+
+msgid "Edit step"
+msgstr "编辑步骤"
+
+msgid "Delete step"
+msgstr "删除步骤"
+
+msgid "Are you sure you want to delete this step?"
+msgstr "你确定要删除这个步骤吗？"
+
+msgid "Markdown"
+msgstr ""
+
+msgid "Add..."
+msgstr "添加..."
+
+msgid "Recently Added Media"
+msgstr "最近添加的媒体"
+
+msgid "Show recent content"
+msgstr "显示最近的内容"
+
+msgid "Collection Media"
+msgstr "媒体合集"
+
+msgid "Show media from a Plex collection"
+msgstr "显示 Plex 合集中的媒体"
+
+msgid "Button"
+msgstr "按钮"
+
+msgid "Add a clickable link button"
+msgstr "添加一个可点击的链接按钮"
+
+msgid "Card"
+msgstr "卡片"
+
+msgid "Add a styled content card"
+msgstr "添加一个带有样式的卡片内容"
+
+msgid "Before Invite Acceptance"
+msgstr "在接受邀请之前"
+
+msgid "After Invite Acceptance"
+msgstr "接受邀请后"
+
+msgid "Category"
+msgstr ""
+
+msgid "Choose when this step should be shown to users"
+msgstr "选择此步骤应在何时显示给用户"
+
+msgid "Require User Interaction"
+msgstr ""
+
+msgid ""
+"Block the user continuing, until they click a button or link in this step."
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Preset"
+msgstr ""
+
+msgid "Discord Server ID"
+msgstr ""
+
+msgid "Your Discord server ID"
+msgstr "您的Discord服务器ID"
+
+msgid "URL to your Seerr/Ombi instance"
+msgstr "你的 Seerr/Ombi 实例的 URL"
+
+msgid "JSON File"
+msgstr ""
+
+msgid "Click to upload"
+msgstr "点击上传"
+
+msgid "or drag and drop"
+msgstr "或拖放文件"
+
+msgid "Replace Existing"
+msgstr ""
 
 msgid "Default Steps"
 msgstr "默认步骤"
@@ -2247,63 +2803,20 @@ msgstr "自定义组合包"
 msgid "Import"
 msgstr "导入"
 
-msgid "Import Configuration"
-msgstr "导入配置"
-
-msgid "Import steps or bundles from JSON file"
-msgstr "从JSON文件导入步骤或组合包"
-
-msgid "Create"
-msgstr "创建"
-
-msgid "Add a new wizard step"
-msgstr "添加新的向导步骤"
-
-msgid "Add Step to Bundle"
-msgstr "将步骤添加到向导组合包中"
-
-msgid "No bundles available yet"
-msgstr "目前还没有可用的向导组合包"
-
 msgid "Add Preset"
 msgstr "添加预设"
-
-msgid "Create step from template"
-msgstr "从模板创建步骤"
 
 msgid "Create Bundle"
 msgstr "创建组合包"
 
-msgid "Create a collection of steps"
-msgstr "创建一组步骤集合"
-
-msgid "No bundles found."
-msgstr "未找到任何组合包。"
-
-msgid "Preview Wizard"
-msgstr "预览向导"
-
-#, python-format
-msgid "Export %(bundle_name)s Bundle"
-msgstr "导出 %(bundle_name)s 组合包"
-
-msgid "Are you sure you want to delete this bundle?"
-msgstr "你确定要删除这个组合包吗？"
-
-msgid "Before Invite Acceptance"
-msgstr "在接受邀请之前"
+msgid "Create Wizard Bundle"
+msgstr ""
 
 msgid "Steps shown to users before they accept the invitation"
 msgstr "在用户接受邀请之前向他们展示的步骤"
 
-msgid "Are you sure you want to delete this step?"
-msgstr "你确定要删除这个步骤吗？"
-
 msgid "No pre-invite steps configured"
 msgstr "未配置邀请前的步骤"
-
-msgid "After Invite Acceptance"
-msgstr "接受邀请后"
 
 msgid "Steps shown to users after they accept the invitation"
 msgstr "用户接受邀请后显示的步骤"
@@ -2317,6 +2830,25 @@ msgstr "附加类别"
 msgid "Steps that use custom categories keep their order here."
 msgstr "使用自定义类别的步骤会在这里保持其顺序。"
 
+msgid "Add Step"
+msgstr ""
+
+msgid "Preview Wizard"
+msgstr "预览向导"
+
+#, python-format
+msgid "Export %(bundle_name)s Bundle"
+msgstr "导出 %(bundle_name)s 组合包"
+
+msgid "Edit bundle"
+msgstr ""
+
+msgid "Delete bundle"
+msgstr ""
+
+msgid "Are you sure you want to delete this bundle?"
+msgstr "你确定要删除这个组合包吗？"
+
 msgid "Orphaned Steps"
 msgstr "孤立步骤"
 
@@ -2328,14 +2860,23 @@ msgstr "这些条目不再有相关的步骤。删除它们以保持组合包的
 msgid "Step deleted (orphaned)"
 msgstr "步骤已删除（孤立）"
 
-msgid "Are you sure you want to remove this orphaned step?"
-msgstr "你确定要移除这个孤立的步骤吗？"
-
 msgid "Remove orphaned step"
 msgstr "移除孤立步骤"
 
-msgid "Preview"
-msgstr "预览"
+msgid "Are you sure you want to remove this orphaned step?"
+msgstr "你确定要移除这个孤立的步骤吗？"
+
+msgid "Remove"
+msgstr ""
+
+msgid "No bundles found."
+msgstr "未找到任何组合包。"
+
+msgid "Wizard Steps"
+msgstr "向导步骤"
+
+msgid "Create Wizard Step"
+msgstr ""
 
 msgid "Import Wizard Configuration"
 msgstr "导入向导配置"
@@ -2344,6 +2885,9 @@ msgid ""
 "Import wizard steps or bundles from a JSON file to quickly set up or restore "
 "your wizard configuration."
 msgstr "从 JSON 文件导入向导步骤或组合包，以快速设置或恢复您的向导配置。"
+
+msgid "Import Configuration"
+msgstr "导入配置"
 
 msgid "Select JSON File"
 msgstr "选择 JSON 文件"
@@ -2398,49 +2942,13 @@ msgstr "对于组合包导出："
 msgid "Back to Steps"
 msgstr "返回到步骤"
 
-msgid "Please select a JSON file to import."
-msgstr "请选择一个要导入的 JSON 文件。"
+#, python-format
+msgid "Export %(server)s Steps"
+msgstr "导出 %(server)s 步骤"
 
-msgid "Please select a valid JSON file."
-msgstr "请选择一个有效的 JSON 文件。"
-
-msgid ""
-"This will permanently replace all existing wizard configuration (steps and "
-"bundles). Are you sure you want to continue?"
-msgstr "这将永久替换所有现有的向导配置（步骤和组合包）。您确定要继续吗？"
-
-msgid "Wizard Steps"
-msgstr "向导步骤"
-
-msgid "Manage your wizard steps and bundles for user onboarding"
-msgstr "管理您的向导步骤和组合包以进行用户引导"
-
-msgid "No wizard steps found"
-msgstr "未找到向导步骤"
-
-msgid "Get started by creating your first wizard step"
-msgstr "开始创建您的第一个向导步骤吧"
-
-msgid "Server"
-msgstr "服务器"
-
-msgid "steps configured"
-msgstr "已配置的步骤"
-
-msgid "Untitled Step"
-msgstr "未命名步骤"
-
-msgid "Step"
-msgstr "步骤"
-
-msgid "Edit step"
-msgstr "编辑步骤"
-
-msgid "Delete step"
-msgstr "删除步骤"
-
-msgid "No steps found."
-msgstr "未找到步骤。"
+#, python-format
+msgid "Reset %(server)s Steps to Defaults"
+msgstr "将 %(server)s 的步骤重置为默认值"
 
 #, python-format
 msgid ""
@@ -2450,16 +2958,20 @@ msgstr ""
 "您确定要将 %(server)s 的所有步骤重置为默认值吗？这将删除所有自定义步骤并重新"
 "导入默认步骤。"
 
-#, python-format
-msgid "Reset %(server)s Steps to Defaults"
-msgstr "将 %(server)s 的步骤重置为默认值"
+msgid "Reset"
+msgstr ""
 
-#, python-format
-msgid "Export %(server)s Steps"
-msgstr "导出 %(server)s 步骤"
+msgid "No wizard steps found"
+msgstr "未找到向导步骤"
+
+msgid "Get started by creating your first wizard step"
+msgstr "开始创建您的第一个向导步骤吧"
 
 msgid "Setup Wizarr"
 msgstr "设置Wizarr"
+
+msgid "Create the account of the first administrator."
+msgstr ""
 
 msgid "Create an account"
 msgstr "创建一个账号"
@@ -2467,71 +2979,103 @@ msgstr "创建一个账号"
 msgid "Pagination"
 msgstr "分页"
 
+msgid "Unknown User"
+msgstr ""
+
+msgid "Deleted"
+msgstr ""
+
 msgid "Show more"
 msgstr "显示更多"
 
-msgid "Unlimited"
-msgstr "无限制"
+#, python-format
+msgid "Error loading expired users: %(error)s"
+msgstr ""
 
-msgid "There are currently no invitations."
-msgstr "目前没有邀请。"
+msgid "No expired users found"
+msgstr ""
+
+msgid "Users deleted due to expiry will appear here for historical tracking"
+msgstr ""
+
+#, python-format
+msgid "%(num)d expired user in total"
+msgid_plural "%(num)d expired users in total"
+msgstr[0] ""
+
+msgid "Users are automatically deleted when their access expires"
+msgstr ""
+
+#, python-format
+msgid "Error loading expiring users: %(error)s"
+msgstr ""
+
+msgid "No users expiring this week"
+msgstr ""
 
 msgid "Used by"
 msgstr "使用者"
 
-msgid "Used"
-msgstr "已使用"
-
-msgid "Not used yet"
-msgstr "尚未使用"
-
 msgid "Bundle"
 msgstr "向导组合包"
-
-msgid "days"
-msgstr "天"
 
 msgid "Default"
 msgstr "默认"
 
-msgid "Copy invite link"
-msgstr "复制邀请链接"
+msgid "Not used yet"
+msgstr "尚未使用"
 
-msgid "Delete invite"
-msgstr "删除邀请"
+msgid "Copy Link"
+msgstr "复制链接"
 
-msgid "There are currently no users."
-msgstr "当前没有用户。"
+msgid "There are currently no invitations."
+msgstr "目前没有邀请。"
 
-msgid "Edit nickname"
-msgstr "编辑昵称"
+#, python-format
+msgid "Select %(name)s"
+msgstr ""
 
 msgid "Home User"
 msgstr "家庭用户"
 
-msgid "Invited"
-msgstr "已邀请"
-
-msgid "Disabled"
-msgstr "已禁用"
-
-msgid "Downloads enabled"
-msgstr "已启用下载功能"
-
-msgid "Live TV enabled"
-msgstr "已启用直播电视功能"
+#, python-format
+msgid "Open %(name)s"
+msgstr ""
 
 msgid "View details"
 msgstr "查看详情"
 
-msgid "Edit user"
-msgstr "编辑用户"
+msgid "There are currently no users."
+msgstr "当前没有用户。"
 
-msgid "Reset password"
-msgstr "重置密码"
+#, python-format
+msgid "Step %(num)d of %(total)d"
+msgstr ""
 
-msgid "Remove user"
-msgstr "移除用户"
+msgid "Before Invitation"
+msgstr "邀请之前"
+
+msgid "After Invitation"
+msgstr "邀请之后"
+
+msgid "You're all set"
+msgstr ""
+
+msgid "Setup complete! Welcome to your media server."
+msgstr "设置已完成！欢迎使用您的媒体服务器。"
+
+#, python-format
+msgid "Open %(server_type)s"
+msgstr ""
+
+msgid "Get the app"
+msgstr ""
+
+msgid "Open the app of your media server and sign in."
+msgstr ""
+
+msgid "You can close this page."
+msgstr ""
 
 msgid "Setup Guide"
 msgstr "设置指南"
@@ -2552,14 +3096,8 @@ msgid ""
 "help."
 msgstr "如果你已接受邀请，请联系服务器管理员寻求帮助。"
 
-msgid "Before Invitation"
-msgstr "邀请之前"
-
-msgid "After Invitation"
-msgstr "邀请之后"
-
-msgid "Previous"
-msgstr "上一步"
+msgid "Finish"
+msgstr ""
 
 msgid "Click the link in this step to be able to continue"
 msgstr "点击此步骤中的链接以继续进行操作"
@@ -3164,6 +3702,370 @@ msgstr "好消息！你现在可以访问我们的游戏合集。"
 msgid "Open RomM"
 msgstr "打开 RomM"
 
+#, python-brace-format
+#~ msgid "Successfully cleaned {count} expired user(s)."
+#~ msgstr "已成功清理 {count} 个过期用户。"
+
+#, python-brace-format
+#~ msgid "Cleaned up {} orphaned step(s)"
+#~ msgstr "清理了 {} 个孤立步骤"
+
+#~ msgid "Complete your account setup for local servers"
+#~ msgstr "完成本地服务器的账户设置"
+
+#~ msgid "Complete Your Account Setup"
+#~ msgstr "完成您的账户设置"
+
+#~ msgid "Plex Authentication Complete!"
+#~ msgstr "Plex 认证已完成！"
+
+#~ msgid "Now please set a password for your local server accounts."
+#~ msgstr "现在请为您的本地服务器账户设置密码。"
+
+#~ msgid "Local Servers"
+#~ msgstr "本地服务器"
+
+#~ msgid "Set Password for Local Servers"
+#~ msgstr "为本地服务器设置密码"
+
+#~ msgid "Error!"
+#~ msgstr "错误！"
+
+#~ msgid "Your username"
+#~ msgstr "您的用户名"
+
+#~ msgid "Email Address"
+#~ msgstr "电子邮箱地址"
+
+#~ msgid "your.email@example.com"
+#~ msgstr "your.email@example.com"
+
+#~ msgid "Your password"
+#~ msgstr "您的密码"
+
+#~ msgid "I agree to the"
+#~ msgstr "我同意"
+
+#~ msgid "Terms and Conditions"
+#~ msgstr "条款和条件"
+
+#~ msgid "Complete Setup"
+#~ msgstr "完成设置"
+
+#~ msgid "Setting up..."
+#~ msgstr "正在设置..."
+
+#~ msgid "What happens next?"
+#~ msgstr "接下来会发生什么？"
+
+#~ msgid "Your Plex account is already set up and ready to use"
+#~ msgstr "您的Plex账户已经设置好，可以使用了"
+
+#~ msgid "This password will be used to create accounts on your local servers"
+#~ msgstr "此密码将用于在您的本地服务器上创建账户"
+
+#~ msgid "You'll be redirected to the setup wizard to complete configuration"
+#~ msgstr "您将被重定向到设置向导以完成配置"
+
+#~ msgid "Only want to use Plex?"
+#~ msgstr "只想使用Plex吗？"
+
+#~ msgid "Skip local servers"
+#~ msgstr "跳过本地服务器"
+
+#~ msgid "Password too short"
+#~ msgstr "密码太短"
+
+#~ msgid "Password strength: Medium"
+#~ msgstr "密码强度：中等"
+
+#~ msgid "Password strength: Strong"
+#~ msgstr "密码强度：强"
+
+#~ msgid "Passwords do not match"
+#~ msgstr "密码不匹配"
+
+#~ msgid "Error:"
+#~ msgstr "错误："
+
+#~ msgid "Password must be:"
+#~ msgstr "密码必须符合以下要求："
+
+#~ msgid "Invite User"
+#~ msgstr "邀请用户"
+
+#~ msgid "Get ready to join the magic"
+#~ msgstr "准备好加入这场魔法吧"
+
+#~ msgid "Showing"
+#~ msgstr "正在显示"
+
+#~ msgid "of"
+#~ msgstr "台服务器中有"
+
+#~ msgid "Page"
+#~ msgstr "页"
+
+#~ msgid "Library Breakdown"
+#~ msgstr "媒体库分析"
+
+#~ msgid "Per Server"
+#~ msgstr "每个服务器"
+
+#~ msgid "No libraries found"
+#~ msgstr "未找到媒体库"
+
+#~ msgid "Configure your media servers to see library statistics"
+#~ msgstr "配置您的媒体服务器以查看媒体库统计数据"
+
+#~ msgid "Failed to load libraries"
+#~ msgstr "加载库失败"
+
+#~ msgid "Recently Added"
+#~ msgstr "最近添加的"
+
+#~ msgid "Showing latest 10 items"
+#~ msgstr "显示最新的10个项目"
+
+#~ msgid "No recent content found"
+#~ msgstr "未找到最近的内容"
+
+#~ msgid "Add some content to your media servers to see it here"
+#~ msgstr "添加一些内容到您的媒体服务器中，以便在此处查看"
+
+#~ msgid "Failed to load recent content"
+#~ msgstr "加载最近的内容失败"
+
+#~ msgid "Active Sessions"
+#~ msgstr "活跃会话"
+
+#~ msgid "servers online"
+#~ msgstr "台在线"
+
+#~ msgid "server(s) need attention"
+#~ msgstr "服务器需要注意"
+
+#~ msgid "Server Overview"
+#~ msgstr "服务器概览"
+
+#~ msgid "Items"
+#~ msgstr "项目"
+
+#~ msgid "Server Breakdown"
+#~ msgstr "服务器明细"
+
+#~ msgid "No active servers found"
+#~ msgstr "未找到活跃的服务器"
+
+#~ msgid "Failed to load statistics"
+#~ msgstr "加载统计数据失败"
+
+#~ msgid "User Details"
+#~ msgstr "用户详情"
+
+#~ msgid "All libraries"
+#~ msgstr "所有媒体库"
+
+#~ msgid "Permissions"
+#~ msgstr "权限"
+
+#~ msgid "Downloads"
+#~ msgstr "下载"
+
+#~ msgid "Live TV"
+#~ msgstr "直播电视"
+
+#~ msgid "Camera Upload"
+#~ msgstr "照片上传"
+
+#~ msgid "Basic Access"
+#~ msgstr "基本权限"
+
+#~ msgid "Edit User"
+#~ msgstr "编辑用户"
+
+#~ msgid "Close modal"
+#~ msgstr "关闭弹窗"
+
+#~ msgid "Tabs"
+#~ msgstr "标签页"
+
+#~ msgid "Permission Management"
+#~ msgstr "权限管理"
+
+#~ msgid "Toggle downloads permission"
+#~ msgstr "启用/禁用下载权限"
+
+#~ msgid "Toggle live TV permission"
+#~ msgstr "允许观看直播电视"
+
+#~ msgid "Toggle camera upload permission"
+#~ msgstr "允许相机自动上传"
+
+#~ msgid ""
+#~ "Scan libraries from the invitation page to enable library restrictions"
+#~ msgstr "请从邀请页面扫描媒体库以启用媒体库访问限制"
+
+#~ msgid "Current expiry"
+#~ msgstr "当前有效期"
+
+#~ msgid "No expiry set"
+#~ msgstr "未设置有效期"
+
+#~ msgid "Failed to delete passkey"
+#~ msgstr "删除通行密钥失败"
+
+#~ msgid "An error occurred while deleting the passkey"
+#~ msgstr "删除通行密钥时发生错误"
+
+#~ msgid "All passkeys have been reset"
+#~ msgstr "所有通行密钥已重置"
+
+#~ msgid "Failed to reset passkeys"
+#~ msgstr "重置通行密钥失败"
+
+#~ msgid "An error occurred while resetting passkeys"
+#~ msgstr "重置通行密钥时发生错误"
+
+#~ msgid ""
+#~ "Set the Service URL and turn on account creation below, and Wizarr signs "
+#~ "them in during the invite so their account exists before they arrive. "
+#~ "This uses the service's own sign-in route rather than an API key, so it "
+#~ "needs 'Enable New Plex Sign-In' under its Settings → Users."
+#~ msgstr ""
+#~ "在下方设置服务 URL 并开启创建账户，Wizarr 会在邀请过程中为他们登录，这样账"
+#~ "户在他们到达之前就已创建好。此方式使用服务自身的登录路径而非 API 密钥，因"
+#~ "此需要在其设置 → 用户中启用 '启用新的 Plex 登录'。"
+
+#~ msgid "API Key Created"
+#~ msgstr "API密钥已创建"
+
+#~ msgid "Edit Identity"
+#~ msgstr "编辑身份信息"
+
+#~ msgid "Invite Settings"
+#~ msgstr "邀请设置"
+
+#~ msgid "LDAP Integration"
+#~ msgstr "LDAP 集成"
+
+#~ msgid "Password Reset Link"
+#~ msgstr "密码重置链接"
+
+#~ msgid "Generate Password Reset Link"
+#~ msgstr "生成密码重置链接"
+
+#~ msgid "Reset link copied to clipboard!"
+#~ msgstr "重置链接已复制到剪贴板！"
+
+#~ msgid "Please manually copy the link"
+#~ msgstr "请手动复制链接"
+
+#~ msgid "Import Options"
+#~ msgstr "导入选项"
+
+#~ msgid "Widgets"
+#~ msgstr "小部件"
+
+#~ msgid "Elements"
+#~ msgstr "元素"
+
+#~ msgid "Media Servers"
+#~ msgstr "媒体服务器"
+
+#~ msgid "Type"
+#~ msgstr "类型"
+
+#~ msgid "URL"
+#~ msgstr "网址URL"
+
+#~ msgid "Actions"
+#~ msgstr "操作"
+
+#~ msgid "Delete this server?"
+#~ msgstr "删除此服务器？"
+
+#~ msgid "No servers configured yet."
+#~ msgstr "尚未配置任何服务器。"
+
+#~ msgid "General Settings"
+#~ msgstr "常规设置"
+
+#~ msgid "Configure your application's basic settings and preferences"
+#~ msgstr "配置您的应用程序的基本设置和偏好"
+
+#~ msgid "API Key Management"
+#~ msgstr "API密钥管理"
+
+#~ msgid "Your API Keys"
+#~ msgstr "您的API密钥"
+
+#~ msgid "Create and manage API keys for external applications"
+#~ msgstr "为外部应用程序创建和管理API密钥"
+
+#~ msgid "Loading API keys..."
+#~ msgstr "正在加载API密钥..."
+
+#~ msgid "Are you sure you want to delete"
+#~ msgstr "您确定要删除吗"
+
+#~ msgid "Import steps or bundles from JSON file"
+#~ msgstr "从JSON文件导入步骤或组合包"
+
+#~ msgid "Create"
+#~ msgstr "创建"
+
+#~ msgid "Add Step to Bundle"
+#~ msgstr "将步骤添加到向导组合包中"
+
+#~ msgid "No bundles available yet"
+#~ msgstr "目前还没有可用的向导组合包"
+
+#~ msgid "Create step from template"
+#~ msgstr "从模板创建步骤"
+
+#~ msgid "Create a collection of steps"
+#~ msgstr "创建一组步骤集合"
+
+#~ msgid "Please select a JSON file to import."
+#~ msgstr "请选择一个要导入的 JSON 文件。"
+
+#~ msgid "Please select a valid JSON file."
+#~ msgstr "请选择一个有效的 JSON 文件。"
+
+#~ msgid "Manage your wizard steps and bundles for user onboarding"
+#~ msgstr "管理您的向导步骤和组合包以进行用户引导"
+
+#~ msgid "steps configured"
+#~ msgstr "已配置的步骤"
+
+#~ msgid "Untitled Step"
+#~ msgstr "未命名步骤"
+
+#~ msgid "Step"
+#~ msgstr "步骤"
+
+#~ msgid "No steps found."
+#~ msgstr "未找到步骤。"
+
+#~ msgid "days"
+#~ msgstr "天"
+
+#~ msgid "Copy invite link"
+#~ msgstr "复制邀请链接"
+
+#~ msgid "Invited"
+#~ msgstr "已邀请"
+
+#~ msgid "Downloads enabled"
+#~ msgstr "已启用下载功能"
+
+#~ msgid "Live TV enabled"
+#~ msgstr "已启用直播电视功能"
+
+#~ msgid "Edit user"
+#~ msgstr "编辑用户"
+
 #~ msgid "No pending 2FA authentication"
 #~ msgstr "无待处理的双重身份验证"
 
@@ -3297,9 +4199,6 @@ msgstr "打开 RomM"
 
 #~ msgid "Invite Used"
 #~ msgstr "邀请用户"
-
-#~ msgid "User"
-#~ msgstr "用户"
 
 #~ msgid "Passwords do not match."
 #~ msgstr "密码不正确。"
@@ -3541,9 +4440,6 @@ msgstr "打开 RomM"
 #~ msgid "Open Plex"
 #~ msgstr "打开Plex"
 
-#~ msgid "Home"
-#~ msgstr "主页"
-
 #~ msgid "Server settings"
 #~ msgstr "更改服务器设置"
 
@@ -3596,9 +4492,6 @@ msgstr "打开 RomM"
 
 #~ msgid "Available"
 #~ msgstr "允许的"
-
-#~ msgid "Limit"
-#~ msgstr "限制"
 
 #~ msgid "libs"
 #~ msgstr "媒体库"

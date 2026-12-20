@@ -1,3 +1,5 @@
+from flask_babel import get_locale
+
 from app.extensions import db
 from app.models import Settings
 from app.services.update_check import get_app_version
@@ -42,3 +44,19 @@ def inject_plus_features():
 def inject_app_version():
     """Inject current app version into template context for cache busting."""
     return {"app_version": get_app_version()}
+
+
+def inject_html_locale():
+    """Give <html> the language and the text direction of the active locale.
+
+    Babel knows the direction of each language, so Hebrew and Persian (and
+    any right-to-left language that is added later) get dir="rtl".
+    """
+    locale = get_locale()
+    if locale is None:
+        return {"html_lang": "en", "html_dir": "ltr"}
+    # BCP 47 uses "-": pt_BR becomes pt-BR, zh_Hans becomes zh-Hans.
+    return {
+        "html_lang": str(locale).replace("_", "-"),
+        "html_dir": locale.text_direction,
+    }

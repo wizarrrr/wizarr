@@ -1,22 +1,432 @@
 @import 'tailwindcss';
 
-@plugin 'flowbite/plugin';
 @plugin '@tailwindcss/typography';
 
 @source '../../templates/**/*.html';
 @source '../../templates/*.html';
-@source '../node_modules/flowbite/**/*.js';
+@source '../../activity/templates/**/*.html';
 @source '../../../wizard_steps/**/*.md';
+/* The HTML of the wizard widgets and presets is in Python strings. */
+@source '../../services/wizard_widgets.py';
+@source '../../services/wizard_presets.py';
+@source '../js/ui/*.js';
+@source '../js/pages/*.js';
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+  UI font: the system font on Apple devices (SF Pro: -apple-system in
+  Safari, BlinkMacSystemFont in Chrome), and Inter (SIL Open Font License
+  1.1, https://github.com/rsms/inter) on the other devices. Inter is
+  self-hosted from the npm package @fontsource-variable/inter (Inter 4,
+  variable: optical size and weight 100 to 900, normal and italic). The
+  build (copy-assets.js) copies the font files and the licence to
+  css/files/ and adds a content hash to each URL.
+
+  An Apple device finds its system font first in --font-sans, so it loads
+  no Inter file. Do not preload Inter in base.html: a preload makes every
+  device, also an Apple one, load the file.
+
+  Each @font-face of Inter has a unicode-range, so another device loads a
+  file only for the characters on the page: a Latin page loads the Latin
+  file (and the italic or Latin-ext file only for such text). The Cyrillic,
+  Greek and Vietnamese files load only for text in these scripts. Hebrew,
+  Arabic, Chinese and emoji use the system fonts after Inter.
+
+  To change the font: --font-sans (all text) and --font-display (headings)
+  below. To self-host another Fontsource font:
+  1. npm --prefix app/static install @fontsource-variable/<name>
+  2. Import its CSS here, for example
+     @import '@fontsource-variable/<name>/wght.css';
+     or write @font-face rules with url('./files/<file>.woff2') and a
+     unicode-range.
+  3. Put its family in --font-sans.
+*/
+@import '@fontsource-variable/inter/opsz.css';
+@import '@fontsource-variable/inter/opsz-italic.css';
+
 @theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-display: var(--font-sans);
+}
+
+@layer base {
+  :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-display);
+  }
+}
+
+/*
+  Design tokens (makeover direction 2, "Cinema").
+
+  The colours are CSS variables (--c-*) that change under .dark, so one class
+  (for example bg-surface or text-fg-muted) works in both themes without a
+  dark: pair. Each text colour has a contrast of 4.5:1 or more on the
+  surfaces that it is for. field-line and ring have 3:1 or more.
+*/
+@theme {
+  /* Server types: the same in both themes. For logo tiles, dots and tints,
+     not for text. */
+  --color-plex: #e5a00d;
+  --color-jellyfin: #aa5cc3;
+  --color-emby: #52b54b;
+  --color-abs: #cd9d49;
+
+  /* Type scale: six steps, 14 px minimum. */
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.25rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.5rem;
+  --text-subtitle: 1.375rem;
+  --text-subtitle--line-height: 1.75rem;
+  --text-subtitle--letter-spacing: -0.01em;
+  --text-title: 1.75rem;
+  --text-title--line-height: 2.125rem;
+  --text-title--letter-spacing: -0.02em;
+  --text-display: 2.5rem;
+  --text-display--line-height: 2.75rem;
+  --text-display--letter-spacing: -0.03em;
+
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-sheet: 1.5rem;
+
+  /* Old names. Today's templates and the colour classes that JS sets use
+     them; the last phase of the makeover removes them. primary is the same
+     red as accent. It is a literal value, not var(--c-accent), so that
+     classes such as bg-primary/10 keep their fallback for browsers without
+     color-mix(). */
   --color-primary: #fe4155;
   --color-primary_hover: #982633;
   --color-secondary: #533c5b;
   --color-secondary_hover: #332538;
   --color-blue-primary: #3b82f6;
   --color-blue-secondary: #1d4ed8;
+}
+
+/* Semantic tokens: the values come from :root and .dark below. */
+@theme inline {
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-surface-3: var(--c-surface-3);
+  --color-surface-4: var(--c-surface-4);
+  --color-field: var(--c-field);
+  --color-field-line: var(--c-field-line);
+  --color-line: var(--c-line);
+  --color-fg: var(--c-fg);
+  --color-fg-muted: var(--c-fg-muted);
+  --color-fg-subtle: var(--c-fg-subtle);
+  /* accent is the brand red: logo, active bar, dots. Never text. */
+  --color-accent: var(--c-accent);
+  --color-accent-fill: var(--c-accent-fill);
+  --color-accent-fill-hover: var(--c-accent-fill-hover);
+  --color-accent-text: var(--c-accent-text);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-on-accent: #ffffff;
+  --color-ring: var(--c-ring);
+  --color-success: var(--c-success);
+  --color-success-dot: var(--c-success-dot);
+  --color-success-soft: var(--c-success-soft);
+  --color-warning: var(--c-warning);
+  --color-warning-dot: var(--c-warning-dot);
+  --color-warning-soft: var(--c-warning-soft);
+  --color-danger: var(--c-danger);
+  --color-danger-fill: var(--c-danger-fill);
+  --color-danger-soft: var(--c-danger-soft);
+  --color-scrim: var(--c-scrim);
+  --shadow-card: var(--s-card);
+  --shadow-overlay: var(--s-overlay);
+  --shadow-bar: var(--s-bar);
+}
+
+/*
+  Animations of the public pages (invite, wizard, sign-in). Use them with
+  motion-safe: (for example motion-safe:animate-rise), so that the
+  "reduce motion" setting stops them. rise plays each time an element
+  appears, also when x-show shows it again. drift moves the poster wall
+  with the translate property, so it works with the rotate and scale
+  classes on the same element.
+*/
+@theme {
+  --animate-rise: rise 0.3s ease-out both;
+  --animate-drift: drift 120s linear infinite alternate;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+  @keyframes drift {
+    to {
+      translate: 0 -12%;
+    }
+  }
+}
+
+/*
+  color-scheme stays unset: with "dark", the default text colour becomes
+  white, and today some bg-white elements have no dark: text colour.
+  .light gives the light values to a part of a dark page (the components
+  demo page shows both themes side by side).
+*/
+@layer base {
+  :root,
+  .light {
+    --c-canvas: #f1f3f6;
+    --c-surface: #ffffff;
+    --c-surface-2: #f6f7f9;
+    --c-surface-3: #eceef3;
+    --c-surface-4: #e1e4eb;
+    --c-field: #ffffff;
+    --c-field-line: #858ea0;
+    --c-line: rgb(16 19 26 / 0.08);
+    --c-fg: #10131a;
+    --c-fg-muted: #4f586a;
+    --c-fg-subtle: #5d6678;
+    --c-accent: #fe4155;
+    --c-accent-fill: #d92b42;
+    --c-accent-fill-hover: #c4233a;
+    --c-accent-text: #c41f37;
+    --c-accent-soft: #fde8eb;
+    --c-ring: #10131a;
+    --c-success: #13733a;
+    --c-success-dot: #16a34a;
+    --c-success-soft: #e8f6ee;
+    --c-warning: #a15c07;
+    --c-warning-dot: #f59e0b;
+    --c-warning-soft: #fdf3e1;
+    --c-danger: #b42318;
+    --c-danger-fill: #b42318;
+    --c-danger-soft: #fdecec;
+    --c-scrim: rgb(255 255 255 / 0.84);
+    --s-card: 0 1px 2px rgb(16 19 26 / 0.06), 0 1px 1px rgb(16 19 26 / 0.03);
+    --s-overlay: 0 24px 48px -12px rgb(16 19 26 / 0.22), 0 2px 6px rgb(16 19 26 / 0.06);
+    --s-bar: 0 -1px 0 rgb(16 19 26 / 0.08);
+    /* The arrow of a select field, in fg-muted. */
+    --field-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 10 6'%3e%3cpath stroke='%234f586a' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m1 1 4 4 4-4'/%3e%3c/svg%3e");
+  }
+
+  .dark {
+    --c-canvas: #0a0c10;
+    --c-surface: #12151b;
+    --c-surface-2: #1a1e26;
+    --c-surface-3: #232833;
+    --c-surface-4: #2c3240;
+    --c-field: #0d1015;
+    --c-field-line: #6a7386;
+    --c-line: rgb(255 255 255 / 0.07);
+    --c-fg: #eef0f4;
+    --c-fg-muted: #a7afbe;
+    --c-fg-subtle: #8d96a7;
+    --c-accent: #fe4155;
+    --c-accent-fill: #d92b42;
+    --c-accent-fill-hover: #e0283f;
+    --c-accent-text: #ff7a88;
+    --c-accent-soft: rgb(254 65 85 / 0.14);
+    --c-ring: #eef0f4;
+    --c-success: #4ade80;
+    --c-success-dot: #22c55e;
+    --c-success-soft: rgb(34 197 94 / 0.14);
+    --c-warning: #fbbf24;
+    --c-warning-dot: #f59e0b;
+    --c-warning-soft: rgb(245 158 11 / 0.14);
+    --c-danger: #ff8a80;
+    --c-danger-fill: #b42318;
+    --c-danger-soft: rgb(248 113 113 / 0.14);
+    --c-scrim: rgb(10 12 16 / 0.8);
+    --s-card: 0 0 0 1px rgb(255 255 255 / 0.04);
+    --s-overlay: 0 32px 64px -16px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.06);
+    --s-bar: 0 -1px 0 rgb(255 255 255 / 0.07);
+    --field-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 10 6'%3e%3cpath stroke='%23a7afbe' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m1 1 4 4 4-4'/%3e%3c/svg%3e");
+  }
+}
+
+/*
+  Base components of the makeover. A utility class on the same element
+  overrides a component style (the components layer comes first).
+  Interactive components have a 44 px touch target and a visible focus
+  ring. Fields have 16 px text, so iOS does not zoom in on focus.
+*/
+@layer components {
+  /* Buttons: one size, four variants. */
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 py-2.5 text-center text-body font-semibold transition-colors duration-150 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring;
+  }
+  .btn-icon {
+    @apply size-11 p-0;
+  }
+  .btn-primary {
+    @apply bg-accent-fill text-on-accent hover:bg-accent-fill-hover disabled:bg-surface-3 disabled:text-fg-subtle;
+  }
+  .btn-secondary {
+    @apply bg-surface-3 text-fg hover:bg-surface-4 disabled:bg-surface-3 disabled:text-fg-subtle;
+  }
+  .btn-ghost {
+    @apply text-fg-muted hover:bg-surface-3 hover:text-fg disabled:bg-transparent disabled:text-fg-subtle;
+  }
+  .btn-danger {
+    @apply bg-danger-soft text-danger hover:bg-danger-fill hover:text-white disabled:bg-surface-3 disabled:text-fg-subtle;
+  }
+
+  /* Fields: 48 px tall, a border with 3:1 contrast, an ink focus ring.
+     outline-hidden keeps an outline in forced-colors mode. */
+  .field {
+    @apply block min-h-12 w-full appearance-none rounded-control border border-field-line bg-field px-3.5 py-3 text-body text-fg outline-hidden transition-shadow placeholder:text-fg-subtle focus:border-ring focus:ring-1 focus:ring-ring;
+  }
+  .field::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+  /* appearance-none removes the native arrow of a select: draw one at the
+     end. */
+  select.field:not([size], [multiple]) {
+    @apply bg-size-[0.75rem] bg-position-[right_0.875rem_center] bg-no-repeat pe-10 rtl:bg-position-[left_0.875rem_center];
+    background-image: var(--field-arrow);
+  }
+  .field[aria-invalid='true'] {
+    @apply border-danger focus:border-danger focus:ring-danger;
+  }
+  .label {
+    @apply mb-1.5 block text-meta font-semibold text-fg;
+  }
+
+  /* Chips: pills for facts (server, libraries) and for filters. */
+  .chip {
+    @apply inline-flex min-h-8 items-center gap-1.5 rounded-full bg-surface-3 px-3 text-meta font-medium whitespace-nowrap text-fg;
+  }
+  /* A chip that you can press: touch target, hover and focus ring. A label
+     chip gets the focus ring of its checkbox or radio. */
+  :is(a, button, label).chip {
+    @apply min-h-11 px-4 transition-colors outline-offset-2 hover:bg-surface-4 focus-visible:outline-2 focus-visible:outline-ring has-focus-visible:outline-2 has-focus-visible:outline-ring;
+  }
+  .chip[aria-pressed='true'],
+  .chip[aria-selected='true'],
+  .chip[aria-current]:not([aria-current='false']),
+  label.chip:has(:checked) {
+    @apply bg-fg text-canvas hover:bg-fg;
+  }
+  /* A tick in a label chip, shown while its checkbox is on: the state is
+     not only a colour. */
+  .chip-tick {
+    @apply hidden;
+  }
+  label.chip:has(:checked) .chip-tick {
+    @apply inline;
+  }
+
+  /* Badges: status pills. Add a colour pair, for example
+     bg-success-soft text-success, and a .dot. */
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-surface-3 px-2.5 py-0.5 text-meta font-semibold whitespace-nowrap text-fg-muted;
+  }
+  .dot {
+    @apply inline-block size-2 shrink-0 rounded-full bg-fg-subtle;
+  }
+
+  .card {
+    @apply rounded-card bg-surface shadow-card;
+  }
+
+  /* Checkbox and switch (components/form.html). The label row around them
+     is the 44 px touch target. */
+  .checkbox,
+  .switch {
+    @apply shrink-0 cursor-pointer appearance-none border-0 bg-none transition-colors outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-50;
+  }
+  .checkbox {
+    @apply size-5 rounded-md border border-field-line bg-field checked:border-accent-fill checked:bg-accent-fill;
+  }
+  .checkbox:checked {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='white' stroke-width='3'%3e%3cpath stroke-linecap='round' stroke-linejoin='round' d='m5 12.5 4.5 4.5L19 7.5'/%3e%3c/svg%3e");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 0.875rem;
+  }
+  /* The off track uses field-line: 3:1 against the surface. */
+  .switch {
+    @apply relative h-6 w-11 rounded-full bg-field-line checked:bg-accent-fill;
+  }
+  .switch::before {
+    content: '';
+    @apply absolute start-0.5 top-0.5 size-5 rounded-full bg-white shadow-sm transition-transform;
+  }
+  .switch:checked::before {
+    @apply translate-x-5 rtl:-translate-x-5;
+  }
+
+  /* Data tables (components/table.html): a table from 768 px, one card per
+     row below. */
+  .data-table-wrap {
+    @apply md:overflow-x-auto md:rounded-card md:bg-surface md:shadow-card;
+  }
+  .data-table {
+    @apply w-full border-separate border-spacing-0 text-body text-fg tabular-nums;
+  }
+  .data-table th {
+    @apply border-b border-line px-4 py-3 text-start text-meta font-semibold text-fg-muted;
+  }
+  .data-table td {
+    @apply border-b border-line px-4 py-3 align-middle;
+  }
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  @media (width < 48rem) {
+    .data-table thead {
+      @apply sr-only;
+    }
+    .data-table,
+    .data-table tbody,
+    .data-table tr,
+    .data-table td {
+      @apply block;
+    }
+    .data-table tbody tr {
+      @apply mb-2 rounded-card bg-surface p-3 shadow-card;
+    }
+    .data-table td {
+      @apply flex min-h-11 items-center justify-between gap-4 border-0 px-1 py-1 text-end;
+    }
+    .data-table td[data-label]:not([data-label=''])::before {
+      content: attr(data-label);
+      @apply text-start text-meta font-medium text-fg-muted;
+    }
+    .data-table-empty td {
+      @apply block text-center;
+    }
+  }
+
+  /* Dialogs: the native <dialog> of components/modal.html. The margin is
+     !important: a space-y-* parent must not move the dialog off centre. */
+  .ui-dialog {
+    @apply m-auto! max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto rounded-sheet border-0 bg-surface p-0 text-fg shadow-overlay;
+  }
+  /* Older browsers do not give the page variables to ::backdrop. */
+  .ui-dialog::backdrop {
+    background-color: var(--c-scrim, rgb(10 12 16 / 0.6));
+    backdrop-filter: blur(4px);
+  }
+  /* A sheet: a dialog at the end side of the screen, full height. On phones
+     it fills the screen. Use it with ui-dialog. */
+  .ui-sheet {
+    @apply my-0! me-0! ms-auto! flex h-dvh max-h-dvh w-full max-w-full flex-col overflow-hidden rounded-none sm:max-w-xl sm:rounded-s-sheet;
+  }
+  .ui-sheet:not([open]) {
+    display: none;
+  }
+}
+
+@layer base {
+  /* Alpine shows these elements when it starts. */
+  [x-cloak] {
+    display: none !important;
+  }
+  html:has(dialog[open]:modal) {
+    overflow: hidden;
+  }
 }
 
 /*
@@ -43,16 +453,6 @@
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
   }
-
-  /* Apply safe area to fixed mobile header */
-  header.md\:hidden {
-    padding-top: calc(0.625rem + env(safe-area-inset-top));
-  }
-
-  /* Apply safe area to fixed mobile bottom navigation */
-  nav.fixed.bottom-0 {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
 }
 
 /*
@@ -68,92 +468,6 @@ Make sure disabled buttons don't get the pointer cursor.
 */
 :disabled {
   cursor: default;
-}
-
-.btn-nav{
-  @apply inline-flex items-center px-4 py-2 text-sm font-medium
-         bg-white text-gray-500 border border-gray-300 rounded-lg
-         hover:bg-gray-100 hover:text-gray-700
-         dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400
-         dark:hover:bg-gray-700 dark:hover:text-white cursor-default;
-}
-
-.tab-btn {
-  @apply text-sm font-medium py-2 bg-gray-100 dark:bg-gray-700
-         rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600
-         focus:outline-hidden focus:ring-2 focus:ring-primary
-         text-gray-700 dark:text-gray-300;
-}
-
-/* Enhanced modal backdrop with blur */
-.modal-backdrop {
-  background: rgba(107, 114, 128, 0.75) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
-  z-index: 2147483647 !important;
-}
-
-/* Ensure modals are always on top */
-.modal-container {
-  z-index: 2147483647 !important;
-  position: relative !important;
-}
-
-/* Additional fix for modal overlay issues */
-.modal-container > .fixed.inset-0 {
-  z-index: 2147483647 !important;
-}
-
-/* Force hide all other elements when modal is open */
-.modal-container ~ * {
-  z-index: 1 !important;
-}
-
-/* Mobile modal improvements for better scrolling */
-@media (max-width: 768px) {
-  .modal-container .fixed.inset-0 {
-    padding: 1rem 0.5rem;
-    display: flex;
-    align-items: flex-start;
-  }
-  
-  .modal-container .min-h-full {
-    min-height: auto;
-    max-height: calc(100vh - 2rem);
-    width: 100%;
-    margin: 0;
-  }
-  
-  .modal-container .transform {
-    max-height: calc(100vh - 2rem);
-    overflow-y: auto;
-    width: 100%;
-    margin: 0.5rem auto;
-  }
-  
-  /* Ensure modal content scrolls properly on mobile */
-  .modal-container .bg-white {
-    display: flex;
-    flex-direction: column;
-    max-height: inherit;
-  }
-  
-  /* Make form content scrollable if needed */
-  .modal-container .space-y-4,
-  .modal-container .space-y-6 {
-    overflow-y: auto;
-    flex: 1;
-  }
-  
-  /* Ensure action buttons stay at bottom */
-  .modal-container .bg-gray-50 {
-    margin-top: auto;
-    flex-shrink: 0;
-  }
-}
-
-#wizard-wrapper.htmx-added {
-  opacity: 0;
 }
 
 /* App-wide scrollbar styling */
@@ -183,111 +497,6 @@ Make sure disabled buttons don't get the pointer cursor.
   scrollbar-color: var(--color-primary) transparent;
 }
 
-/*
-  Subset of animate.css 4.1.1 (MIT License, https://animate.style/).
-  The templates use only these classes, so the full 72 KB file is not loaded.
-  The class names and the keyframe names are the same as in animate.css.
-*/
-:root {
-  --animate-duration: 1s;
-}
-
-.animate__animated {
-  animation-duration: var(--animate-duration);
-  animation-fill-mode: both;
-}
-
-.animate__animated.animate__faster {
-  animation-duration: calc(var(--animate-duration) / 2);
-}
-
-@media print, (prefers-reduced-motion: reduce) {
-  .animate__animated {
-    animation-duration: 1ms !important;
-    transition-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
-  }
-
-  .animate__animated[class*='Out'] {
-    opacity: 0;
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-.animate__fadeIn {
-  animation-name: fadeIn;
-}
-
-@keyframes fadeInLeft {
-  from {
-    opacity: 0;
-    transform: translate3d(-100%, 0, 0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.animate__fadeInLeft {
-  animation-name: fadeInLeft;
-}
-
-@keyframes fadeInRight {
-  from {
-    opacity: 0;
-    transform: translate3d(100%, 0, 0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.animate__fadeInRight {
-  animation-name: fadeInRight;
-}
-
-@keyframes fadeOut {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-  }
-}
-
-.animate__fadeOut {
-  animation-name: fadeOut;
-}
-
-/* Fast animations - override animate.css defaults */
-.animate__animated {
-  --animate-duration: 0.3s !important; /* Default was 1s - now 70% faster */
-}
-
-/* Extra fast for critical UI elements */
-.animate__faster {
-  --animate-duration: 0.15s !important; /* Super fast for instant feel */
-}
-
-/* Ultra fast for prefetched content that should appear instantly */
-.animate__fastest {
-  --animate-duration: 0.05s !important; /* Almost instant but still smooth */
-}
-
 /* Keep widget styles outside imported content. */
 @keyframes wizard-media-scroll {
   from { transform: translateX(0); }
@@ -300,274 +509,4 @@ Make sure disabled buttons don't get the pointer cursor.
 
 .media-carousel-widget .carousel-container:hover .animate-scroll {
   animation-play-state: paused;
-}
-
-/* Wizard mobile optimization */
-@media (max-width: 768px) {
-  /* Container must be fixed height on mobile */
-  .wizard-container {
-    position: fixed !important;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    height: 100vh;
-    height: 100dvh; /* Dynamic viewport height for mobile */
-  }
-
-  /* Isolate animations to content area only */
-  .wizard-container > *:not(#wizard-content) {
-    animation: none !important;
-  }
-
-  /* Floating progress bar at top - no background bar */
-  .wizard-progress-mobile {
-    position: fixed;
-    top: 1rem;
-    left: 1rem;
-    right: 1rem;
-    z-index: 50;
-    transition: opacity 0.2s ease;
-  }
-
-  /* Glass morphism container */
-  .wizard-glass-container {
-    background: color-mix(in srgb, rgb(255 255 255) 12%, transparent);
-    backdrop-filter: blur(12px) saturate(180%);
-    -webkit-backdrop-filter: blur(12px) saturate(180%);
-    border-radius: 1.5rem;
-    padding: 0.75rem 1rem;
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.15),
-      inset 1.8px 3px 0px -2px rgba(255, 255, 255, 0.5),
-      inset -2px -2px 0px -2px rgba(255, 255, 255, 0.4),
-      0 8px 24px rgba(0, 0, 0, 0.12),
-      0 4px 8px rgba(0, 0, 0, 0.08);
-  }
-
-  .dark .wizard-glass-container {
-    background: color-mix(in srgb, rgb(187 187 188) 12%, transparent);
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-      inset 1.8px 3px 0px -2px rgba(255, 255, 255, 0.15),
-      inset -2px -2px 0px -2px rgba(255, 255, 255, 0.12),
-      0 8px 24px rgba(0, 0, 0, 0.3),
-      0 4px 8px rgba(0, 0, 0, 0.2);
-  }
-
-  /* Prevent flash on load */
-  .wizard-progress-mobile.htmx-swapping {
-    opacity: 1;
-  }
-
-  /* Mobile content styling */
-  .wizard-content {
-    flex: 1;
-    overflow-y: auto;
-    padding: 8rem 1rem 6rem 1rem; /* Top padding for progress bar + phase badge, bottom for nav buttons */
-    width: 100%;
-    max-width: 100%;
-  }
-
-  /* Floating nav buttons - no background bar */
-  .wizard-nav-mobile {
-    position: fixed;
-    bottom: 2rem;
-    left: 0;
-    right: 0;
-    z-index: 50;
-    display: flex;
-    justify-content: space-between;
-    padding: 0 1rem;
-    transition: opacity 0.2s ease;
-    pointer-events: none; /* Allow clicks through empty space */
-  }
-
-  /* Prevent flash on load */
-  .wizard-nav-mobile.htmx-swapping {
-    opacity: 1;
-  }
-
-  /* Floating circular buttons with glass morphism */
-  .wizard-btn-mobile {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    border-radius: 9999px;
-    background: color-mix(in srgb, rgb(255 255 255) 12%, transparent);
-    backdrop-filter: blur(12px) saturate(180%);
-    -webkit-backdrop-filter: blur(12px) saturate(180%);
-    color: white;
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.15),
-      inset 1.8px 3px 0px -2px rgba(255, 255, 255, 0.5),
-      inset -2px -2px 0px -2px rgba(255, 255, 255, 0.4),
-      0 8px 24px rgba(0, 0, 0, 0.12),
-      0 4px 8px rgba(0, 0, 0, 0.08);
-    transition: all 0.2s ease;
-    cursor: pointer;
-    position: relative;
-    z-index: 50;
-    pointer-events: all; /* Re-enable clicks on buttons */
-  }
-
-  /* Light mode: solid primary-colour button so it pops against any light background */
-  html:not(.dark) .wizard-btn-mobile {
-    background: var(--color-primary);
-    color: white;
-    box-shadow:
-      0 4px 12px rgba(0, 0, 0, 0.2),
-      0 2px 4px rgba(0, 0, 0, 0.12);
-  }
-
-  .dark .wizard-btn-mobile {
-    background: color-mix(in srgb, rgb(187 187 188) 12%, transparent);
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-      inset 1.8px 3px 0px -2px rgba(255, 255, 255, 0.15),
-      inset -2px -2px 0px -2px rgba(255, 255, 255, 0.12),
-      0 8px 24px rgba(0, 0, 0, 0.3),
-      0 4px 8px rgba(0, 0, 0, 0.2);
-  }
-
-  .wizard-btn-mobile:active {
-    transform: scale(0.95);
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.1),
-      inset 1.8px 3px 0px -2px rgba(255, 255, 255, 0.3),
-      inset -2px -2px 0px -2px rgba(255, 255, 255, 0.25),
-      0 4px 12px rgba(0, 0, 0, 0.15),
-      0 2px 4px rgba(0, 0, 0, 0.1);
-  }
-
-  .wizard-btn-mobile[aria-disabled="true"] {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  /* Position buttons at edges */
-  .wizard-btn-prev {
-    margin-right: auto;
-  }
-
-  .wizard-btn-next {
-    margin-left: auto;
-  }
-
-  /* Make content scrollable with better touch behavior */
-  .wizard-content-mobile {
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-  }
-
-  /* Additional spacing for phase badges - ensure content doesn't overlap with expanded progress indicator */
-  .wizard-container[data-phase="preview"] .wizard-content,
-  .wizard-container[data-step-phase="pre"] .wizard-content,
-  .wizard-container[data-step-phase="post"] .wizard-content {
-    padding-top: 9rem; /* Extra padding when phase badge is visible */
-  }
-}
-
-/* Desktop wizard styles */
-@media (min-width: 769px) {
-  /* Desktop container - override mobile fixed positioning */
-  .wizard-container {
-    position: relative !important;
-    min-height: 100vh;
-    height: auto !important;
-    display: flex;
-    flex-direction: column;
-    overflow: visible !important;
-  }
-
-  /* Desktop content styling - card in center */
-  .wizard-content {
-    flex: initial;
-    overflow-y: visible;
-    padding: 2rem;
-    max-width: 42rem;
-    width: 100%;
-    background-color: white;
-    border: 1px solid rgb(229 231 235);
-    border-radius: 0.5rem;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-  }
-
-  .dark .wizard-content {
-    background-color: rgb(31 41 55);
-    border-color: rgb(55 65 81);
-  }
-}
-
-/* Wizard Admin - Side-by-side layout for pre/post-invite steps */
-.wizard-steps-container {
-  @apply grid grid-cols-1 md:grid-cols-2 gap-6;
-}
-
-.wizard-category-section {
-  @apply border rounded-lg p-4 bg-white dark:bg-gray-800;
-}
-
-.server-group {
-  @apply mb-4 last:mb-0;
-}
-
-.step-list {
-  @apply space-y-2;
-}
-
-.empty-state {
-  @apply text-center py-8 text-gray-400 dark:text-gray-500;
-}
-
-/* Mobile: Stack vertically */
-@media (max-width: 768px) {
-  .wizard-steps-container {
-    @apply grid-cols-1;
-  }
-}
-
-/* Drag-and-drop visual feedback for wizard steps */
-.sortable-ghost {
-  @apply opacity-50 bg-blue-100 dark:bg-blue-900;
-}
-
-.sortable-chosen {
-  @apply ring-2 ring-blue-500;
-}
-
-.sortable-drag {
-  @apply shadow-lg;
-}
-
-.drag-handle {
-  @apply cursor-move text-gray-400 hover:text-gray-600 dark:hover:text-gray-300;
-}
-
-/* Wizard steps list styling */
-.wizard-steps {
-  @apply bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700;
-}
-
-.wizard-steps li:not(.empty-state-item) {
-  @apply flex items-center justify-between px-4 py-3 transition-colors hover:bg-gray-50 dark:hover:bg-gray-700;
-}
-
-/* Empty state items should not have hover effects */
-.wizard-steps li.empty-state-item {
-  @apply transition-none;
-}
-
-/* Ensure drag handles are visible and interactive */
-.wizard-steps .drag {
-  @apply cursor-grab active:cursor-grabbing;
-}
-
-.wizard-steps .drag:active {
-  @apply cursor-grabbing;
 }

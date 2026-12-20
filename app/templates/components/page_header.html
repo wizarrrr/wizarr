@@ -1,0 +1,12 @@
+{# The title of a page, with an optional subtitle and actions (the caller):
+   {% call page_header(_("Invitations")) %}{{ button(...) }}{% endcall %} #}
+{% macro page_header(title, subtitle=None, id=None) -%}
+  <header class="mb-6 flex flex-wrap items-end justify-between gap-4"
+          {% if id %}id="{{ id }}"{% endif %}>
+    <div class="min-w-0">
+      <h1 class="text-subtitle font-bold text-fg sm:text-title">{{ title }}</h1>
+      {% if subtitle %}<p class="mt-1 text-body text-fg-muted">{{ subtitle }}</p>{% endif %}
+    </div>
+    {% if caller is defined %}<div class="flex flex-wrap items-center gap-2">{{ caller() }}</div>{% endif %}
+  </header>
+{%- endmacro %}
