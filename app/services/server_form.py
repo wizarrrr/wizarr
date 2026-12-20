@@ -78,6 +78,7 @@ def create_server(data: dict, libraries: list[str] | None = None) -> MediaServer
     # Universal options (work for all server types)
     server.allow_downloads = bool(data.get("allow_downloads"))
     server.allow_live_tv = bool(data.get("allow_live_tv"))
+    server.allow_mobile_uploads = bool(data.get("allow_mobile_uploads"))
     server.hide_users_from_login = bool(data.get("hide_users_from_login"))
     server.verified = True
     db.session.add(server)

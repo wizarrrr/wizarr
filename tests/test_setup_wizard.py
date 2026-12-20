@@ -514,6 +514,25 @@ def test_step_2_saves_the_server_like_the_servers_dialog(setup_admin, no_sync):
     assert _pending() == "libraries"
 
 
+def test_step_2_stores_the_options_of_plex(setup_admin, no_sync):
+    form = {
+        "server_type": "plex",
+        "server_url": "http://192.168.1.10:32400",
+        "api_key": "plex-token",
+        "allow_downloads": "true",
+        "allow_mobile_uploads": "true",
+    }
+
+    with patch(CHECK, return_value=(True, "")):
+        setup_admin.post("/setup/server", data=form)
+
+    server = MediaServer.query.one()
+    assert (server.name, server.api_key) == ("Plex", "plex-token")
+    assert server.allow_downloads is True
+    assert server.allow_mobile_uploads is True
+    assert server.allow_live_tv is False
+
+
 def test_step_2_names_the_server_after_its_type(setup_admin, no_sync):
     form = {"server_type": "romm", "server_url": "http://romm.lan"}
 

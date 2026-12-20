@@ -132,6 +132,7 @@ def edit_server(server_id):
         # Universal options (work for all server types)
         server.allow_downloads = bool(data.get("allow_downloads"))
         server.allow_live_tv = bool(data.get("allow_live_tv"))
+        server.allow_mobile_uploads = bool(data.get("allow_mobile_uploads"))
         server.hide_users_from_login = bool(data.get("hide_users_from_login"))
         # update libraries
         chosen = request.form.getlist("libraries")

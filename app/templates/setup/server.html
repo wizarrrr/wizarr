@@ -104,6 +104,9 @@
           <div x-show="!['audiobookshelf', 'komga'].includes(type)">
             {{ toggle("allow_live_tv", _("Allow Live TV") , checked=typed.allow_live_tv, value="true", id="allow_live_tv") }}
           </div>
+          <div x-show="['plex', 'emby'].includes(type)">
+            {{ toggle("allow_mobile_uploads", _("Allow Mobile Uploads") , checked=typed.allow_mobile_uploads, value="true", id="allow_mobile_uploads") }}
+          </div>
           <div x-show="type === 'jellyfin'">
             {{ toggle("hide_users_from_login", _("Hide new users from login screens") , checked=typed.hide_users_from_login if values else True, value="true", id="hide_users_from_login") }}
           </div>
