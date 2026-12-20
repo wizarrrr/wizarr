@@ -261,6 +261,7 @@
     @apply min-h-11 px-4 transition-colors outline-offset-2 hover:bg-surface-4 focus-visible:outline-2 focus-visible:outline-ring has-focus-visible:outline-2 has-focus-visible:outline-ring;
   }
   .chip[aria-pressed='true'],
+  .chip[aria-selected='true'],
   .chip[aria-current]:not([aria-current='false']),
   label.chip:has(:checked) {
     @apply bg-fg text-canvas hover:bg-fg;
@@ -288,6 +289,11 @@
   .checkbox:focus,
   .switch:focus {
     box-shadow: none;
+  }
+  /* The Flowbite plugin fills a checked box with currentColor !important. */
+  .checkbox,
+  .switch {
+    color: var(--c-accent-fill);
   }
   .checkbox {
     @apply size-5 rounded-md border border-field-line bg-field checked:border-accent-fill checked:bg-accent-fill;
@@ -352,9 +358,10 @@
     }
   }
 
-  /* Dialogs: the native <dialog> of components/modal.html. */
+  /* Dialogs: the native <dialog> of components/modal.html. The margin is
+     !important: a space-y-* parent must not move the dialog off centre. */
   .ui-dialog {
-    @apply m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto rounded-sheet border-0 bg-surface p-0 text-fg shadow-overlay;
+    @apply m-auto! max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto rounded-sheet border-0 bg-surface p-0 text-fg shadow-overlay;
   }
   /* Older browsers do not give the page variables to ::backdrop. */
   .ui-dialog::backdrop {

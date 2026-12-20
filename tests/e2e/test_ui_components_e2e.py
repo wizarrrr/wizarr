@@ -49,6 +49,9 @@ def test_dialog_opens_and_esc_closes_it(demo, page: Page):
 
     demo.get_by_role("button", name="Open dialog").click()
     expect(dialog).to_have_attribute("open", "")
+    # Centred, also inside a space-y-* parent.
+    box = dialog.bounding_box()
+    assert abs(box["y"] + box["height"] / 2 - page.viewport_size["height"] / 2) < 2
     page.keyboard.press("Escape")
     expect(dialog).not_to_have_attribute("open", "")
 
