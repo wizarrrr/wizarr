@@ -98,3 +98,11 @@ def test_reload_of_a_person_link_opens_the_person_page(
     assert "/home" not in paths
     expect(signed_in.locator("#person-page")).to_contain_text("deep_link")
     expect(signed_in.locator(".nav-btn[aria-current='page']")).to_have_text("People")
+
+
+def test_link_to_a_missing_person_says_so(signed_in: Page, admin_url):
+    signed_in.goto(f"{admin_url}/admin#user/999999")
+
+    expect(signed_in.locator("#content")).to_contain_text("Something's missing.")
+    signed_in.locator("#content").get_by_role("link", name="Home").click()
+    expect(signed_in.locator("#nowPlayingContent")).to_have_count(1)

@@ -114,6 +114,16 @@ window.addEventListener('popstate', (event) => {
     highlightNav();
 });
 
+// A section that the server does not find (a deleted person, an old link)
+// left #content empty: show the "not found" text of admin.html instead.
+document.addEventListener('htmx:responseError', (event) => {
+    if (event.detail?.target !== content() || event.detail.xhr?.status !== 404) return;
+    const message = document.getElementById('section-not-found');
+    if (!message) return;
+    content().replaceChildren(message.content.cloneNode(true));
+    htmx.process(content());
+});
+
 window.addEventListener('hashchange', highlightNav);
 // A swap of #content removes the element with the focus when the user
 // pressed Enter on a link inside it (a People tab, a name): the focus went

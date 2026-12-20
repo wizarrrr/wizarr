@@ -2,6 +2,7 @@
 {#- The admin shell: the sidebar (a drawer on phones), the phone top bar and
     #content, where htmx loads each section. js/pages/admin-shell.js marks
     the current section and opens the deep links of #user/<id>. -#}
+{% from "components/empty_state.html" import empty_state %}
 {% from "components/icon.html" import icon %}
 {% from "modals/invite_sheet.html" import invite_sheet %}
 {% block title %}
@@ -251,6 +252,17 @@
            class="mx-auto w-full max-w-7xl px-4 py-6 outline-none sm:px-6 lg:px-10 lg:py-10"></div>
     </main>
   </div>
+  {# js/pages/admin-shell.js shows this in #content when a section answers
+     404 (a deleted person, an old link). #}
+  <template id="section-not-found">
+    {% call empty_state(_("Something's missing.") , _("Sorry, we can't find that page. It doesn't seem to exist!") , icon="exclamation-triangle") %}
+      <a href="#"
+         class="btn btn-secondary"
+         hx-get="/home"
+         hx-target="#content"
+         hx-push-url="#">{{ _("Home") }}</a>
+    {% endcall %}
+  </template>
   {# The create-invite sheet. hx-get="/invite" with hx-target="#inviteModalContent" fills and opens it. #}
   <div id="invite-modal">{{ invite_sheet() }}</div>
   {# Hash loaders: a reload of /admin#<section> opens that section. #}
