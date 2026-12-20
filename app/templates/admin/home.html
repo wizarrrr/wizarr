@@ -17,7 +17,7 @@
 <div class="space-y-8">
   <div id="needsYouContainer"
        hx-get="/needs-you-card"
-       hx-trigger="load, every 60s [document.visibilityState === 'visible'], visibilitychange[document.visibilityState === 'visible'] from:document"
+       hx-trigger="load, serverHealthChecked from:body, every 60s [document.visibilityState === 'visible'], visibilitychange[document.visibilityState === 'visible'] from:document"
        hx-swap="innerHTML"></div>
   <section id="nowPlayingSection" aria-labelledby="now-playing-title">
     <h2 id="now-playing-title"

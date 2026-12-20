@@ -194,9 +194,7 @@ def test_person_page_needs_a_signed_in_admin(client, session):
 
 @pytest.fixture
 def no_health(monkeypatch):
-    monkeypatch.setattr(
-        "app.services.media.service.get_all_server_health", lambda **kw: {}
-    )
+    monkeypatch.setattr("app.services.media.service.get_cached_server_health", dict)
 
 
 def _needs_you(client) -> str:
@@ -215,7 +213,7 @@ def test_needs_you_lists_offline_servers(admin_client, session, monkeypatch):
         2: {"server_name": "Up", "server_type": "jellyfin", "server_stats": {"v": 1}},
     }
     monkeypatch.setattr(
-        "app.services.media.service.get_all_server_health", lambda **kw: health
+        "app.services.media.service.get_cached_server_health", lambda: health
     )
 
     body = _needs_you(admin_client)
@@ -223,6 +221,57 @@ def test_needs_you_lists_offline_servers(admin_client, session, monkeypatch):
     assert body.count('data-needs-you="server-offline"') == 1
     assert "Down" in body and "refused" in body
     assert "Up" not in body
+
+
+def test_needs_you_reads_an_old_health_result_and_checks_no_server(
+    admin_client, session, monkeypatch
+):
+    # The card refreshes every minute: it must not contact the servers, also
+    # when the cached result is older than the health cache TTL.
+    from time import monotonic
+
+    from app.services.media import service
+
+    server = _server(session)
+    monkeypatch.setitem(
+        service._health_cache,
+        server.id,
+        {
+            "timestamp": monotonic() - 3600,
+            "fingerprint": service._health_fingerprint(server),
+            "data": {
+                "server_name": server.name,
+                "server_type": server.server_type,
+                "error": "Connection refused",
+            },
+        },
+    )
+
+    def no_check(*args, **kwargs):
+        raise AssertionError("Needs you started a health check")
+
+    monkeypatch.setattr(service, "_fetch_server_health", no_check)
+    monkeypatch.setattr(service, "check_server_connection", no_check)
+
+    body = _needs_you(admin_client)
+
+    assert 'data-needs-you="server-offline"' in body
+    assert "Connection refused" in body
+
+
+def test_server_health_card_asks_needs_you_to_load_again(admin_client, monkeypatch):
+    monkeypatch.setattr(
+        "app.services.media.service.get_all_server_health", lambda **kw: {}
+    )
+    monkeypatch.setattr("app.blueprints.admin.routes.get_now_playing_all_servers", list)
+
+    response = admin_client.get("/server-health-card")
+
+    assert response.headers.get("HX-Trigger") == "serverHealthChecked"
+    home = admin_client.get("/home", headers={"HX-Request": "true"}).get_data(
+        as_text=True
+    )
+    assert "serverHealthChecked from:body" in home
 
 
 def test_needs_you_lists_users_that_expire_this_week(admin_client, session, no_health):

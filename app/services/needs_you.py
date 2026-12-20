@@ -47,11 +47,16 @@ class NeedsYou:
 
 
 def _offline_servers() -> list[dict]:
-    """The servers that the last (cached) health check did not reach."""
-    from app.services.media.service import get_all_server_health
+    """The servers that the last health check did not reach.
+
+    Only the cache: the card refreshes every minute, and it must not start
+    a check of each media server. The server health card of Home checks
+    the servers and then asks this card to load again (serverHealthChecked).
+    """
+    from app.services.media.service import get_cached_server_health
 
     offline = []
-    for server_id, stats in get_all_server_health().items():
+    for server_id, stats in get_cached_server_health().items():
         if "error" in stats or not stats.get("server_stats"):
             offline.append(
                 {

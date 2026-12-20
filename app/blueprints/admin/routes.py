@@ -1524,9 +1524,14 @@ def server_health_card():
         # Sort by online status and name
         server_health.sort(key=lambda x: (not x["online"], x["name"]))
 
-        return render_template(
-            "admin/server_health_card.html", servers=server_health, success=True
+        response = make_response(
+            render_template(
+                "admin/server_health_card.html", servers=server_health, success=True
+            )
         )
+        # "Needs you" reads only the cached health: load it again now.
+        response.headers["HX-Trigger"] = "serverHealthChecked"
+        return response
 
     except Exception as e:
         return render_template(
