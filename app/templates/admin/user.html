@@ -18,13 +18,15 @@
   "expired": (_("Expired"), "danger"),
   "disabled": (_("Disabled"), "neutral"),
 } %}
-<div id="person-page"
-     class="space-y-6"
-     hx-get="{{ url_for('admin.user_detail', db_id=user.id) }}"
-     hx-trigger="closeModal from:body"
-     hx-select="#person-page"
-     hx-swap="outerHTML"
-     data-people-url="/users">
+<div id="person-page" class="space-y-6" data-people-url="/users">
+  {# The reloader is an empty element: htmx attributes inherit, so on
+     #person-page itself its hx-select would empty every dialog and link. #}
+  <div hidden
+       hx-get="{{ url_for('admin.user_detail', db_id=user.id) }}"
+       hx-trigger="closeModal from:body"
+       hx-target="#person-page"
+       hx-select="#person-page"
+       hx-swap="outerHTML"></div>
   <a href="#users"
      hx-get="/users"
      hx-target="#content"

@@ -1,0 +1,106 @@
+"""The person page in a real browser: its dialogs, the back link and delete.
+
+#person-page loads itself again after a save (closeModal). Its htmx
+attributes must not reach the buttons and links inside it: an inherited
+hx-select="#person-page" made each dialog body and the People page empty.
+The app runs in a thread of this process, on the database of the session
+app, with CSRF on.
+"""
+
+import threading
+
+import pytest
+from playwright.sync_api import Page, expect  # type: ignore
+from werkzeug.serving import make_server
+
+from app import create_app
+from app.models import MediaServer, User
+from tests.conftest import TestConfig
+
+
+class CsrfConfig(TestConfig):
+    WTF_CSRF_ENABLED = True
+
+
+@pytest.fixture(scope="module")
+def admin_url(app):
+    server = make_server("127.0.0.1", 0, create_app(CsrfConfig), threaded=True)  # type: ignore[arg-type]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield f"http://127.0.0.1:{server.server_port}"
+    server.shutdown()
+
+
+@pytest.fixture
+def signed_in(page: Page, admin_url, admin_user):
+    page.goto(f"{admin_url}/login")
+    page.fill("#username", "testadmin")
+    page.fill("#password", "TestPass123")
+    page.click("#password-login")
+    page.wait_for_url(lambda url: "/login" not in url)
+    page.wait_for_load_state("networkidle")
+    return page
+
+
+@pytest.fixture
+def jellyfin_person(session):
+    """A person with a Jellyfin account, so the page has "Reset password".
+
+    The page and the dialogs read only the database: the closed port is
+    never called.
+    """
+    server = MediaServer(
+        name="Person Jellyfin",
+        server_type="jellyfin",
+        url="http://127.0.0.1:9",
+        api_key="k",
+        verified=True,
+    )
+    session.add(server)
+    session.flush()
+    user = User(
+        token="t-person",
+        username="pat.person",
+        email="pat@example.com",
+        code="None",
+        server_id=server.id,
+    )
+    session.add(user)
+    session.commit()
+    return user
+
+
+def _open_person(page: Page, admin_url, user):
+    page.goto(f"{admin_url}/admin#user/{user.id}")
+    expect(page.locator("#person-page h1")).to_have_text(user.username)
+
+
+@pytest.mark.parametrize(
+    ("button", "dialog", "content"),
+    [
+        ("Edit nickname", "#nickname-dialog", "input[name='nickname']"),
+        ("Reset password", "#reset-dialog", "button:has-text('Generate Reset Link')"),
+        ("Delete", "#delete-user-dialog", "#delete_submit_btn"),
+    ],
+)
+def test_person_page_dialogs_show_their_form(
+    signed_in: Page, admin_url, jellyfin_person, button, dialog, content
+):
+    _open_person(signed_in, admin_url, jellyfin_person)
+
+    signed_in.locator("#person-page").get_by_role(
+        "button", name=button, exact=True
+    ).click()
+
+    expect(signed_in.locator(f"{dialog}[open]")).to_be_visible()
+    expect(signed_in.locator(f"{dialog} {content}")).to_be_visible()
+
+
+def test_back_link_opens_people(signed_in: Page, admin_url, jellyfin_person):
+    _open_person(signed_in, admin_url, jellyfin_person)
+
+    signed_in.locator("#person-page").get_by_role("link", name="People").click()
+
+    expect(signed_in.locator("#content h1")).to_have_text("People")
+    expect(signed_in.locator("#person-page")).to_have_count(0)
+    assert signed_in.evaluate("location.hash") == "#users"
