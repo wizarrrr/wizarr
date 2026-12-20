@@ -59,9 +59,11 @@ def test_done_page_links_to_the_external_url_and_clears_the_session(client, sess
     body = response.get_data(as_text=True)
     assert 'id="wizard-done"' in body
     assert "You're all set" in body
-    assert "Thank you for joining" in body
+    assert "Setup complete! Welcome to your media server." in body
     assert 'href="https://watch.example.com"' in body
-    assert "Open Family Jellyfin" in body
+    # One tile for the server, with its name and an "Open <type>" link.
+    assert "Family Jellyfin" in body
+    assert "Open Jellyfin" in body
     assert "administrator login" not in body
     _assert_cleared(client)
     assert client.get_cookie(COOKIE).value == "https://watch.example.com"
@@ -75,7 +77,8 @@ def test_server_without_external_url_gets_no_link(client, session):
 
     body = response.get_data(as_text=True)
     assert response.status_code == 200
-    assert "Open Family Jellyfin" not in body
+    assert "Family Jellyfin" in body
+    assert "Open Jellyfin" not in body
     assert "192.168.1.20" not in body
     assert "Open the app of your media server and sign in." in body
     _assert_cleared(client)
@@ -118,7 +121,7 @@ def test_only_http_external_urls_get_a_link(client, session, url):
     body = client.get("/wizard/complete").get_data(as_text=True)
 
     assert url not in body
-    assert "Open Family Jellyfin" not in body
+    assert "Open Jellyfin" not in body
 
 
 def test_visitor_without_an_invitation_goes_to_the_help_page(client, session):

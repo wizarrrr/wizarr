@@ -41,6 +41,11 @@ Use these classes. They change with dark mode by themselves.
 - Font: `font-sans` (all text), `font-display` (headings; `h1` to `h6` use
   it by default). Use `tabular-nums` for times and counts that must line up
   (tables have it).
+- Animations: `animate-rise` (an element appears; it plays again each time
+  `x-show` shows the element) and `animate-drift` (the slow move of the
+  poster wall). Always write them with `motion-safe:`, for example
+  `motion-safe:animate-rise`, so that the "reduce motion" setting stops
+  them.
 
 Every text colour has a contrast of 4.5:1 or more on the surfaces above.
 
@@ -93,8 +98,8 @@ caller. Every macro has `attrs={...}` for other attributes (`hx-*`,
 
 | Macro | Example |
 |---|---|
-| `button(label, variant="primary", type="button", icon=None, disabled=False)` | `{{ button(_("Save"), type="submit") }}` |
-| `link_button(label, href, variant="secondary", icon=None)` | `{{ link_button(_("Open Plex"), url, icon="external") }}` |
+| `button(label, variant="primary", type="button", icon=None, disabled=False, icon_end=None)` | `{{ button(_("Save"), type="submit") }}` |
+| `link_button(label, href, variant="secondary", icon=None, icon_end=None)` | `{{ link_button(_("Open Plex"), url, icon="external") }}` |
 | `icon_button(label, icon, variant="ghost")` | `{{ icon_button(_("Delete"), "trash", "danger") }}` |
 | `icon(name, class="size-5")` | `{{ icon("plus") }}` |
 | `form(action, method="post")` + caller | `{% call form(url_for("auth.login")) %}...{% endcall %}` |
@@ -110,6 +115,10 @@ caller. Every macro has `attrs={...}` for other attributes (`hx-*`,
 | `empty_state(title, text=None, icon="inbox")` + caller for actions | `{{ empty_state(_("No users yet")) }}` |
 | `alert(message=None, tone="info", title=None, dismissible=False)` | `{{ alert(_("The server does not answer."), "danger") }}` |
 | `modal(id, title, description=None, size="md", light_dismiss=False)` + caller, `modal_actions()` | see below |
+
+`icon` puts the icon before the label, `icon_end` after it (for example
+`icon_end="arrow-right"` on "Next"). The `arrow-left` and `arrow-right`
+icons point the other way in right-to-left languages.
 
 Field types: `text`, `email`, `password` (with the show/hide button),
 `number`, `url`, `search`, `textarea`. The field gets `id="field-<name>"`
@@ -224,16 +233,16 @@ translates them. Put `x-cloak` on elements that start hidden.
 - An icon-only button has a label (`icon_button` requires one).
 - Colour is never the only signal: a badge has a text, an error has a text.
 
-## Flowbite and animejs
+## Flowbite
 
-The redesign removes both. Do not add new uses. When a page no longer uses
-them, delete its code; the last change removes the dependency.
+The redesign removes Flowbite. Do not add new uses. When a page no longer
+uses it, delete its code; the last change removes the dependency.
 
 - Flowbite CSS plugin: `style.css` (`@plugin 'flowbite/plugin'` and
   `@source '../node_modules/flowbite/**/*.js'`). It styles all native form
   controls; remove it when the forms use the `form.html` macros.
 - Flowbite JS: loaded in `base.html`; `admin/home.html` re-initialises
   popovers, but no template has `data-popover-target` now (dead code).
-- animejs: loaded and used only in `welcome-jellyfin.html` (counter, page
-  and form animations); the redesign of the invite page replaces it with CSS.
-- Both are in `app/static/package.json` and `app/static/copy-assets.js`.
+- It is in `app/static/package.json` and `app/static/copy-assets.js`.
+- Use the CSS animations of the tokens (`rise`, `drift`) for motion. Do not
+  add an animation library.

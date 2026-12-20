@@ -105,7 +105,9 @@ def test_next_opens_next_step_after_interaction_on_full_page_load(
     last_step_requests = _requests_for_last_step(page)
 
     # Before the interaction, the Next button must not open the next step.
-    page.click(NEXT_BUTTON)
+    # Playwright does not click a link with aria-disabled="true"; force sends
+    # the click anyway, and the page must block it.
+    page.click(NEXT_BUTTON, force=True)
     page.wait_for_load_state("networkidle")
     assert last_step_requests == []
     expect(page.locator("#wizard-content")).to_contain_text("Gated step")

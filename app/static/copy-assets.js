@@ -14,8 +14,7 @@ const assets = [
     { src: 'node_modules/flowbite/dist/flowbite.min.js', dest: 'js/vendor/flowbite.min.js' },
     { src: 'node_modules/htmx.org/dist/htmx.min.js', dest: 'js/vendor/htmx.min.js' },
     { src: 'node_modules/htmx-ext-preload/dist/preload.min.js', dest: 'js/vendor/htmx-preload.min.js' },
-    { src: 'node_modules/animejs/dist/bundles/anime.umd.min.js', dest: 'js/vendor/anime.min.js' },
-    // Only user-plex-login.html uses bowser (Plex OAuth headers).
+    // Only the Plex sign-in of invite.html uses bowser (Plex OAuth headers).
     { src: 'node_modules/bowser/bundled.js', dest: 'js/vendor/bowser.min.js' },
     { src: 'node_modules/inapp-spy/dist/index.global.js', dest: 'js/vendor/inapp-spy.min.js' }
 ];

@@ -1,0 +1,24 @@
+{# The banner of js/in-app-escape.js. It shows when the page opens in the
+   browser of another app (Instagram, Facebook...). The script keeps the
+   parts with the data-platform of the phone ("android" or "ios"). #}
+{% from "components/button.html" import link_button, icon_button %}
+<template id="inapp-escape-banner">
+  <div id="wizarr-inapp-banner"
+       role="region"
+       aria-labelledby="inapp-escape-title"
+       class="fixed inset-x-0 top-0 z-50 p-3 motion-safe:animate-rise">
+    <div class="mx-auto flex max-w-xl items-start gap-3 rounded-card bg-surface p-4 text-fg shadow-overlay">
+      <div class="min-w-0 flex-1">
+        <p id="inapp-escape-title" class="text-body font-semibold">{{ _("This page is open in an in-app browser") }}</p>
+        <p class="mt-1 text-meta text-fg-muted" data-platform="android">
+          {{ _("For the best result, open this page in your default browser.") }}
+        </p>
+        <p class="mt-1 text-meta text-fg-muted" data-platform="ios">
+          {{ _('Tap the Safari icon or the Share button at the bottom of the screen, then select "Open in Safari".') }}
+        </p>
+        {{ link_button(_("Open in browser") , "#", "primary", icon="external", class="mt-3", attrs={"data-platform": "android", "data-inapp-link": "", "target": "_blank", "rel": "noopener"}) }}
+      </div>
+      {{ icon_button(_("Close") , "x-mark", class="-me-2 -mt-2", attrs={"data-inapp-close": ""}) }}
+    </div>
+  </div>
+</template>

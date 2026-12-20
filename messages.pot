@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 13:09+0100\n"
+"POT-Creation-Date: 2026-12-20 14:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -154,7 +154,7 @@ msgid "Unknown"
 msgstr ""
 
 #: app/blueprints/admin/routes.py:402
-#: app/templates/admin/user_details_modal.html:70
+#: app/templates/admin/user_details_modal.html:70 app/templates/invite.html:96
 #: app/templates/modals/invite_content.html:79
 #: app/templates/tables/invite_card.html:125
 #: app/templates/tables/user_card.html:105
@@ -162,7 +162,8 @@ msgstr ""
 msgid "Never"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:495 app/templates/tables/invite_card.html:12
+#: app/blueprints/admin/routes.py:495 app/templates/components/badge.html:16
+#: app/templates/tables/invite_card.html:12
 msgid "Expired"
 msgstr ""
 
@@ -293,8 +294,7 @@ msgstr ""
 msgid "Invalid username or password"
 msgstr ""
 
-#: app/blueprints/auth/routes.py:213 app/templates/login.html:205
-#: app/templates/login.html:270 app/templates/login.html:274
+#: app/blueprints/auth/routes.py:213 app/templates/login.html:47
 msgid "Authentication failed"
 msgstr ""
 
@@ -338,36 +338,36 @@ msgstr ""
 msgid "Invalid form data: %(errors)s"
 msgstr ""
 
-#: app/blueprints/public/routes.py:273
+#: app/blueprints/public/routes.py:280
 msgid ""
 "There was an issue setting up your access. Please contact your server "
 "admin."
 msgstr ""
 
-#: app/blueprints/public/routes.py:288
+#: app/blueprints/public/routes.py:295
 #: app/services/invitation_flow/manager.py:192
 #: app/services/invitation_manager.py:147
 msgid "This invitation has already been used."
 msgstr ""
 
-#: app/blueprints/public/routes.py:297 app/blueprints/public/routes.py:725
+#: app/blueprints/public/routes.py:304 app/blueprints/public/routes.py:755
 #: app/services/invitation_flow/manager.py:183
 #: app/services/invitation_manager.py:141
 msgid "This invitation is being used right now. Try again later."
 msgstr ""
 
-#: app/blueprints/public/routes.py:572
+#: app/blueprints/public/routes.py:596
 msgid ""
 "Your Plex username is already used by another account on this server. Ask"
 " the server admin for help."
 msgstr ""
 
-#: app/blueprints/public/routes.py:596
-#: app/services/invitation_flow/workflows.py:362
+#: app/blueprints/public/routes.py:622
+#: app/services/invitation_flow/workflows.py:321
 msgid "Your account could not be created. Contact the server administrator."
 msgstr ""
 
-#: app/blueprints/public/routes.py:672
+#: app/blueprints/public/routes.py:700
 #, python-format
 msgid "Wizarr could not create your account on %(servers)s. Try again."
 msgstr ""
@@ -467,56 +467,56 @@ msgid ""
 "invitation."
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:338 app/blueprints/wizard/routes.py:1299
-#: app/blueprints/wizard/routes.py:1466
+#: app/blueprints/wizard/routes.py:346 app/blueprints/wizard/routes.py:1260
+#: app/blueprints/wizard/routes.py:1423
 msgid "Error Loading Step"
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:341 app/blueprints/wizard/routes.py:1302
-#: app/blueprints/wizard/routes.py:1469
+#: app/blueprints/wizard/routes.py:349 app/blueprints/wizard/routes.py:1263
+#: app/blueprints/wizard/routes.py:1426
 msgid ""
 "This step could not be loaded. Please contact the administrator or skip "
 "to the next step."
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:546 app/blueprints/wizard/routes.py:553
-#: app/blueprints/wizard/routes.py:657 app/blueprints/wizard/routes.py:1200
-#: app/blueprints/wizard/routes.py:1208
+#: app/blueprints/wizard/routes.py:505 app/blueprints/wizard/routes.py:512
+#: app/blueprints/wizard/routes.py:616 app/blueprints/wizard/routes.py:1161
+#: app/blueprints/wizard/routes.py:1169
 msgid "Invalid or expired invitation"
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:606 app/blueprints/wizard/routes.py:771
+#: app/blueprints/wizard/routes.py:565 app/blueprints/wizard/routes.py:730
 msgid ""
 "No media servers are configured. Please contact the administrator to set "
 "up a media server."
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:623
+#: app/blueprints/wizard/routes.py:582
 msgid "Unable to load wizard steps. Proceeding to invitation acceptance."
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:647 app/blueprints/wizard/routes.py:1036
-#: app/blueprints/wizard/routes.py:1321 app/templates/wizard/steps.html:21
+#: app/blueprints/wizard/routes.py:606 app/blueprints/wizard/routes.py:1002
+#: app/blueprints/wizard/routes.py:1282 app/templates/wizard/steps.html:16
 msgid "Continue to Invite"
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:811
+#: app/blueprints/wizard/routes.py:770
 msgid "Unable to load wizard steps. Setup complete! Welcome to your media server."
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:1021
+#: app/blueprints/wizard/routes.py:987
 msgid "Unable to load wizard configuration. Please try again."
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:1178
+#: app/blueprints/wizard/routes.py:1139
 msgid "Unable to load wizard bundle. Please try again."
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:1229
+#: app/blueprints/wizard/routes.py:1190
 msgid "Unable to load wizard steps. Please try again."
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:1426
+#: app/blueprints/wizard/routes.py:1383
 msgid "This bundle has no steps to preview."
 msgstr ""
 
@@ -625,18 +625,17 @@ msgid ""
 msgstr ""
 
 #: app/forms/admin.py:43 app/forms/admin.py:57
-#: app/templates/admin/user_details_modal.html:66
-#: app/templates/hybrid-password-form.html:106 app/templates/login.html:77
-#: app/templates/modals/create-admin.html:22
+#: app/templates/admin/user_details_modal.html:66 app/templates/invite.html:172
+#: app/templates/login.html:37 app/templates/modals/create-admin.html:22
 #: app/templates/modals/edit-admin.html:22
-#: app/templates/welcome-jellyfin.html:118
+#: app/templates/setup/admin_account.html:24
 msgid "Username"
 msgstr ""
 
-#: app/forms/admin.py:45 app/templates/choose-password.html:24
-#: app/templates/hybrid-password-form.html:138 app/templates/login.html:87
+#: app/forms/admin.py:45 app/templates/choose-password.html:60
+#: app/templates/invite.html:174 app/templates/login.html:38
 #: app/templates/modals/create-admin.html:28 app/templates/profile.html:32
-#: app/templates/welcome-jellyfin.html:148
+#: app/templates/setup/admin_account.html:25
 msgid "Password"
 msgstr ""
 
@@ -650,7 +649,7 @@ msgstr ""
 msgid "Passwords must match."
 msgstr ""
 
-#: app/forms/admin.py:62 app/templates/password-reset-form.html:38
+#: app/forms/admin.py:62 app/templates/password-reset-form.html:24
 #: app/templates/profile.html:53
 msgid "New Password"
 msgstr ""
@@ -691,7 +690,7 @@ msgid "RomM Password"
 msgstr ""
 
 #: app/forms/settings.py:28 app/templates/admin/user_details_modal.html:74
-#: app/templates/tables/invite_card.html:153
+#: app/templates/invite.html:78 app/templates/tables/invite_card.html:153
 msgid "Libraries"
 msgstr ""
 
@@ -855,11 +854,11 @@ msgstr ""
 msgid "No default steps found for server type: {}"
 msgstr ""
 
-#: app/services/invitation_flow/workflows.py:335
+#: app/services/invitation_flow/workflows.py:294
 msgid "This username is already taken. Choose another username."
 msgstr ""
 
-#: app/services/invitation_flow/workflows.py:340
+#: app/services/invitation_flow/workflows.py:299
 msgid "Please correct the highlighted fields."
 msgstr ""
 
@@ -895,9 +894,12 @@ msgstr ""
 #: app/templates/admin/user_details_modal.html:148
 #: app/templates/components/admin_passkeys.html:61
 #: app/templates/components/admin_passkeys.html:77
+#: app/templates/components/alert.html:21
+#: app/templates/components/modal.html:27
 #: app/templates/components/passkey_error.html:19
 #: app/templates/modals/invite_content.html:295
 #: app/templates/modals/password-reset-link.html:143
+#: app/templates/public/_inapp_escape.html:21
 msgid "Close"
 msgstr ""
 
@@ -905,251 +907,273 @@ msgstr ""
 msgid "Profile"
 msgstr ""
 
-#: app/templates/admin.html:145 app/templates/logout.html:3
-#: app/templates/logout.html:11 app/templates/logout.html:18
+#: app/templates/admin.html:145 app/templates/logout.html:6
+#: app/templates/logout.html:10 app/templates/logout.html:16
 msgid "Logout"
 msgstr ""
 
-#: app/templates/choose-password.html:11
+#: app/templates/choose-password.html:14 app/templates/choose-password.html:19
 msgid "Complete your access"
 msgstr ""
 
-#: app/templates/choose-password.html:16
+#: app/templates/choose-password.html:22
+#, python-format
+msgid "This invitation gives you %(num)d server."
+msgid_plural "This invitation gives you %(num)d servers."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/templates/choose-password.html:34
+#, python-format
+msgid "Signed in with Plex as %(username)s"
+msgstr ""
+
+#: app/templates/choose-password.html:40
+#: app/templates/modals/create-api-key.html:55
+#: app/templates/public/macros.html:49
+msgid "Done"
+msgstr ""
+
+#: app/templates/choose-password.html:55
 msgid "Choose a password for the remaining servers"
 msgstr ""
 
-#: app/templates/choose-password.html:38
-#: app/templates/hybrid-password-form.html:157
-#: app/templates/password-reset-form.html:55
-#: app/templates/welcome-jellyfin.html:166
+#: app/templates/choose-password.html:60 app/templates/invite.html:174
+msgid "Create a password"
+msgstr ""
+
+#: app/templates/choose-password.html:61 app/templates/invite.html:175
+#: app/templates/password-reset-form.html:25
+#: app/templates/setup/admin_account.html:26
 msgid "Confirm Password"
 msgstr ""
 
-#: app/templates/choose-password.html:58
-msgid "Generate a strong random password instead"
-msgstr ""
-
-#: app/templates/choose-password.html:63
-#: app/templates/enter-invite-code.html:45
-msgid "Continue"
-msgstr ""
-
-#: app/templates/enter-invite-code.html:3
-#: app/templates/enter-invite-code.html:23
-#: app/templates/user-plex-login.html:68
-msgid "Invitation Code"
-msgstr ""
-
-#: app/templates/enter-invite-code.html:10 app/templates/invalid-invite.html:10
-#: app/templates/password-reset-error.html:9
-#: app/templates/password-reset-success.html:9 app/templates/wizard/done.html:9
-#: app/templates/wizard/done.html:27 app/templates/wizard/no_access.html:9
-msgid "Wizarr"
-msgstr ""
-
-#: app/templates/enter-invite-code.html:15
-#: app/templates/user-plex-login.html:67
-msgid "Enter Code to Continue"
-msgstr ""
-
-#: app/templates/enter-invite-code.html:29
-#: app/templates/user-plex-login.html:80 app/templates/user-plex-login.html:95
-msgid "Enter your code"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:9
-msgid "Complete your account setup for local servers"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:16
-msgid "Complete Your Account Setup"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:31
-msgid "Plex Authentication Complete!"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:32
-msgid "Now please set a password for your local server accounts."
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:39
-msgid "Local Servers"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:73
-msgid "Set Password for Local Servers"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:87
-msgid "Error!"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:111
-msgid "Your username"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:123
-msgid "Email Address"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:129
-msgid "your.email@example.com"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:144
-msgid "Your password"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:164
-#: app/templates/welcome-jellyfin.html:170
+#: app/templates/choose-password.html:61 app/templates/invite.html:175
 msgid "Confirm your password"
 msgstr ""
 
-#: app/templates/hybrid-password-form.html:184
-msgid "I agree to the"
+#: app/templates/choose-password.html:62
+msgid "Generate a strong random password instead"
 msgstr ""
 
-#: app/templates/hybrid-password-form.html:187
-msgid "Terms and Conditions"
+#: app/templates/choose-password.html:63 app/templates/components/modal.html:53
+#: app/templates/enter-invite-code.html:16
+msgid "Continue"
 msgstr ""
 
-#: app/templates/hybrid-password-form.html:195
-msgid "Complete Setup"
+#: app/templates/enter-invite-code.html:7
+#: app/templates/enter-invite-code.html:15 app/templates/invite.html:130
+msgid "Invitation Code"
 msgstr ""
 
-#: app/templates/hybrid-password-form.html:205
-msgid "Setting up..."
+#: app/templates/enter-invite-code.html:11 app/templates/invalid-invite.html:17
+msgid "Enter Code to Continue"
 msgstr ""
 
-#: app/templates/hybrid-password-form.html:211
-msgid "What happens next?"
+#: app/templates/enter-invite-code.html:12
+msgid "Type the code from your invitation."
 msgstr ""
 
-#: app/templates/hybrid-password-form.html:213
-msgid "Your Plex account is already set up and ready to use"
+#: app/templates/enter-invite-code.html:15 app/templates/invite.html:130
+msgid "Enter your code"
 msgstr ""
 
-#: app/templates/hybrid-password-form.html:214
-msgid "This password will be used to create accounts on your local servers"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:215
-msgid "You'll be redirected to the setup wizard to complete configuration"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:221
-msgid "Only want to use Plex?"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:224
-msgid "Skip local servers"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:239
-msgid "Password too short"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:242
-msgid "Password strength: Medium"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:245
-msgid "Password strength: Strong"
-msgstr ""
-
-#: app/templates/hybrid-password-form.html:257
-msgid "Passwords do not match"
-msgstr ""
-
-#: app/templates/invalid-invite.html:15
+#: app/templates/invalid-invite.html:6 app/templates/invalid-invite.html:11
 msgid "Invalid Invitation"
 msgstr ""
 
-#: app/templates/invalid-invite.html:19
+#: app/templates/invalid-invite.html:13
 msgid "This invitation link is no longer valid. Please request a new invitation."
 msgstr ""
 
-#: app/templates/login.html:14
+#: app/templates/invalid-invite.html:15
+msgid "Ask the person who invited you for a new invitation."
+msgstr ""
+
+#: app/templates/invite.html:24 app/templates/invite.html:118
+msgid "Accept Invitation"
+msgstr ""
+
+#: app/templates/invite.html:30
+#, python-format
+msgid "You've been invited to join the %(name)s server!"
+msgstr ""
+
+#: app/templates/invite.html:37
+msgid "You've been invited!"
+msgstr ""
+
+#: app/templates/invite.html:40
+msgid "Join the ultimate media server experience."
+msgstr ""
+
+#: app/templates/invite.html:45 app/templates/invite.html:160
+msgid "To join"
+msgstr ""
+
+#: app/templates/invite.html:84
+#, python-format
+msgid "and %(num)d more"
+msgid_plural "and %(num)d more"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/templates/admin/user_details_modal.html:69 app/templates/invite.html:93
+#: app/templates/tables/invite_card.html:123
+#: app/templates/tables/invite_card.html:125
+#: app/templates/tables/user_card.html:100
+#: app/templates/tables/user_card.html:122
+#: app/templates/tables/user_card.html:124
+msgid "Expires"
+msgstr ""
+
+#: app/templates/invite.html:101 app/templates/modals/invite_content.html:222
+#: app/templates/tables/invite_card.html:139
+msgid "Duration"
+msgstr ""
+
+#: app/templates/admin/users.html:69 app/templates/invite.html:103
+#: app/templates/tables/expiring_user_card.html:55
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/templates/invite.html:125
+msgid "Pop-up blocked. Allow pop-ups for this site and try again."
+msgstr ""
+
+#: app/templates/invite.html:126
+msgid "Sign-in cancelled. Hit Join Server to try again."
+msgstr ""
+
+#: app/templates/invite.html:127
+msgid "Plex sign-in failed. Try again, or contact your server admin."
+msgstr ""
+
+#: app/templates/invite.html:140
+msgid "Join Server"
+msgstr ""
+
+#: app/templates/invite.html:146 app/templates/wizard/steps.html:43
+#: app/templates/wizard/steps.html:46
+msgid "Previous"
+msgstr ""
+
+#: app/templates/invite.html:153 app/templates/invite.html:177
+msgid "Create Account"
+msgstr ""
+
+#: app/templates/invite.html:154
+msgid "Set up your magical account"
+msgstr ""
+
+#: app/templates/invite.html:170
+msgid "Creating account..."
+msgstr ""
+
+#: app/templates/invite.html:172
+msgid "Enter your username"
+msgstr ""
+
+#: app/templates/admin/user_modal.html:32 app/templates/invite.html:173
+msgid "Email"
+msgstr ""
+
+#: app/templates/invite.html:173
+msgid "Enter your email"
+msgstr ""
+
+#: app/templates/invite.html:176 app/templates/tables/user_card.html:151
+msgid "Invite Code"
+msgstr ""
+
+#: app/templates/invite.html:176
+msgid "Enter invite code"
+msgstr ""
+
+#: app/templates/login.html:8 app/templates/login.html:13
+msgid "Login"
+msgstr ""
+
+#: app/templates/login.html:13
 msgid "Two-Factor Authentication"
 msgstr ""
 
 #: app/templates/login.html:16
-msgid "Login"
-msgstr ""
-
-#: app/templates/login.html:21
 msgid "This is the administrator login page."
 msgstr ""
 
-#: app/templates/login.html:24
+#: app/templates/login.html:20
 msgid "Go to your media server instead"
 msgstr ""
 
-#: app/templates/login.html:44
+#: app/templates/login.html:25
+msgid "Please authenticate with your passkey to complete login."
+msgstr ""
+
+#: app/templates/login.html:25
 #, python-brace-format
 msgid "Welcome back, {}!"
 msgstr ""
 
-#: app/templates/login.html:46
-msgid "Please authenticate with your passkey to complete login."
-msgstr ""
-
-#: app/templates/login.html:62
+#: app/templates/login.html:33
 msgid "Authentication Method"
 msgstr ""
 
-#: app/templates/login.html:68
+#: app/templates/login.html:33
 msgid "Local Account"
 msgstr ""
 
-#: app/templates/login.html:69 app/templates/settings/index.html:125
+#: app/templates/login.html:33 app/templates/settings/index.html:125
 msgid "LDAP"
 msgstr ""
 
-#: app/templates/login.html:105
+#: app/templates/login.html:39
 msgid "Remember me"
 msgstr ""
 
-#: app/templates/login.html:112
+#: app/templates/login.html:40
 msgid "Sign in"
 msgstr ""
 
-#: app/templates/login.html:130
-msgid "Authenticate with Passkey"
-msgstr ""
-
-#: app/templates/login.html:142
-msgid "Back to Login"
-msgstr ""
-
-#: app/templates/login.html:151
-msgid "Or"
-msgstr ""
-
-#: app/templates/login.html:164 app/templates/login.html:286
-msgid "Sign in with Passkey"
-msgstr ""
-
-#: app/templates/login.html:191
+#: app/templates/login.html:46
 msgid "Authenticating..."
 msgstr ""
 
-#: app/templates/login.html:264
+#: app/templates/login.html:48
 msgid "Failed to complete 2FA login"
 msgstr ""
 
-#: app/templates/login.html:279
+#: app/templates/login.html:49
 msgid "Passkey authentication failed. Please try again or use your password."
 msgstr ""
 
-#: app/templates/logout.html:13
+#: app/templates/login.html:54
+msgid "Authenticate with Passkey"
+msgstr ""
+
+#: app/templates/login.html:55
+msgid "Back to Login"
+msgstr ""
+
+#: app/templates/login.html:59
+msgid "Or"
+msgstr ""
+
+#: app/templates/login.html:62
+msgid "Sign in with Passkey"
+msgstr ""
+
+#: app/templates/logout.html:11
 msgid "Do you want to sign out?"
 msgstr ""
 
+#: app/templates/components/modal.html:48
 #: app/templates/components/passkey_add_form.html:24
 #: app/templates/components/passkey_register.html:19
-#: app/templates/logout.html:22 app/templates/modals/bundle-add-steps.html:35
+#: app/templates/logout.html:19 app/templates/modals/bundle-add-steps.html:35
 #: app/templates/modals/connection-form.html:194
 #: app/templates/modals/create-admin.html:48
 #: app/templates/modals/create-api-key.html:82
@@ -1173,163 +1197,157 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: app/templates/password-reset-error.html:25
+#: app/templates/password-reset-error.html:6
+#: app/templates/password-reset-error.html:11
 msgid "Password Reset Error"
 msgstr ""
 
-#: app/templates/password-reset-error.html:29
-#: app/templates/password-reset-form.html:30
-msgid "Error:"
-msgstr ""
-
-#: app/templates/password-reset-error.html:32
+#: app/templates/password-reset-error.html:14
 msgid "This password reset link is invalid."
 msgstr ""
 
-#: app/templates/password-reset-error.html:34
+#: app/templates/password-reset-error.html:16
 msgid "This password reset link has already been used."
 msgstr ""
 
-#: app/templates/password-reset-error.html:36
+#: app/templates/password-reset-error.html:18
 msgid "This password reset link has expired."
 msgstr ""
 
-#: app/templates/password-reset-error.html:38
+#: app/templates/password-reset-error.html:20
 msgid "This password reset link is malformed."
 msgstr ""
 
-#: app/templates/password-reset-error.html:40
+#: app/templates/password-reset-error.html:22
 msgid "This password reset link is no longer valid."
 msgstr ""
 
-#: app/templates/password-reset-error.html:45
+#: app/templates/password-reset-error.html:26
 msgid ""
 "Please contact your server administrator to request a new password reset "
 "link."
 msgstr ""
 
-#: app/templates/password-reset-error.html:47
+#: app/templates/password-reset-error.html:29
 msgid "Code:"
 msgstr ""
 
-#: app/templates/password-reset-error.html:51
+#: app/templates/password-reset-error.html:33
 msgid "Common reasons for this error:"
 msgstr ""
 
-#: app/templates/password-reset-error.html:53
+#: app/templates/password-reset-error.html:35
 msgid "The link has already been used"
 msgstr ""
 
-#: app/templates/password-reset-error.html:54
+#: app/templates/password-reset-error.html:36
 msgid "The link has expired (24 hour limit)"
 msgstr ""
 
-#: app/templates/password-reset-error.html:55
+#: app/templates/password-reset-error.html:37
 msgid "The link was not copied correctly"
 msgstr ""
 
-#: app/templates/password-reset-form.html:10
+#: app/templates/password-reset-form.html:7
 msgid "Reset Your Password"
 msgstr ""
 
-#: app/templates/password-reset-form.html:16
+#: app/templates/password-reset-form.html:11
 msgid "Choose a new password"
 msgstr ""
 
-#: app/templates/password-reset-form.html:19
+#: app/templates/password-reset-form.html:13
 msgid "For user:"
 msgstr ""
 
-#: app/templates/password-reset-form.html:23
+#: app/templates/password-reset-form.html:17
 msgid "This link expires on"
 msgstr ""
 
-#: app/templates/password-reset-form.html:46
+#: app/templates/password-reset-form.html:24
 msgid "Enter new password (8-128 characters)"
 msgstr ""
 
-#: app/templates/password-reset-form.html:63
-msgid "Confirm new password"
-msgstr ""
-
-#: app/templates/password-reset-form.html:70
-msgid "Password must be:"
-msgstr ""
-
-#: app/templates/password-reset-form.html:72
+#: app/templates/password-reset-form.html:24
 msgid "Between 8 and 128 characters"
 msgstr ""
 
-#: app/templates/password-reset-form.html:73
+#: app/templates/password-reset-form.html:25
+msgid "Confirm new password"
+msgstr ""
+
+#: app/templates/password-reset-form.html:25
 msgid "Match the confirmation"
 msgstr ""
 
-#: app/templates/password-reset-form.html:78
+#: app/templates/password-reset-form.html:26
 msgid "Reset Password"
 msgstr ""
 
-#: app/templates/password-reset-success.html:24
+#: app/templates/password-reset-success.html:6
+#: app/templates/password-reset-success.html:11
 msgid "Password Reset Successful!"
 msgstr ""
 
-#: app/templates/password-reset-success.html:28
+#: app/templates/password-reset-success.html:13
 msgid "The password for"
 msgstr ""
 
-#: app/templates/password-reset-success.html:28
+#: app/templates/password-reset-success.html:13
 msgid "has been successfully reset."
 msgstr ""
 
-#: app/templates/password-reset-success.html:31
+#: app/templates/password-reset-success.html:15
 msgid "You can now use your new password to log in to your media server."
 msgstr ""
 
-#: app/templates/password-reset-success.html:36
-msgid "What's next?"
-msgstr ""
-
-#: app/templates/password-reset-success.html:37
+#: app/templates/password-reset-success.html:18
 msgid "Log in to your media server with your username and new password."
 msgstr ""
 
-#: app/templates/plex-oauth-callback.html:16
+#: app/templates/password-reset-success.html:18
+msgid "What's next?"
+msgstr ""
+
+#: app/templates/plex-oauth-callback.html:7
+#: app/templates/plex-oauth-callback.html:31
 msgid "Signing you in"
 msgstr ""
 
-#: app/templates/plex-oauth-callback.html:18
-msgid "Finishing up with Plex. This only takes a moment."
-msgstr ""
-
-#: app/templates/plex-oauth-callback.html:23
-msgid "Back to your invitation"
-msgstr ""
-
-#: app/templates/plex-oauth-callback.html:62
+#: app/templates/plex-oauth-callback.html:14
 msgid "Nothing to finish"
 msgstr ""
 
-#: app/templates/plex-oauth-callback.html:63
+#: app/templates/plex-oauth-callback.html:15
 msgid "Open your invitation link again to sign in with Plex."
 msgstr ""
 
-#: app/templates/plex-oauth-callback.html:106
+#: app/templates/plex-oauth-callback.html:16
 msgid "All set"
 msgstr ""
 
-#: app/templates/plex-oauth-callback.html:107
+#: app/templates/plex-oauth-callback.html:17
 msgid "Taking you to the next step..."
 msgstr ""
 
-#: app/templates/plex-oauth-callback.html:119
+#: app/templates/plex-oauth-callback.html:18
 msgid "Sign-in failed"
 msgstr ""
 
-#: app/templates/plex-oauth-callback.html:140
+#: app/templates/plex-oauth-callback.html:19
 msgid "That took too long"
 msgstr ""
 
-#: app/templates/plex-oauth-callback.html:141
+#: app/templates/plex-oauth-callback.html:20
 msgid "We did not hear back from Plex. Please try signing in again."
+msgstr ""
+
+#: app/templates/plex-oauth-callback.html:34
+msgid "Finishing up with Plex. This only takes a moment."
+msgstr ""
+
+#: app/templates/plex-oauth-callback.html:35
+msgid "Back to your invitation"
 msgstr ""
 
 #: app/templates/profile.html:17
@@ -1352,94 +1370,8 @@ msgstr ""
 msgid "Change Password"
 msgstr ""
 
-#: app/templates/user-plex-login.html:9 app/templates/welcome-jellyfin.html:9
-#, python-format
-msgid "You've been invited to join the %(name)s server!"
-msgstr ""
-
-#: app/templates/user-plex-login.html:50 app/templates/welcome-jellyfin.html:44
-msgid "You've been invited!"
-msgstr ""
-
-#: app/templates/user-plex-login.html:54 app/templates/welcome-jellyfin.html:49
-msgid "To join"
-msgstr ""
-
-#: app/templates/user-plex-login.html:59 app/templates/welcome-jellyfin.html:55
-msgid "Join the ultimate media server experience."
-msgstr ""
-
-#: app/templates/user-plex-login.html:112
-msgid "Join Server"
-msgstr ""
-
-#: app/templates/user-plex-login.html:119
-#: app/templates/welcome-jellyfin.html:215
-msgid "Secure invitation system powered by Wizarr"
-msgstr ""
-
-#: app/templates/user-plex-login.html:405
-msgid "Pop-up blocked. Allow pop-ups for this site and try again."
-msgstr ""
-
-#: app/templates/user-plex-login.html:406
-msgid "Sign-in cancelled. Hit Join Server to try again."
-msgstr ""
-
-#: app/templates/user-plex-login.html:407
-msgid "Plex sign-in failed. Try again, or contact your server admin."
-msgstr ""
-
 #: app/templates/users.html:3
 msgid "Invite User"
-msgstr ""
-
-#: app/templates/welcome-jellyfin.html:77
-#: app/templates/welcome-jellyfin.html:82
-msgid "Accept Invitation"
-msgstr ""
-
-#: app/templates/welcome-jellyfin.html:78
-msgid "Get ready to join the magic"
-msgstr ""
-
-#: app/templates/welcome-jellyfin.html:95
-#: app/templates/welcome-jellyfin.html:195
-msgid "Create Account"
-msgstr ""
-
-#: app/templates/welcome-jellyfin.html:96
-msgid "Set up your magical account"
-msgstr ""
-
-#: app/templates/welcome-jellyfin.html:121
-msgid "Enter your username"
-msgstr ""
-
-#: app/templates/admin/user_modal.html:32
-#: app/templates/welcome-jellyfin.html:133
-msgid "Email"
-msgstr ""
-
-#: app/templates/welcome-jellyfin.html:136
-msgid "Enter your email"
-msgstr ""
-
-#: app/templates/welcome-jellyfin.html:152
-msgid "Create a password"
-msgstr ""
-
-#: app/templates/tables/user_card.html:151
-#: app/templates/welcome-jellyfin.html:184
-msgid "Invite Code"
-msgstr ""
-
-#: app/templates/welcome-jellyfin.html:187
-msgid "Enter invite code"
-msgstr ""
-
-#: app/templates/welcome-jellyfin.html:205
-msgid "Creating account..."
 msgstr ""
 
 #: app/templates/admin/accepted_invites_card.html:12
@@ -1457,8 +1389,7 @@ msgstr ""
 
 #: app/templates/admin/accepted_invites_card.html:50
 #: app/templates/admin/server_health_card.html:118
-#: app/templates/tables/_pagination.html:10 app/templates/wizard/steps.html:53
-#: app/templates/wizard/steps.html:93
+#: app/templates/tables/_pagination.html:10
 msgid "of"
 msgstr ""
 
@@ -1473,9 +1404,8 @@ msgid "Page"
 msgstr ""
 
 #: app/templates/admin/accepted_invites_card.html:63
-#: app/templates/tables/_pagination.html:28 app/templates/wizard/steps.html:16
-#: app/templates/wizard/steps.html:22 app/templates/wizard/steps.html:243
-#: app/templates/wizard/steps.html:253
+#: app/templates/tables/_pagination.html:28 app/templates/wizard/steps.html:56
+#: app/templates/wizard/steps.html:61
 msgid "Next"
 msgstr ""
 
@@ -1582,6 +1512,7 @@ msgstr ""
 
 #: app/templates/admin/server_health_card.html:60
 #: app/templates/admin/server_stats_card.html:29
+#: app/templates/components/badge.html:14
 #: app/templates/settings/notifications.html:75
 #: app/templates/tables/invite_card.html:22
 msgid "Active"
@@ -1656,15 +1587,6 @@ msgstr ""
 
 #: app/templates/admin/user_details_modal.html:62
 msgid "Account Details"
-msgstr ""
-
-#: app/templates/admin/user_details_modal.html:69
-#: app/templates/tables/invite_card.html:123
-#: app/templates/tables/invite_card.html:125
-#: app/templates/tables/user_card.html:100
-#: app/templates/tables/user_card.html:122
-#: app/templates/tables/user_card.html:124
-msgid "Expires"
 msgstr ""
 
 #: app/templates/admin/user_details_modal.html:91
@@ -1798,14 +1720,6 @@ msgid_plural "users"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/templates/admin/users.html:69
-#: app/templates/tables/expiring_user_card.html:55
-#, python-format
-msgid "%(num)d day"
-msgid_plural "%(num)d days"
-msgstr[0] ""
-msgstr[1] ""
-
 #: app/templates/admin/users.html:76
 #: app/templates/tables/expiring_user_card.html:62
 #, python-format
@@ -1896,6 +1810,21 @@ msgstr ""
 msgid "An error occurred while resetting passkeys"
 msgstr ""
 
+#: app/templates/components/badge.html:15
+#: app/templates/tables/invite_card.html:7
+#: app/templates/tables/invite_card.html:73
+msgid "Used"
+msgstr ""
+
+#: app/templates/components/badge.html:17
+#: app/templates/tables/invite_card.html:17
+msgid "Unlimited"
+msgstr ""
+
+#: app/templates/components/form.html:69
+msgid "Show password"
+msgstr ""
+
 #: app/templates/components/passkey_add_form.html:4
 msgid "Add New Passkey"
 msgstr ""
@@ -1966,39 +1895,39 @@ msgstr ""
 msgid "Failed to complete passkey registration"
 msgstr ""
 
-#: app/templates/error/400.html:16
+#: app/templates/error/400.html:10
 msgid "Request refused."
 msgstr ""
 
-#: app/templates/error/400.html:21 app/templates/error/429.html:19
+#: app/templates/error/400.html:16 app/templates/error/429.html:16
 msgid "Go back"
 msgstr ""
 
-#: app/templates/error/401.html:16
+#: app/templates/error/401.html:9
 msgid "Permission denied."
 msgstr ""
 
-#: app/templates/error/401.html:19
+#: app/templates/error/401.html:12
 msgid "You are attempting to do something you shouldn't be doing..."
 msgstr ""
 
-#: app/templates/error/404.html:16
+#: app/templates/error/404.html:9
 msgid "Something's missing."
 msgstr ""
 
-#: app/templates/error/404.html:19
+#: app/templates/error/404.html:12
 msgid "Sorry, we can't find that page. It doesn't seem to exist!"
 msgstr ""
 
-#: app/templates/error/429.html:15
+#: app/templates/error/429.html:10
 msgid "Slow down."
 msgstr ""
 
-#: app/templates/error/500.html:16
+#: app/templates/error/500.html:9
 msgid "Internal Server Error."
 msgstr ""
 
-#: app/templates/error/500.html:19
+#: app/templates/error/500.html:12
 msgid " Something has gone wrong. Please try again later."
 msgstr ""
 
@@ -2115,10 +2044,6 @@ msgstr ""
 
 #: app/templates/modals/create-api-key.html:48
 msgid "Name:"
-msgstr ""
-
-#: app/templates/modals/create-api-key.html:55
-msgid "Done"
 msgstr ""
 
 #: app/templates/modals/create-api-key.html:69
@@ -2259,6 +2184,7 @@ msgstr ""
 
 #: app/templates/modals/invite.html:39
 #: app/templates/modals/invite_content.html:188
+#: app/templates/wizard/steps.html:85
 msgid "Loading…"
 msgstr ""
 
@@ -2357,11 +2283,6 @@ msgstr ""
 
 #: app/templates/modals/invite_content.html:218
 msgid "Unlimited Usages"
-msgstr ""
-
-#: app/templates/modals/invite_content.html:222
-#: app/templates/tables/invite_card.html:139
-msgid "Duration"
 msgstr ""
 
 #: app/templates/modals/invite_content.html:223
@@ -2666,6 +2587,40 @@ msgstr ""
 
 #: app/templates/partials/plex_restrictions_fields.html:36
 msgid "Exclude ratings"
+msgstr ""
+
+#: app/templates/public/_inapp_escape.html:12
+msgid "This page is open in an in-app browser"
+msgstr ""
+
+#: app/templates/public/_inapp_escape.html:14
+msgid "For the best result, open this page in your default browser."
+msgstr ""
+
+#: app/templates/public/_inapp_escape.html:17
+msgid ""
+"Tap the Safari icon or the Share button at the bottom of the screen, then"
+" select \"Open in Safari\"."
+msgstr ""
+
+#: app/templates/public/_inapp_escape.html:19
+msgid "Open in browser"
+msgstr ""
+
+#: app/templates/public/layout.html:35
+msgid "Secure invitation system powered by Wizarr"
+msgstr ""
+
+#: app/templates/public/macros.html:49
+msgid "Account"
+msgstr ""
+
+#: app/templates/public/macros.html:49
+msgid "Setup"
+msgstr ""
+
+#: app/templates/public/macros.html:51
+msgid "Progress"
 msgstr ""
 
 #: app/templates/servers/index.html:4 app/templates/settings/servers.html:4
@@ -3398,7 +3353,6 @@ msgid "Untitled Step"
 msgstr ""
 
 #: app/templates/settings/wizard/index.html:87
-#: app/templates/wizard/steps.html:53 app/templates/wizard/steps.html:93
 msgid "Step"
 msgstr ""
 
@@ -3431,11 +3385,16 @@ msgstr ""
 msgid "Export %(server)s Steps"
 msgstr ""
 
-#: app/templates/setup/admin_account.html:13
+#: app/templates/setup/admin_account.html:7
+#: app/templates/setup/admin_account.html:11
 msgid "Setup Wizarr"
 msgstr ""
 
-#: app/templates/setup/admin_account.html:50
+#: app/templates/setup/admin_account.html:12
+msgid "Create the account of the first administrator."
+msgstr ""
+
+#: app/templates/setup/admin_account.html:27
 msgid "Create an account"
 msgstr ""
 
@@ -3453,15 +3412,6 @@ msgid "%(num)d expired user in total"
 msgid_plural "%(num)d expired users in total"
 msgstr[0] ""
 msgstr[1] ""
-
-#: app/templates/tables/invite_card.html:7
-#: app/templates/tables/invite_card.html:73
-msgid "Used"
-msgstr ""
-
-#: app/templates/tables/invite_card.html:17
-msgid "Unlimited"
-msgstr ""
 
 #: app/templates/tables/invite_card.html:31
 msgid "There are currently no invitations."
@@ -3539,64 +3489,75 @@ msgstr ""
 msgid "Remove user"
 msgstr ""
 
-#: app/templates/wizard/done.html:3 app/templates/wizard/done.html:24
+#: app/templates/wizard/_content.html:13
+#, python-format
+msgid "Step %(num)d of %(total)d"
+msgstr ""
+
+#: app/templates/wizard/_content.html:25
+msgid "Before Invitation"
+msgstr ""
+
+#: app/templates/wizard/_content.html:27
+msgid "After Invitation"
+msgstr ""
+
+#: app/templates/wizard/done.html:10 app/templates/wizard/done.html:17
 msgid "You're all set"
 msgstr ""
 
-#: app/templates/wizard/done.html:27
-#, python-format
-msgid "Thank you for joining %(name)s."
+#: app/templates/wizard/done.html:18
+msgid "Setup complete! Welcome to your media server."
 msgstr ""
 
-#: app/templates/wizard/done.html:34
+#: app/templates/wizard/done.html:37
 #, python-format
-msgid "Open %(name)s"
+msgid "Open %(server_type)s"
 msgstr ""
 
-#: app/templates/wizard/done.html:39
+#: app/templates/wizard/done.html:40
+msgid "Get the app"
+msgstr ""
+
+#: app/templates/wizard/done.html:45 app/templates/wizard/done.html:51
 msgid "Open the app of your media server and sign in."
 msgstr ""
 
-#: app/templates/wizard/no_access.html:3 app/templates/wizard/no_access.html:14
+#: app/templates/wizard/done.html:53
+msgid "You can close this page."
+msgstr ""
+
+#: app/templates/wizard/frame.html:8 app/templates/wizard/no_access.html:7
+#: app/templates/wizard/no_access.html:11 app/templates/wizard/steps.html:94
 msgid "Setup Guide"
 msgstr ""
 
-#: app/templates/wizard/no_access.html:17
+#: app/templates/wizard/no_access.html:13
 msgid "Select your server to open its setup guide."
 msgstr ""
 
-#: app/templates/wizard/no_access.html:22
+#: app/templates/wizard/no_access.html:21
 #, python-format
 msgid "Open the setup guide for %(name)s"
 msgstr ""
 
-#: app/templates/wizard/no_access.html:28
+#: app/templates/wizard/no_access.html:27
 msgid ""
 "This page is for invited users. Open the link from your invitation to "
 "start."
 msgstr ""
 
-#: app/templates/wizard/no_access.html:31
+#: app/templates/wizard/no_access.html:28
 msgid ""
 "If you already accepted your invitation, ask the server administrator for"
 " help."
 msgstr ""
 
-#: app/templates/wizard/steps.html:17 app/templates/wizard/steps.html:43
-#: app/templates/wizard/steps.html:83
-msgid "Before Invitation"
+#: app/templates/wizard/steps.html:16
+msgid "Finish"
 msgstr ""
 
-#: app/templates/wizard/steps.html:18 app/templates/wizard/steps.html:45
-#: app/templates/wizard/steps.html:85
-msgid "After Invitation"
-msgstr ""
-
-#: app/templates/wizard/steps.html:146 app/templates/wizard/steps.html:214
-msgid "Previous"
-msgstr ""
-
-#: app/templates/wizard/steps.html:182 app/templates/wizard/steps.html:248
+#: app/templates/wizard/steps.html:60
 msgid "Click the link in this step to be able to continue"
 msgstr ""
 

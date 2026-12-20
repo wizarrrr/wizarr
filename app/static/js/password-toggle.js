@@ -3,8 +3,8 @@
  *
  * A toggle is a <button data-password-toggle aria-controls="<field id>">
  * with two icons: [data-icon="show"] and [data-icon="hide"].
- * The templates make it with the password_toggle macro
- * (_partials/password_toggle.html). The listeners are on the document,
+ * The field macro of components/form.html makes it for each password
+ * field. The listeners are on the document,
  * so that they also work for content that HTMX adds.
  */
 (function () {

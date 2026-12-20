@@ -1,25 +1,13 @@
-<!DOCTYPE html>
-<html lang="{{ html_lang }}" dir="{{ html_dir }}">
-  <head>
-    <title>404 - Page Not Found</title>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/main.css', v=app_version) }}">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1, viewport-fit=cover">
-  </head>
-  <body>
-    <section class="bg-white dark:bg-gray-900">
-      <div class="py-8 px-4 mx-auto max-w-(--breakpoint-xl) lg:py-16 lg:px-6">
-        <div class="mx-auto max-w-(--breakpoint-sm) text-center">
-          <h1 class="mb-4 text-7xl tracking-tight font-extrabold lg:text-9xl text-primary dark:text-primary">404</h1>
-          <p class="mb-4 text-3xl tracking-tight font-bold text-gray-900 md:text-4xl dark:text-white">
-            {{ _("Something's missing.") }}
-          </p>
-          <p class="mb-4 text-lg font-light text-gray-500 dark:text-gray-400">
-            {{ _("Sorry, we can't find that page. It doesn't seem to exist!") }}
-          </p>
-        </div>
-      </div>
-    </section>
-  </body>
-</html>
+{% extends "error/_layout.html" %}
+{% block title %}
+  404 - Page Not Found
+{% endblock title %}
+{% block code %}
+  404
+{% endblock code %}
+{% block heading %}
+  {{ _("Something's missing.") }}
+{% endblock heading %}
+{% block message %}
+  {{ _("Sorry, we can't find that page. It doesn't seem to exist!") }}
+{% endblock message %}

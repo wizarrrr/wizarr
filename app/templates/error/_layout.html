@@ -1,0 +1,51 @@
+{# Layout of the error pages: the card of the public pages on the poster
+   wall, without posters. It does not extend base.html: an error page
+   must not need the session (no CSRF token) or the page scripts. #}
+{% from "public/macros.html" import poster_wall, card_logo %}
+<!DOCTYPE html>
+<html lang="{{ html_lang }}" dir="{{ html_dir }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <title>
+      {% block title %}
+      {% endblock title %}
+    </title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/main.css', v=app_version) }}">
+    <script>
+        // The theme of base.html, before the first paint.
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+  </head>
+  <body class="bg-canvas">
+    <div class="relative isolate min-h-dvh bg-canvas text-fg">
+      {{ poster_wall() }}
+      <main class="relative flex min-h-dvh flex-col px-4 pt-24 pb-8 sm:px-6 lg:items-center lg:justify-center lg:py-14">
+        <div class="mx-auto w-full max-w-[440px]">
+          <section class="relative rounded-sheet bg-surface px-5 pt-14 pb-6 text-center shadow-overlay sm:px-8 sm:pb-8">
+            {{ card_logo() }}
+            <p class="text-display font-bold text-accent-text">
+              {% block code %}
+              {% endblock code %}
+            </p>
+            <h1 class="mt-2 text-title font-bold text-balance text-fg">
+              {% block heading %}
+              {% endblock heading %}
+            </h1>
+            <p class="mt-2 text-body text-fg-muted">
+              {% block message %}
+              {% endblock message %}
+            </p>
+            {% block actions %}
+            {% endblock actions %}
+          </section>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,5 +1,6 @@
 """The <html> root and the <head> of each layout (base.html, error pages)."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -13,7 +14,7 @@ LAYOUTS = sorted(
 def test_the_layouts_are_found():
     names = {path.relative_to(TEMPLATES).as_posix() for path in LAYOUTS}
 
-    assert {"base.html", "error/404.html", "error/500.html"} <= names
+    assert {"base.html", "error/_layout.html"} <= names
 
 
 @pytest.mark.parametrize("layout", LAYOUTS, ids=lambda path: path.name)
@@ -54,3 +55,29 @@ def test_error_page_root_follows_the_active_locale(client, session):
 
     assert response.status_code == 404
     assert '<html lang="he" dir="rtl">' in response.get_data(as_text=True)
+
+
+# The error pages extend error/_layout.html. Render each one, so that a page
+# that stops using the layout loses neither the locale root nor the zoom.
+ERROR_PAGES = ["400", "401", "404", "429", "500"]
+
+
+def _render_error_page(app, code):
+    from flask import render_template
+
+    with app.test_request_context("/?lang=he"):
+        return render_template(f"error/{code}.html", message="Message", back_url="/")
+
+
+@pytest.mark.parametrize("code", ERROR_PAGES)
+def test_each_error_page_takes_lang_and_dir_from_the_locale(app, session, code):
+    assert '<html lang="he" dir="rtl">' in _render_error_page(app, code)
+
+
+@pytest.mark.parametrize("code", ERROR_PAGES)
+def test_each_error_page_allows_zoom(app, session, code):
+    viewport = re.search(r'<meta name="viewport"[^>]*>', _render_error_page(app, code))
+
+    assert viewport is not None
+    assert "user-scalable" not in viewport.group(0)
+    assert "maximum-scale" not in viewport.group(0)

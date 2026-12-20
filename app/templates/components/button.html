@@ -1,25 +1,28 @@
 {# Buttons and links that look like buttons (docs/ui-conventions.md).
    variant: "primary", "secondary", "ghost" or "danger".
-   icon: a name of components/icon.html.
+   icon: a name of components/icon.html, before the label. icon_end: an
+   icon after the label, for example "arrow-right" on a "Next" button.
    attrs: other attributes, for example {"hx-post": url} or
    {"data-dialog-open": "invite-dialog"}. #}
 {% from "components/icon.html" import icon as _icon %}
 {% set _variants = {"primary": "btn-primary", "secondary": "btn-secondary", "ghost": "btn-ghost", "danger": "btn-danger"} %}
-{% macro button(label, variant="primary", type="button", icon=None, disabled=False, class="", attrs={}) -%}
+{% macro button(label, variant="primary", type="button", icon=None, disabled=False, class="", attrs={}, icon_end=None) -%}
   <button type="{{ type }}"
           class="btn {{ _variants[variant] }} {{ class }}"
           {% if disabled %}disabled{% endif %}
           {{ attrs|xmlattr }}>
     {% if icon %}{{ _icon(icon) }}{% endif %}
     <span>{{ label }}</span>
+    {% if icon_end %}{{ _icon(icon_end) }}{% endif %}
   </button>
 {%- endmacro %}
-{% macro link_button(label, href, variant="secondary", icon=None, class="", attrs={}) -%}
+{% macro link_button(label, href, variant="secondary", icon=None, class="", attrs={}, icon_end=None) -%}
   <a href="{{ href }}"
      class="btn {{ _variants[variant] }} {{ class }}"
      {{ attrs|xmlattr }}>
     {% if icon %}{{ _icon(icon) }}{% endif %}
     <span>{{ label }}</span>
+    {% if icon_end %}{{ _icon(icon_end) }}{% endif %}
   </a>
 {%- endmacro %}
 {# A button with an icon only. The label is the accessible name and the
