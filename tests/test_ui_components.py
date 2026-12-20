@@ -131,3 +131,22 @@ def test_confirm_dialog_of_each_page_has_no_form(app):
     assert 'id="ui-confirm"' in html
     assert "<form" not in html
     assert html.count("data-dialog-close") == 2
+
+
+def test_direct_load_of_api_keys_opens_the_settings_page(admin_client):
+    # Without htmx the fragment had no styles; it is a full page now, with
+    # the API Keys entry loading first.
+    body = admin_client.get("/settings/api-keys").get_data(as_text=True)
+
+    assert "<html" in body
+    assert "x-data=\"tabs('api-keys')\"" in body
+    api_keys_entry = body.split('hx-get="/settings/api-keys"', 1)[1].split(">", 1)[0]
+    assert 'hx-trigger="load,click"' in api_keys_entry
+
+
+def test_htmx_load_of_api_keys_is_still_a_fragment(admin_client):
+    body = admin_client.get(
+        "/settings/api-keys", headers={"HX-Request": "true"}
+    ).get_data(as_text=True)
+
+    assert "<html" not in body

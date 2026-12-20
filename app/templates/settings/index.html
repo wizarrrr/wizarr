@@ -9,6 +9,9 @@
 {% endblock title %}
 {% block main %}
   {% set full_page = not request.headers.get("HX-Request") %}
+  {# first_tab: the entry that loads first (a direct load of a sub-page
+     opens its entry). #}
+  {% set first_tab = first_tab|default("general") %}
   {% set groups = [
     (_("Wizarr"), [
       ("general", url_for('settings.general_settings'), _("General"), "cog"),
@@ -31,7 +34,7 @@
       <p class="mt-1 text-body text-fg-muted">{{ _("Manage your application settings and preferences") }}</p>
     </header>
     <div class="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8"
-         x-data="tabs('general')">
+         x-data="tabs('{{ first_tab }}')">
       <nav aria-label="{{ _('Settings') }}"
            class="mb-6 lg:mb-0"
            hx-ext="preload">
@@ -47,7 +50,7 @@
                             hx-get="{{ url }}"
                             hx-target="#tab-body"
                             hx-swap="innerHTML"
-                            hx-trigger="{{ 'load,click' if name == 'general' else 'click' }}"
+                            hx-trigger="{{ 'load,click' if name == first_tab else 'click' }}"
                             preload="mouseover"
                             @click="selected = '{{ name }}'"
                             :aria-current="selected === '{{ name }}' ? 'page' : false">

@@ -21,7 +21,10 @@ def list_api_keys():
     """Display the API Keys page of the settings (it loads into #tab-body).
 
     Create and delete swap only the list (partials/api_keys_grid.html).
+    A direct load (no htmx) opens the full Settings page on this entry.
     """
+    if not request.headers.get("HX-Request"):
+        return render_template("settings/index.html", first_tab="api-keys")
     api_keys = (
         ApiKey.query.filter_by(is_active=True).order_by(ApiKey.created_at.desc()).all()
     )
