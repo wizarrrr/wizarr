@@ -102,7 +102,7 @@ def test_the_scan_finds_the_templates(csrf_app):
         "setup/admin_account.html",
         "welcome-jellyfin.html",
         "profile.html",
-        "components/admin_passkeys.html",
+        "settings/passkeys/admin_passkeys.html",
         "activity/settings_tab.html",
     ):
         assert expected in names

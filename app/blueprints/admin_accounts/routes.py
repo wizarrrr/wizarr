@@ -188,7 +188,7 @@ def change_password():
 
     if not isinstance(current_user, AdminAccount):
         return render_template(
-            "components/password_result.html",
+            "settings/passkeys/password_result.html",
             error="Only admin accounts can change passwords",
         )
 
@@ -199,22 +199,24 @@ def change_password():
     # Validation
     if not current_password or not new_password or not confirm_password:
         return render_template(
-            "components/password_result.html", error="All password fields are required"
+            "settings/passkeys/password_result.html",
+            error="All password fields are required",
         )
 
     if new_password != confirm_password:
         return render_template(
-            "components/password_result.html", error="New passwords do not match"
+            "settings/passkeys/password_result.html", error="New passwords do not match"
         )
 
     if not current_user.check_password(current_password):
         return render_template(
-            "components/password_result.html", error="Current password is incorrect"
+            "settings/passkeys/password_result.html",
+            error="Current password is incorrect",
         )
 
     if len(new_password) < 6:
         return render_template(
-            "components/password_result.html",
+            "settings/passkeys/password_result.html",
             error="New password must be at least 6 characters long",
         )
 
@@ -224,12 +226,13 @@ def change_password():
         # The new password ends the other sessions of the account.
         keep_signed_in()
         return render_template(
-            "components/password_result.html", success="Password changed successfully"
+            "settings/passkeys/password_result.html",
+            success="Password changed successfully",
         )
     except Exception:
         db.session.rollback()
         return render_template(
-            "components/password_result.html", error="Failed to change password"
+            "settings/passkeys/password_result.html", error="Failed to change password"
         )
 
 
@@ -265,8 +268,8 @@ def admin_passkeys(admin_id):
 
     if request.headers.get("HX-Request"):
         return render_template(
-            "components/admin_passkeys.html", admin=admin, passkeys=passkeys
+            "settings/passkeys/admin_passkeys.html", admin=admin, passkeys=passkeys
         )
     return render_template(
-        "components/admin_passkeys.html", admin=admin, passkeys=passkeys
+        "settings/passkeys/admin_passkeys.html", admin=admin, passkeys=passkeys
     )
