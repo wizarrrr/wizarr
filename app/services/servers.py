@@ -280,8 +280,9 @@ def check_navidrome(url: str, token: str) -> tuple[bool, str]:
                 secrets.choice(string.ascii_letters + string.digits) for _ in range(16)
             )
 
-            # Create SHA-256 hash of password + salt (prefer strong hash if supported by Navidrome/Subsonic API)
-            token_hash = hashlib.sha256((token + salt).encode()).hexdigest()
+            # The Subsonic token is md5(password + salt). Navidrome accepts no
+            # other hash and answers error 40 for any password if it gets one.
+            token_hash = hashlib.md5((token + salt).encode()).hexdigest()  # noqa: S324  # Required by Subsonic API specification
 
             params.update(
                 {
