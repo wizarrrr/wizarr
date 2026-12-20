@@ -367,6 +367,10 @@ def invite_table():
     # 5. Annotate invitations for the template (view-model enrichment)
     # ------------------------------------------------------------------
     for inv in invites:
+        # The loop below replaces inv.used with the per-server flags. Keep the
+        # stored flag: old invitations have no server rows.
+        stored_used = bool(inv.used)
+
         # ---- expiry / expired ----
         if inv.expires:
             if isinstance(inv.expires, str):
@@ -450,6 +454,21 @@ def invite_table():
             inv.top_status = "expired"
         else:
             inv.top_status = "ok"
+
+        # ---- status badge: expired, used, unlimited or active ----
+        # A limited invitation is used up when the stored flag says so, or
+        # when each of its servers is used. An unlimited one stays open.
+        used_up = not inv.unlimited and (
+            stored_used or (bool(inv.servers) and all_used)
+        )
+        if inv.expired:
+            inv.status = "expired"
+        elif used_up:
+            inv.status = "used"
+        elif inv.unlimited:
+            inv.status = "unlimited"
+        else:
+            inv.status = "active"
 
     # ------------------------------------------------------------------
     # 6. Render partial
