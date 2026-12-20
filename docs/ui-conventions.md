@@ -158,6 +158,12 @@ translates them. Put `x-cloak` on elements that start hidden.
 - Page JS goes in `app/static/js/pages/<page>.js`, loaded by the page
   (`<script type="module" src="...">` in `{% block layout_scripts %}`, with
   `{{ super() }}`). See `js/pages/components-demo.js`.
+- Admin sections are fragments in `#content`. Alpine starts before module
+  scripts run, so a fragment must not load its own module: add the module
+  name to `admin/_page_scripts.html`. The shell and the full `/settings/`
+  page load these modules one time, before htmx loads a section. Register
+  an Alpine component with `window.Alpine.data(...)` when `window.Alpine`
+  exists, else in an `alpine:init` listener (see `js/pages/home.js`).
 - A template keeps 20 lines of inline script or fewer. Give data with
   `data-*` attributes or a `<script type="application/json">` tag.
 - A module runs one time for each full page load. For content that htmx
