@@ -107,83 +107,36 @@ class DropClient(RestApiMixin):
     # Wizarr API – users
     # ------------------------------------------------------------------
 
-    def list_users(self) -> list[User]:
-        """Sync Drop users into local DB.
+    def _fetch_remote_users(self) -> dict[str, Any]:
+        """Return the Drop users by id.
 
         Requires the supplied API token to have 'user:read' scope.
         """
-        try:
-            # Get users from Drop API
-            response = self.get("/api/v1/admin/users")
-            remote_users: list[dict[str, Any]] = response.json()
+        remote_users = self.get("/api/v1/admin/users").json()
+        if not isinstance(remote_users, list):
+            raise ValueError("Drop: unexpected /admin/users payload")
+        return {str(u.get("id")): u for u in remote_users if u.get("id")}
 
-            if not isinstance(remote_users, list):
-                logging.warning(
-                    "Drop: unexpected /admin/users payload: %s", remote_users
-                )
-                return []
+    def _new_user_row(self, key: str, remote_user: dict[str, Any]) -> User:  # noqa: ARG002
+        return User(
+            username=remote_user.get("username", "drop-user"),
+            email=remote_user.get("email", ""),
+            code="drop",  # placeholder – no invite code
+        )
 
-            remote_by_id = {str(u.get("id")): u for u in remote_users if u.get("id")}
+    def _apply_remote_user(
+        self,
+        user: User,
+        remote_user: dict[str, Any],
+        context: Any,  # noqa: ARG002
+    ) -> None:
+        user.username = remote_user.get("username", user.username)
+        user.email = remote_user.get("email", user.email)
 
-            server_id = getattr(self, "server_id", None)
-            known_users = User.query.filter(User.server_id == server_id).all()
-            if self._skip_prune_on_empty_remote(not remote_by_id, known_users):
-                return known_users
-
-            # Use the rows that are already loaded, not one query for each
-            # remote user. The first local row with a token is the match.
-            users: list[User] = []
-            rows_by_token: dict[str, User] = {}
-            for local in known_users:
-                if local.token in remote_by_id:
-                    users.append(local)
-                    rows_by_token.setdefault(local.token, local)
-                else:
-                    # Remove local users that no longer exist upstream
-                    db.session.delete(local)
-
-            # Upsert user rows in local DB
-            for user_id, drop_user in remote_by_id.items():
-                db_row = rows_by_token.get(user_id)
-                if db_row is None:
-                    db_row = User(
-                        token=user_id,
-                        username=drop_user.get("username", "drop-user"),
-                        email=drop_user.get("email", ""),
-                        code="drop",  # placeholder – no invite code
-                        server_id=server_id,
-                    )
-                    db.session.add(db_row)
-                    users.append(db_row)
-                else:
-                    # Update existing user
-                    db_row.username = drop_user.get("username", db_row.username)
-                    db_row.email = drop_user.get("email", db_row.email)
-
-            # Add policy attributes based on actual Drop user data
-            for user in users:
-                # Get the corresponding Drop user data
-                drop_user = remote_by_id.get(user.token, {})
-
-                # Update standardized User model columns
-                user.allow_downloads = True  # Drop supports downloads by default
-                user.allow_live_tv = False  # Drop doesn't support live TV
-                user.allow_camera_upload = False  # Drop doesn't support camera upload
-                user.is_admin = drop_user.get("admin", False)
-
-            # Single commit for all metadata updates
-            try:
-                db.session.commit()
-            except Exception as e:
-                logging.error("Drop: failed to update user metadata – %s", e)
-                db.session.rollback()
-                return []
-
-            return users
-
-        except Exception as exc:
-            logging.warning("Drop: failed to list users – %s", exc, exc_info=True)
-            return []
+        user.allow_downloads = True  # Drop supports downloads by default
+        user.allow_live_tv = False  # Drop doesn't support live TV
+        user.allow_camera_upload = False  # Drop doesn't support camera upload
+        user.is_admin = remote_user.get("admin", False)
 
     def create_user(
         self, username: str, password: str, email: str | None = None
