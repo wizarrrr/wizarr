@@ -29,7 +29,7 @@ from webauthn.helpers.structs import (
 )
 
 from app.blueprints.auth import two_factor
-from app.blueprints.auth.sessions import keep_signed_in
+from app.blueprints.auth.sessions import keep_signed_in, sign_in
 from app.extensions import db, limiter
 from app.models import AdminAccount, Settings, WebAuthnCredential
 
@@ -451,9 +451,7 @@ def authenticate_complete():
             two_factor.mark_verified(pending_2fa_user_id)
             return jsonify({"verified": True, "redirect": url_for("auth.complete_2fa")})
         # Usernameless mode - login directly
-        from flask_login import login_user
-
-        login_user(admin_account, remember=True)
+        sign_in(admin_account, remember=True)
         return jsonify({"verified": True, "redirect": url_for("admin.dashboard")})
 
     except Exception:
@@ -510,7 +508,7 @@ def delete_credential(credential_id):
     passkeys = WebAuthnCredential.query.filter_by(
         admin_account_id=current_user.id
     ).all()
-    return render_template("components/passkey_list.html", passkeys=passkeys)
+    return render_template("settings/passkeys/passkey_list.html", passkeys=passkeys)
 
 
 # New HTMX-focused endpoints
@@ -519,26 +517,19 @@ def delete_credential(credential_id):
 def list_passkeys_htmx():
     """Return passkey list component for HTMX."""
     if not isinstance(current_user, AdminAccount):
-        return render_template("components/passkey_list.html", passkeys=[])
+        return render_template("settings/passkeys/passkey_list.html", passkeys=[])
 
     passkeys = WebAuthnCredential.query.filter_by(
         admin_account_id=current_user.id
     ).all()
-    return render_template("components/passkey_list.html", passkeys=passkeys)
+    return render_template("settings/passkeys/passkey_list.html", passkeys=passkeys)
 
 
 @webauthn_bp.route("/webauthn/add-form", methods=["GET"])
 @login_required
 def show_add_form():
     """Show the add passkey form modal."""
-    return render_template("components/passkey_add_form.html")
-
-
-@webauthn_bp.route("/webauthn/close-modal", methods=["GET"])
-@login_required
-def close_modal():
-    """Close modal by returning empty content."""
-    return ""
+    return render_template("settings/passkeys/passkey_add_form.html")
 
 
 @webauthn_bp.route("/webauthn/register-start", methods=["POST"])
@@ -547,14 +538,14 @@ def register_start_htmx():
     """Start WebAuthn registration with HTMX."""
     if not isinstance(current_user, AdminAccount):
         return render_template(
-            "components/passkey_error.html",
+            "settings/passkeys/passkey_error.html",
             error="Only admin accounts can register passkeys",
         )
 
     name = request.form.get("name", "").strip()
     if not name:
         return render_template(
-            "components/passkey_error.html", error="Passkey name is required"
+            "settings/passkeys/passkey_error.html", error="Passkey name is required"
         )
 
     try:
@@ -562,12 +553,12 @@ def register_start_htmx():
             rp_id, rp_name, _ = get_rp_config(for_registration=True)
         except ValueError as e:
             return render_template(
-                "components/passkey_error.html",
+                "settings/passkeys/passkey_error.html",
                 error=str(e),
             )
         if not rp_id:
             return render_template(
-                "components/passkey_error.html",
+                "settings/passkeys/passkey_error.html",
                 error="RP ID is required",
             )
 
@@ -639,11 +630,11 @@ def register_start_htmx():
         }
 
         return render_template(
-            "components/passkey_register.html", options=options_dict, name=name
+            "settings/passkeys/passkey_register.html", options=options_dict, name=name
         )
 
     except Exception:
         return render_template(
-            "components/passkey_error.html",
+            "settings/passkeys/passkey_error.html",
             error="Failed to start passkey registration",
         )

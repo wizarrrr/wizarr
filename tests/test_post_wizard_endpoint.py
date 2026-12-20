@@ -96,8 +96,9 @@ def test_clear_invite_data_after_completing_all_steps(client, session, jellyfin_
     assert response.status_code == 302
     assert response.location == "/wizard/complete"
 
+    # /wizard/complete shows the done page.
     response = client.get("/wizard/complete", follow_redirects=False)
-    assert response.status_code == 302
+    assert response.status_code == 200
     _assert_invite_data_cleared(client)
 
 

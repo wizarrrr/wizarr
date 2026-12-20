@@ -59,10 +59,11 @@ def preview_step_factory(app):
 
 
 @pytest.fixture
-def enable_wizard_preview(client):
+def enable_wizard_preview(client, admin_user):
+    """The previews are for admins."""
     with client.session_transaction() as sess:
-        sess["wizard_access"] = "preview-test"
-    return
+        sess["_user_id"] = admin_user.get_id()
+        sess["_fresh"] = True
 
 
 @pytest.mark.parametrize("server_type", ["plex", "jellyfin", "emby", "audiobookshelf"])

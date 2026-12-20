@@ -1,0 +1,87 @@
+{#- The add and edit server form, in the dialog of the Servers page.
+    modals/create-server.html and modals/edit-server.html set form_title,
+    form_action, submit_label, typed (the values), scan_url, scan_include and
+    edit, then include this file. The Alpine component serverForm
+    (js/pages/servers.js) shows the options of the chosen server type. -#}
+{% from "components/alert.html" import alert %}
+{% from "components/button.html" import button %}
+{% from "components/form.html" import field %}
+{% from "components/icon.html" import icon %}
+{% from "components/modal.html" import modal_actions %}
+{# A switch. The attribute order (name, type, value, checked) is the one
+   that tests/test_server_modal_values.py reads. #}
+{% macro switch(name, label, checked, show=None) -%}
+  <label for="{{ name }}"
+         class="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-body text-fg"
+         {% if show %}x-show="{{ show }}"{% endif %}>
+    <span>{{ label }}</span>
+    <input name="{{ name }}"
+           type="checkbox"
+           value="true"
+           {% if checked %}checked{% endif %}
+           id="{{ name }}"
+           role="switch"
+           class="switch">
+  </label>
+{%- endmacro %}
+<div class="flex items-start justify-between gap-4 px-5 pt-5 sm:px-6 sm:pt-6">
+  <h2 id="server-dialog-title" class="text-subtitle font-semibold text-fg">{{ form_title }}</h2>
+  <button type="button"
+          class="btn btn-icon btn-ghost -me-2 -mt-2"
+          aria-label="{{ _('Close') }}"
+          data-dialog-close>{{ icon("x-mark") }}</button>
+</div>
+<form class="space-y-5 p-5 sm:p-6"
+      hx-post="{{ form_action }}"
+      hx-target="#content"
+      hx-swap="innerHTML"
+      hx-disabled-elt="find button[type='submit']"
+      x-data="serverForm">
+  {% if error %}{{ alert(error, "danger") }}{% endif %}
+  {{ field("server_name", _("Name"), value=typed.server_name, id="server_name", required=True, placeholder=None if edit else _("E.g. My Plex")) }}
+  <div>
+    <label for="server_type" class="label">{{ _("Server Type") }}</label>
+    <select name="server_type" id="server_type" class="field" x-model="type">
+      {% for value, label in server_types %}
+        <option value="{{ value }}"
+                {% if typed.server_type == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {{ field("server_url", _("URL (Internal)"), value=typed.server_url, id="server_url", required=True, placeholder=None if edit else "https://plex.local") }}
+  {{ field("external_url", _("External URL (Optional)"), value=typed.external_url, id="external_url", placeholder=None if edit else "https://media.example.com") }}
+  <div id="api-key-div" x-show="type !== 'romm'">
+    {{ field("api_key", _("API Key"), value=typed.api_key, id="api_key", autocomplete="off") }}
+  </div>
+  <div id="romm-options" class="space-y-5" x-show="type === 'romm'" x-cloak>
+    {{ field("server_username", _("RomM Username"), value=typed.server_username, id="server_username", autocomplete="off", placeholder="admin") }}
+    {# Do not echo the password back into the page. #}
+    {{ field("server_password", _("RomM Password"), type="password", id="server_password", autocomplete="new-password") }}
+  </div>
+  <div id="media-server-options"
+       class="divide-y divide-line rounded-card bg-surface-2 px-4"
+       x-show="['plex', 'jellyfin', 'emby', 'audiobookshelf', 'komga'].includes(type)">
+    {{ switch("allow_downloads", _("Allow Downloads"), typed.allow_downloads) }}
+    {{ switch("allow_live_tv", _("Allow Live TV"), typed.allow_live_tv, "!['audiobookshelf', 'komga'].includes(type)") }}
+    {{ switch("allow_mobile_uploads", _("Allow Mobile Uploads"), typed.allow_mobile_uploads, "['plex', 'emby'].includes(type)") }}
+    {{ switch("hide_users_from_login", _("Hide new users from login screens"), typed.hide_users_from_login if (values or edit) else True, "type === 'jellyfin'") }}
+  </div>
+  <div>
+    <div class="flex flex-wrap items-center gap-3">
+      {{ button(_("Scan Libraries"), "secondary", icon="arrow-path", attrs={"hx-post": scan_url, "hx-include": scan_include, "hx-target": "#libraries", "hx-swap": "innerHTML", "hx-indicator": "#scan-indicator"}) }}
+      <span id="scan-indicator"
+            class="htmx-indicator text-meta text-fg-muted"
+            role="status">{{ _("Scanning...") }}</span>
+    </div>
+    <div id="libraries" class="mt-3 flex flex-wrap gap-2">
+      {% if edit %}
+        {% set libs = server.libraries|sort(attribute='name') %}
+        {% include "partials/library_checkboxes.html" with context %}
+      {% endif %}
+    </div>
+  </div>
+  {% call modal_actions() %}
+    {{ button(_("Cancel"), "secondary", attrs={"data-dialog-close": ""}) }}
+    {{ button(submit_label, type="submit") }}
+  {% endcall %}
+</form>

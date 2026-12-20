@@ -1,0 +1,32 @@
+{#- The registration step of the "Add New Passkey" dialog
+    (#passkey-dialog-body). js/pages/profile.js reads the options, asks the
+    browser for the new passkey and sends it to the server. -#}
+{% from "components/alert.html" import alert %}
+{% from "components/button.html" import button %}
+{% from "components/icon.html" import icon %}
+{% from "components/modal.html" import modal_actions %}
+<div data-passkey-register
+     data-name="{{ name }}"
+     data-msg-unsupported="{{ _('WebAuthn not supported in this browser') }}"
+     data-msg-failed="{{ _('Failed to register passkey') }}"
+     data-msg-incomplete="{{ _('Failed to complete passkey registration') }}">
+  <script type="application/json" data-passkey-options>{{ options|tojson }}</script>
+  <div data-passkey-progress
+       class="flex flex-col items-center gap-3 py-4 text-center"
+       role="status">
+    <span class="animate-spin text-fg-muted">{{ icon('arrow-path', 'size-8') }}</span>
+    <p class="text-body text-fg">
+      {{ _("Creating passkey for") }} <strong>{{ name }}</strong>
+    </p>
+    <p class="text-meta text-fg-muted">{{ _("Please follow your device's prompts to complete setup") }}</p>
+  </div>
+  <div data-passkey-error hidden>
+    {% call alert(tone="danger", title=_("Error")) %}
+      <p data-passkey-error-text></p>
+    {% endcall %}
+  </div>
+  {% call modal_actions() %}
+    {{ button(_("Cancel"), "secondary", attrs={"data-dialog-close": ""}) }}
+    {{ button(_("Try again"), attrs={"hx-get": "/webauthn/add-form", "hx-target": "#passkey-dialog-body", "data-passkey-retry": "", "hidden": ""}) }}
+  {% endcall %}
+</div>

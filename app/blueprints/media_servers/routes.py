@@ -8,10 +8,10 @@ from flask import (
     make_response,
     redirect,
     render_template,
-    render_template_string,
     request,
     url_for,
 )
+from flask_babel import gettext as _
 from flask_login import login_required
 from sqlalchemy import delete, select, update
 
@@ -39,11 +39,20 @@ from app.services.media.service import (
     server_type_choices,
     upsert_scanned_libraries,
 )
+from app.utils.urls import http_url
 
 media_servers_bp = Blueprint("media_servers", __name__, url_prefix="/settings/servers")
 
 
 def _check_connection(data: dict):
+    """Check the form, then the connection: (ok, error message).
+
+    The external URL comes first, so a bad form makes no request to the
+    media server. Pages link to it, so only http and https URLs count.
+    """
+    external_url = (data.get("external_url") or "").strip()
+    if external_url and not http_url(external_url):
+        return False, _("External URL must start with http:// or https://")
     if data["server_type"] == "romm":
         username = data.get("server_username", "").strip()
         password = data.get("server_password", "").strip()
@@ -109,7 +118,7 @@ def create_server():
         server.server_type = data["server_type"]
         server.url = data["server_url"]
         server.api_key = data.get("api_key")
-        server.external_url = data.get("external_url")
+        server.external_url = http_url(data.get("external_url"))
         # Universal options (work for all server types)
         server.allow_downloads = bool(data.get("allow_downloads"))
         server.allow_live_tv = bool(data.get("allow_live_tv"))
@@ -216,7 +225,7 @@ def edit_server(server_id):
         server.server_type = data["server_type"]
         server.url = data["server_url"]
         server.api_key = data.get("api_key")
-        server.external_url = data.get("external_url")
+        server.external_url = http_url(data.get("external_url"))
         # Universal options (work for all server types)
         server.allow_downloads = bool(data.get("allow_downloads"))
         server.allow_live_tv = bool(data.get("allow_live_tv"))
@@ -339,20 +348,7 @@ def ping_server(server_id):
 
     # If HTMX request, return a badge HTML snippet so it can replace itself.
     if request.headers.get("HX-Request"):
-        if ok:
-            cls = "bg-green-100 text-green-800 dark:bg-green-700 dark:text-green-100"
-            text = "Connected"
-        else:
-            cls = "bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-100"
-            text = "Connection Error"
-
-        return render_template_string(
-            '<span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium '
-            + cls
-            + '" title="{{ error_msg }}">{{ text }}</span>',
-            text=text,
-            error_msg=error_msg or "",
-        )
+        return render_template("servers/_ping_badge.html", ok=ok, error_msg=error_msg)
 
     # Non-HTMX fallback (e.g., API call)
     return jsonify({"connected": ok, "error": error_msg if not ok else None})

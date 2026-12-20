@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{#- Components demo (docs/ui-conventions.md): every macro of components/,
+    once in the light and once in the dark theme. A developer page for
+    admins, not in the navigation: its own texts are not translated. -#}
+{% from "components/alert.html" import alert %}
+{% from "components/badge.html" import badge, invite_status %}
+{% from "components/button.html" import button, icon_button, link_button %}
+{% from "components/card.html" import card %}
+{% from "components/empty_state.html" import empty_state %}
+{% from "components/form.html" import checkbox, field, form, select, toggle %}
+{% from "components/icon.html" import icon %}
+{% from "components/modal.html" import modal, modal_actions %}
+{% from "components/page_header.html" import page_header %}
+{% from "components/table.html" import cell, empty_row, row, table %}
+{% block title %}
+  Components
+{% endblock title %}
+{% macro section(title) -%}
+  <section class="space-y-3">
+    <h2 class="text-heading font-semibold text-fg">{{ title }}</h2>
+    {{ caller() }}
+  </section>
+{%- endmacro %}
+{% macro showcase(scope) -%}
+  <div class="{{ scope }} space-y-10 bg-canvas p-4 text-fg sm:p-6"
+       data-theme-scope="{{ scope }}">
+    {% call page_header("Page header (" ~ scope ~ ")", "A subtitle under the title.") %}
+      {{ button("Action", icon="plus") }}
+    {% endcall %}
+    {% call section("Buttons") %}
+      <div class="flex flex-wrap items-center gap-2">
+        {{ button("Primary") }}
+        {{ button('Secondary', 'secondary') }}
+        {{ button('Ghost', 'ghost') }}
+        {{ button("Danger", "danger", icon="trash") }}
+        {{ button("Disabled", disabled=True) }}
+        {{ link_button("Link button", "#", icon="external") }}
+        {{ icon_button('Edit', 'pencil') }}
+        {{ icon_button('Delete', 'trash', 'danger') }}
+      </div>
+    {% endcall %}
+    {% call section("Form") %}
+      {% call card() %}
+        {% call form("#", attrs={"x-data": "", "@submit.prevent": ""}, class="grid gap-4 sm:grid-cols-2") %}
+          {{ field("username", "Username", id=scope ~ "-username", autocomplete="username", required=True, help="Letters and numbers only.") }}
+          {{ field("email", "Email", type="email", id=scope ~ "-email", value="not-an-email", autocomplete="email", error="Enter a valid email address.") }}
+          {{ field("password", "Password", type="password", id=scope ~ "-password", autocomplete="new-password") }}
+          {{ select("server", "Server", [("1", "Plex"), ("2", "Jellyfin"), ("3", "Audiobookshelf")], selected="2", id=scope ~ "-server") }}
+          {{ field("notes", "Notes", type="textarea", id=scope ~ "-notes", rows=3, class="sm:col-span-2") }}
+          {{ checkbox("downloads", "Allow downloads", checked=True, id=scope ~ "-downloads", help="The user can save media offline.") }}
+          {{ toggle("live_tv", "Live TV", id=scope ~ "-live-tv") }}
+          <div class="sm:col-span-2">{{ button("Save", type="submit") }}</div>
+        {% endcall %}
+      {% endcall %}
+    {% endcall %}
+    {% call section("Badges") %}
+      <div class="flex flex-wrap gap-2">
+        {{ badge("Neutral") }}
+        {{ badge('Success', 'success') }}
+        {{ badge('Warning', 'warning') }}
+        {{ badge('Danger', 'danger') }}
+        {{ badge('Accent', 'accent') }}
+        {{ badge("No dot", dot=False) }}
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {% for status in ["active", "used", "expired", "unlimited"] %}{{ invite_status(status) }}{% endfor %}
+      </div>
+    {% endcall %}
+    {% call section("Cards") %}
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% call card("Card title", "A short subtitle.") %}
+          <p class="text-body text-fg-muted">Card content.</p>
+        {% endcall %}
+        {% call card() %}
+          {{ empty_state('No invitations yet', 'Create an invitation to share it.') }}
+        {% endcall %}
+      </div>
+    {% endcall %}
+    {% call section("Table") %}
+      {% call table(["Name", "Server", "Status", ""], caption="Users") %}
+        {% for name, server, status in [("ann", "Plex", "active"), ("ben", "Jellyfin", "used"), ("cora", "Plex", "expired")] %}
+          {% call row() %}
+            {{ cell("Name", name, class="font-medium") }}
+            {{ cell("Server", server) }}
+            {% call cell("Status") %}{{ invite_status(status) }}{% endcall %}
+            {% call cell("", class="text-end") %}{{ icon_button("Edit " ~ name, "pencil") }}{% endcall %}
+          {% endcall %}
+        {% endfor %}
+      {% endcall %}
+      {% call table(["Name", "Server"], caption="Empty table") %}
+        {{ empty_row(2, 'No users', 'Users show here after they accept an invitation.') }}
+      {% endcall %}
+    {% endcall %}
+    {% call section("Alerts") %}
+      {{ alert("Information for the admin.") }}
+      {{ alert('The server is online.', 'success') }}
+      {{ alert("The invitation expires in 2 days.", "warning", title="Warning") }}
+      {{ alert("The server does not answer.", "danger", title="Error", dismissible=True) }}
+    {% endcall %}
+    {% call section("Dialogs") %}
+      <div class="flex flex-wrap gap-2">
+        {{ button("Open dialog", "secondary", attrs={"data-dialog-open": scope ~ "-dialog"}) }}
+        {{ button("Load with htmx", "secondary", attrs={"hx-get": url_for("ui_demo.dialog"), "hx-target": "#" ~ scope ~ "-htmx-dialog-body"}) }}
+        {% call form(url_for("ui_demo.components"), method="get", attrs={"x-data": "confirm", "data-confirm": "Delete this user?", "data-confirm-label": "Delete"}) %}
+          {{ button("Confirm before submit", "danger", type="submit") }}
+        {% endcall %}
+        <button type="button"
+                class="btn btn-ghost"
+                data-demo-confirm="Run uiConfirm()?"
+                data-demo-yes="You chose Continue."
+                data-demo-no="You chose Cancel.">uiConfirm()</button>
+        <span class="self-center text-meta text-fg-muted"
+              role="status"
+              data-demo-result></span>
+      </div>
+      {% call modal(scope ~ "-dialog", "Dialog title", description="A short description of the dialog.") %}
+        {{ field("nickname", "Nickname", id=scope ~ "-nickname") }}
+        {% call modal_actions() %}
+          {{ button("Cancel", "secondary", attrs={"data-dialog-close": ""}) }}
+          {{ button("Save", attrs={"data-dialog-close": "", "value": "save"}) }}
+        {% endcall %}
+      {% endcall %}
+      {{ modal(scope ~ "-htmx-dialog", "Loaded with htmx", size="sm", light_dismiss=True) }}
+    {% endcall %}
+    {% call section("Alpine components") %}
+      <div x-data="disclosure" class="space-y-2">
+        <button type="button" class="btn btn-secondary" x-bind="trigger">
+          Disclosure {{ icon('chevron-down', 'size-4') }}
+        </button>
+        <p x-bind="panel" x-cloak class="text-body text-fg-muted">The panel of the disclosure.</p>
+      </div>
+      <div x-data="tabs('one')" class="space-y-3">
+        <div x-bind="tablist" class="flex flex-wrap gap-2">
+          <button type="button" class="chip" x-bind="tab('one')">First</button>
+          <button type="button" class="chip" x-bind="tab('two')">Second</button>
+          <button type="button" class="chip" x-bind="tab('three')">Third</button>
+        </div>
+        <p x-bind="tabpanel('one')" class="text-body">First panel.</p>
+        <p x-bind="tabpanel('two')" x-cloak class="text-body">Second panel.</p>
+        <p x-bind="tabpanel('three')" x-cloak class="text-body">Third panel.</p>
+      </div>
+      <div x-data="copyText"
+           data-copy="https://wizarr.example/j/DEMO123"
+           class="flex flex-wrap items-center gap-2">
+        <code class="rounded-control bg-surface-3 px-3 py-2 text-meta">https://wizarr.example/j/DEMO123</code>
+        <button type="button" class="btn btn-secondary" @click="copy()">{{ icon("copy") }} Copy</button>
+        <span role="status" class="text-meta text-success"><span x-show="copied" x-cloak>Copied!</span></span>
+      </div>
+    {% endcall %}
+  </div>
+{%- endmacro %}
+{% block main %}
+  <main class="grid xl:grid-cols-2">
+    {{ showcase("light") }}
+    {{ showcase("dark") }}
+  </main>
+{% endblock main %}
+{% block layout_scripts %}
+  {{ super() }}
+  <script type="module"
+          src="{{ url_for('static', filename='js/pages/components-demo.js', v=app_version) }}"></script>
+{% endblock layout_scripts %}

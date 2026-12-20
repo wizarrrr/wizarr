@@ -1,0 +1,20 @@
+{# A form of the wizard editor as a full page. The routes show it for a request
+   without htmx (a direct link); the settings page opens the same forms in the
+   #step-modal dialog. The child sets page_title and fills the "page" block. #}
+{% extends "base.html" %}
+{% from "components/page_header.html" import page_header %}
+{% block title %}
+  {{ page_title }}
+{% endblock title %}
+{% block main %}
+  <main class="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+    {{ page_header(page_title, page_subtitle) }}
+    {% block page %}
+    {% endblock page %}
+  </main>
+{% endblock main %}
+{% block layout_scripts %}
+  {{ super() }}
+  <script type="module"
+          src="{{ url_for('static', filename='js/pages/wizard-admin.js') }}"></script>
+{% endblock layout_scripts %}

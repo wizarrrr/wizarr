@@ -1,11 +1,12 @@
 # app/blueprints/setup/routes.py
 from flask import Blueprint, flash, redirect, render_template, session, url_for
 from flask_babel import _
-from flask_login import login_user
 
 from ...extensions import db, limiter
 from ...forms.setup import AdminAccountForm
 from ...models import AdminAccount, MediaServer, Settings
+from ...services import admin_identity
+from ..auth.sessions import sign_in
 
 setup_bp = Blueprint("setup", __name__, url_prefix="/setup")
 
@@ -65,18 +66,18 @@ def onboarding():
         if form.validate_on_submit():
             # Store credentials in new AdminAccount model
             account = AdminAccount()
-            account.username = form.username.data
+            account.username = admin_identity.normalized(form.username.data)
             if form.password.data:
                 account.set_password(form.password.data)
             db.session.add(account)
 
             # The onboarding check reads this setting. Only AdminAccount keeps
             # the password.
-            s["admin_username"].value = form.username.data
+            s["admin_username"].value = account.username
 
             db.session.commit()
 
-            login_user(account)
+            sign_in(account)
             flash(_("Admin account created – welcome!"), "success")
             # → Redirect straight to admin dashboard instead of the onboarding wizard
             session["in_setup"] = True

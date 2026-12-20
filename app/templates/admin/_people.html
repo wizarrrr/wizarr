@@ -1,0 +1,42 @@
+{#- The People area: Members (/users), Invitations (/invites) and Expired
+    (/expired-users). Each tab is a section of the admin shell with its own
+    hash, so a reload or a link opens the same tab. A tab template extends
+    this one and fills people_tab, people_actions and people_body. -#}
+{% set current = self.people_tab()|trim %}
+{% set people_tabs = [
+  ("members", "/users", "#users", _("Members"), counts.members),
+  ("invitations", "/invites", "#invites", _("Invitations"), counts.invitations),
+  ("expired", "/expired-users", "#expired", _("Expired"), counts.expired),
+] %}
+<header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div class="min-w-0">
+    <h1 class="text-subtitle font-bold text-fg sm:text-title">{{ _("People") }}</h1>
+    <p class="mt-1 text-body text-fg-muted">{{ _("Everyone who can watch, and the invitations on the way.") }}</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    {% block people_actions %}
+    {% endblock people_actions %}
+  </div>
+</header>
+<nav class="mb-6 flex gap-2 overflow-x-auto pb-1"
+     aria-label="{{ _('People') }}">
+  {% for name, url, hash, label, count in people_tabs %}
+    <a href="{{ hash }}"
+       class="chip"
+       hx-get="{{ url }}"
+       hx-target="#content"
+       hx-swap="innerHTML"
+       hx-push-url="{{ hash }}"
+       {% if name == current %}aria-current="page"{% endif %}>
+      {{ label }}
+      <span class="tabular-nums opacity-80">{{ count }}</span>
+    </a>
+  {% endfor %}
+</nav>
+{% block people_body %}
+{% endblock people_body %}
+{# The name of the current tab; it is not output. #}
+{% if false %}
+  {% block people_tab %}
+  {% endblock people_tab %}
+{% endif %}
