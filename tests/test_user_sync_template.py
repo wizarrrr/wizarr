@@ -4,11 +4,16 @@ A backend gives only hooks. These tests drive the shared method with a small
 fake backend, so they hold for every server type.
 """
 
+from unittest.mock import patch
+
 import pytest
 
 from app.models import MediaServer, User
 from app.services.media import plex  # noqa: F401  # registers the Plex client
 from app.services.media.client_base import CLIENTS, MediaClient
+from app.services.media.kavita import KavitaClient
+from app.services.media.navidrome import NavidromeClient
+from app.services.media.romm import RommClient
 
 
 class FakeClient(MediaClient):
@@ -213,3 +218,101 @@ def test_no_registered_client_overrides_the_shared_sync(server_type):
     assert client_cls._skip_prune_on_empty_remote is (
         MediaClient._skip_prune_on_empty_remote
     )
+
+
+# ─── Backend hooks: a fetch that is not complete must not prune ─────────────
+
+
+class _Resp:
+    status_code = 200
+
+    def __init__(self, payload, text="[...]"):
+        self._payload = payload
+        self.text = text
+
+    def json(self):
+        return self._payload
+
+
+def _backend(cls, session, server_type, tokens):
+    row = MediaServer(
+        name=server_type,
+        server_type=server_type,
+        url=f"http://{server_type}.local",
+        api_key="k",
+    )
+    session.add(row)
+    session.commit()
+    _seed(session, row, tokens)
+    client = cls.__new__(cls)
+    client.server_id = row.id
+    return client, row
+
+
+def test_romm_does_not_prune_with_a_truncated_user_list(session):
+    """Page 1 is full and page 2 is not a list: the users of page 2 must stay."""
+    tokens = [str(i) for i in range(1, 121)]
+    client, row = _backend(RommClient, session, "romm", tokens)
+    page_one = [{"id": i, "username": f"u{i}"} for i in range(1, 101)]
+
+    def fake_get(_path, params=None, **_kwargs):
+        if params["skip"] == 0:
+            return _Resp(page_one)
+        return _Resp({"detail": "Internal Server Error"})
+
+    client.get = fake_get
+
+    client.list_users()
+
+    assert _tokens(row) == set(tokens)
+    assert client.remote_errors == 1
+
+
+def test_romm_reads_all_pages(session):
+    client, row = _backend(RommClient, session, "romm", ["1", "150", "gone"])
+    users = [{"id": i, "username": f"u{i}"} for i in range(1, 151)]
+
+    def fake_get(_path, params=None, **_kwargs):
+        return _Resp(users[params["skip"] : params["skip"] + params["take"]])
+
+    client.get = fake_get
+
+    client.list_users()
+
+    assert _tokens(row) == {str(i) for i in range(1, 151)}
+
+
+def test_kavita_empty_body_is_a_failed_fetch(session):
+    """Kavita sends an empty body when its token is expired."""
+    client, row = _backend(KavitaClient, session, "kavita", ["1", "2"])
+    client.get = lambda *_a, **_kw: _Resp(None, text="")
+
+    users = client.list_users()
+
+    assert {u.token for u in users} == {"1", "2"}
+    assert _tokens(row) == {"1", "2"}
+    # Not a successful sync: the throttle must try again.
+    assert client.remote_errors == 1
+
+
+def test_navidrome_matches_on_the_username(session):
+    client, row = _backend(NavidromeClient, session, "navidrome", ["keep", "gone"])
+    # _seed stores the username "old-<token>".
+    remote = {
+        "users": {
+            "user": [
+                {"username": "old-keep", "email": "keep@example.com"},
+                {"username": "new", "adminRole": True},
+            ]
+        }
+    }
+
+    with patch.object(NavidromeClient, "_subsonic_request", return_value=remote):
+        client.list_users()
+
+    rows = {u.username: u for u in User.query.filter_by(server_id=row.id).all()}
+    assert set(rows) == {"old-keep", "new"}
+    assert rows["old-keep"].token == "keep"  # the stored row is kept
+    assert rows["old-keep"].email == "keep@example.com"
+    assert rows["new"].token == "new"  # a new row uses the username as token
+    assert rows["new"].is_admin is True
