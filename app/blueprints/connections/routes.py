@@ -1,4 +1,12 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    flash,
+    make_response,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from flask_babel import gettext as _
 from flask_login import login_required
 
@@ -8,6 +16,18 @@ from app.models import Connection
 from app.services.companions import get_companion_client
 
 connections_bp = Blueprint("connections", __name__, url_prefix="/settings/connections")
+
+
+def _list_into_tab_body():
+    """The list for htmx, after a save from the form dialog.
+
+    The form of the dialog posts into the dialog body (errors stay in the
+    dialog); the list goes to #tab-body, which also removes the dialog.
+    """
+    response = make_response(list_connections())
+    response.headers["HX-Retarget"] = "#tab-body"
+    response.headers["HX-Reswap"] = "innerHTML"
+    return response
 
 
 @connections_bp.route("/", methods=["GET"])
@@ -98,7 +118,7 @@ def create_connection():
         flash(_("Connection created successfully!"), "success")
 
         if request.headers.get("HX-Request"):
-            return list_connections()
+            return _list_into_tab_body()
         return redirect(url_for("connections.list_connections"))
 
     modal_tmpl = "modals/connection-form.html"
@@ -115,6 +135,11 @@ def edit_connection(connection_id: int):
     connection = db.get_or_404(Connection, connection_id)
     form = ConnectionForm(obj=connection)
 
+    # The type select of the dialog loads the fields of the chosen type.
+    connection_type = request.args.get("connection_type")
+    if connection_type and request.method == "GET":
+        form.connection_type.data = connection_type
+
     if form.validate_on_submit():
         connection.connection_type = form.connection_type.data
         connection.name = form.name.data
@@ -129,7 +154,7 @@ def edit_connection(connection_id: int):
         flash(_("Connection updated successfully!"), "success")
 
         if request.headers.get("HX-Request"):
-            return list_connections()
+            return _list_into_tab_body()
         return redirect(url_for("connections.list_connections"))
 
     modal_tmpl = "modals/connection-form.html"
