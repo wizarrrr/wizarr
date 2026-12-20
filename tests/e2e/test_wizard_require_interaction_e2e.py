@@ -29,22 +29,17 @@ pytestmark = pytest.mark.skipif(
 
 # No seeded or bundled steps use this server type.
 SERVER_TYPE = "gatetest"
+TWO_GATES = "gatetwo"
 NEXT_BUTTON = "#wizard-next-btn-desktop"
 STEP_LINK = "#wizard-content .prose a"
 
 
-@pytest.fixture
-def gated_wizard(live_server):
-    """Add three steps. Only the middle step requires interaction.
+def _install_steps(live_server, server_type, steps):
+    """Add the steps of *server_type*, then remove them after the test.
 
     The live_server fixture has session scope. It can use the app of another
-    e2e module, so this fixture writes to the database of that app.
+    e2e module, so this writes to the database of that app.
     """
-    steps = [
-        ("# First step", False),
-        ("# Gated step\n\n[Open the guide](#guide)", True),
-        ("# Last step", False),
-    ]
     with live_server.app.app_context():
         acl = Settings.query.filter_by(key="wizard_acl_enabled").one_or_none()
         acl_created = acl is None
@@ -57,13 +52,13 @@ def gated_wizard(live_server):
         # server (public_wizard_guides).
         db.session.add(
             MediaServer(
-                name="Gate test", server_type=SERVER_TYPE, url="http://gate.lan"
+                name="Gate test", server_type=server_type, url="http://gate.lan"
             )
         )
         for position, (markdown, require_interaction) in enumerate(steps):
             db.session.add(
                 WizardStep(
-                    server_type=SERVER_TYPE,
+                    server_type=server_type,
                     category="post_invite",
                     position=position,
                     markdown=markdown,
@@ -75,8 +70,8 @@ def gated_wizard(live_server):
     yield
 
     with live_server.app.app_context():
-        WizardStep.query.filter_by(server_type=SERVER_TYPE).delete()
-        MediaServer.query.filter_by(server_type=SERVER_TYPE).delete()
+        WizardStep.query.filter_by(server_type=server_type).delete()
+        MediaServer.query.filter_by(server_type=server_type).delete()
         acl = Settings.query.filter_by(key="wizard_acl_enabled").one()
         if acl_created:
             db.session.delete(acl)
@@ -85,12 +80,43 @@ def gated_wizard(live_server):
         db.session.commit()
 
 
-def _requests_for_last_step(page: Page) -> list[str]:
+@pytest.fixture
+def gated_wizard(live_server):
+    """Three steps. Only the middle step requires interaction."""
+    yield from _install_steps(
+        live_server,
+        SERVER_TYPE,
+        [
+            ("# First step", False),
+            ("# Gated step\n\n[Open the guide](#guide)", True),
+            ("# Last step", False),
+        ],
+    )
+
+
+@pytest.fixture
+def two_gated_wizard(live_server):
+    """Four steps. The two middle steps require interaction."""
+    yield from _install_steps(
+        live_server,
+        TWO_GATES,
+        [
+            ("# First step", False),
+            ("# Gate one\n\n[Open the guide](#guide)", True),
+            ("# Gate two\n\n[Open the guide](#guide)", True),
+            ("# Last step", False),
+        ],
+    )
+
+
+def _requests_for_last_step(
+    page: Page, server_type: str = SERVER_TYPE, index: int = 2
+) -> list[str]:
     """Record the URL of each request that loads the last step."""
     urls: list[str] = []
 
     def record(request):
-        if f"/wizard/{SERVER_TYPE}/2" in request.url:
+        if f"/wizard/{server_type}/{index}" in request.url:
             urls.append(request.url)
 
     page.on("request", record)
@@ -128,6 +154,30 @@ def test_next_opens_next_step_after_interaction_on_htmx_swap(
     page.click(NEXT_BUTTON)
     expect(page.locator("#wizard-content")).to_contain_text("Gated step")
     last_step_requests = _requests_for_last_step(page)
+
+    page.click(STEP_LINK)
+    page.click(NEXT_BUTTON)
+
+    expect(page.locator("#wizard-content")).to_contain_text("Last step")
+    assert len(last_step_requests) == 1
+
+
+def test_second_gated_step_blocks_next_until_its_own_interaction(
+    page: Page, two_gated_wizard, live_server
+):
+    # The Next buttons stay on the page from step to step. The gating of the
+    # first step must not leave the button of the second step open.
+    page.goto(f"{live_server.url()}/wizard/{TWO_GATES}/1")
+    expect(page.locator("#wizard-content")).to_contain_text("Gate one")
+    page.click(STEP_LINK)
+    page.click(NEXT_BUTTON)
+    expect(page.locator("#wizard-content")).to_contain_text("Gate two")
+    last_step_requests = _requests_for_last_step(page, TWO_GATES, 3)
+
+    page.click(NEXT_BUTTON, force=True)
+    page.wait_for_load_state("networkidle")
+    assert last_step_requests == []
+    expect(page.locator("#wizard-content")).to_contain_text("Gate two")
 
     page.click(STEP_LINK)
     page.click(NEXT_BUTTON)

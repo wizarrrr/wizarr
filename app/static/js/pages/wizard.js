@@ -60,6 +60,19 @@ function updateButtons(idx, maxIdx, requireInteraction) {
             if (label) label.textContent = button.dataset.defaultLabel;
         }
 
+        // The button stays on the page from step to step: remove the gating
+        // of the last step, so that wizard-steps.js attaches it again for a
+        // step that requires interaction.
+        if (button._clickBlocker) button.removeEventListener('click', button._clickBlocker, true);
+        if (button._keyBlocker) button.removeEventListener('keydown', button._keyBlocker, true);
+        delete button._clickBlocker;
+        delete button._keyBlocker;
+        delete button.dataset.interactionGatingAttached;
+        delete button.dataset.savedHxGet;
+        button.removeAttribute('tabindex');
+        button.style.opacity = '';
+        button.style.cursor = '';
+
         if (requireInteraction) {
             button.setAttribute('aria-disabled', 'true');
             button.dataset.disabled = '1';
