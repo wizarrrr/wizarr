@@ -1,0 +1,163 @@
+/**
+ * Alpine.js components for small UI state (docs/ui-conventions.md).
+ * Templates use them by name, for example x-data="tabs('general')", and
+ * x-bind="..." for the parts. base.html loads this file before Alpine.
+ * Texts come from data-* attributes, so that templates translate them.
+ */
+document.addEventListener('alpine:init', function () {
+    const Alpine = window.Alpine;
+
+    // Show and hide a panel: x-data="disclosure" (or "disclosure(true)" for
+    // open), x-bind="trigger" on the button, x-bind="panel" on the panel.
+    Alpine.data('disclosure', function (open) {
+        return {
+            open: Boolean(open),
+            panelId: '',
+            init() {
+                this.panelId = this.$id('disclosure');
+            },
+            toggle() {
+                this.open = !this.open;
+            },
+            close() {
+                this.open = false;
+            },
+            trigger: {
+                ['@click']() {
+                    this.toggle();
+                },
+                [':aria-expanded']() {
+                    return String(this.open);
+                },
+                [':aria-controls']() {
+                    return this.panelId;
+                },
+            },
+            panel: {
+                ['x-show']() {
+                    return this.open;
+                },
+                [':id']() {
+                    return this.panelId;
+                },
+            },
+        };
+    });
+
+    // Tabs: x-data="tabs('first')", x-bind="tablist" on the list,
+    // x-bind="tab('name')" on each tab button, x-bind="tabpanel('name')" on
+    // each panel. With htmx tabs that load into one element, give its ID:
+    // tabs('first', 'tab-body'). The arrow keys, Home and End move between tabs.
+    Alpine.data('tabs', function (selected, sharedPanelId) {
+        return {
+            selected: selected || '',
+            uid: '',
+            init() {
+                this.uid = this.$id('tabs');
+            },
+            panelId(name) {
+                return sharedPanelId || this.uid + '-panel-' + name;
+            },
+            move(event, step) {
+                const tabs = Array.from(event.currentTarget.querySelectorAll('[role="tab"]'));
+                const index = tabs.indexOf(document.activeElement);
+                let next;
+                if (step === 'first') next = tabs[0];
+                else if (step === 'last') next = tabs[tabs.length - 1];
+                else next = tabs[(index + step + tabs.length) % tabs.length];
+                next.focus();
+                next.click();
+            },
+            tablist: {
+                [':role']() {
+                    return 'tablist';
+                },
+                ['@keydown.right.prevent'](event) {
+                    this.move(event, document.dir === 'rtl' ? -1 : 1);
+                },
+                ['@keydown.left.prevent'](event) {
+                    this.move(event, document.dir === 'rtl' ? 1 : -1);
+                },
+                ['@keydown.home.prevent'](event) {
+                    this.move(event, 'first');
+                },
+                ['@keydown.end.prevent'](event) {
+                    this.move(event, 'last');
+                },
+            },
+            tab(name) {
+                return {
+                    [':role']: () => 'tab',
+                    [':id']: () => this.uid + '-tab-' + name,
+                    [':aria-selected']: () => String(this.selected === name),
+                    [':aria-controls']: () => this.panelId(name),
+                    [':tabindex']: () => (this.selected === name ? 0 : -1),
+                    ['@click']: () => {
+                        this.selected = name;
+                    },
+                };
+            },
+            tabpanel(name) {
+                return {
+                    [':role']: () => 'tabpanel',
+                    [':id']: () => this.panelId(name),
+                    [':aria-labelledby']: () => this.uid + '-tab-' + name,
+                    [':tabindex']: () => 0,
+                    ['x-show']: () => this.selected === name,
+                };
+            },
+        };
+    });
+
+    // Copy a text: x-data="copyText" data-copy="the text" (or an element
+    // with x-ref="source"), @click="copy()" on the button, and
+    // x-show="copied" on the "Copied!" text (in a role="status" element).
+    Alpine.data('copyText', function () {
+        return {
+            copied: false,
+            copy() {
+                const source = this.$refs.source;
+                const text = this.$el.closest('[data-copy]')?.dataset.copy
+                    ?? (source ? (source.value ?? source.textContent) : '');
+                window.copyToClipboard(text.trim(), (ok) => {
+                    if (!ok) return;
+                    this.copied = true;
+                    setTimeout(() => {
+                        this.copied = false;
+                    }, 2000);
+                });
+            },
+        };
+    });
+
+    // Ask before a plain form posts or a link opens: x-data="confirm" with
+    // data-confirm="Delete this user?" (and data-confirm-label="Delete").
+    // For htmx elements, use hx-confirm with data-confirm-dialog.
+    Alpine.data('confirm', function () {
+        return {
+            init() {
+                const element = this.$el;
+                const ask = () => window.uiConfirm(element.dataset.confirm, element.dataset.confirmLabel);
+                if (element.tagName === 'FORM') {
+                    let confirmed = false;
+                    element.addEventListener('submit', (event) => {
+                        if (confirmed) return;
+                        event.preventDefault();
+                        ask().then((ok) => {
+                            if (!ok) return;
+                            confirmed = true;
+                            element.requestSubmit(event.submitter);
+                        });
+                    });
+                } else {
+                    element.addEventListener('click', (event) => {
+                        event.preventDefault();
+                        ask().then((ok) => {
+                            if (ok) window.location.assign(element.href);
+                        });
+                    });
+                }
+            },
+        };
+    });
+});
