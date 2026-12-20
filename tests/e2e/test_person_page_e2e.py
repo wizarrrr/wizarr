@@ -141,3 +141,65 @@ def test_delete_goes_back_to_people(signed_in: Page, admin_url, local_person, se
     assert f"/user/{user_id}" not in missing
     session.expire_all()
     assert session.get(User, user_id) is None
+
+
+def test_person_page_fits_a_phone(signed_in: Page, admin_url, session):
+    # The grid of the page had no column size, so the minimum width of the
+    # account card (switches, library chips, expiry) made it wider than the
+    # screen of a phone.
+    from datetime import UTC, datetime, timedelta
+
+    from app.models import ActivitySession, Library
+
+    server = MediaServer(
+        name="Northside Plex",
+        server_type="plex",
+        url="http://127.0.0.1:9",
+        api_key="k",
+        verified=True,
+    )
+    session.add(server)
+    session.flush()
+    for i, name in enumerate(["Movies", "TV Shows", "Kids", "Anime", "Music"]):
+        session.add(Library(external_id=f"lib-{i}", name=name, server_id=server.id))
+    now = datetime.now(UTC)
+    user = User(
+        token="t-phone",
+        username="mateo",
+        email="mateo@example.com",
+        code="None",
+        server_id=server.id,
+        expires=now + timedelta(days=2),
+    )
+    session.add(user)
+    session.flush()
+    session.add_all(
+        ActivitySession(
+            server_id=server.id,
+            session_id=f"fit-{i}",
+            user_name=user.username,
+            media_title=f"Film number {i}",
+            media_type="movie",
+            started_at=now - timedelta(hours=i),
+            active=False,
+            wizarr_user_id=user.id,
+        )
+        for i in range(6)
+    )
+    session.commit()
+    signed_in.set_viewport_size({"width": 390, "height": 844})
+    _open_person(signed_in, admin_url, user)
+    signed_in.wait_for_load_state("networkidle")
+    # The width of the text depends on the font (SF on this Mac, Inter on
+    # Linux) and the language. Wider letters stand for a wider font: the
+    # columns of the grid must still keep the width of the grid.
+    signed_in.add_style_tag(content="#person-page { letter-spacing: 0.25em; }")
+
+    widths = signed_in.evaluate(
+        """() => {
+            const grid = document.querySelector('#person-page > .grid');
+            return [grid.getBoundingClientRect().width,
+                    ...[...grid.children].map((c) => c.getBoundingClientRect().width)];
+        }"""
+    )
+    assert max(widths[1:]) <= widths[0] + 0.5

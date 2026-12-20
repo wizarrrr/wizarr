@@ -73,7 +73,7 @@
       </div>
     </div>
   </section>
-  <div class="grid gap-6 lg:grid-cols-3">
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
     <div class="space-y-6 lg:col-span-2">
       {# Recent activity #}
       <section aria-labelledby="recent-activity-title">
@@ -113,7 +113,7 @@
       {# One card for each server account #}
       <section aria-labelledby="accounts-title">
         <h2 id="accounts-title" class="mb-3 text-heading font-semibold text-fg">{{ _("Account Details") }}</h2>
-        <div class="grid gap-4 md:grid-cols-2">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           {% for account in related_users %}
             {% set server = account.server %}
             <article class="card p-5" data-account-id="{{ account.id }}">
