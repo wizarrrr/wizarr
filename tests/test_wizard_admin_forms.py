@@ -336,3 +336,23 @@ def test_steps_list_markup(admin_client, session, plex_server):
         html,
     )
     assert '<dialog id="step-modal"' in html
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "/settings/wizard/create",
+        "/settings/wizard/create?simple=1",
+        "/settings/wizard/create-preset",
+        "/settings/wizard/bundle/create",
+        "/settings/wizard/import",
+    ],
+)
+def test_forms_render_as_full_pages_without_htmx(admin_client, url):
+    response = admin_client.get(url)
+
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert html.lstrip().startswith("<!DOCTYPE html>")
+    assert re.search(r'<form method="post"', html)
+    assert "js/pages/wizard-admin.js" in html
