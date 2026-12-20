@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 09:23+0000\n"
+"POT-Creation-Date: 2026-12-20 20:28+0100\n"
 "PO-Revision-Date: 2026-08-12 22:34+0000\n"
 "Last-Translator: Thomas Jensen <thomas.jensen1992@gmail.com>\n"
 "Language-Team: Norwegian Bokmål <https://hosted.weblate.org/projects/wizarr/"
@@ -125,8 +125,373 @@ msgstr "Kan ikke fjerne en jobb som fortsatt står i kø eller kjører."
 msgid "An internal error has occurred."
 msgstr "Det oppstod en intern feil."
 
+msgid "Unable to load activity data"
+msgstr ""
+
+msgid "No activity found"
+msgstr ""
+
+msgid "No media sessions found for the selected period"
+msgstr ""
+
+msgid "User"
+msgstr "Bruker"
+
+msgid "Server"
+msgstr "Server"
+
+msgid "Media"
+msgstr ""
+
+msgid "Playback"
+msgstr ""
+
+msgid "Device"
+msgstr ""
+
+msgid "Duration"
+msgstr "Varighet"
+
+msgid "Started"
+msgstr ""
+
+msgid "Activity"
+msgstr "Aktivitet"
+
 msgid "Unknown"
 msgstr "Ukjent"
+
+msgid "View session details"
+msgstr ""
+
+msgid "Unknown Device"
+msgstr ""
+
+msgid "Live"
+msgstr ""
+
+msgid "N/A"
+msgstr ""
+
+#, python-format
+msgid "Showing %(start)d to %(end)d of %(num)d session"
+msgid_plural "Showing %(start)d to %(end)d of %(num)d sessions"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Queued"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "Unknown Server"
+msgstr ""
+
+msgid "Range"
+msgstr ""
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Limit"
+msgstr "Ubegrenset"
+
+msgid "Unlimited"
+msgstr "Ubegrenset"
+
+msgid "Finished"
+msgstr ""
+
+msgid "Processed"
+msgstr ""
+
+msgid "Stored"
+msgstr ""
+
+msgid "Remove this import job?"
+msgstr ""
+
+msgid "Remove job"
+msgstr ""
+
+msgid "Import progress"
+msgstr ""
+
+msgid "Import in progress…"
+msgstr ""
+
+msgid "No historical import jobs yet."
+msgstr ""
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Audio"
+msgstr ""
+
+msgid "Resolution"
+msgstr ""
+
+msgid "Container"
+msgstr ""
+
+msgid "Raw stream payload"
+msgstr ""
+
+msgid "Close"
+msgstr "Lukk"
+
+msgid "Total Sessions"
+msgstr ""
+
+msgid "Active Users"
+msgstr ""
+
+msgid "Total Stream Time"
+msgstr ""
+
+msgid "Avg Session Length"
+msgstr ""
+
+msgid "Activity Over Time"
+msgstr ""
+
+msgid "Media Type Distribution"
+msgstr ""
+
+msgid "Streaming Time Distribution (24h)"
+msgstr ""
+
+msgid "Activity by Day of Week"
+msgstr ""
+
+msgid "Most Streamed Content"
+msgstr ""
+
+#, python-format
+msgid "%(num)d play"
+msgid_plural "%(num)d plays"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "No content data available"
+msgstr ""
+
+msgid "Most Active Users"
+msgstr ""
+
+#, python-format
+msgid "%(num)d session"
+msgid_plural "%(num)d sessions"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(duration)s streamed"
+msgstr ""
+
+msgid "No user data available"
+msgstr ""
+
+msgid "Server Activity"
+msgstr ""
+
+msgid "Sessions"
+msgstr ""
+
+msgid "Users"
+msgstr "Brukere"
+
+msgid "Stream Time"
+msgstr ""
+
+msgid "No server data available"
+msgstr ""
+
+msgid "All Servers"
+msgstr ""
+
+msgid "Search by username..."
+msgstr ""
+
+msgid "Media type"
+msgstr ""
+
+msgid "All Media Types"
+msgstr ""
+
+msgid "Movies"
+msgstr ""
+
+msgid "TV Episodes"
+msgstr ""
+
+msgid "Music"
+msgstr ""
+
+msgid "Audiobooks"
+msgstr ""
+
+msgid "Sort by"
+msgstr ""
+
+msgid "Start Time · Newest first"
+msgstr ""
+
+msgid "Start Time · Oldest first"
+msgstr ""
+
+msgid "User · A → Z"
+msgstr ""
+
+msgid "User · Z → A"
+msgstr ""
+
+msgid "Playback · Transcoding first"
+msgstr ""
+
+msgid "Playback · Direct play first"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Refresh activity list"
+msgstr ""
+
+msgid "Updates ready. Select Refresh to show them."
+msgstr ""
+
+msgid "Loading activity data..."
+msgstr ""
+
+msgid "Session Details"
+msgstr ""
+
+msgid "Monitor media playback activity and statistics"
+msgstr ""
+
+msgid "Time range"
+msgstr ""
+
+msgid "Last 24 hours"
+msgstr ""
+
+msgid "Last 7 days"
+msgstr ""
+
+msgid "Last 30 days"
+msgstr ""
+
+msgid "Last year"
+msgstr ""
+
+msgid "All time"
+msgstr ""
+
+msgid "Dashboard"
+msgstr "Oversikt"
+
+msgid "History"
+msgstr ""
+
+msgid "Activity Tracking"
+msgstr ""
+
+msgid "Control background playback tracking for all media servers"
+msgstr ""
+
+msgid "Track playback activity"
+msgstr ""
+
+msgid ""
+"Turn this off to stop background server checks and activity history updates. "
+"Existing activity data stays available."
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Data Management"
+msgstr ""
+
+msgid ""
+"Cleanup live telemetry and import historical sessions from connected servers"
+msgstr ""
+
+msgid "Live Activity Data"
+msgstr ""
+
+msgid "Remove all current monitoring records."
+msgstr ""
+
+msgid ""
+"Are you sure you want to delete all activity monitoring data? This action "
+"cannot be undone."
+msgstr ""
+
+msgid "Delete Live Data"
+msgstr ""
+
+msgid "Historical Data Import"
+msgstr ""
+
+msgid ""
+"Fetch watched history from Plex, Jellyfin, Emby, or AudiobookShelf to enrich "
+"analytics and dashboards"
+msgstr ""
+
+msgid "Select a server..."
+msgstr ""
+
+msgid "Compatible Servers"
+msgstr ""
+
+msgid "Import Range (days)"
+msgstr ""
+
+msgid "Choose how many days of history to fetch (1–365)"
+msgstr ""
+
+msgid "Result Limit (optional)"
+msgstr ""
+
+msgid "Leave empty for unlimited"
+msgstr ""
+
+msgid ""
+"Default is unlimited – set a number to restrict how many entries are imported"
+msgstr ""
+
+msgid "Import Historical Data"
+msgstr ""
+
+msgid "Importing..."
+msgstr ""
+
+msgid ""
+"No verified Plex, Jellyfin, Emby, or AudiobookShelf servers available. Add "
+"and verify a server to enable historical imports."
+msgstr ""
+
+msgid "Import Jobs"
+msgstr ""
+
+msgid "Track queued, running, and recently completed imports"
+msgstr ""
+
+msgid "Loading recent jobs..."
+msgstr ""
 
 msgid "Never"
 msgstr "Aldri"
@@ -214,6 +579,11 @@ msgstr "Fant ikke bruker-DN i LDAP-svaret"
 msgid "User is not authorized as an administrator"
 msgstr "Brukeren er ikke autorisert som administrator"
 
+msgid ""
+"The directory entry has no username. Check the username attribute in the "
+"LDAP settings."
+msgstr ""
+
 msgid "Passkey required"
 msgstr ""
 
@@ -261,6 +631,9 @@ msgstr "Oppdater siden og prøv igjen (CSRF-tokenet er utløpt)"
 msgid "Invalid form data: %(errors)s"
 msgstr "Ugyldige skjemadata: %(errors)s"
 
+msgid "External URL must start with http:// or https://"
+msgstr ""
+
 msgid ""
 "There was an issue setting up your access. Please contact your server admin."
 msgstr ""
@@ -307,22 +680,14 @@ msgstr "Feil"
 msgid "Library scan failed"
 msgstr "Biblioteksskanning mislyktes"
 
-#, python-brace-format
-msgid "Successfully cleaned {count} expired user(s)."
-msgstr "Ryddet opp i {count} utløpte bruker(e)."
+#, python-format
+msgid "Successfully cleaned %(num)d expired user."
+msgid_plural "Successfully cleaned %(num)d expired users."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "No expired users found to clean."
 msgstr "Fant ingen utløpte brukere å rydde opp i."
-
-msgid ""
-"Are you sure you want to clean all expired users? This action cannot be "
-"undone."
-msgstr ""
-"Er du sikker på at du vil rydde opp i alle utløpte brukere? Handlingen kan "
-"ikke angres."
-
-msgid "Clean Expired Users"
-msgstr "Rydd opp i utløpte brukere"
 
 #, python-brace-format
 msgid "Failed to clean expired users: {error}"
@@ -390,9 +755,6 @@ msgid ""
 msgstr ""
 "Kunne ikke laste veivisersteg. Alt er klart! Velkommen til medieserveren."
 
-msgid "Setup complete! Welcome to your media server."
-msgstr "Alt er klart! Velkommen til medieserveren."
-
 msgid "Unable to load wizard configuration. Please try again."
 msgstr "Kunne ikke laste veiviserkonfigurasjonen. Prøv igjen."
 
@@ -410,9 +772,11 @@ msgid ""
 "the page and try again."
 msgstr ""
 
-#, python-brace-format
-msgid "Cleaned up {} orphaned step(s)"
-msgstr "Ryddet opp i {} foreldreløse steg"
+#, python-format
+msgid "Cleaned up %(num)d orphaned step"
+msgid_plural "Cleaned up %(num)d orphaned steps"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Step created"
 msgstr "Steg opprettet"
@@ -667,17 +1031,45 @@ msgstr ""
 msgid "Admin"
 msgstr "Admin"
 
-msgid ""
-"Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
-"off. The rate limits then count all visitors together. Set "
-"TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
+msgid "Home"
+msgstr "Hjem"
+
+msgid "People"
 msgstr ""
 
-msgid "Read more"
+msgid "Servers"
+msgstr "Servere"
+
+msgid "Settings"
+msgstr "Innstillinger"
+
+msgid "Skip to content"
 msgstr ""
 
-msgid "Close"
-msgstr "Lukk"
+msgid "Menu"
+msgstr ""
+
+msgid "New Invite"
+msgstr "Ny invitasjon"
+
+msgid "Main menu"
+msgstr ""
+
+msgid "Sections"
+msgstr ""
+
+msgid "support development"
+msgstr ""
+
+#, python-format
+msgid "If you like Wizarr, please %(support)s."
+msgstr ""
+
+msgid "Thank you"
+msgstr ""
+
+msgid "Account"
+msgstr ""
 
 msgid "Profile"
 msgstr "Profil"
@@ -685,14 +1077,70 @@ msgstr "Profil"
 msgid "Logout"
 msgstr "Logg ut"
 
+msgid "Dark mode"
+msgstr ""
+
+msgid "Duplicate admin accounts"
+msgstr ""
+
+msgid ""
+"These admin accounts have the same name or the same LDAP entry. Each line is "
+"one person. Delete the accounts that are not in use in Settings > Admins."
+msgstr ""
+
+msgid ""
+"Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
+"off. The rate limits then count all visitors together. Set "
+"TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
+msgstr ""
+
+msgid ""
+"The proxy uses HTTPS, but Wizarr sends the sign-in cookies without the "
+"Secure attribute."
+msgstr ""
+
+msgid "Read more"
+msgstr ""
+
+msgid "A new update is available!"
+msgstr ""
+
+msgid "Something's missing."
+msgstr "Noe mangler."
+
+msgid "Sorry, we can't find that page. It doesn't seem to exist!"
+msgstr "Beklager, vi finner ikke den siden. Den ser ikke ut til å eksistere!"
+
+msgid "Please copy this link manually:"
+msgstr ""
+
 msgid "Complete your access"
 msgstr "Fullfør tilgangen din"
+
+#, python-format
+msgid "This invitation gives you %(num)d server."
+msgid_plural "This invitation gives you %(num)d servers."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Signed in with Plex as %(username)s"
+msgstr ""
+
+msgid "Done"
+msgstr "Ferdig"
 
 msgid "Choose a password for the remaining servers"
 msgstr "Velg et passord for de gjenværende serverne"
 
+msgid "Create a password"
+msgstr "Opprett et passord"
+
 msgid "Confirm Password"
 msgstr "Bekreft passord"
+
+msgid "Confirm your password"
+msgstr "Bekreft passordet ditt"
 
 msgid "Generate a strong random password instead"
 msgstr "Generer et sterkt tilfeldig passord i stedet"
@@ -703,93 +1151,14 @@ msgstr "Fortsett"
 msgid "Invitation Code"
 msgstr "Invitasjonskode"
 
-msgid "Wizarr"
-msgstr "Wizarr"
-
 msgid "Enter Code to Continue"
 msgstr "Skriv inn kode for å fortsette"
 
+msgid "Type the code from your invitation."
+msgstr ""
+
 msgid "Enter your code"
 msgstr "Skriv inn koden din"
-
-msgid "Complete your account setup for local servers"
-msgstr "Fullfør kontooppsettet for lokale servere"
-
-msgid "Complete Your Account Setup"
-msgstr "Fullfør kontooppsettet"
-
-msgid "Plex Authentication Complete!"
-msgstr "Plex-autentisering fullført!"
-
-msgid "Now please set a password for your local server accounts."
-msgstr "Angi nå et passord for kontoene dine på lokale servere."
-
-msgid "Local Servers"
-msgstr "Lokale servere"
-
-msgid "Set Password for Local Servers"
-msgstr "Angi passord for lokale servere"
-
-msgid "Error!"
-msgstr "Feil!"
-
-msgid "Your username"
-msgstr "Brukernavnet ditt"
-
-msgid "Email Address"
-msgstr "E-postadresse"
-
-msgid "your.email@example.com"
-msgstr "din.epost@eksempel.no"
-
-msgid "Your password"
-msgstr "Passordet ditt"
-
-msgid "Confirm your password"
-msgstr "Bekreft passordet ditt"
-
-msgid "I agree to the"
-msgstr "Jeg godtar"
-
-msgid "Terms and Conditions"
-msgstr "Vilkår og betingelser"
-
-msgid "Complete Setup"
-msgstr "Fullfør oppsett"
-
-msgid "Setting up..."
-msgstr "Setter opp …"
-
-msgid "What happens next?"
-msgstr "Hva skjer videre?"
-
-msgid "Your Plex account is already set up and ready to use"
-msgstr "Plex-kontoen din er allerede satt opp og klar til bruk"
-
-msgid "This password will be used to create accounts on your local servers"
-msgstr ""
-"Dette passordet brukes til å opprette kontoer på de lokale serverne dine"
-
-msgid "You'll be redirected to the setup wizard to complete configuration"
-msgstr "Du blir sendt videre til oppsettsveiviseren for å fullføre oppsettet"
-
-msgid "Only want to use Plex?"
-msgstr "Vil du bare bruke Plex?"
-
-msgid "Skip local servers"
-msgstr "Hopp over lokale servere"
-
-msgid "Password too short"
-msgstr "Passordet er for kort"
-
-msgid "Password strength: Medium"
-msgstr "Passordstyrke: Middels"
-
-msgid "Password strength: Strong"
-msgstr "Passordstyrke: Sterk"
-
-msgid "Passwords do not match"
-msgstr "Passordene er ikke like"
 
 msgid "Invalid Invitation"
 msgstr "Ugyldig invitasjon"
@@ -798,11 +1167,81 @@ msgid ""
 "This invitation link is no longer valid. Please request a new invitation."
 msgstr "Denne invitasjonslenken er ikke lenger gyldig. Be om en ny invitasjon."
 
-msgid "Two-Factor Authentication"
-msgstr "Tofaktorautentisering"
+msgid "Ask the person who invited you for a new invitation."
+msgstr ""
+
+msgid "Accept Invitation"
+msgstr "Godta invitasjon"
+
+#, python-format
+msgid "You've been invited to join the %(name)s server!"
+msgstr "Du har blitt invitert til å bli med på %(name)s-serveren!"
+
+msgid "You've been invited!"
+msgstr "Du har blitt invitert!"
+
+msgid "Join the ultimate media server experience."
+msgstr "Bli med på den ultimate medieserveropplevelsen."
+
+msgid "To join"
+msgstr "For å bli med"
+
+#, python-format
+msgid "and %(num)d more"
+msgid_plural "and %(num)d more"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Expires"
+msgstr "Utløper"
+
+msgid "Pop-up blocked. Allow pop-ups for this site and try again."
+msgstr ""
+"Popup-vindu ble blokkert. Tillat popup-vinduer for dette nettstedet og prøv "
+"igjen."
+
+msgid "Sign-in cancelled. Hit Join Server to try again."
+msgstr "Innloggingen ble avbrutt. Trykk «Bli med» for å prøve igjen."
+
+msgid "Plex sign-in failed. Try again, or contact your server admin."
+msgstr ""
+"Plex-innlogging mislyktes. Prøv igjen, eller kontakt serveradministratoren."
+
+msgid "Join Server"
+msgstr "Bli med"
+
+msgid "Previous"
+msgstr "Forrige"
+
+msgid "Create Account"
+msgstr "Opprett konto"
+
+msgid "Set up your magical account"
+msgstr "Sett opp kontoen din"
+
+msgid "Creating account..."
+msgstr "Oppretter konto …"
+
+msgid "Enter your username"
+msgstr "Skriv inn brukernavnet ditt"
+
+msgid "Email"
+msgstr "E-post"
+
+msgid "Enter your email"
+msgstr "Skriv inn e-postadressen din"
+
+msgid "Invite Code"
+msgstr "Invitasjonskode"
+
+msgid "Enter invite code"
+msgstr "Skriv inn invitasjonskode"
 
 msgid "Login"
 msgstr "Logg inn"
+
+msgid "Two-Factor Authentication"
+msgstr "Tofaktorautentisering"
 
 msgid "This is the administrator login page."
 msgstr "Dette er innloggingssiden for administratorer."
@@ -810,12 +1249,12 @@ msgstr "Dette er innloggingssiden for administratorer."
 msgid "Go to your media server instead"
 msgstr "Gå til medieserveren din i stedet"
 
+msgid "Please authenticate with your passkey to complete login."
+msgstr "Autentiser med passnøkkelen din for å fullføre innloggingen."
+
 #, python-brace-format
 msgid "Welcome back, {}!"
 msgstr "Velkommen tilbake, {}!"
-
-msgid "Please authenticate with your passkey to complete login."
-msgstr "Autentiser med passnøkkelen din for å fullføre innloggingen."
 
 msgid "Authentication Method"
 msgstr "Autentiseringsmetode"
@@ -832,6 +1271,16 @@ msgstr "Husk meg"
 msgid "Sign in"
 msgstr "Logg inn"
 
+msgid "Authenticating..."
+msgstr "Autentiserer …"
+
+msgid "Failed to complete 2FA login"
+msgstr "Kunne ikke fullføre 2FA-innlogging"
+
+msgid "Passkey authentication failed. Please try again or use your password."
+msgstr ""
+"Autentisering med passnøkkel mislyktes. Prøv igjen eller bruk passordet ditt."
+
 msgid "Authenticate with Passkey"
 msgstr "Autentiser med passnøkkel"
 
@@ -844,21 +1293,14 @@ msgstr "Eller"
 msgid "Sign in with Passkey"
 msgstr "Logg inn med passnøkkel"
 
-msgid "Authenticating..."
-msgstr "Autentiserer …"
-
-msgid "Failed to complete 2FA login"
-msgstr "Kunne ikke fullføre 2FA-innlogging"
-
-msgid "Passkey authentication failed. Please try again or use your password."
+msgid "Do you want to sign out?"
 msgstr ""
-"Autentisering med passnøkkel mislyktes. Prøv igjen eller bruk passordet ditt."
+
+msgid "Cancel"
+msgstr "Avbryt"
 
 msgid "Password Reset Error"
 msgstr "Feil ved tilbakestilling av passord"
-
-msgid "Error:"
-msgstr "Feil:"
 
 msgid "This password reset link is invalid."
 msgstr "Denne lenken for tilbakestilling av passord er ugyldig."
@@ -912,14 +1354,11 @@ msgstr "Denne lenken utløper"
 msgid "Enter new password (8-128 characters)"
 msgstr "Skriv inn nytt passord (8–128 tegn)"
 
-msgid "Confirm new password"
-msgstr "Bekreft nytt passord"
-
-msgid "Password must be:"
-msgstr "Passordet må være:"
-
 msgid "Between 8 and 128 characters"
 msgstr "Mellom 8 og 128 tegn"
+
+msgid "Confirm new password"
+msgstr "Bekreft nytt passord"
 
 msgid "Match the confirmation"
 msgstr "Være likt bekreftelsen"
@@ -940,19 +1379,13 @@ msgid "You can now use your new password to log in to your media server."
 msgstr ""
 "Du kan nå bruke det nye passordet til å logge inn på medieserveren din."
 
-msgid "What's next?"
-msgstr "Hva nå?"
-
 msgid "Log in to your media server with your username and new password."
 msgstr "Logg inn på medieserveren med brukernavnet og det nye passordet ditt."
 
+msgid "What's next?"
+msgstr "Hva nå?"
+
 msgid "Signing you in"
-msgstr ""
-
-msgid "Finishing up with Plex. This only takes a moment."
-msgstr ""
-
-msgid "Back to your invitation"
 msgstr ""
 
 msgid "Nothing to finish"
@@ -976,6 +1409,12 @@ msgstr ""
 msgid "We did not hear back from Plex. Please try signing in again."
 msgstr ""
 
+msgid "Finishing up with Plex. This only takes a moment."
+msgstr ""
+
+msgid "Back to your invitation"
+msgstr ""
+
 msgid "Administrator"
 msgstr "Administrator"
 
@@ -991,72 +1430,14 @@ msgstr "Bekreft nytt passord"
 msgid "Change Password"
 msgstr "Endre passord"
 
-#, python-format
-msgid "You've been invited to join the %(name)s server!"
-msgstr "Du har blitt invitert til å bli med på %(name)s-serveren!"
-
-msgid "You've been invited!"
-msgstr "Du har blitt invitert!"
-
-msgid "To join"
-msgstr "For å bli med"
-
-msgid "Join the ultimate media server experience."
-msgstr "Bli med på den ultimate medieserveropplevelsen."
-
-msgid "Join Server"
-msgstr "Bli med"
-
-msgid "Secure invitation system powered by Wizarr"
-msgstr "Sikkert invitasjonssystem drevet av Wizarr"
-
-msgid "Pop-up blocked. Allow pop-ups for this site and try again."
+msgid "Members"
 msgstr ""
-"Popup-vindu ble blokkert. Tillat popup-vinduer for dette nettstedet og prøv "
-"igjen."
 
-msgid "Sign-in cancelled. Hit Join Server to try again."
-msgstr "Innloggingen ble avbrutt. Trykk «Bli med» for å prøve igjen."
+msgid "Invitations"
+msgstr "Invitasjoner"
 
-msgid "Plex sign-in failed. Try again, or contact your server admin."
+msgid "Everyone who can watch, and the invitations on the way."
 msgstr ""
-"Plex-innlogging mislyktes. Prøv igjen, eller kontakt serveradministratoren."
-
-msgid "Invite User"
-msgstr "Inviter bruker"
-
-msgid "Accept Invitation"
-msgstr "Godta invitasjon"
-
-msgid "Get ready to join the magic"
-msgstr "Gjør deg klar til å bli med"
-
-msgid "Create Account"
-msgstr "Opprett konto"
-
-msgid "Set up your magical account"
-msgstr "Sett opp kontoen din"
-
-msgid "Enter your username"
-msgstr "Skriv inn brukernavnet ditt"
-
-msgid "Email"
-msgstr "E-post"
-
-msgid "Enter your email"
-msgstr "Skriv inn e-postadressen din"
-
-msgid "Create a password"
-msgstr "Opprett et passord"
-
-msgid "Invite Code"
-msgstr "Invitasjonskode"
-
-msgid "Enter invite code"
-msgstr "Skriv inn invitasjonskode"
-
-msgid "Creating account..."
-msgstr "Oppretter konto …"
 
 msgid "Latest Accepted Invites"
 msgstr "Sist aksepterte invitasjoner"
@@ -1064,17 +1445,12 @@ msgstr "Sist aksepterte invitasjoner"
 msgid "Recently joined"
 msgstr "Nylig blitt med"
 
-msgid "Showing"
-msgstr "Viser"
-
-msgid "of"
-msgstr "av"
+#, python-format
+msgid "Showing %(start)d-%(end)d of %(total)d"
+msgstr ""
 
 msgid "Prev"
 msgstr "Forrige"
-
-msgid "Page"
-msgstr "Side"
 
 msgid "Next"
 msgstr "Neste"
@@ -1085,35 +1461,50 @@ msgstr "Ingen nylig aksepterte invitasjoner"
 msgid "Accepted invitations will appear here"
 msgstr "Aksepterte invitasjoner vises her"
 
-msgid "Dashboard"
-msgstr "Oversikt"
-
-msgid "New Invite"
-msgstr "Ny invitasjon"
+msgid "Loading expired users history..."
+msgstr ""
 
 msgid "Now Playing"
 msgstr "Spilles nå"
 
-msgid "Invitations"
-msgstr "Invitasjoner"
+msgid "Loading…"
+msgstr "Laster …"
 
-msgid "Library Breakdown"
-msgstr "Biblioteksfordeling"
+msgid "Delete invite"
+msgstr "Slett invitasjon"
 
-msgid "Per Server"
-msgstr "Per server"
+msgid "Needs you"
+msgstr ""
 
-msgid "No libraries found"
-msgstr "Fant ingen biblioteker"
+msgid "Server is currently unreachable"
+msgstr "Serveren er ikke tilgjengelig akkurat nå"
 
-msgid "Configure your media servers to see library statistics"
-msgstr "Konfigurer medieserverne dine for å se bibliotekstatistikk"
+msgid "Admins"
+msgstr "Administratorer"
 
-msgid "Failed to load libraries"
-msgstr "Kunne ikke laste inn biblioteker"
+msgid "Reverse proxy"
+msgstr ""
 
-msgid "Unknown error occurred"
-msgstr "Det oppsto en ukjent feil"
+#, python-format
+msgid "%(num)d user expiring within the next week"
+msgid_plural "%(num)d users expiring within the next week"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)d invitation ends soon without use"
+msgid_plural "%(num)d invitations end soon without use"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)d invitation expired this week without use"
+msgid_plural "%(num)d invitations expired this week without use"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Update Wizarr to get the new features and fixes."
+msgstr ""
 
 msgid "Unable to load now playing"
 msgstr "Kunne ikke laste inn «Spilles nå»"
@@ -1127,23 +1518,81 @@ msgstr "Ingen spiller av noe akkurat nå"
 msgid "No active media sessions found across your servers"
 msgstr "Ingen aktive medieøkter funnet på serverne dine"
 
-msgid "Recently Added"
-msgstr "Nylig lagt til"
+msgid "Transcode"
+msgstr ""
 
-msgid "Showing latest 10 items"
-msgstr "Viser de 10 nyeste elementene"
+msgid "Direct Play"
+msgstr ""
 
-msgid "No recent content found"
-msgstr "Fant ikke noe nylig innhold"
+msgid "Direct Stream"
+msgstr ""
 
-msgid "Add some content to your media servers to see it here"
-msgstr "Legg til innhold på medieserverne dine for å se det her"
+msgid "Details"
+msgstr ""
 
-msgid "Failed to load recent content"
-msgstr "Kunne ikke laste inn nylig innhold"
+msgid "Playing"
+msgstr ""
+
+msgid "Paused"
+msgstr ""
+
+msgid "Progress"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Client"
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "Audio Codec"
+msgstr ""
+
+msgid "Bitrate"
+msgstr ""
+
+msgid "Format"
+msgstr ""
+
+msgid "File Size"
+msgstr ""
+
+msgid "Files"
+msgstr ""
+
+#, python-format
+msgid "%(current)d of %(total)d"
+msgstr ""
+
+msgid "Current File"
+msgstr ""
+
+msgid "Video Codec"
+msgstr ""
+
+msgid "Stream Type"
+msgstr ""
+
+msgid "Transcoding Speed"
+msgstr ""
+
+msgid "Session ID"
+msgstr ""
+
+msgid "Position"
+msgstr ""
 
 msgid "Server Health"
 msgstr "Serverstatus"
+
+#, python-format
+msgid "%(online)d of %(num)d server online"
+msgid_plural "%(online)d of %(num)d servers online"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Online"
 msgstr "Tilkoblet"
@@ -1157,20 +1606,11 @@ msgstr "Aktiv"
 msgid "Transcoding"
 msgstr "Transkoding"
 
-msgid "Users"
-msgstr "Brukere"
-
-msgid "Active Sessions"
-msgstr "Aktive økter"
-
-msgid "Server is currently unreachable"
-msgstr "Serveren er ikke tilgjengelig akkurat nå"
-
-msgid "servers online"
-msgstr "servere tilkoblet"
-
-msgid "server(s) need attention"
-msgstr "server(e) krever oppfølging"
+#, python-format
+msgid "%(num)d server needs attention"
+msgid_plural "%(num)d servers need attention"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "No servers configured"
 msgstr "Ingen servere konfigurert"
@@ -1181,56 +1621,51 @@ msgstr "Legg til medieservere for å overvåke statusen deres"
 msgid "Failed to load server health"
 msgstr "Kunne ikke laste inn serverstatus"
 
-msgid "Server Overview"
-msgstr "Serveroversikt"
+msgid "Unknown error occurred"
+msgstr "Det oppsto en ukjent feil"
 
-msgid "Items"
-msgstr "Elementer"
+msgid "Expiring soon"
+msgstr ""
 
-msgid "Server Breakdown"
-msgstr "Serverfordeling"
+msgid "Disabled"
+msgstr "Deaktivert"
 
-msgid "No active servers found"
-msgstr "Fant ingen aktive servere"
+msgid "Edit nickname"
+msgstr "Rediger kallenavn"
 
-msgid "Failed to load statistics"
-msgstr "Kunne ikke laste inn statistikk"
+#, python-format
+msgid "Watching %(title)s"
+msgstr ""
 
-msgid "User Details"
-msgstr "Brukerdetaljer"
+msgid "Reset password"
+msgstr "Tilbakestill passord"
 
-msgid "Joined"
-msgstr "Ble med"
+msgid "Recent activity"
+msgstr ""
+
+msgid "No activity yet"
+msgstr ""
+
+msgid "What this person watches shows here."
+msgstr ""
 
 msgid "Account Details"
 msgstr "Kontodetaljer"
 
-msgid "Expires"
-msgstr "Utløper"
+msgid "Local"
+msgstr "Lokal"
 
-msgid "All libraries"
-msgstr "Alle biblioteker"
+msgid "Allow Camera Upload"
+msgstr "Tillat kameraopplasting"
 
-msgid "Permissions"
-msgstr "Tillatelser"
+msgid "Library Access"
+msgstr "Bibliotektilgang"
 
-msgid "Downloads"
-msgstr "Nedlastinger"
+msgid "Click to toggle library access. Updates save automatically."
+msgstr "Klikk for å slå bibliotektilgang av/på. Endringer lagres automatisk."
 
-msgid "Live TV"
-msgstr "Direktesendt TV"
-
-msgid "Camera Upload"
-msgstr "Kameraopplasting"
-
-msgid "Basic Access"
-msgstr "Grunntilgang"
-
-msgid "Edit User"
-msgstr "Rediger bruker"
-
-msgid "Close modal"
-msgstr "Lukk dialogvindu"
+msgid "No libraries available"
+msgstr "Ingen biblioteker tilgjengelig"
 
 msgid "Update"
 msgstr "Oppdater"
@@ -1240,54 +1675,20 @@ msgid ""
 "user. Wizarr does not send it to the media server."
 msgstr ""
 
-msgid "Tabs"
-msgstr "Faner"
-
-msgid "Local"
-msgstr "Lokal"
-
-msgid "Notes"
-msgstr "Notater"
-
-msgid "Permission Management"
-msgstr "Rettighetsstyring"
-
-msgid "Toggle downloads permission"
-msgstr "Slå av/på tillatelse for nedlastinger"
-
-msgid "Toggle live TV permission"
-msgstr "Slå av/på tillatelse for direktesendt TV"
-
-msgid "Allow Camera Upload"
-msgstr "Tillat kameraopplasting"
-
-msgid "Toggle camera upload permission"
-msgstr "Slå av/på tillatelse for kameraopplasting"
-
-msgid "Library Access"
-msgstr "Bibliotektilgang"
-
-msgid "No libraries available"
-msgstr "Ingen biblioteker tilgjengelig"
-
-msgid "Scan libraries from the invitation page to enable library restrictions"
-msgstr ""
-"Skann biblioteker fra invitasjonssiden for å aktivere bibliotekbegrensninger"
-
-msgid "Click to toggle library access. Updates save automatically."
-msgstr "Klikk for å slå bibliotektilgang av/på. Endringer lagres automatisk."
-
 msgid "Expiry Management"
 msgstr "Utløpshåndtering"
+
+msgid "1 week"
+msgstr "1 uke"
+
+msgid "1 month"
+msgstr "1 måned"
 
 msgid "Expiry date"
 msgstr "Utløpsdato"
 
-msgid "Current expiry"
-msgstr "Gjeldende utløp"
-
-msgid "No expiry set"
-msgstr "Ingen utløpsdato angitt"
+msgid "Notes"
+msgstr "Notater"
 
 msgid "User notes"
 msgstr "Brukernotater"
@@ -1298,115 +1699,75 @@ msgstr "Legg til notater om denne brukeren …"
 msgid "Update Notes"
 msgstr "Oppdater notater"
 
+msgid "Invitation"
+msgstr ""
+
+msgid "Joined"
+msgstr "Ble med"
+
+msgid "Wizard bundle"
+msgstr "Veiviserpakke"
+
+msgid "Delete"
+msgstr "Slett"
+
+msgid "Remove user"
+msgstr "Fjern bruker"
+
+msgid "Sync"
+msgstr ""
+
 msgid "Sync users from media servers"
 msgstr ""
 
-msgid "Sync"
+msgid "Search users..."
+msgstr ""
+
+msgid "Name (A-Z)"
+msgstr ""
+
+msgid "Name (Z-A)"
+msgstr ""
+
+msgid "Invited (oldest first)"
+msgstr ""
+
+msgid "Invited (newest first)"
+msgstr ""
+
+msgid "Expires (soonest first)"
+msgstr ""
+
+msgid "Expires (latest first)"
+msgstr ""
+
+msgid "Selected"
 msgstr ""
 
 msgid "Link"
 msgstr "Koble til"
 
+msgid "Link the selected accounts to one person"
+msgstr ""
+
 msgid "Unlink"
 msgstr "Koble fra"
 
-msgid "Delete"
-msgstr "Slett"
+msgid ""
+"Delete the selected users from their media servers? This cannot be undone."
+msgstr ""
 
-#, python-brace-format
-msgid "Passkeys for {}"
-msgstr "Passnøkler for {}"
+msgid "Plex API request limit reached. Please try again later."
+msgstr ""
 
-msgid "Created"
-msgstr "Opprettet"
+msgid "An error occurred. Please try again later."
+msgstr ""
 
-msgid "Last used"
-msgstr "Sist brukt"
+msgid "Used"
+msgstr "Brukt"
 
-msgid "Reset All Passkeys"
-msgstr "Tilbakestill alle passnøkler"
-
-msgid "No passkeys registered for this user."
-msgstr "Ingen passnøkler er registrert for denne brukeren."
-
-msgid "Are you sure you want to delete this passkey?"
-msgstr "Er du sikker på at du vil slette denne passnøkkelen?"
-
-msgid "Failed to delete passkey"
-msgstr "Kunne ikke slette passnøkkelen"
-
-msgid "An error occurred while deleting the passkey"
-msgstr "Det oppsto en feil under sletting av passnøkkelen"
-
-#, python-brace-format
-msgid "Are you sure you want to reset ALL passkeys for {}?"
-msgstr "Er du sikker på at du vil tilbakestille ALLE passnøkler for {}?"
-
-msgid "This action cannot be undone."
-msgstr "Denne handlingen kan ikke angres."
-
-msgid "All passkeys have been reset"
-msgstr "Alle passnøkler er tilbakestilt"
-
-msgid "Failed to reset passkeys"
-msgstr "Kunne ikke tilbakestille passnøkler"
-
-msgid "An error occurred while resetting passkeys"
-msgstr "Det oppsto en feil under tilbakestilling av passnøkler"
-
-msgid "Add New Passkey"
-msgstr "Legg til ny passnøkkel"
-
-msgid "Passkey Name"
-msgstr "Navn på passnøkkel"
-
-msgid "e.g., My iPhone, Work Laptop"
-msgstr "f.eks. min iPhone, jobb-PC"
-
-msgid "Cancel"
-msgstr "Avbryt"
-
-msgid "Create Passkey"
-msgstr "Opprett passnøkkel"
-
-msgid "Added"
-msgstr "Lagt til"
-
-msgid "No passkeys registered"
-msgstr "Ingen passnøkler registrert"
-
-msgid "Add your first passkey for enhanced security"
-msgstr "Legg til din første passnøkkel for bedre sikkerhet"
-
-msgid "Passkeys"
-msgstr "Passnøkler"
-
-msgid "Passkeys require HTTPS connection"
-msgstr "Passnøkler krever HTTPS-tilkobling"
-
-msgid "Add Passkey"
-msgstr "Legg til passnøkkel"
-
-msgid "To use passkeys, please access this page over HTTPS."
-msgstr "For å bruke passnøkler må du åpne denne siden via HTTPS."
-
-msgid "Manage your passkeys for passwordless authentication."
-msgstr "Administrer passnøklene dine for passordløs autentisering."
-
-msgid "Loading passkeys..."
-msgstr "Laster passnøkler …"
-
-msgid "Creating passkey for"
-msgstr "Oppretter passnøkkel for"
-
-msgid "Please follow your device's prompts to complete setup"
-msgstr "Følg instruksjonene på enheten din for å fullføre oppsettet"
-
-msgid "Failed to register passkey"
-msgstr "Kunne ikke registrere passnøkkel"
-
-msgid "Failed to complete passkey registration"
-msgstr "Kunne ikke fullføre registrering av passnøkkel"
+msgid "Show password"
+msgstr ""
 
 msgid "Request refused."
 msgstr ""
@@ -1420,12 +1781,6 @@ msgstr "Tilgang nektet."
 msgid "You are attempting to do something you shouldn't be doing..."
 msgstr "Du prøver å gjøre noe du ikke burde …"
 
-msgid "Something's missing."
-msgstr "Noe mangler."
-
-msgid "Sorry, we can't find that page. It doesn't seem to exist!"
-msgstr "Beklager, vi finner ikke den siden. Den ser ikke ut til å eksistere!"
-
 msgid "Slow down."
 msgstr ""
 
@@ -1435,94 +1790,17 @@ msgstr "Intern serverfeil."
 msgid " Something has gone wrong. Please try again later."
 msgstr " Noe har gått galt. Prøv igjen senere."
 
-msgid "Add steps to bundle"
-msgstr "Legg til steg i pakken"
+msgid "Name"
+msgstr "Navn"
 
-msgid "Untitled"
-msgstr "Uten tittel"
-
-msgid "All steps are already included."
-msgstr "Alle steg er allerede inkludert."
-
-msgid "Add"
-msgstr "Legg til"
-
-msgid "Add New Connection"
-msgstr "Legg til ny tilkobling"
-
-msgid "Edit Connection"
-msgstr "Rediger tilkobling"
-
-msgid "Seerr Information"
+msgid "e.g. My Agent"
 msgstr ""
 
-msgid ""
-"Seerr creates an account the first time someone signs in, so by default an "
-"invited user has no account there until they visit and log in themselves. "
-"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
+msgid "Notification Service"
+msgstr "Varslingstjeneste"
+
+msgid "Choose a service"
 msgstr ""
-
-msgid ""
-"Set the Service URL and turn on account creation below, and Wizarr signs "
-"them in during the invite so their account exists before they arrive. This "
-"uses the service's own sign-in route rather than an API key, so it needs "
-"'Enable New Plex Sign-In' under its Settings → Users."
-msgstr ""
-
-msgid ""
-"Must be https if the service has CSRF protection enabled, which sets its "
-"cookies Secure."
-msgstr ""
-
-msgid "Testing connection..."
-msgstr "Tester tilkobling …"
-
-msgid "Create Connection"
-msgstr "Opprett tilkobling"
-
-msgid "Update Connection"
-msgstr "Oppdater tilkobling"
-
-msgid "Test Connection"
-msgstr "Test tilkobling"
-
-msgid "Add Administrator"
-msgstr "Legg til administrator"
-
-msgid "API Key Created"
-msgstr "API-nøkkel opprettet"
-
-msgid "Create API Key"
-msgstr "Opprett API-nøkkel"
-
-msgid "API Key Created Successfully"
-msgstr "API-nøkkelen er opprettet"
-
-msgid ""
-"Your API key has been created. Please copy it now as it will not be shown "
-"again."
-msgstr ""
-"API-nøkkelen din er opprettet. Kopier den nå, siden den ikke vises igjen."
-
-msgid "Copy to clipboard"
-msgstr "Kopier til utklippstavlen"
-
-msgid "Name:"
-msgstr "Navn:"
-
-msgid "Done"
-msgstr "Ferdig"
-
-msgid "API Key Name"
-msgstr "Navn på API-nøkkel"
-
-msgid "Enter a descriptive name to help you identify this API key later."
-msgstr ""
-"Skriv inn et beskrivende navn som gjør det enkelt å identifisere API-"
-"nøkkelen senere."
-
-msgid "New Agent"
-msgstr "Ny agent"
 
 msgid "User Key"
 msgstr ""
@@ -1557,20 +1835,70 @@ msgstr "Bruker ble med"
 msgid "Update Available"
 msgstr "Oppdatering tilgjengelig"
 
+msgid "Add steps to bundle"
+msgstr "Legg til steg i pakken"
+
+msgid "Untitled"
+msgstr "Uten tittel"
+
+msgid "All steps are already included."
+msgstr "Alle steg er allerede inkludert."
+
+msgid "Add"
+msgstr "Legg til"
+
+msgid "Testing connection..."
+msgstr "Tester tilkobling …"
+
+msgid "Test Connection"
+msgstr "Test tilkobling"
+
+msgid "Create Connection"
+msgstr "Opprett tilkobling"
+
+msgid "Update Connection"
+msgstr "Oppdater tilkobling"
+
+msgid ""
+"Your API key has been created. Please copy it now as it will not be shown "
+"again."
+msgstr ""
+"API-nøkkelen din er opprettet. Kopier den nå, siden den ikke vises igjen."
+
+msgid "API Key Created Successfully"
+msgstr "API-nøkkelen er opprettet"
+
+msgid "Name:"
+msgstr "Navn:"
+
+msgid "Copy to clipboard"
+msgstr "Kopier til utklippstavlen"
+
+msgid "Copied!"
+msgstr "Kopiert!"
+
+msgid "API Key Name"
+msgstr "Navn på API-nøkkel"
+
+msgid "Enter a descriptive name for this API key"
+msgstr ""
+
+msgid "Enter a descriptive name to help you identify this API key later."
+msgstr ""
+"Skriv inn et beskrivende navn som gjør det enkelt å identifisere API-"
+"nøkkelen senere."
+
+msgid "Create API Key"
+msgstr "Opprett API-nøkkel"
+
 msgid "Test & Create Agent"
 msgstr "Test og opprett agent"
 
 msgid "Add Server"
 msgstr "Legg til server"
 
-msgid "Hide new users from login screens"
-msgstr ""
-
 msgid "Test & Add"
 msgstr "Test og legg til"
-
-msgid "Edit Administrator"
-msgstr "Rediger administrator"
 
 msgid "New Password (optional)"
 msgstr "Nytt passord (valgfritt)"
@@ -1578,20 +1906,11 @@ msgstr "Nytt passord (valgfritt)"
 msgid "Save"
 msgstr "Lagre"
 
-msgid "Edit Identity"
-msgstr "Rediger identitet"
-
 msgid "Nickname"
 msgstr "Kallenavn"
 
-msgid "Edit Agent"
-msgstr "Rediger agent"
-
-msgid "Name"
-msgstr "Navn"
-
-msgid "Notification Service"
-msgstr "Varslingstjeneste"
+msgid "Wizarr shows this name instead of the user name."
+msgstr ""
 
 msgid "Test & Save Changes"
 msgstr "Test og lagre endringer"
@@ -1599,44 +1918,26 @@ msgstr "Test og lagre endringer"
 msgid "Edit Server"
 msgstr "Rediger server"
 
-msgid "Loading…"
-msgstr "Laster …"
+msgid "1 day"
+msgstr "1 dag"
 
-msgid "Please select at least one server for the invitation."
-msgstr "Velg minst én server for invitasjonen."
+msgid "Expires in 1 day"
+msgstr ""
+
+msgid "Expires in 1 week"
+msgstr ""
+
+msgid "Expires in 1 month"
+msgstr ""
+
+msgid "Never expires"
+msgstr ""
 
 msgid "Create Invitation"
 msgstr "Opprett invitasjon"
 
 msgid "Invitation Created"
 msgstr "Invitasjon opprettet"
-
-msgid "Invite Code String"
-msgstr "Invitasjonskode"
-
-msgid "optional"
-msgstr "valgfritt"
-
-msgid "E.g. XMFGEJIKNQ"
-msgstr "f.eks. XMFGEJIKNQ"
-
-msgid "Expiration"
-msgstr "Utløp"
-
-msgid "1 day"
-msgstr "1 dag"
-
-msgid "1 week"
-msgstr "1 uke"
-
-msgid "1 month"
-msgstr "1 måned"
-
-msgid "Wizard bundle"
-msgstr "Veiviserpakke"
-
-msgid "Automatic"
-msgstr "Automatisk"
 
 msgid "Target servers"
 msgstr "Målservere"
@@ -1663,17 +1964,35 @@ msgstr "Antall enheter som kan strømme samtidig. Sett til 0 for ubegrenset."
 msgid "Select Libraries"
 msgstr "Velg biblioteker"
 
+msgid "Add a media server first."
+msgstr ""
+
+msgid "Please select at least one server for the invitation."
+msgstr "Velg minst én server for invitasjonen."
+
+msgid "Expiration"
+msgstr "Utløp"
+
+msgid "Automatic"
+msgstr "Automatisk"
+
+msgid "Preview"
+msgstr "Forhåndsvis"
+
 msgid "Advanced Options"
 msgstr "Avanserte alternativer"
 
-msgid "Invite Settings"
-msgstr "Invitasjonsinnstillinger"
+msgid "Invite Code String"
+msgstr "Invitasjonskode"
+
+msgid "optional"
+msgstr "valgfritt"
+
+msgid "E.g. XMFGEJIKNQ"
+msgstr "f.eks. XMFGEJIKNQ"
 
 msgid "Unlimited Usages"
 msgstr "Ubegrenset bruk"
-
-msgid "Duration"
-msgstr "Varighet"
 
 msgid "in days"
 msgstr "i dager"
@@ -1684,9 +2003,6 @@ msgid ""
 msgstr ""
 "Når dette er angitt, fjernes inviterte brukere fra Plex-serveren etter et "
 "bestemt antall dager. (1–999)"
-
-msgid "LDAP Integration"
-msgstr "LDAP-integrasjon"
 
 msgid "Create LDAP User"
 msgstr "Opprett LDAP-bruker"
@@ -1708,12 +2024,6 @@ msgstr "Lenken er kopiert til utklippstavlen!"
 
 msgid "Create Another"
 msgstr "Opprett en til"
-
-msgid "Password Reset Link"
-msgstr "Lenke for tilbakestilling av passord"
-
-msgid "Generate Password Reset Link"
-msgstr "Generer lenke for tilbakestilling av passord"
 
 msgid "Password reset link for"
 msgstr "Lenke for tilbakestilling av passord for"
@@ -1748,38 +2058,33 @@ msgstr "Send den på en sikker måte (e-post, melding osv.)"
 msgid "Generate a secure password reset link for"
 msgstr "Generer en sikker lenke for tilbakestilling av passord for"
 
-msgid "Generate Reset Link"
-msgstr "Generer tilbakestillingslenke"
-
 msgid "The link will be valid for 24 hours and can only be used once."
 msgstr "Lenken er gyldig i 24 timer og kan bare brukes én gang."
 
-msgid "Copy Link"
-msgstr "Kopier lenke"
+msgid "Generate Reset Link"
+msgstr "Generer tilbakestillingslenke"
 
-msgid "Copied!"
-msgstr "Kopiert!"
+msgid "New Wizard Bundle"
+msgstr ""
 
-msgid "Reset link copied to clipboard!"
-msgstr "Tilbakestillingslenken er kopiert til utklippstavlen!"
-
-msgid "Please manually copy the link"
-msgstr "Kopier lenken manuelt"
+msgid "Edit Wizard Bundle"
+msgstr ""
 
 msgid "Import Wizard Steps"
 msgstr "Importer veivisersteg"
 
-msgid "Click to upload"
-msgstr "Klikk for å laste opp"
+msgid ""
+"This will permanently replace all existing wizard configuration (steps and "
+"bundles). Are you sure you want to continue?"
+msgstr ""
+"Dette erstatter all eksisterende veiviserkonfigurasjon (steg og pakker) "
+"permanent. Er du sikker på at du vil fortsette?"
 
-msgid "or drag and drop"
-msgstr "eller dra og slipp"
+msgid "Import Steps"
+msgstr "Importer steg"
 
 msgid "JSON files only"
 msgstr "Kun JSON-filer"
-
-msgid "Import Options"
-msgstr "Importalternativer"
 
 msgid ""
 "When checked, existing steps will be replaced. When unchecked, imported "
@@ -1788,9 +2093,6 @@ msgstr ""
 "Når dette er valgt, erstattes eksisterende steg. Når det ikke er valgt, slås "
 "importerte steg sammen med de eksisterende."
 
-msgid "Important Notice"
-msgstr "Viktig merknad"
-
 msgid ""
 "This action will modify your wizard steps configuration. Make sure to backup "
 "your current steps before importing if you want to preserve them."
@@ -1798,59 +2100,42 @@ msgstr ""
 "Denne handlingen endrer konfigurasjonen av veiviserstegene dine. Ta "
 "sikkerhetskopi av gjeldende steg før import hvis du vil bevare dem."
 
-msgid "Import Steps"
-msgstr "Importer steg"
+msgid "Important Notice"
+msgstr "Viktig merknad"
 
 msgid "Add Preset Wizard Step"
 msgstr "Legg til forhåndsinnstilt veivisersteg"
 
-msgid "Choose when this step should be shown to users"
-msgstr "Velg når dette steget skal vises til brukerne"
-
-msgid "Your Discord server ID"
-msgstr "Discord-server-ID-en din"
-
-msgid "URL to your Seerr/Ombi instance"
-msgstr ""
-
 msgid "Create Step"
 msgstr "Opprett steg"
 
-msgid "Add..."
-msgstr "Legg til …"
-
-msgid "Widgets"
-msgstr "Widgeter"
-
-msgid "Recently Added Media"
-msgstr "Nylig lagt til medier"
-
-msgid "Show recent content"
-msgstr "Vis nylig innhold"
-
-msgid "Collection Media"
+msgid "New Step"
 msgstr ""
 
-msgid "Show media from a Plex collection"
+msgid "Edit Step"
 msgstr ""
 
-msgid "Button"
-msgstr "Knapp"
+msgid "Add a new wizard step"
+msgstr "Legg til et nytt veivisersteg"
 
-msgid "Add a clickable link button"
-msgstr "Legg til en klikkbar lenkeknapp"
+msgid "Edit Wizard Step"
+msgstr ""
 
-msgid "Elements"
-msgstr "Elementer"
+msgid "Created"
+msgstr "Opprettet"
 
-msgid "Card"
-msgstr "Kort"
+msgid "Last used"
+msgstr "Sist brukt"
 
-msgid "Add a styled content card"
-msgstr "Legg til et formatert innholdskort"
+msgid "Never used"
+msgstr ""
 
 msgid "Delete API Key"
 msgstr "Slett API-nøkkel"
+
+msgid ""
+"Are you sure you want to delete this API key? This action cannot be undone."
+msgstr ""
 
 msgid "No API keys"
 msgstr "Ingen API-nøkler"
@@ -1866,9 +2151,6 @@ msgid ""
 "with commas. Leave a field empty for no filter. Requires Plex Pass."
 msgstr ""
 
-msgid "Movies"
-msgstr ""
-
 msgid "E.g. G, PG, PG-13"
 msgstr ""
 
@@ -1882,9 +2164,6 @@ msgid "E.g. TV-Y, TV-G"
 msgstr ""
 
 msgid "E.g. TV-MA"
-msgstr ""
-
-msgid "Music"
 msgstr ""
 
 msgid "Exclude labels"
@@ -1905,44 +2184,80 @@ msgstr ""
 msgid "Exclude ratings"
 msgstr ""
 
-msgid "Media Servers"
-msgstr "Medieservere"
+msgid "This page is open in an in-app browser"
+msgstr ""
 
-msgid "Type"
-msgstr "Type"
+msgid "For the best result, open this page in your default browser."
+msgstr ""
 
-msgid "URL"
-msgstr "URL"
+msgid ""
+"Tap the Safari icon or the Share button at the bottom of the screen, then "
+"select \"Open in Safari\"."
+msgstr ""
 
-msgid "Verified"
-msgstr "Verifisert"
+msgid "Open in browser"
+msgstr ""
 
-msgid "Actions"
-msgstr "Handlinger"
+msgid "Secure invitation system powered by Wizarr"
+msgstr "Sikkert invitasjonssystem drevet av Wizarr"
 
-msgid "Edit"
-msgstr "Rediger"
+msgid "Setup"
+msgstr ""
 
-msgid "Delete this server?"
-msgstr "Vil du slette denne serveren?"
+msgid "Connected"
+msgstr ""
 
-msgid "No servers configured yet."
-msgstr "Ingen servere er konfigurert ennå."
+msgid "Connection Error"
+msgstr ""
+
+msgid "E.g. My Plex"
+msgstr ""
+
+msgid "URL (Internal)"
+msgstr ""
+
+msgid "External URL (Optional)"
+msgstr ""
+
+msgid "Hide new users from login screens"
+msgstr ""
+
+msgid "Scan Libraries"
+msgstr ""
+
+msgid "Scanning..."
+msgstr ""
 
 msgid "Administrators"
 msgstr "Administratorer"
 
-msgid "Manage Passkeys"
-msgstr "Administrer passnøkler"
-
-msgid "No administrators yet."
-msgstr "Ingen administratorer ennå."
+msgid "Manage administrator accounts"
+msgstr ""
 
 msgid "Add Admin"
 msgstr "Legg til administrator"
 
+msgid "Manage Passkeys"
+msgstr "Administrer passnøkler"
+
+msgid "Edit Administrator"
+msgstr "Rediger administrator"
+
+#, python-format
+msgid "Are you sure you want to delete %(name)s?"
+msgstr ""
+
+msgid "No administrators yet."
+msgstr "Ingen administratorer ennå."
+
+msgid "Add Administrator"
+msgstr "Legg til administrator"
+
 msgid "API Keys"
 msgstr "API-nøkler"
+
+msgid "Manage API keys for accessing Wizarr programmatically"
+msgstr "Administrer API-nøkler for programmatisk tilgang til Wizarr"
 
 msgid "Connections"
 msgstr "Tilkoblinger"
@@ -1954,12 +2269,6 @@ msgstr ""
 
 msgid "Add Connection"
 msgstr "Legg til tilkobling"
-
-msgid "Connection Name"
-msgstr "Tilkoblingsnavn"
-
-msgid "Media Server"
-msgstr "Medieserver"
 
 msgid "Seerr"
 msgstr ""
@@ -1975,6 +2284,9 @@ msgstr "Audiobookrequest"
 
 msgid "Auto-import enabled"
 msgstr "Automatisk import aktivert"
+
+msgid "Edit"
+msgstr "Rediger"
 
 msgid "Are you sure you want to delete this connection?"
 msgstr "Er du sikker på at du vil slette denne tilkoblingen?"
@@ -1992,20 +2304,35 @@ msgstr ""
 msgid "Add Your First Connection"
 msgstr "Legg til din første tilkobling"
 
-msgid "General Settings"
-msgstr "Generelle innstillinger"
+msgid "Add New Connection"
+msgstr "Legg til ny tilkobling"
 
-msgid "Configure your application's basic settings and preferences"
-msgstr "Konfigurer grunnleggende innstillinger og preferanser for programmet"
+msgid "Edit Connection"
+msgstr "Rediger tilkobling"
 
-msgid "Version"
-msgstr "Versjon"
+msgid "Delete User"
+msgstr ""
+
+msgid "Disable User (if supported)"
+msgstr ""
+
+msgid "First server (default)"
+msgstr ""
+
+msgid "The server the invite is for"
+msgstr ""
 
 msgid "Display"
 msgstr "Visning"
 
 msgid "Configure how your application appears to users"
 msgstr "Konfigurer hvordan programmet vises for brukerne"
+
+msgid "Display Name"
+msgstr ""
+
+msgid "Join Page Posters"
+msgstr ""
 
 msgid ""
 "Which server's posters fill the background of the public join page. 'The "
@@ -2018,6 +2345,9 @@ msgstr "Tilgangskontroll"
 msgid "Manage user access and permissions"
 msgstr "Administrer brukertilgang og tillatelser"
 
+msgid "Protect Wizard Access"
+msgstr ""
+
 msgid "Control access to the wizard setup process"
 msgstr "Kontroller tilgang til oppsettsveiviseren"
 
@@ -2026,6 +2356,12 @@ msgstr "Brukeradministrasjon"
 
 msgid "Configure how users are managed when invitations expire"
 msgstr "Konfigurer hvordan brukere håndteres når invitasjoner utløper"
+
+msgid "Expiry Action"
+msgstr ""
+
+msgid "Choose what happens to users when their invitation expires"
+msgstr "Velg hva som skal skje med brukere når invitasjonen deres utløper"
 
 msgid "Server Capabilities"
 msgstr "Serverfunksjoner"
@@ -2043,67 +2379,56 @@ msgstr ""
 "Hvis «Deaktiver bruker» er valgt, men serveren ikke støtter dette, slettes "
 "brukeren i stedet."
 
-msgid "Choose what happens to users when their invitation expires"
-msgstr "Velg hva som skal skje med brukere når invitasjonen deres utløper"
+msgid "Clean Expired Users"
+msgstr "Rydd opp i utløpte brukere"
 
 msgid "Immediately process all expired users based on the expiry action above"
 msgstr ""
 "Behandle alle utløpte brukere umiddelbart i henhold til utløpshandlingen "
 "ovenfor"
 
-msgid "API Key Management"
-msgstr "Administrasjon av API-nøkler"
+msgid ""
+"Are you sure you want to clean all expired users? This action cannot be "
+"undone."
+msgstr ""
+"Er du sikker på at du vil rydde opp i alle utløpte brukere? Handlingen kan "
+"ikke angres."
 
-msgid "Manage API keys for accessing Wizarr programmatically"
-msgstr "Administrer API-nøkler for programmatisk tilgang til Wizarr"
-
-msgid "Your API Keys"
-msgstr "Dine API-nøkler"
-
-msgid "Create and manage API keys for external applications"
-msgstr "Opprett og administrer API-nøkler for eksterne programmer"
-
-msgid "Loading API keys..."
-msgstr "Laster API-nøkler …"
+msgid "Version"
+msgstr "Versjon"
 
 msgid "Save Settings"
 msgstr "Lagre innstillinger"
 
-msgid "Settings"
-msgstr "Innstillinger"
-
-msgid "Manage your application settings and preferences"
-msgstr "Administrer programinnstillinger og preferanser"
+msgid "Wizarr"
+msgstr "Wizarr"
 
 msgid "General"
 msgstr "Generelt"
 
+msgid "Wizard"
+msgstr "Veiviser"
+
 msgid "Alerts"
 msgstr "Varsler"
 
-msgid "Servers"
-msgstr "Servere"
-
-msgid "Activity"
-msgstr "Aktivitet"
-
-msgid "Admins"
-msgstr "Administratorer"
-
-msgid "Wizard"
-msgstr "Veiviser"
+msgid "Access"
+msgstr ""
 
 msgid "Audit"
 msgstr "Revisjonslogg"
 
+msgid "Manage your application settings and preferences"
+msgstr "Administrer programinnstillinger og preferanser"
+
 msgid "LDAP Settings"
 msgstr "LDAP-innstillinger"
 
-msgid "Experimental"
-msgstr "Eksperimentelt"
-
 msgid "Configure LDAP for user authentication and management"
 msgstr "Konfigurer LDAP for brukerautentisering og administrasjon"
+
+msgid "Experimental"
+msgstr "Eksperimentelt"
 
 msgid "Enable LDAP"
 msgstr "Aktiver LDAP"
@@ -2117,6 +2442,9 @@ msgstr "Tilkobling"
 msgid "LDAP server connection"
 msgstr "LDAP-servertilkobling"
 
+msgid "LDAP Server URL"
+msgstr ""
+
 msgid "e.g., ldap://server:3890 or ldaps://server:6360"
 msgstr "f.eks. ldap://server:3890 eller ldaps://server:6360"
 
@@ -2125,6 +2453,12 @@ msgstr "Bruk TLS"
 
 msgid "Verify Cert"
 msgstr "Verifiser sertifikat"
+
+msgid "Service Account DN"
+msgstr ""
+
+msgid "Service Account Password"
+msgstr ""
 
 msgid "Encrypted before storage"
 msgstr "Kryptert før lagring"
@@ -2135,9 +2469,15 @@ msgstr "Bruker- og gruppeinnstillinger"
 msgid "Where to find users and groups"
 msgstr "Hvor brukere og grupper finnes"
 
+msgid "User Base DN"
+msgstr ""
+
 msgid ""
 "Optional. User sync imports only the users that match this filter and the "
 "user object class. Login does not use this filter."
+msgstr ""
+
+msgid "Group Base DN"
 msgstr ""
 
 msgid "Optional - only needed for admin group restriction"
@@ -2159,11 +2499,26 @@ msgstr ""
 "Standardverdiene er optimalisert for LLDAP. Endre bare hvis du bruker en "
 "annen LDAP-server."
 
+msgid "User Search Filter"
+msgstr ""
+
+msgid "Username Attribute"
+msgstr ""
+
+msgid "Email Attribute"
+msgstr ""
+
+msgid "User Object Class"
+msgstr ""
+
+msgid "Group Object Class"
+msgstr ""
+
+msgid "Group Member Attribute"
+msgstr ""
+
 msgid "Manage all users - both LDAP and local authentication"
 msgstr "Administrer alle brukere – både LDAP- og lokal autentisering"
-
-msgid "Sync from LDAP"
-msgstr "Synkroniser fra LDAP"
 
 msgid ""
 "Users can authenticate via LDAP or locally. Sync automatically imports new "
@@ -2171,6 +2526,9 @@ msgid ""
 msgstr ""
 "Brukere kan autentisere via LDAP eller lokalt. Synkronisering importerer "
 "automatisk nye brukere fra LDAP."
+
+msgid "Sync from LDAP"
+msgstr "Synkroniser fra LDAP"
 
 msgid "Admin Authentication"
 msgstr "Administratorautentisering"
@@ -2183,6 +2541,9 @@ msgstr "Tillat administratorinnlogging via LDAP"
 
 msgid "Enable admin login using LDAP credentials"
 msgstr "Aktiver administratorinnlogging med LDAP-legitimasjon"
+
+msgid "Admin Group DN"
+msgstr ""
 
 msgid ""
 "Required for admin login via LDAP: only members of this LDAP group can sign "
@@ -2201,9 +2562,6 @@ msgstr "Legg til agent"
 msgid "Edit agent"
 msgstr "Rediger agent"
 
-msgid "Are you sure you want to delete"
-msgstr "Er du sikker på at du vil slette"
-
 msgid "Delete agent"
 msgstr "Slett agent"
 
@@ -2219,29 +2577,60 @@ msgstr "Ingen varslingsagenter"
 msgid "Get started by creating your first notification agent"
 msgstr "Kom i gang ved å opprette din første varslingsagent"
 
+msgid "New Agent"
+msgstr "Ny agent"
+
+msgid "Edit Agent"
+msgstr "Rediger agent"
+
+#, python-format
+msgid "%(num)d server"
+msgid_plural "%(num)d servers"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Verified"
+msgstr "Verifisert"
+
 msgid "Unverified"
 msgstr "Ikke verifisert"
 
 msgid "Checking..."
 msgstr "Sjekker …"
 
-msgid "Create a new external service connection for automated user invitations"
+#, python-format
+msgid ""
+"Delete the server %(name)s? Its users, libraries and activity are deleted "
+"too."
 msgstr ""
-"Opprett en ny tilkobling til en ekstern tjeneste for automatiserte "
-"brukerinvitasjoner"
 
-msgid "Update the connection settings"
-msgstr "Oppdater tilkoblingsinnstillingene"
+msgid "Connection Type"
+msgstr ""
 
 msgid "Select the type of connection to configure"
 msgstr "Velg typen tilkobling som skal konfigureres"
 
+msgid "Connection Name"
+msgstr "Tilkoblingsnavn"
+
 msgid "A friendly name to identify this connection"
 msgstr "Et beskrivende navn for å identifisere denne tilkoblingen"
+
+msgid "Media Server"
+msgstr "Medieserver"
 
 msgid "Which media server should trigger invitations to this external service"
 msgstr ""
 "Hvilken medieserver som skal utløse invitasjoner til denne eksterne tjenesten"
+
+msgid "Seerr Information"
+msgstr ""
+
+msgid ""
+"Seerr creates an account the first time someone signs in, so by default an "
+"invited user has no account there until they visit and log in themselves. "
+"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
+msgstr ""
 
 msgid "To have Wizarr create the account instead:"
 msgstr ""
@@ -2260,11 +2649,195 @@ msgid ""
 "configure."
 msgstr ""
 
+msgid "Service URL"
+msgstr ""
+
+msgid ""
+"Must be https if the service has CSRF protection enabled, which sets its "
+"cookies Secure."
+msgstr ""
+
 msgid "The full URL to your external service instance"
 msgstr "Full URL til den eksterne tjenesten"
 
 msgid "API key from your external service settings"
 msgstr "API-nøkkel fra innstillingene for den eksterne tjenesten"
+
+msgid "Create a new external service connection for automated user invitations"
+msgstr ""
+"Opprett en ny tilkobling til en ekstern tjeneste for automatiserte "
+"brukerinvitasjoner"
+
+msgid "Update the connection settings"
+msgstr "Oppdater tilkoblingsinnstillingene"
+
+#, python-brace-format
+msgid "Passkeys for {}"
+msgstr "Passnøkler for {}"
+
+msgid "Reset All Passkeys"
+msgstr "Tilbakestill alle passnøkler"
+
+#, python-brace-format
+msgid "Are you sure you want to reset ALL passkeys for {}?"
+msgstr "Er du sikker på at du vil tilbakestille ALLE passnøkler for {}?"
+
+msgid "This action cannot be undone."
+msgstr "Denne handlingen kan ikke angres."
+
+msgid "No passkeys registered for this user."
+msgstr "Ingen passnøkler er registrert for denne brukeren."
+
+msgid "Passkey Name"
+msgstr "Navn på passnøkkel"
+
+msgid "e.g., My iPhone, Work Laptop"
+msgstr "f.eks. min iPhone, jobb-PC"
+
+msgid "Create Passkey"
+msgstr "Opprett passnøkkel"
+
+msgid "Try again"
+msgstr ""
+
+msgid "Added"
+msgstr "Lagt til"
+
+msgid "Are you sure you want to delete this passkey?"
+msgstr "Er du sikker på at du vil slette denne passnøkkelen?"
+
+msgid "No passkeys registered"
+msgstr "Ingen passnøkler registrert"
+
+msgid "Add your first passkey for enhanced security"
+msgstr "Legg til din første passnøkkel for bedre sikkerhet"
+
+msgid "Passkeys"
+msgstr "Passnøkler"
+
+msgid "Manage your passkeys for passwordless authentication."
+msgstr "Administrer passnøklene dine for passordløs autentisering."
+
+msgid "To use passkeys, please access this page over HTTPS."
+msgstr "For å bruke passnøkler må du åpne denne siden via HTTPS."
+
+msgid "Passkeys require HTTPS connection"
+msgstr "Passnøkler krever HTTPS-tilkobling"
+
+msgid "Loading passkeys..."
+msgstr "Laster passnøkler …"
+
+msgid "Add Passkey"
+msgstr "Legg til passnøkkel"
+
+msgid "Add New Passkey"
+msgstr "Legg til ny passnøkkel"
+
+msgid "WebAuthn not supported in this browser"
+msgstr ""
+
+msgid "Failed to register passkey"
+msgstr "Kunne ikke registrere passnøkkel"
+
+msgid "Failed to complete passkey registration"
+msgstr "Kunne ikke fullføre registrering av passnøkkel"
+
+msgid "Creating passkey for"
+msgstr "Oppretter passnøkkel for"
+
+msgid "Please follow your device's prompts to complete setup"
+msgstr "Følg instruksjonene på enheten din for å fullføre oppsettet"
+
+msgid "Drag to reorder"
+msgstr ""
+
+msgid "Requires interaction"
+msgstr ""
+
+msgid "Edit step"
+msgstr "Rediger steg"
+
+msgid "Delete step"
+msgstr "Slett steg"
+
+msgid "Are you sure you want to delete this step?"
+msgstr "Er du sikker på at du vil slette dette steget?"
+
+msgid "Markdown"
+msgstr ""
+
+msgid "Add..."
+msgstr "Legg til …"
+
+msgid "Recently Added Media"
+msgstr "Nylig lagt til medier"
+
+msgid "Show recent content"
+msgstr "Vis nylig innhold"
+
+msgid "Collection Media"
+msgstr ""
+
+msgid "Show media from a Plex collection"
+msgstr ""
+
+msgid "Button"
+msgstr "Knapp"
+
+msgid "Add a clickable link button"
+msgstr "Legg til en klikkbar lenkeknapp"
+
+msgid "Card"
+msgstr "Kort"
+
+msgid "Add a styled content card"
+msgstr "Legg til et formatert innholdskort"
+
+msgid "Before Invite Acceptance"
+msgstr "Før invitasjonen godtas"
+
+msgid "After Invite Acceptance"
+msgstr "Etter at invitasjonen er godtatt"
+
+msgid "Category"
+msgstr ""
+
+msgid "Choose when this step should be shown to users"
+msgstr "Velg når dette steget skal vises til brukerne"
+
+msgid "Require User Interaction"
+msgstr ""
+
+msgid ""
+"Block the user continuing, until they click a button or link in this step."
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Preset"
+msgstr ""
+
+msgid "Discord Server ID"
+msgstr ""
+
+msgid "Your Discord server ID"
+msgstr "Discord-server-ID-en din"
+
+msgid "URL to your Seerr/Ombi instance"
+msgstr ""
+
+msgid "JSON File"
+msgstr ""
+
+msgid "Click to upload"
+msgstr "Klikk for å laste opp"
+
+msgid "or drag and drop"
+msgstr "eller dra og slipp"
+
+msgid "Replace Existing"
+msgstr ""
 
 msgid "Default Steps"
 msgstr "Standardsteg"
@@ -2275,63 +2848,20 @@ msgstr "Egendefinerte pakker"
 msgid "Import"
 msgstr "Importer"
 
-msgid "Import Configuration"
-msgstr "Importer konfigurasjon"
-
-msgid "Import steps or bundles from JSON file"
-msgstr "Importer steg eller pakker fra JSON-fil"
-
-msgid "Create"
-msgstr "Opprett"
-
-msgid "Add a new wizard step"
-msgstr "Legg til et nytt veivisersteg"
-
-msgid "Add Step to Bundle"
-msgstr "Legg steg til pakke"
-
-msgid "No bundles available yet"
-msgstr "Ingen pakker tilgjengelig ennå"
-
 msgid "Add Preset"
 msgstr "Legg til forhåndsinnstilling"
-
-msgid "Create step from template"
-msgstr "Opprett steg fra mal"
 
 msgid "Create Bundle"
 msgstr "Opprett pakke"
 
-msgid "Create a collection of steps"
-msgstr "Opprett en samling med steg"
-
-msgid "No bundles found."
-msgstr "Fant ingen pakker."
-
-msgid "Preview Wizard"
-msgstr "Forhåndsvis veiviser"
-
-#, python-format
-msgid "Export %(bundle_name)s Bundle"
-msgstr "Eksporter %(bundle_name)s-pakken"
-
-msgid "Are you sure you want to delete this bundle?"
-msgstr "Er du sikker på at du vil slette denne pakken?"
-
-msgid "Before Invite Acceptance"
-msgstr "Før invitasjonen godtas"
+msgid "Create Wizard Bundle"
+msgstr ""
 
 msgid "Steps shown to users before they accept the invitation"
 msgstr "Steg som vises før brukeren godtar invitasjonen"
 
-msgid "Are you sure you want to delete this step?"
-msgstr "Er du sikker på at du vil slette dette steget?"
-
 msgid "No pre-invite steps configured"
 msgstr "Ingen steg før invitasjon er konfigurert"
-
-msgid "After Invite Acceptance"
-msgstr "Etter at invitasjonen er godtatt"
 
 msgid "Steps shown to users after they accept the invitation"
 msgstr "Steg som vises etter at brukeren har godtatt invitasjonen"
@@ -2344,6 +2874,25 @@ msgstr "Flere kategorier"
 
 msgid "Steps that use custom categories keep their order here."
 msgstr "Steg som bruker egendefinerte kategorier, beholder rekkefølgen her."
+
+msgid "Add Step"
+msgstr ""
+
+msgid "Preview Wizard"
+msgstr "Forhåndsvis veiviser"
+
+#, python-format
+msgid "Export %(bundle_name)s Bundle"
+msgstr "Eksporter %(bundle_name)s-pakken"
+
+msgid "Edit bundle"
+msgstr ""
+
+msgid "Delete bundle"
+msgstr ""
+
+msgid "Are you sure you want to delete this bundle?"
+msgstr "Er du sikker på at du vil slette denne pakken?"
 
 msgid "Orphaned Steps"
 msgstr "Foreldreløse steg"
@@ -2358,14 +2907,23 @@ msgstr ""
 msgid "Step deleted (orphaned)"
 msgstr "Steg slettet (foreldreløst)"
 
-msgid "Are you sure you want to remove this orphaned step?"
-msgstr "Er du sikker på at du vil fjerne dette foreldreløse steget?"
-
 msgid "Remove orphaned step"
 msgstr "Fjern foreldreløst steg"
 
-msgid "Preview"
-msgstr "Forhåndsvis"
+msgid "Are you sure you want to remove this orphaned step?"
+msgstr "Er du sikker på at du vil fjerne dette foreldreløse steget?"
+
+msgid "Remove"
+msgstr ""
+
+msgid "No bundles found."
+msgstr "Fant ingen pakker."
+
+msgid "Wizard Steps"
+msgstr "Veivisersteg"
+
+msgid "Create Wizard Step"
+msgstr ""
 
 msgid "Import Wizard Configuration"
 msgstr "Importer veiviserkonfigurasjon"
@@ -2376,6 +2934,9 @@ msgid ""
 msgstr ""
 "Importer veivisersteg eller pakker fra en JSON-fil for raskt å sette opp "
 "eller gjenopprette veiviserkonfigurasjonen."
+
+msgid "Import Configuration"
+msgstr "Importer konfigurasjon"
 
 msgid "Select JSON File"
 msgstr "Velg JSON-fil"
@@ -2433,51 +2994,13 @@ msgstr "For eksport av pakke:"
 msgid "Back to Steps"
 msgstr "Tilbake til steg"
 
-msgid "Please select a JSON file to import."
-msgstr "Velg en JSON-fil som skal importeres."
+#, python-format
+msgid "Export %(server)s Steps"
+msgstr "Eksporter %(server)s-steg"
 
-msgid "Please select a valid JSON file."
-msgstr "Velg en gyldig JSON-fil."
-
-msgid ""
-"This will permanently replace all existing wizard configuration (steps and "
-"bundles). Are you sure you want to continue?"
-msgstr ""
-"Dette erstatter all eksisterende veiviserkonfigurasjon (steg og pakker) "
-"permanent. Er du sikker på at du vil fortsette?"
-
-msgid "Wizard Steps"
-msgstr "Veivisersteg"
-
-msgid "Manage your wizard steps and bundles for user onboarding"
-msgstr "Administrer veivisersteg og pakker for introduksjon av brukere"
-
-msgid "No wizard steps found"
-msgstr "Fant ingen veivisersteg"
-
-msgid "Get started by creating your first wizard step"
-msgstr "Kom i gang ved å opprette ditt første veivisersteg"
-
-msgid "Server"
-msgstr "Server"
-
-msgid "steps configured"
-msgstr "steg konfigurert"
-
-msgid "Untitled Step"
-msgstr "Steg uten tittel"
-
-msgid "Step"
-msgstr "Steg"
-
-msgid "Edit step"
-msgstr "Rediger steg"
-
-msgid "Delete step"
-msgstr "Slett steg"
-
-msgid "No steps found."
-msgstr "Fant ingen steg."
+#, python-format
+msgid "Reset %(server)s Steps to Defaults"
+msgstr "Tilbakestill %(server)s-steg til standard"
 
 #, python-format
 msgid ""
@@ -2488,16 +3011,20 @@ msgstr ""
 "standard? Dette sletter alle egendefinerte steg og importerer "
 "standardstegene på nytt."
 
-#, python-format
-msgid "Reset %(server)s Steps to Defaults"
-msgstr "Tilbakestill %(server)s-steg til standard"
+msgid "Reset"
+msgstr ""
 
-#, python-format
-msgid "Export %(server)s Steps"
-msgstr "Eksporter %(server)s-steg"
+msgid "No wizard steps found"
+msgstr "Fant ingen veivisersteg"
+
+msgid "Get started by creating your first wizard step"
+msgstr "Kom i gang ved å opprette ditt første veivisersteg"
 
 msgid "Setup Wizarr"
 msgstr "Sett opp Wizarr"
+
+msgid "Create the account of the first administrator."
+msgstr ""
 
 msgid "Create an account"
 msgstr "Opprett en konto"
@@ -2505,71 +3032,104 @@ msgstr "Opprett en konto"
 msgid "Pagination"
 msgstr ""
 
+msgid "Unknown User"
+msgstr ""
+
+msgid "Deleted"
+msgstr ""
+
 msgid "Show more"
 msgstr ""
 
-msgid "Unlimited"
-msgstr "Ubegrenset"
+#, python-format
+msgid "Error loading expired users: %(error)s"
+msgstr ""
 
-msgid "There are currently no invitations."
-msgstr "Det finnes ingen invitasjoner akkurat nå."
+msgid "No expired users found"
+msgstr ""
+
+msgid "Users deleted due to expiry will appear here for historical tracking"
+msgstr ""
+
+#, python-format
+msgid "%(num)d expired user in total"
+msgid_plural "%(num)d expired users in total"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Users are automatically deleted when their access expires"
+msgstr ""
+
+#, python-format
+msgid "Error loading expiring users: %(error)s"
+msgstr ""
+
+msgid "No users expiring this week"
+msgstr ""
 
 msgid "Used by"
 msgstr "Brukt av"
 
-msgid "Used"
-msgstr "Brukt"
-
-msgid "Not used yet"
-msgstr "Ikke brukt ennå"
-
 msgid "Bundle"
 msgstr "Pakke"
-
-msgid "days"
-msgstr "dager"
 
 msgid "Default"
 msgstr "Standard"
 
-msgid "Copy invite link"
-msgstr "Kopier invitasjonslenke"
+msgid "Not used yet"
+msgstr "Ikke brukt ennå"
 
-msgid "Delete invite"
-msgstr "Slett invitasjon"
+msgid "Copy Link"
+msgstr "Kopier lenke"
 
-msgid "There are currently no users."
-msgstr "Det finnes ingen brukere akkurat nå."
+msgid "There are currently no invitations."
+msgstr "Det finnes ingen invitasjoner akkurat nå."
 
-msgid "Edit nickname"
-msgstr "Rediger kallenavn"
+#, python-format
+msgid "Select %(name)s"
+msgstr ""
 
 msgid "Home User"
 msgstr "Hjemmebruker"
 
-msgid "Invited"
-msgstr "Invitert"
-
-msgid "Disabled"
-msgstr "Deaktivert"
-
-msgid "Downloads enabled"
-msgstr "Nedlastinger aktivert"
-
-msgid "Live TV enabled"
-msgstr "Direktesendt TV aktivert"
+#, python-format
+msgid "Open %(name)s"
+msgstr ""
 
 msgid "View details"
 msgstr "Vis detaljer"
 
-msgid "Edit user"
-msgstr "Rediger bruker"
+msgid "There are currently no users."
+msgstr "Det finnes ingen brukere akkurat nå."
 
-msgid "Reset password"
-msgstr "Tilbakestill passord"
+#, python-format
+msgid "Step %(num)d of %(total)d"
+msgstr ""
 
-msgid "Remove user"
-msgstr "Fjern bruker"
+msgid "Before Invitation"
+msgstr "Før invitasjon"
+
+msgid "After Invitation"
+msgstr "Etter invitasjon"
+
+msgid "You're all set"
+msgstr ""
+
+msgid "Setup complete! Welcome to your media server."
+msgstr "Alt er klart! Velkommen til medieserveren."
+
+#, python-format
+msgid "Open %(server_type)s"
+msgstr ""
+
+msgid "Get the app"
+msgstr ""
+
+msgid "Open the app of your media server and sign in."
+msgstr ""
+
+msgid "You can close this page."
+msgstr ""
 
 msgid "Setup Guide"
 msgstr ""
@@ -2590,14 +3150,8 @@ msgid ""
 "help."
 msgstr ""
 
-msgid "Before Invitation"
-msgstr "Før invitasjon"
-
-msgid "After Invitation"
-msgstr "Etter invitasjon"
-
-msgid "Previous"
-msgstr "Forrige"
+msgid "Finish"
+msgstr ""
 
 msgid "Click the link in this step to be able to continue"
 msgstr "Klikk på lenken i dette steget for å kunne fortsette"
@@ -3185,6 +3739,365 @@ msgstr ""
 msgid "Open RomM"
 msgstr ""
 
+#, python-brace-format
+#~ msgid "Successfully cleaned {count} expired user(s)."
+#~ msgstr "Ryddet opp i {count} utløpte bruker(e)."
+
+#, python-brace-format
+#~ msgid "Cleaned up {} orphaned step(s)"
+#~ msgstr "Ryddet opp i {} foreldreløse steg"
+
+#~ msgid "Complete your account setup for local servers"
+#~ msgstr "Fullfør kontooppsettet for lokale servere"
+
+#~ msgid "Complete Your Account Setup"
+#~ msgstr "Fullfør kontooppsettet"
+
+#~ msgid "Plex Authentication Complete!"
+#~ msgstr "Plex-autentisering fullført!"
+
+#~ msgid "Now please set a password for your local server accounts."
+#~ msgstr "Angi nå et passord for kontoene dine på lokale servere."
+
+#~ msgid "Local Servers"
+#~ msgstr "Lokale servere"
+
+#~ msgid "Set Password for Local Servers"
+#~ msgstr "Angi passord for lokale servere"
+
+#~ msgid "Error!"
+#~ msgstr "Feil!"
+
+#~ msgid "Your username"
+#~ msgstr "Brukernavnet ditt"
+
+#~ msgid "Email Address"
+#~ msgstr "E-postadresse"
+
+#~ msgid "your.email@example.com"
+#~ msgstr "din.epost@eksempel.no"
+
+#~ msgid "Your password"
+#~ msgstr "Passordet ditt"
+
+#~ msgid "I agree to the"
+#~ msgstr "Jeg godtar"
+
+#~ msgid "Terms and Conditions"
+#~ msgstr "Vilkår og betingelser"
+
+#~ msgid "Complete Setup"
+#~ msgstr "Fullfør oppsett"
+
+#~ msgid "Setting up..."
+#~ msgstr "Setter opp …"
+
+#~ msgid "What happens next?"
+#~ msgstr "Hva skjer videre?"
+
+#~ msgid "Your Plex account is already set up and ready to use"
+#~ msgstr "Plex-kontoen din er allerede satt opp og klar til bruk"
+
+#~ msgid "This password will be used to create accounts on your local servers"
+#~ msgstr ""
+#~ "Dette passordet brukes til å opprette kontoer på de lokale serverne dine"
+
+#~ msgid "You'll be redirected to the setup wizard to complete configuration"
+#~ msgstr ""
+#~ "Du blir sendt videre til oppsettsveiviseren for å fullføre oppsettet"
+
+#~ msgid "Only want to use Plex?"
+#~ msgstr "Vil du bare bruke Plex?"
+
+#~ msgid "Skip local servers"
+#~ msgstr "Hopp over lokale servere"
+
+#~ msgid "Password too short"
+#~ msgstr "Passordet er for kort"
+
+#~ msgid "Password strength: Medium"
+#~ msgstr "Passordstyrke: Middels"
+
+#~ msgid "Password strength: Strong"
+#~ msgstr "Passordstyrke: Sterk"
+
+#~ msgid "Passwords do not match"
+#~ msgstr "Passordene er ikke like"
+
+#~ msgid "Error:"
+#~ msgstr "Feil:"
+
+#~ msgid "Password must be:"
+#~ msgstr "Passordet må være:"
+
+#~ msgid "Invite User"
+#~ msgstr "Inviter bruker"
+
+#~ msgid "Get ready to join the magic"
+#~ msgstr "Gjør deg klar til å bli med"
+
+#~ msgid "Showing"
+#~ msgstr "Viser"
+
+#~ msgid "of"
+#~ msgstr "av"
+
+#~ msgid "Page"
+#~ msgstr "Side"
+
+#~ msgid "Library Breakdown"
+#~ msgstr "Biblioteksfordeling"
+
+#~ msgid "Per Server"
+#~ msgstr "Per server"
+
+#~ msgid "No libraries found"
+#~ msgstr "Fant ingen biblioteker"
+
+#~ msgid "Configure your media servers to see library statistics"
+#~ msgstr "Konfigurer medieserverne dine for å se bibliotekstatistikk"
+
+#~ msgid "Failed to load libraries"
+#~ msgstr "Kunne ikke laste inn biblioteker"
+
+#~ msgid "Recently Added"
+#~ msgstr "Nylig lagt til"
+
+#~ msgid "Showing latest 10 items"
+#~ msgstr "Viser de 10 nyeste elementene"
+
+#~ msgid "No recent content found"
+#~ msgstr "Fant ikke noe nylig innhold"
+
+#~ msgid "Add some content to your media servers to see it here"
+#~ msgstr "Legg til innhold på medieserverne dine for å se det her"
+
+#~ msgid "Failed to load recent content"
+#~ msgstr "Kunne ikke laste inn nylig innhold"
+
+#~ msgid "Active Sessions"
+#~ msgstr "Aktive økter"
+
+#~ msgid "servers online"
+#~ msgstr "servere tilkoblet"
+
+#~ msgid "server(s) need attention"
+#~ msgstr "server(e) krever oppfølging"
+
+#~ msgid "Server Overview"
+#~ msgstr "Serveroversikt"
+
+#~ msgid "Items"
+#~ msgstr "Elementer"
+
+#~ msgid "Server Breakdown"
+#~ msgstr "Serverfordeling"
+
+#~ msgid "No active servers found"
+#~ msgstr "Fant ingen aktive servere"
+
+#~ msgid "Failed to load statistics"
+#~ msgstr "Kunne ikke laste inn statistikk"
+
+#~ msgid "User Details"
+#~ msgstr "Brukerdetaljer"
+
+#~ msgid "All libraries"
+#~ msgstr "Alle biblioteker"
+
+#~ msgid "Permissions"
+#~ msgstr "Tillatelser"
+
+#~ msgid "Downloads"
+#~ msgstr "Nedlastinger"
+
+#~ msgid "Live TV"
+#~ msgstr "Direktesendt TV"
+
+#~ msgid "Camera Upload"
+#~ msgstr "Kameraopplasting"
+
+#~ msgid "Basic Access"
+#~ msgstr "Grunntilgang"
+
+#~ msgid "Edit User"
+#~ msgstr "Rediger bruker"
+
+#~ msgid "Close modal"
+#~ msgstr "Lukk dialogvindu"
+
+#~ msgid "Tabs"
+#~ msgstr "Faner"
+
+#~ msgid "Permission Management"
+#~ msgstr "Rettighetsstyring"
+
+#~ msgid "Toggle downloads permission"
+#~ msgstr "Slå av/på tillatelse for nedlastinger"
+
+#~ msgid "Toggle live TV permission"
+#~ msgstr "Slå av/på tillatelse for direktesendt TV"
+
+#~ msgid "Toggle camera upload permission"
+#~ msgstr "Slå av/på tillatelse for kameraopplasting"
+
+#~ msgid ""
+#~ "Scan libraries from the invitation page to enable library restrictions"
+#~ msgstr ""
+#~ "Skann biblioteker fra invitasjonssiden for å aktivere "
+#~ "bibliotekbegrensninger"
+
+#~ msgid "Current expiry"
+#~ msgstr "Gjeldende utløp"
+
+#~ msgid "No expiry set"
+#~ msgstr "Ingen utløpsdato angitt"
+
+#~ msgid "Failed to delete passkey"
+#~ msgstr "Kunne ikke slette passnøkkelen"
+
+#~ msgid "An error occurred while deleting the passkey"
+#~ msgstr "Det oppsto en feil under sletting av passnøkkelen"
+
+#~ msgid "All passkeys have been reset"
+#~ msgstr "Alle passnøkler er tilbakestilt"
+
+#~ msgid "Failed to reset passkeys"
+#~ msgstr "Kunne ikke tilbakestille passnøkler"
+
+#~ msgid "An error occurred while resetting passkeys"
+#~ msgstr "Det oppsto en feil under tilbakestilling av passnøkler"
+
+#~ msgid "API Key Created"
+#~ msgstr "API-nøkkel opprettet"
+
+#~ msgid "Edit Identity"
+#~ msgstr "Rediger identitet"
+
+#~ msgid "Invite Settings"
+#~ msgstr "Invitasjonsinnstillinger"
+
+#~ msgid "LDAP Integration"
+#~ msgstr "LDAP-integrasjon"
+
+#~ msgid "Password Reset Link"
+#~ msgstr "Lenke for tilbakestilling av passord"
+
+#~ msgid "Generate Password Reset Link"
+#~ msgstr "Generer lenke for tilbakestilling av passord"
+
+#~ msgid "Reset link copied to clipboard!"
+#~ msgstr "Tilbakestillingslenken er kopiert til utklippstavlen!"
+
+#~ msgid "Please manually copy the link"
+#~ msgstr "Kopier lenken manuelt"
+
+#~ msgid "Import Options"
+#~ msgstr "Importalternativer"
+
+#~ msgid "Widgets"
+#~ msgstr "Widgeter"
+
+#~ msgid "Elements"
+#~ msgstr "Elementer"
+
+#~ msgid "Media Servers"
+#~ msgstr "Medieservere"
+
+#~ msgid "Type"
+#~ msgstr "Type"
+
+#~ msgid "URL"
+#~ msgstr "URL"
+
+#~ msgid "Actions"
+#~ msgstr "Handlinger"
+
+#~ msgid "Delete this server?"
+#~ msgstr "Vil du slette denne serveren?"
+
+#~ msgid "No servers configured yet."
+#~ msgstr "Ingen servere er konfigurert ennå."
+
+#~ msgid "General Settings"
+#~ msgstr "Generelle innstillinger"
+
+#~ msgid "Configure your application's basic settings and preferences"
+#~ msgstr ""
+#~ "Konfigurer grunnleggende innstillinger og preferanser for programmet"
+
+#~ msgid "API Key Management"
+#~ msgstr "Administrasjon av API-nøkler"
+
+#~ msgid "Your API Keys"
+#~ msgstr "Dine API-nøkler"
+
+#~ msgid "Create and manage API keys for external applications"
+#~ msgstr "Opprett og administrer API-nøkler for eksterne programmer"
+
+#~ msgid "Loading API keys..."
+#~ msgstr "Laster API-nøkler …"
+
+#~ msgid "Are you sure you want to delete"
+#~ msgstr "Er du sikker på at du vil slette"
+
+#~ msgid "Import steps or bundles from JSON file"
+#~ msgstr "Importer steg eller pakker fra JSON-fil"
+
+#~ msgid "Create"
+#~ msgstr "Opprett"
+
+#~ msgid "Add Step to Bundle"
+#~ msgstr "Legg steg til pakke"
+
+#~ msgid "No bundles available yet"
+#~ msgstr "Ingen pakker tilgjengelig ennå"
+
+#~ msgid "Create step from template"
+#~ msgstr "Opprett steg fra mal"
+
+#~ msgid "Create a collection of steps"
+#~ msgstr "Opprett en samling med steg"
+
+#~ msgid "Please select a JSON file to import."
+#~ msgstr "Velg en JSON-fil som skal importeres."
+
+#~ msgid "Please select a valid JSON file."
+#~ msgstr "Velg en gyldig JSON-fil."
+
+#~ msgid "Manage your wizard steps and bundles for user onboarding"
+#~ msgstr "Administrer veivisersteg og pakker for introduksjon av brukere"
+
+#~ msgid "steps configured"
+#~ msgstr "steg konfigurert"
+
+#~ msgid "Untitled Step"
+#~ msgstr "Steg uten tittel"
+
+#~ msgid "Step"
+#~ msgstr "Steg"
+
+#~ msgid "No steps found."
+#~ msgstr "Fant ingen steg."
+
+#~ msgid "days"
+#~ msgstr "dager"
+
+#~ msgid "Copy invite link"
+#~ msgstr "Kopier invitasjonslenke"
+
+#~ msgid "Invited"
+#~ msgstr "Invitert"
+
+#~ msgid "Downloads enabled"
+#~ msgstr "Nedlastinger aktivert"
+
+#~ msgid "Live TV enabled"
+#~ msgstr "Direktesendt TV aktivert"
+
+#~ msgid "Edit user"
+#~ msgstr "Rediger bruker"
+
 #~ msgid "No pending 2FA authentication"
 #~ msgstr "Ingen ventende 2FA-forespørsel"
 
@@ -3356,9 +4269,6 @@ msgstr ""
 
 #~ msgid "or"
 #~ msgstr "eller"
-
-#~ msgid "Video"
-#~ msgstr "Video"
 
 #~ msgid "settings."
 #~ msgstr "-innstillingene."
@@ -3547,9 +4457,6 @@ msgstr ""
 
 #~ msgid "Invite Used"
 #~ msgstr "Inviter bruker"
-
-#~ msgid "User"
-#~ msgstr "Bruker"
 
 #~ msgid "Passwords do not match."
 #~ msgstr "Passordene samsvarer ikke."
@@ -3740,9 +4647,6 @@ msgstr ""
 #~ "Vi anbefaler\n"
 #~ "       på det sterkeste at du går gjennom de stegene først!"
 
-#~ msgid "Home"
-#~ msgstr "Hjem"
-
 #~ msgid "Server settings"
 #~ msgstr "Endre tjenerinnstillinger"
 
@@ -3778,9 +4682,6 @@ msgstr ""
 #~ msgstr ""
 #~ "Plex\n"
 #~ "              Bibliotek"
-
-#~ msgid "Limit"
-#~ msgstr "Ubegrenset"
 
 #~ msgid "libs"
 #~ msgstr "Plex-bibliotek"

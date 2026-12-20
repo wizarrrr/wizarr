@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 09:23+0000\n"
+"POT-Creation-Date: 2026-12-20 20:28+0100\n"
 "PO-Revision-Date: 2026-12-02 13:54+0000\n"
 "Last-Translator: Kisnov <kisnov@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/wizarr/wizarr-"
@@ -127,8 +127,373 @@ msgstr "No es pot eliminar una tasca que encara esta en cua o executant-se."
 msgid "An internal error has occurred."
 msgstr "S'ha produït un error intern."
 
+msgid "Unable to load activity data"
+msgstr ""
+
+msgid "No activity found"
+msgstr ""
+
+msgid "No media sessions found for the selected period"
+msgstr ""
+
+msgid "User"
+msgstr "Usuari"
+
+msgid "Server"
+msgstr "Servidor"
+
+msgid "Media"
+msgstr ""
+
+msgid "Playback"
+msgstr ""
+
+msgid "Device"
+msgstr ""
+
+msgid "Duration"
+msgstr "Duració"
+
+msgid "Started"
+msgstr ""
+
+msgid "Activity"
+msgstr "Activitat"
+
 msgid "Unknown"
 msgstr "Desconegut"
+
+msgid "View session details"
+msgstr ""
+
+msgid "Unknown Device"
+msgstr ""
+
+msgid "Live"
+msgstr ""
+
+msgid "N/A"
+msgstr ""
+
+#, python-format
+msgid "Showing %(start)d to %(end)d of %(num)d session"
+msgid_plural "Showing %(start)d to %(end)d of %(num)d sessions"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Queued"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "Unknown Server"
+msgstr ""
+
+msgid "Range"
+msgstr ""
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Limit"
+msgstr "Il·limitat"
+
+msgid "Unlimited"
+msgstr "Il·limitat"
+
+msgid "Finished"
+msgstr ""
+
+msgid "Processed"
+msgstr ""
+
+msgid "Stored"
+msgstr ""
+
+msgid "Remove this import job?"
+msgstr ""
+
+msgid "Remove job"
+msgstr ""
+
+msgid "Import progress"
+msgstr ""
+
+msgid "Import in progress…"
+msgstr ""
+
+msgid "No historical import jobs yet."
+msgstr ""
+
+msgid "Video"
+msgstr ""
+
+msgid "Audio"
+msgstr ""
+
+msgid "Resolution"
+msgstr ""
+
+msgid "Container"
+msgstr ""
+
+msgid "Raw stream payload"
+msgstr ""
+
+msgid "Close"
+msgstr "Tanca"
+
+msgid "Total Sessions"
+msgstr ""
+
+msgid "Active Users"
+msgstr ""
+
+msgid "Total Stream Time"
+msgstr ""
+
+msgid "Avg Session Length"
+msgstr ""
+
+msgid "Activity Over Time"
+msgstr ""
+
+msgid "Media Type Distribution"
+msgstr ""
+
+msgid "Streaming Time Distribution (24h)"
+msgstr ""
+
+msgid "Activity by Day of Week"
+msgstr ""
+
+msgid "Most Streamed Content"
+msgstr ""
+
+#, python-format
+msgid "%(num)d play"
+msgid_plural "%(num)d plays"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "No content data available"
+msgstr ""
+
+msgid "Most Active Users"
+msgstr ""
+
+#, python-format
+msgid "%(num)d session"
+msgid_plural "%(num)d sessions"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(duration)s streamed"
+msgstr ""
+
+msgid "No user data available"
+msgstr ""
+
+msgid "Server Activity"
+msgstr ""
+
+msgid "Sessions"
+msgstr ""
+
+msgid "Users"
+msgstr "Usuaris"
+
+msgid "Stream Time"
+msgstr ""
+
+msgid "No server data available"
+msgstr ""
+
+msgid "All Servers"
+msgstr ""
+
+msgid "Search by username..."
+msgstr ""
+
+msgid "Media type"
+msgstr ""
+
+msgid "All Media Types"
+msgstr ""
+
+msgid "Movies"
+msgstr "Pel·lícules"
+
+msgid "TV Episodes"
+msgstr ""
+
+msgid "Music"
+msgstr "Música"
+
+msgid "Audiobooks"
+msgstr ""
+
+msgid "Sort by"
+msgstr ""
+
+msgid "Start Time · Newest first"
+msgstr ""
+
+msgid "Start Time · Oldest first"
+msgstr ""
+
+msgid "User · A → Z"
+msgstr ""
+
+msgid "User · Z → A"
+msgstr ""
+
+msgid "Playback · Transcoding first"
+msgstr ""
+
+msgid "Playback · Direct play first"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Refresh activity list"
+msgstr ""
+
+msgid "Updates ready. Select Refresh to show them."
+msgstr ""
+
+msgid "Loading activity data..."
+msgstr ""
+
+msgid "Session Details"
+msgstr ""
+
+msgid "Monitor media playback activity and statistics"
+msgstr ""
+
+msgid "Time range"
+msgstr ""
+
+msgid "Last 24 hours"
+msgstr ""
+
+msgid "Last 7 days"
+msgstr ""
+
+msgid "Last 30 days"
+msgstr ""
+
+msgid "Last year"
+msgstr ""
+
+msgid "All time"
+msgstr ""
+
+msgid "Dashboard"
+msgstr "Tauler"
+
+msgid "History"
+msgstr ""
+
+msgid "Activity Tracking"
+msgstr ""
+
+msgid "Control background playback tracking for all media servers"
+msgstr ""
+
+msgid "Track playback activity"
+msgstr ""
+
+msgid ""
+"Turn this off to stop background server checks and activity history updates. "
+"Existing activity data stays available."
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Data Management"
+msgstr ""
+
+msgid ""
+"Cleanup live telemetry and import historical sessions from connected servers"
+msgstr ""
+
+msgid "Live Activity Data"
+msgstr ""
+
+msgid "Remove all current monitoring records."
+msgstr ""
+
+msgid ""
+"Are you sure you want to delete all activity monitoring data? This action "
+"cannot be undone."
+msgstr ""
+
+msgid "Delete Live Data"
+msgstr ""
+
+msgid "Historical Data Import"
+msgstr ""
+
+msgid ""
+"Fetch watched history from Plex, Jellyfin, Emby, or AudiobookShelf to enrich "
+"analytics and dashboards"
+msgstr ""
+
+msgid "Select a server..."
+msgstr ""
+
+msgid "Compatible Servers"
+msgstr ""
+
+msgid "Import Range (days)"
+msgstr ""
+
+msgid "Choose how many days of history to fetch (1–365)"
+msgstr ""
+
+msgid "Result Limit (optional)"
+msgstr ""
+
+msgid "Leave empty for unlimited"
+msgstr ""
+
+msgid ""
+"Default is unlimited – set a number to restrict how many entries are imported"
+msgstr ""
+
+msgid "Import Historical Data"
+msgstr ""
+
+msgid "Importing..."
+msgstr ""
+
+msgid ""
+"No verified Plex, Jellyfin, Emby, or AudiobookShelf servers available. Add "
+"and verify a server to enable historical imports."
+msgstr ""
+
+msgid "Import Jobs"
+msgstr ""
+
+msgid "Track queued, running, and recently completed imports"
+msgstr ""
+
+msgid "Loading recent jobs..."
+msgstr ""
 
 msgid "Never"
 msgstr "Mai"
@@ -223,6 +588,11 @@ msgstr "DN d'usuari no trobat en la resposta de LDAP"
 msgid "User is not authorized as an administrator"
 msgstr "Usuario no està autoritzat com a administrador"
 
+msgid ""
+"The directory entry has no username. Check the username attribute in the "
+"LDAP settings."
+msgstr ""
+
 msgid "Passkey required"
 msgstr "Cal una clau d'accés"
 
@@ -272,6 +642,9 @@ msgstr ""
 #, python-format
 msgid "Invalid form data: %(errors)s"
 msgstr "Dades del formulari invàlids: %(errors)s"
+
+msgid "External URL must start with http:// or https://"
+msgstr ""
 
 msgid ""
 "There was an issue setting up your access. Please contact your server admin."
@@ -324,22 +697,14 @@ msgstr "Error"
 msgid "Library scan failed"
 msgstr "Error en l'escaneig de la biblioteca"
 
-#, python-brace-format
-msgid "Successfully cleaned {count} expired user(s)."
-msgstr "S'han netejat {count} usuari(s) caducats."
+#, python-format
+msgid "Successfully cleaned %(num)d expired user."
+msgid_plural "Successfully cleaned %(num)d expired users."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "No expired users found to clean."
 msgstr "No s'han trobat usuaris caducats."
-
-msgid ""
-"Are you sure you want to clean all expired users? This action cannot be "
-"undone."
-msgstr ""
-"Estàs segur que vols netejar tots els usuaris caducats? Aquesta acció no es "
-"pot desfer."
-
-msgid "Clean Expired Users"
-msgstr "Netejar usuaris caducats"
 
 #, python-brace-format
 msgid "Failed to clean expired users: {error}"
@@ -412,9 +777,6 @@ msgstr ""
 "No s'han pogut carregar els passos de l'assistent. Configuració completa! "
 "Benvingut al teu servidor de media."
 
-msgid "Setup complete! Welcome to your media server."
-msgstr "Configuració completa! Benvingut al teu servidor de media."
-
 msgid "Unable to load wizard configuration. Please try again."
 msgstr ""
 "No s'ha pogut carregar la configuració de l'assistent. Si us plau, intenti-"
@@ -439,9 +801,11 @@ msgstr ""
 "No es pot guardar el canvi perquè entra en conflicte amb altres dades de "
 "l'auxiliar. Actualitza la pàgina i torna-ho a provar."
 
-#, python-brace-format
-msgid "Cleaned up {} orphaned step(s)"
-msgstr "S'han netejat {} etapes òrfenes"
+#, python-format
+msgid "Cleaned up %(num)d orphaned step"
+msgid_plural "Cleaned up %(num)d orphaned steps"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Step created"
 msgstr "Etapa creada"
@@ -709,6 +1073,63 @@ msgstr "Si us plau, corregeix els camps ressaltats."
 msgid "Admin"
 msgstr "Administrador"
 
+msgid "Home"
+msgstr "Inici"
+
+msgid "People"
+msgstr ""
+
+msgid "Servers"
+msgstr "Servidors"
+
+msgid "Settings"
+msgstr "Configuració"
+
+msgid "Skip to content"
+msgstr ""
+
+msgid "Menu"
+msgstr ""
+
+msgid "New Invite"
+msgstr "Invitació nova"
+
+msgid "Main menu"
+msgstr ""
+
+msgid "Sections"
+msgstr ""
+
+msgid "support development"
+msgstr ""
+
+#, python-format
+msgid "If you like Wizarr, please %(support)s."
+msgstr ""
+
+msgid "Thank you"
+msgstr ""
+
+msgid "Account"
+msgstr ""
+
+msgid "Profile"
+msgstr "Perfil"
+
+msgid "Logout"
+msgstr "Sortir"
+
+msgid "Dark mode"
+msgstr ""
+
+msgid "Duplicate admin accounts"
+msgstr ""
+
+msgid ""
+"These admin accounts have the same name or the same LDAP entry. Each line is "
+"one person. Delete the accounts that are not in use in Settings > Admins."
+msgstr ""
+
 #, fuzzy
 msgid ""
 "Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
@@ -720,26 +1141,53 @@ msgstr ""
 "compten tots els visitants junts. Estableix TRUST_PROXY_HEADERS=true quan "
 "només el proxy pugui accedir a Wizarr."
 
+msgid ""
+"The proxy uses HTTPS, but Wizarr sends the sign-in cookies without the "
+"Secure attribute."
+msgstr ""
+
 msgid "Read more"
 msgstr "Llegeix més"
 
-msgid "Close"
-msgstr "Tanca"
+msgid "A new update is available!"
+msgstr ""
 
-msgid "Profile"
-msgstr "Perfil"
+msgid "Something's missing."
+msgstr "Falta alguna cosa."
 
-msgid "Logout"
-msgstr "Sortir"
+msgid "Sorry, we can't find that page. It doesn't seem to exist!"
+msgstr "Ho sentim, no podem trobar aquesta pàgina. Sembla que no existeix!"
+
+msgid "Please copy this link manually:"
+msgstr ""
 
 msgid "Complete your access"
 msgstr "Completa el teu accés"
 
+#, python-format
+msgid "This invitation gives you %(num)d server."
+msgid_plural "This invitation gives you %(num)d servers."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Signed in with Plex as %(username)s"
+msgstr ""
+
+msgid "Done"
+msgstr "Fet"
+
 msgid "Choose a password for the remaining servers"
 msgstr "Tria una contrasenya pels servidors restants"
 
+msgid "Create a password"
+msgstr "Crea una contrasenya"
+
 msgid "Confirm Password"
 msgstr "Confirma la contrasenya"
+
+msgid "Confirm your password"
+msgstr "Confirmar la contrasenya"
 
 msgid "Generate a strong random password instead"
 msgstr "Generar una contrasenya aleatòria segura"
@@ -750,95 +1198,14 @@ msgstr "Continuar"
 msgid "Invitation Code"
 msgstr "Codi d'invitació"
 
-msgid "Wizarr"
-msgstr "Wizarr"
-
 msgid "Enter Code to Continue"
 msgstr "Introdueix el codi per continuar"
 
+msgid "Type the code from your invitation."
+msgstr ""
+
 msgid "Enter your code"
 msgstr "Introdueix el teu codi"
-
-msgid "Complete your account setup for local servers"
-msgstr "Completa la configuració del teu compte pels servidors locals"
-
-msgid "Complete Your Account Setup"
-msgstr "Completa la configuració del compte"
-
-msgid "Plex Authentication Complete!"
-msgstr "Autenticació de Plex Completa!"
-
-msgid "Now please set a password for your local server accounts."
-msgstr ""
-"Ara, si us plau, estableix una contrasenya per als teus comptes del servidor "
-"local."
-
-msgid "Local Servers"
-msgstr "Servidors locals"
-
-msgid "Set Password for Local Servers"
-msgstr "Estableix una contrasenya pels servidors locals"
-
-msgid "Error!"
-msgstr "Error!"
-
-msgid "Your username"
-msgstr "El teu nom d'usuari"
-
-msgid "Email Address"
-msgstr "Adreça de Correu electrònic"
-
-msgid "your.email@example.com"
-msgstr "el teu.correu@exemple.com"
-
-msgid "Your password"
-msgstr "La teva contrasenya"
-
-msgid "Confirm your password"
-msgstr "Confirmar la contrasenya"
-
-msgid "I agree to the"
-msgstr "Accepto els"
-
-msgid "Terms and Conditions"
-msgstr "Termes i condicions"
-
-msgid "Complete Setup"
-msgstr "Completa la configuració"
-
-msgid "Setting up..."
-msgstr "S'està configurant..."
-
-msgid "What happens next?"
-msgstr "Què passarà ara?"
-
-msgid "Your Plex account is already set up and ready to use"
-msgstr "El teu compte de Plex ja està configurat i a punt"
-
-msgid "This password will be used to create accounts on your local servers"
-msgstr ""
-"Aquesta contrasenya s'utilitzarà per crear comptes als teus servidors locals"
-
-msgid "You'll be redirected to the setup wizard to complete configuration"
-msgstr "Se't redirigirà a l'auxiliar de configuració per acabar-la"
-
-msgid "Only want to use Plex?"
-msgstr "Només vols fer servir Plex?"
-
-msgid "Skip local servers"
-msgstr "Omet els servidors locals"
-
-msgid "Password too short"
-msgstr "La contrasenya és massa curta"
-
-msgid "Password strength: Medium"
-msgstr "Seguretat de la contrasenya: mitjana"
-
-msgid "Password strength: Strong"
-msgstr "Seguretat de la contrasenya: alta"
-
-msgid "Passwords do not match"
-msgstr "Les contrasenyes no coincideixen"
 
 msgid "Invalid Invitation"
 msgstr "Invitació no vàlida"
@@ -848,11 +1215,84 @@ msgid ""
 msgstr ""
 "Aquest enllaç d'invitació ja no és vàlid. Sol·licita una invitació nova."
 
-msgid "Two-Factor Authentication"
-msgstr "Autenticació de dos factors"
+msgid "Ask the person who invited you for a new invitation."
+msgstr ""
+
+msgid "Accept Invitation"
+msgstr "Accepta la invitació"
+
+#, python-format
+msgid "You've been invited to join the %(name)s server!"
+msgstr "T'han convidat a unir-te al servidor %(name)s!"
+
+msgid "You've been invited!"
+msgstr "T'han convidat!"
+
+msgid "Join the ultimate media server experience."
+msgstr "Uneix-te a la millor experiència de servidor multimèdia."
+
+msgid "To join"
+msgstr "Per unir-te"
+
+#, python-format
+msgid "and %(num)d more"
+msgid_plural "and %(num)d more"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Expires"
+msgstr "Expira"
+
+msgid "Pop-up blocked. Allow pop-ups for this site and try again."
+msgstr ""
+"S'ha bloquejat la finestra emergent. Permet les finestres emergents en "
+"aquest lloc i torna-ho a provar."
+
+msgid "Sign-in cancelled. Hit Join Server to try again."
+msgstr ""
+"S'ha cancel·lat l'inici de sessió. Prem «Uneix-te al servidor» per tornar-ho "
+"a provar."
+
+msgid "Plex sign-in failed. Try again, or contact your server admin."
+msgstr ""
+"Ha fallat l'inici de sessió amb Plex. Torna-ho a provar o contacta amb "
+"l'administrador del servidor."
+
+msgid "Join Server"
+msgstr "Uneix-te al servidor"
+
+msgid "Previous"
+msgstr "Anterior"
+
+msgid "Create Account"
+msgstr "Crea un compte"
+
+msgid "Set up your magical account"
+msgstr "Configura el teu compte màgic"
+
+msgid "Creating account..."
+msgstr "S'està creant el compte..."
+
+msgid "Enter your username"
+msgstr "Introdueix el teu nom d'usuari"
+
+msgid "Email"
+msgstr "Correu electrònic"
+
+msgid "Enter your email"
+msgstr "Introdueix el teu correu electrònic"
+
+msgid "Invite Code"
+msgstr "Codi d'invitació"
+
+msgid "Enter invite code"
+msgstr "Introdueix el codi d'invitació"
 
 msgid "Login"
 msgstr "Iniciar sessió"
+
+msgid "Two-Factor Authentication"
+msgstr "Autenticació de dos factors"
 
 msgid "This is the administrator login page."
 msgstr "Aquesta és la pàgina d'inici de sessió de l'administrador."
@@ -860,12 +1300,12 @@ msgstr "Aquesta és la pàgina d'inici de sessió de l'administrador."
 msgid "Go to your media server instead"
 msgstr "Ves al teu servidor multimèdia"
 
+msgid "Please authenticate with your passkey to complete login."
+msgstr "Autentica't amb la teva clau d'accés per completar l'inici de sessió."
+
 #, python-brace-format
 msgid "Welcome back, {}!"
 msgstr "Ben tornat, {}!"
-
-msgid "Please authenticate with your passkey to complete login."
-msgstr "Autentica't amb la teva clau d'accés per completar l'inici de sessió."
 
 msgid "Authentication Method"
 msgstr "Mètode d'autenticació"
@@ -882,6 +1322,17 @@ msgstr "Recorda'm"
 msgid "Sign in"
 msgstr "Registrar-se"
 
+msgid "Authenticating..."
+msgstr "S'està autenticant..."
+
+msgid "Failed to complete 2FA login"
+msgstr "No s'ha pogut completar l'inici de sessió amb 2FA"
+
+msgid "Passkey authentication failed. Please try again or use your password."
+msgstr ""
+"Ha fallat l'autenticació amb clau d'accés. Torna-ho a provar o fes servir la "
+"contrasenya."
+
 msgid "Authenticate with Passkey"
 msgstr "Autentica't amb la clau d'accés"
 
@@ -894,22 +1345,14 @@ msgstr "O"
 msgid "Sign in with Passkey"
 msgstr "Inicia la sessió amb una clau d'accés"
 
-msgid "Authenticating..."
-msgstr "S'està autenticant..."
-
-msgid "Failed to complete 2FA login"
-msgstr "No s'ha pogut completar l'inici de sessió amb 2FA"
-
-msgid "Passkey authentication failed. Please try again or use your password."
+msgid "Do you want to sign out?"
 msgstr ""
-"Ha fallat l'autenticació amb clau d'accés. Torna-ho a provar o fes servir la "
-"contrasenya."
+
+msgid "Cancel"
+msgstr "Cancel·la"
 
 msgid "Password Reset Error"
 msgstr "Error en restablir la contrasenya"
-
-msgid "Error:"
-msgstr "Error:"
 
 msgid "This password reset link is invalid."
 msgstr "Aquest enllaç de restabliment de contrasenya no és vàlid."
@@ -963,14 +1406,11 @@ msgstr "Aquest enllaç caduca el"
 msgid "Enter new password (8-128 characters)"
 msgstr "Introdueix la contrasenya nova (8-128 caràcters)"
 
-msgid "Confirm new password"
-msgstr "Confirma la contrasenya nova"
-
-msgid "Password must be:"
-msgstr "La contrasenya ha de ser:"
-
 msgid "Between 8 and 128 characters"
 msgstr "Entre 8 i 128 caràcters"
+
+msgid "Confirm new password"
+msgstr "Confirma la contrasenya nova"
 
 msgid "Match the confirmation"
 msgstr "Ha de coincidir amb la confirmació"
@@ -992,22 +1432,16 @@ msgstr ""
 "Ja pots fer servir la contrasenya nova per iniciar la sessió al teu servidor "
 "multimèdia."
 
-msgid "What's next?"
-msgstr "I ara què?"
-
 msgid "Log in to your media server with your username and new password."
 msgstr ""
 "Inicia la sessió al teu servidor multimèdia amb el teu nom d'usuari i la "
 "contrasenya nova."
 
+msgid "What's next?"
+msgstr "I ara què?"
+
 msgid "Signing you in"
 msgstr "S'està iniciant la sessió"
-
-msgid "Finishing up with Plex. This only takes a moment."
-msgstr "S'està completant l'inici de sessió amb Plex. Només serà un moment."
-
-msgid "Back to your invitation"
-msgstr "Torna a la teva invitació"
 
 msgid "Nothing to finish"
 msgstr "No hi ha res per completar"
@@ -1030,6 +1464,12 @@ msgstr "Ha trigat massa"
 msgid "We did not hear back from Plex. Please try signing in again."
 msgstr "No hem rebut resposta de Plex. Torna a provar d'iniciar la sessió."
 
+msgid "Finishing up with Plex. This only takes a moment."
+msgstr "S'està completant l'inici de sessió amb Plex. Només serà un moment."
+
+msgid "Back to your invitation"
+msgstr "Torna a la teva invitació"
+
 msgid "Administrator"
 msgstr "Administrador"
 
@@ -1045,75 +1485,14 @@ msgstr "Confirma la contrasenya nova"
 msgid "Change Password"
 msgstr "Canvia la contrasenya"
 
-#, python-format
-msgid "You've been invited to join the %(name)s server!"
-msgstr "T'han convidat a unir-te al servidor %(name)s!"
-
-msgid "You've been invited!"
-msgstr "T'han convidat!"
-
-msgid "To join"
-msgstr "Per unir-te"
-
-msgid "Join the ultimate media server experience."
-msgstr "Uneix-te a la millor experiència de servidor multimèdia."
-
-msgid "Join Server"
-msgstr "Uneix-te al servidor"
-
-msgid "Secure invitation system powered by Wizarr"
-msgstr "Sistema d'invitacions segur amb la tecnologia de Wizarr"
-
-msgid "Pop-up blocked. Allow pop-ups for this site and try again."
+msgid "Members"
 msgstr ""
-"S'ha bloquejat la finestra emergent. Permet les finestres emergents en "
-"aquest lloc i torna-ho a provar."
 
-msgid "Sign-in cancelled. Hit Join Server to try again."
+msgid "Invitations"
+msgstr "Invitacions"
+
+msgid "Everyone who can watch, and the invitations on the way."
 msgstr ""
-"S'ha cancel·lat l'inici de sessió. Prem «Uneix-te al servidor» per tornar-ho "
-"a provar."
-
-msgid "Plex sign-in failed. Try again, or contact your server admin."
-msgstr ""
-"Ha fallat l'inici de sessió amb Plex. Torna-ho a provar o contacta amb "
-"l'administrador del servidor."
-
-msgid "Invite User"
-msgstr "Convidar l'usuari"
-
-msgid "Accept Invitation"
-msgstr "Accepta la invitació"
-
-msgid "Get ready to join the magic"
-msgstr "Prepara't per unir-te a la màgia"
-
-msgid "Create Account"
-msgstr "Crea un compte"
-
-msgid "Set up your magical account"
-msgstr "Configura el teu compte màgic"
-
-msgid "Enter your username"
-msgstr "Introdueix el teu nom d'usuari"
-
-msgid "Email"
-msgstr "Correu electrònic"
-
-msgid "Enter your email"
-msgstr "Introdueix el teu correu electrònic"
-
-msgid "Create a password"
-msgstr "Crea una contrasenya"
-
-msgid "Invite Code"
-msgstr "Codi d'invitació"
-
-msgid "Enter invite code"
-msgstr "Introdueix el codi d'invitació"
-
-msgid "Creating account..."
-msgstr "S'està creant el compte..."
 
 msgid "Latest Accepted Invites"
 msgstr "Últimes invitacions acceptades"
@@ -1121,17 +1500,12 @@ msgstr "Últimes invitacions acceptades"
 msgid "Recently joined"
 msgstr "S'hi han unit recentment"
 
-msgid "Showing"
-msgstr "Es mostren"
-
-msgid "of"
-msgstr "de"
+#, python-format
+msgid "Showing %(start)d-%(end)d of %(total)d"
+msgstr ""
 
 msgid "Prev"
 msgstr "Anterior"
-
-msgid "Page"
-msgstr "Pàgina"
 
 msgid "Next"
 msgstr "Següent"
@@ -1142,37 +1516,50 @@ msgstr "No s'ha acceptat cap invitació recentment"
 msgid "Accepted invitations will appear here"
 msgstr "Les invitacions acceptades apareixeran aquí"
 
-msgid "Dashboard"
-msgstr "Tauler"
-
-msgid "New Invite"
-msgstr "Invitació nova"
+msgid "Loading expired users history..."
+msgstr ""
 
 msgid "Now Playing"
 msgstr "S'està reproduint"
 
-msgid "Invitations"
-msgstr "Invitacions"
+msgid "Loading…"
+msgstr "S'està carregant…"
 
-msgid "Library Breakdown"
-msgstr "Desglossament de la biblioteca"
+msgid "Delete invite"
+msgstr "Suprimeix la invitació"
 
-msgid "Per Server"
-msgstr "Per servidor"
-
-msgid "No libraries found"
-msgstr "No s'ha trobat cap biblioteca"
-
-msgid "Configure your media servers to see library statistics"
+msgid "Needs you"
 msgstr ""
-"Configura els teus servidors multimèdia per veure les estadístiques de la "
-"biblioteca"
 
-msgid "Failed to load libraries"
-msgstr "No s'han pogut carregar les biblioteques"
+msgid "Server is currently unreachable"
+msgstr "Ara mateix no es pot accedir al servidor"
 
-msgid "Unknown error occurred"
-msgstr "S'ha produït un error desconegut"
+msgid "Admins"
+msgstr "Administradors"
+
+msgid "Reverse proxy"
+msgstr ""
+
+#, python-format
+msgid "%(num)d user expiring within the next week"
+msgid_plural "%(num)d users expiring within the next week"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)d invitation ends soon without use"
+msgid_plural "%(num)d invitations end soon without use"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)d invitation expired this week without use"
+msgid_plural "%(num)d invitations expired this week without use"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Update Wizarr to get the new features and fixes."
+msgstr ""
 
 msgid "Unable to load now playing"
 msgstr "No s'ha pogut carregar el que s'està reproduint"
@@ -1186,23 +1573,81 @@ msgstr "No hi ha ningú reproduint res"
 msgid "No active media sessions found across your servers"
 msgstr "No s'ha trobat cap sessió multimèdia activa als teus servidors"
 
-msgid "Recently Added"
-msgstr "Afegit recentment"
+msgid "Transcode"
+msgstr ""
 
-msgid "Showing latest 10 items"
-msgstr "Es mostren els 10 elements més recents"
+msgid "Direct Play"
+msgstr ""
 
-msgid "No recent content found"
-msgstr "No s'ha trobat contingut recent"
+msgid "Direct Stream"
+msgstr ""
 
-msgid "Add some content to your media servers to see it here"
-msgstr "Afegeix contingut als teus servidors multimèdia per veure'l aquí"
+msgid "Details"
+msgstr ""
 
-msgid "Failed to load recent content"
-msgstr "No s'ha pogut carregar el contingut recent"
+msgid "Playing"
+msgstr ""
+
+msgid "Paused"
+msgstr ""
+
+msgid "Progress"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Client"
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "Audio Codec"
+msgstr ""
+
+msgid "Bitrate"
+msgstr ""
+
+msgid "Format"
+msgstr ""
+
+msgid "File Size"
+msgstr ""
+
+msgid "Files"
+msgstr ""
+
+#, python-format
+msgid "%(current)d of %(total)d"
+msgstr ""
+
+msgid "Current File"
+msgstr ""
+
+msgid "Video Codec"
+msgstr ""
+
+msgid "Stream Type"
+msgstr ""
+
+msgid "Transcoding Speed"
+msgstr ""
+
+msgid "Session ID"
+msgstr ""
+
+msgid "Position"
+msgstr ""
 
 msgid "Server Health"
 msgstr "Estat del servidor"
+
+#, python-format
+msgid "%(online)d of %(num)d server online"
+msgid_plural "%(online)d of %(num)d servers online"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Online"
 msgstr "En línia"
@@ -1216,20 +1661,11 @@ msgstr "Actiu"
 msgid "Transcoding"
 msgstr "Transcodificació"
 
-msgid "Users"
-msgstr "Usuaris"
-
-msgid "Active Sessions"
-msgstr "Sessions actives"
-
-msgid "Server is currently unreachable"
-msgstr "Ara mateix no es pot accedir al servidor"
-
-msgid "servers online"
-msgstr "servidors en línia"
-
-msgid "server(s) need attention"
-msgstr "servidor(s) requereixen atenció"
+#, python-format
+msgid "%(num)d server needs attention"
+msgid_plural "%(num)d servers need attention"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "No servers configured"
 msgstr "No hi ha cap servidor configurat"
@@ -1240,56 +1676,53 @@ msgstr "Afegeix servidors multimèdia per supervisar-ne l'estat"
 msgid "Failed to load server health"
 msgstr "No s'ha pogut carregar l'estat del servidor"
 
-msgid "Server Overview"
-msgstr "Resum del servidor"
+msgid "Unknown error occurred"
+msgstr "S'ha produït un error desconegut"
 
-msgid "Items"
-msgstr "Elements"
+msgid "Expiring soon"
+msgstr ""
 
-msgid "Server Breakdown"
-msgstr "Desglossament per servidor"
+msgid "Disabled"
+msgstr "Desactivat"
 
-msgid "No active servers found"
-msgstr "No s'ha trobat cap servidor actiu"
+msgid "Edit nickname"
+msgstr "Edita l'àlies"
 
-msgid "Failed to load statistics"
-msgstr "No s'han pogut carregar les estadístiques"
+#, python-format
+msgid "Watching %(title)s"
+msgstr ""
 
-msgid "User Details"
-msgstr "Detalls de l'usuari"
+msgid "Reset password"
+msgstr "Restableix la contrasenya"
 
-msgid "Joined"
-msgstr "S'hi va unir"
+msgid "Recent activity"
+msgstr ""
+
+msgid "No activity yet"
+msgstr ""
+
+msgid "What this person watches shows here."
+msgstr ""
 
 msgid "Account Details"
 msgstr "Detalls del compte"
 
-msgid "Expires"
-msgstr "Expira"
+msgid "Local"
+msgstr "Local"
 
-msgid "All libraries"
-msgstr "Totes les biblioteques"
+msgid "Allow Camera Upload"
+msgstr "Permet la pujada des de la càmera"
 
-msgid "Permissions"
-msgstr "Permisos"
+msgid "Library Access"
+msgstr "Accés a la biblioteca"
 
-msgid "Downloads"
-msgstr "Baixades"
+msgid "Click to toggle library access. Updates save automatically."
+msgstr ""
+"Fes clic per activar o desactivar l'accés a la biblioteca. Els canvis es "
+"desen automàticament."
 
-msgid "Live TV"
-msgstr "TV en directe"
-
-msgid "Camera Upload"
-msgstr "Pujada des de la càmera"
-
-msgid "Basic Access"
-msgstr "Accés bàsic"
-
-msgid "Edit User"
-msgstr "Edita l'usuari"
-
-msgid "Close modal"
-msgstr "Tanca la finestra"
+msgid "No libraries available"
+msgstr "No hi ha cap biblioteca disponible"
 
 msgid "Update"
 msgstr "Actualitza"
@@ -1301,57 +1734,20 @@ msgstr ""
 "Wizarr conserva aquesta adreça per als comptes de Jellyfin, Emby i locals "
 "d'aquest usuari. Wizarr no l'envia al servidor multimèdia."
 
-msgid "Tabs"
-msgstr "Pestanyes"
-
-msgid "Local"
-msgstr "Local"
-
-msgid "Notes"
-msgstr "Notes"
-
-msgid "Permission Management"
-msgstr "Gestió de permisos"
-
-msgid "Toggle downloads permission"
-msgstr "Activa o desactiva el permís de baixades"
-
-msgid "Toggle live TV permission"
-msgstr "Activa o desactiva el permís de TV en directe"
-
-msgid "Allow Camera Upload"
-msgstr "Permet la pujada des de la càmera"
-
-msgid "Toggle camera upload permission"
-msgstr "Activa o desactiva el permís de pujada des de la càmera"
-
-msgid "Library Access"
-msgstr "Accés a la biblioteca"
-
-msgid "No libraries available"
-msgstr "No hi ha cap biblioteca disponible"
-
-msgid "Scan libraries from the invitation page to enable library restrictions"
-msgstr ""
-"Escaneja les biblioteques des de la pàgina d'invitació per activar les "
-"restriccions de biblioteca"
-
-msgid "Click to toggle library access. Updates save automatically."
-msgstr ""
-"Fes clic per activar o desactivar l'accés a la biblioteca. Els canvis es "
-"desen automàticament."
-
 msgid "Expiry Management"
 msgstr "Gestió de la caducitat"
+
+msgid "1 week"
+msgstr "1 setmana"
+
+msgid "1 month"
+msgstr "1 mes"
 
 msgid "Expiry date"
 msgstr "Data de caducitat"
 
-msgid "Current expiry"
-msgstr "Caducitat actual"
-
-msgid "No expiry set"
-msgstr "Sense caducitat"
+msgid "Notes"
+msgstr "Notes"
 
 msgid "User notes"
 msgstr "Notes de l'usuari"
@@ -1362,118 +1758,75 @@ msgstr "Afegeix notes sobre aquest usuari..."
 msgid "Update Notes"
 msgstr "Actualitza les notes"
 
-msgid "Sync users from media servers"
-msgstr "Sincronitza els usuaris dels servidors multimèdia"
+msgid "Invitation"
+msgstr ""
 
-msgid "Sync"
-msgstr "Sincronitza"
+msgid "Joined"
+msgstr "S'hi va unir"
 
-msgid "Link"
-msgstr "Enllaç"
-
-msgid "Unlink"
-msgstr "Desenllaça"
+msgid "Wizard bundle"
+msgstr "Paquet de l'auxiliar"
 
 msgid "Delete"
 msgstr "Suprimeix"
 
-#, python-brace-format
-msgid "Passkeys for {}"
-msgstr "Claus d'accés de {}"
+msgid "Remove user"
+msgstr "Elimina l'usuari"
 
-msgid "Created"
-msgstr "Creat"
+msgid "Sync"
+msgstr "Sincronitza"
 
-msgid "Last used"
-msgstr "Últim ús"
+msgid "Sync users from media servers"
+msgstr "Sincronitza els usuaris dels servidors multimèdia"
 
-msgid "Reset All Passkeys"
-msgstr "Restableix totes les claus d'accés"
-
-msgid "No passkeys registered for this user."
-msgstr "Aquest usuari no té cap clau d'accés registrada."
-
-msgid "Are you sure you want to delete this passkey?"
-msgstr "Segur que vols suprimir aquesta clau d'accés?"
-
-msgid "Failed to delete passkey"
-msgstr "No s'ha pogut suprimir la clau d'accés"
-
-msgid "An error occurred while deleting the passkey"
-msgstr "S'ha produït un error en suprimir la clau d'accés"
-
-#, python-brace-format
-msgid "Are you sure you want to reset ALL passkeys for {}?"
-msgstr "Segur que vols restablir TOTES les claus d'accés de {}?"
-
-msgid "This action cannot be undone."
-msgstr "Aquesta acció no es pot desfer."
-
-msgid "All passkeys have been reset"
-msgstr "S'han restablert totes les claus d'accés"
-
-msgid "Failed to reset passkeys"
-msgstr "No s'han pogut restablir les claus d'accés"
-
-msgid "An error occurred while resetting passkeys"
-msgstr "S'ha produït un error en restablir les claus d'accés"
-
-msgid "Add New Passkey"
-msgstr "Afegeix una clau d'accés"
-
-msgid "Passkey Name"
-msgstr "Nom de la clau d'accés"
-
-msgid "e.g., My iPhone, Work Laptop"
-msgstr "p. ex., el meu iPhone, portàtil de la feina"
-
-msgid "Cancel"
-msgstr "Cancel·la"
-
-msgid "Create Passkey"
-msgstr "Crea una clau d'accés"
-
-msgid "Added"
-msgstr "Afegida"
-
-msgid "No passkeys registered"
-msgstr "No hi ha cap clau d'accés registrada"
-
-msgid "Add your first passkey for enhanced security"
-msgstr "Afegeix la teva primera clau d'accés per millorar la seguretat"
-
-msgid "Passkeys"
-msgstr "Claus d'accés"
-
-msgid "Passkeys require HTTPS connection"
-msgstr "Les claus d'accés requereixen una connexió HTTPS"
-
-msgid "Add Passkey"
-msgstr "Afegeix una clau d'accés"
-
-msgid "To use passkeys, please access this page over HTTPS."
+msgid "Search users..."
 msgstr ""
-"Per utilitzar les claus d'accés, accedeix a aquesta pàgina mitjançant HTTPS."
 
-msgid "Manage your passkeys for passwordless authentication."
+msgid "Name (A-Z)"
 msgstr ""
-"Gestiona les teves claus d'accés per a l'autenticació sense contrasenya."
 
-msgid "Loading passkeys..."
-msgstr "S'estan carregant les claus d'accés..."
-
-msgid "Creating passkey for"
-msgstr "S'està creant la clau d'accés per a"
-
-msgid "Please follow your device's prompts to complete setup"
+msgid "Name (Z-A)"
 msgstr ""
-"Segueix les indicacions del teu dispositiu per completar la configuració"
 
-msgid "Failed to register passkey"
-msgstr "No s'ha pogut registrar la clau d'accés"
+msgid "Invited (oldest first)"
+msgstr ""
 
-msgid "Failed to complete passkey registration"
-msgstr "No s'ha pogut completar el registre de la clau d'accés"
+msgid "Invited (newest first)"
+msgstr ""
+
+msgid "Expires (soonest first)"
+msgstr ""
+
+msgid "Expires (latest first)"
+msgstr ""
+
+msgid "Selected"
+msgstr ""
+
+msgid "Link"
+msgstr "Enllaç"
+
+msgid "Link the selected accounts to one person"
+msgstr ""
+
+msgid "Unlink"
+msgstr "Desenllaça"
+
+msgid ""
+"Delete the selected users from their media servers? This cannot be undone."
+msgstr ""
+
+msgid "Plex API request limit reached. Please try again later."
+msgstr ""
+
+msgid "An error occurred. Please try again later."
+msgstr ""
+
+msgid "Used"
+msgstr "Utilitzat"
+
+msgid "Show password"
+msgstr ""
 
 msgid "Request refused."
 msgstr "Petició rebutjada."
@@ -1487,12 +1840,6 @@ msgstr "Permís denegat."
 msgid "You are attempting to do something you shouldn't be doing..."
 msgstr "Estàs intentant fer alguna cosa que no hauries de fer..."
 
-msgid "Something's missing."
-msgstr "Falta alguna cosa."
-
-msgid "Sorry, we can't find that page. It doesn't seem to exist!"
-msgstr "Ho sentim, no podem trobar aquesta pàgina. Sembla que no existeix!"
-
 msgid "Slow down."
 msgstr "Afluixa."
 
@@ -1502,105 +1849,17 @@ msgstr "Error del servidor intern."
 msgid " Something has gone wrong. Please try again later."
 msgstr " Alguna cosa ha anat malament. Si us plau, intenta-ho més tard."
 
-msgid "Add steps to bundle"
-msgstr "Afegeix etapes al paquet"
+msgid "Name"
+msgstr "Nom"
 
-msgid "Untitled"
-msgstr "Sense títol"
-
-msgid "All steps are already included."
-msgstr "Ja hi són totes les etapes."
-
-msgid "Add"
-msgstr "Afegeix"
-
-msgid "Add New Connection"
-msgstr "Afegeix una connexió"
-
-msgid "Edit Connection"
-msgstr "Edita la connexió"
-
-msgid "Seerr Information"
-msgstr "Informació de Seerr"
-
-msgid ""
-"Seerr creates an account the first time someone signs in, so by default an "
-"invited user has no account there until they visit and log in themselves. "
-"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
+msgid "e.g. My Agent"
 msgstr ""
-"Seerr crea un compte la primera vegada que algú inicia la sessió, de manera "
-"que, per defecte, un usuari convidat no hi té cap compte fins que hi entra i "
-"inicia la sessió per si mateix. Overseerr i Jellyseerr, que es van fusionar "
-"a Seerr, funcionen de la mateixa manera."
 
-msgid ""
-"Set the Service URL and turn on account creation below, and Wizarr signs "
-"them in during the invite so their account exists before they arrive. This "
-"uses the service's own sign-in route rather than an API key, so it needs "
-"'Enable New Plex Sign-In' under its Settings → Users."
+msgid "Notification Service"
+msgstr "Servei de notificacions"
+
+msgid "Choose a service"
 msgstr ""
-"Defineix l'URL del servei i activa la creació de comptes a continuació, i "
-"Wizarr iniciarà la sessió dels usuaris durant la invitació perquè el compte "
-"ja existeixi abans que hi arribin. Fa servir la ruta d'inici de sessió "
-"pròpia del servei en lloc d'una clau API, de manera que cal activar «Enable "
-"New Plex Sign-In» a Settings → Users del servei."
-
-msgid ""
-"Must be https if the service has CSRF protection enabled, which sets its "
-"cookies Secure."
-msgstr ""
-"Ha de ser https si el servei té activada la protecció CSRF, que marca les "
-"seves galetes com a Secure."
-
-msgid "Testing connection..."
-msgstr "S'està provant la connexió..."
-
-msgid "Create Connection"
-msgstr "Crea una connexió"
-
-msgid "Update Connection"
-msgstr "Actualitza la connexió"
-
-msgid "Test Connection"
-msgstr "Prova la connexió"
-
-msgid "Add Administrator"
-msgstr "Afegeix un administrador"
-
-msgid "API Key Created"
-msgstr "Clau API creada"
-
-msgid "Create API Key"
-msgstr "Crea una clau API"
-
-msgid "API Key Created Successfully"
-msgstr "Clau API creada correctament"
-
-msgid ""
-"Your API key has been created. Please copy it now as it will not be shown "
-"again."
-msgstr ""
-"S'ha creat la teva clau API. Copia-la ara, perquè no es tornarà a mostrar."
-
-msgid "Copy to clipboard"
-msgstr "Copia al porta-retalls"
-
-msgid "Name:"
-msgstr "Nom:"
-
-msgid "Done"
-msgstr "Fet"
-
-msgid "API Key Name"
-msgstr "Nom de la clau API"
-
-msgid "Enter a descriptive name to help you identify this API key later."
-msgstr ""
-"Introdueix un nom descriptiu que t'ajudi a identificar aquesta clau API més "
-"endavant."
-
-msgid "New Agent"
-msgstr "Nou agent"
 
 msgid "User Key"
 msgstr "Clau d'usuari"
@@ -1635,20 +1894,70 @@ msgstr "S'hi ha unit un usuari"
 msgid "Update Available"
 msgstr "Actualització disponible"
 
+msgid "Add steps to bundle"
+msgstr "Afegeix etapes al paquet"
+
+msgid "Untitled"
+msgstr "Sense títol"
+
+msgid "All steps are already included."
+msgstr "Ja hi són totes les etapes."
+
+msgid "Add"
+msgstr "Afegeix"
+
+msgid "Testing connection..."
+msgstr "S'està provant la connexió..."
+
+msgid "Test Connection"
+msgstr "Prova la connexió"
+
+msgid "Create Connection"
+msgstr "Crea una connexió"
+
+msgid "Update Connection"
+msgstr "Actualitza la connexió"
+
+msgid ""
+"Your API key has been created. Please copy it now as it will not be shown "
+"again."
+msgstr ""
+"S'ha creat la teva clau API. Copia-la ara, perquè no es tornarà a mostrar."
+
+msgid "API Key Created Successfully"
+msgstr "Clau API creada correctament"
+
+msgid "Name:"
+msgstr "Nom:"
+
+msgid "Copy to clipboard"
+msgstr "Copia al porta-retalls"
+
+msgid "Copied!"
+msgstr "Copiat!"
+
+msgid "API Key Name"
+msgstr "Nom de la clau API"
+
+msgid "Enter a descriptive name for this API key"
+msgstr ""
+
+msgid "Enter a descriptive name to help you identify this API key later."
+msgstr ""
+"Introdueix un nom descriptiu que t'ajudi a identificar aquesta clau API més "
+"endavant."
+
+msgid "Create API Key"
+msgstr "Crea una clau API"
+
 msgid "Test & Create Agent"
 msgstr "Prova i crea agent"
 
 msgid "Add Server"
 msgstr "Afegeix un servidor"
 
-msgid "Hide new users from login screens"
-msgstr "Amaga els usuaris nous de les pantalles d'inici de sessió"
-
 msgid "Test & Add"
 msgstr "Prova i afegeix"
-
-msgid "Edit Administrator"
-msgstr "Edita l'administrador"
 
 msgid "New Password (optional)"
 msgstr "Contrasenya nova (opcional)"
@@ -1656,20 +1965,11 @@ msgstr "Contrasenya nova (opcional)"
 msgid "Save"
 msgstr "Guardar"
 
-msgid "Edit Identity"
-msgstr "Edita la identitat"
-
 msgid "Nickname"
 msgstr "Àlies"
 
-msgid "Edit Agent"
-msgstr "Edita l'agent"
-
-msgid "Name"
-msgstr "Nom"
-
-msgid "Notification Service"
-msgstr "Servei de notificacions"
+msgid "Wizarr shows this name instead of the user name."
+msgstr ""
 
 msgid "Test & Save Changes"
 msgstr "Prova i guarda els canvis"
@@ -1677,44 +1977,26 @@ msgstr "Prova i guarda els canvis"
 msgid "Edit Server"
 msgstr "Edita el servidor"
 
-msgid "Loading…"
-msgstr "S'està carregant…"
+msgid "1 day"
+msgstr "1 dia"
 
-msgid "Please select at least one server for the invitation."
-msgstr "Selecciona com a mínim un servidor per a la invitació."
+msgid "Expires in 1 day"
+msgstr ""
+
+msgid "Expires in 1 week"
+msgstr ""
+
+msgid "Expires in 1 month"
+msgstr ""
+
+msgid "Never expires"
+msgstr ""
 
 msgid "Create Invitation"
 msgstr "Crear Invitació"
 
 msgid "Invitation Created"
 msgstr "Invitació creada"
-
-msgid "Invite Code String"
-msgstr "Convida cadena de codi"
-
-msgid "optional"
-msgstr "opcional"
-
-msgid "E.g. XMFGEJIKNQ"
-msgstr "P. ex. XMFGEJIKNQ"
-
-msgid "Expiration"
-msgstr "Expiració"
-
-msgid "1 day"
-msgstr "1 dia"
-
-msgid "1 week"
-msgstr "1 setmana"
-
-msgid "1 month"
-msgstr "1 mes"
-
-msgid "Wizard bundle"
-msgstr "Paquet de l'auxiliar"
-
-msgid "Automatic"
-msgstr "Automàtic"
 
 msgid "Target servers"
 msgstr "Servidors de destinació"
@@ -1742,17 +2024,35 @@ msgstr ""
 msgid "Select Libraries"
 msgstr "Selecciona les biblioteques"
 
+msgid "Add a media server first."
+msgstr ""
+
+msgid "Please select at least one server for the invitation."
+msgstr "Selecciona com a mínim un servidor per a la invitació."
+
+msgid "Expiration"
+msgstr "Expiració"
+
+msgid "Automatic"
+msgstr "Automàtic"
+
+msgid "Preview"
+msgstr "Vista prèvia"
+
 msgid "Advanced Options"
 msgstr "Opcions avançades"
 
-msgid "Invite Settings"
-msgstr "Configuració de la invitació"
+msgid "Invite Code String"
+msgstr "Convida cadena de codi"
+
+msgid "optional"
+msgstr "opcional"
+
+msgid "E.g. XMFGEJIKNQ"
+msgstr "P. ex. XMFGEJIKNQ"
 
 msgid "Unlimited Usages"
 msgstr "Usos il·limitats"
-
-msgid "Duration"
-msgstr "Duració"
 
 msgid "in days"
 msgstr "en dies"
@@ -1763,9 +2063,6 @@ msgid ""
 msgstr ""
 "Si s'estableix, els usuaris convidats s'eliminaran del servidor de Plex al "
 "cap d'uns quants dies. (1-999)"
-
-msgid "LDAP Integration"
-msgstr "Integració amb LDAP"
 
 msgid "Create LDAP User"
 msgstr "Crea un usuari LDAP"
@@ -1787,12 +2084,6 @@ msgstr "L'enllaç s'ha copiat al porta-retalls!"
 
 msgid "Create Another"
 msgstr "Crea'n una altra"
-
-msgid "Password Reset Link"
-msgstr "Enllaç de restabliment de contrasenya"
-
-msgid "Generate Password Reset Link"
-msgstr "Genera un enllaç de restabliment de contrasenya"
 
 msgid "Password reset link for"
 msgstr "Enllaç de restabliment de contrasenya per a"
@@ -1827,38 +2118,33 @@ msgstr "Envia'l de manera segura (correu, missatge, etc.)"
 msgid "Generate a secure password reset link for"
 msgstr "Genera un enllaç segur de restabliment de contrasenya per a"
 
-msgid "Generate Reset Link"
-msgstr "Genera l'enllaç de restabliment"
-
 msgid "The link will be valid for 24 hours and can only be used once."
 msgstr "L'enllaç serà vàlid durant 24 hores i només es pot fer servir un cop."
 
-msgid "Copy Link"
-msgstr "Copia l'enllaç"
+msgid "Generate Reset Link"
+msgstr "Genera l'enllaç de restabliment"
 
-msgid "Copied!"
-msgstr "Copiat!"
+msgid "New Wizard Bundle"
+msgstr ""
 
-msgid "Reset link copied to clipboard!"
-msgstr "L'enllaç de restabliment s'ha copiat al porta-retalls!"
-
-msgid "Please manually copy the link"
-msgstr "Copia l'enllaç manualment"
+msgid "Edit Wizard Bundle"
+msgstr ""
 
 msgid "Import Wizard Steps"
 msgstr "Importa les etapes de l'auxiliar"
 
-msgid "Click to upload"
-msgstr "Fes clic per pujar"
+msgid ""
+"This will permanently replace all existing wizard configuration (steps and "
+"bundles). Are you sure you want to continue?"
+msgstr ""
+"Això substituirà permanentment tota la configuració de l'auxiliar (etapes i "
+"paquets). Segur que vols continuar?"
 
-msgid "or drag and drop"
-msgstr "o arrossega-hi el fitxer"
+msgid "Import Steps"
+msgstr "Importa les etapes"
 
 msgid "JSON files only"
 msgstr "Només fitxers JSON"
-
-msgid "Import Options"
-msgstr "Opcions d'importació"
 
 msgid ""
 "When checked, existing steps will be replaced. When unchecked, imported "
@@ -1866,9 +2152,6 @@ msgid ""
 msgstr ""
 "Si està marcat, les etapes existents se substituiran. Si no, les etapes "
 "importades es combinaran amb les existents."
-
-msgid "Important Notice"
-msgstr "Avís important"
 
 msgid ""
 "This action will modify your wizard steps configuration. Make sure to backup "
@@ -1878,59 +2161,42 @@ msgstr ""
 "una còpia de seguretat de les etapes actuals abans d'importar si les vols "
 "conservar."
 
-msgid "Import Steps"
-msgstr "Importa les etapes"
+msgid "Important Notice"
+msgstr "Avís important"
 
 msgid "Add Preset Wizard Step"
 msgstr "Afegeix una etapa predefinida de l'auxiliar"
 
-msgid "Choose when this step should be shown to users"
-msgstr "Tria quan s'ha de mostrar aquesta etapa als usuaris"
-
-msgid "Your Discord server ID"
-msgstr "L'ID del teu servidor de Discord"
-
-msgid "URL to your Seerr/Ombi instance"
-msgstr "URL de la teva instància de Seerr/Ombi"
-
 msgid "Create Step"
 msgstr "Crea una etapa"
 
-msgid "Add..."
-msgstr "Afegeix..."
+msgid "New Step"
+msgstr ""
 
-msgid "Widgets"
-msgstr "Widgets"
+msgid "Edit Step"
+msgstr ""
 
-msgid "Recently Added Media"
-msgstr "Contingut afegit recentment"
+msgid "Add a new wizard step"
+msgstr "Afegeix una etapa nova a l'auxiliar"
 
-msgid "Show recent content"
-msgstr "Mostra el contingut recent"
+msgid "Edit Wizard Step"
+msgstr ""
 
-msgid "Collection Media"
-msgstr "Contingut d'una col·lecció"
+msgid "Created"
+msgstr "Creat"
 
-msgid "Show media from a Plex collection"
-msgstr "Mostra contingut d'una col·lecció de Plex"
+msgid "Last used"
+msgstr "Últim ús"
 
-msgid "Button"
-msgstr "Botó"
-
-msgid "Add a clickable link button"
-msgstr "Afegeix un botó d'enllaç clicable"
-
-msgid "Elements"
-msgstr "Elements"
-
-msgid "Card"
-msgstr "Targeta"
-
-msgid "Add a styled content card"
-msgstr "Afegeix una targeta de contingut amb estil"
+msgid "Never used"
+msgstr ""
 
 msgid "Delete API Key"
 msgstr "Suprimeix la clau API"
+
+msgid ""
+"Are you sure you want to delete this API key? This action cannot be undone."
+msgstr ""
 
 msgid "No API keys"
 msgstr "Cap clau API"
@@ -1949,9 +2215,6 @@ msgstr ""
 "valors amb comes. Deixa un camp buit per no aplicar-hi cap filtre. Cal Plex "
 "Pass."
 
-msgid "Movies"
-msgstr "Pel·lícules"
-
 msgid "E.g. G, PG, PG-13"
 msgstr "P. ex. G, PG, PG-13"
 
@@ -1966,9 +2229,6 @@ msgstr "P. ex. TV-Y, TV-G"
 
 msgid "E.g. TV-MA"
 msgstr "P. ex. TV-MA"
-
-msgid "Music"
-msgstr "Música"
 
 msgid "Exclude labels"
 msgstr "Exclou etiquetes"
@@ -1988,44 +2248,80 @@ msgstr "Permet només classificacions"
 msgid "Exclude ratings"
 msgstr "Exclou classificacions"
 
-msgid "Media Servers"
-msgstr "Servidors multimèdia"
+msgid "This page is open in an in-app browser"
+msgstr ""
 
-msgid "Type"
-msgstr "Tipus"
+msgid "For the best result, open this page in your default browser."
+msgstr ""
 
-msgid "URL"
-msgstr "URL"
+msgid ""
+"Tap the Safari icon or the Share button at the bottom of the screen, then "
+"select \"Open in Safari\"."
+msgstr ""
 
-msgid "Verified"
-msgstr "Verificat"
+msgid "Open in browser"
+msgstr ""
 
-msgid "Actions"
-msgstr "Accions"
+msgid "Secure invitation system powered by Wizarr"
+msgstr "Sistema d'invitacions segur amb la tecnologia de Wizarr"
 
-msgid "Edit"
-msgstr "Edita"
+msgid "Setup"
+msgstr ""
 
-msgid "Delete this server?"
-msgstr "Vols suprimir aquest servidor?"
+msgid "Connected"
+msgstr ""
 
-msgid "No servers configured yet."
-msgstr "Encara no hi ha cap servidor configurat."
+msgid "Connection Error"
+msgstr ""
+
+msgid "E.g. My Plex"
+msgstr ""
+
+msgid "URL (Internal)"
+msgstr ""
+
+msgid "External URL (Optional)"
+msgstr ""
+
+msgid "Hide new users from login screens"
+msgstr "Amaga els usuaris nous de les pantalles d'inici de sessió"
+
+msgid "Scan Libraries"
+msgstr ""
+
+msgid "Scanning..."
+msgstr ""
 
 msgid "Administrators"
 msgstr "Administradors"
 
-msgid "Manage Passkeys"
-msgstr "Gestiona les claus d'accés"
-
-msgid "No administrators yet."
-msgstr "Encara no hi ha cap administrador."
+msgid "Manage administrator accounts"
+msgstr ""
 
 msgid "Add Admin"
 msgstr "Afegeix un administrador"
 
+msgid "Manage Passkeys"
+msgstr "Gestiona les claus d'accés"
+
+msgid "Edit Administrator"
+msgstr "Edita l'administrador"
+
+#, python-format
+msgid "Are you sure you want to delete %(name)s?"
+msgstr ""
+
+msgid "No administrators yet."
+msgstr "Encara no hi ha cap administrador."
+
+msgid "Add Administrator"
+msgstr "Afegeix un administrador"
+
 msgid "API Keys"
 msgstr "Claus API"
+
+msgid "Manage API keys for accessing Wizarr programmatically"
+msgstr "Gestiona les claus API per accedir a Wizarr de manera programàtica"
 
 msgid "Connections"
 msgstr "Connexions"
@@ -2037,12 +2333,6 @@ msgstr ""
 
 msgid "Add Connection"
 msgstr "Afegeix una connexió"
-
-msgid "Connection Name"
-msgstr "Nom de la connexió"
-
-msgid "Media Server"
-msgstr "Servidor multimèdia"
 
 msgid "Seerr"
 msgstr "Seerr"
@@ -2058,6 +2348,9 @@ msgstr "Audiobookrequest"
 
 msgid "Auto-import enabled"
 msgstr "Importació automàtica activada"
+
+msgid "Edit"
+msgstr "Edita"
 
 msgid "Are you sure you want to delete this connection?"
 msgstr "Segur que vols suprimir aquesta connexió?"
@@ -2075,20 +2368,35 @@ msgstr ""
 msgid "Add Your First Connection"
 msgstr "Afegeix la teva primera connexió"
 
-msgid "General Settings"
-msgstr "Configuració general"
+msgid "Add New Connection"
+msgstr "Afegeix una connexió"
 
-msgid "Configure your application's basic settings and preferences"
-msgstr "Configura els paràmetres bàsics i les preferències de l'aplicació"
+msgid "Edit Connection"
+msgstr "Edita la connexió"
 
-msgid "Version"
-msgstr "Versió"
+msgid "Delete User"
+msgstr ""
+
+msgid "Disable User (if supported)"
+msgstr ""
+
+msgid "First server (default)"
+msgstr ""
+
+msgid "The server the invite is for"
+msgstr ""
 
 msgid "Display"
 msgstr "Visualització"
 
 msgid "Configure how your application appears to users"
 msgstr "Configura com veuen l'aplicació els usuaris"
+
+msgid "Display Name"
+msgstr ""
+
+msgid "Join Page Posters"
+msgstr ""
 
 msgid ""
 "Which server's posters fill the background of the public join page. 'The "
@@ -2104,6 +2412,9 @@ msgstr "Control d'accés"
 msgid "Manage user access and permissions"
 msgstr "Gestiona l'accés i els permisos dels usuaris"
 
+msgid "Protect Wizard Access"
+msgstr ""
+
 msgid "Control access to the wizard setup process"
 msgstr "Controla l'accés al procés de configuració de l'auxiliar"
 
@@ -2112,6 +2423,12 @@ msgstr "Gestió d'usuaris"
 
 msgid "Configure how users are managed when invitations expire"
 msgstr "Configura com es gestionen els usuaris quan caduquen les invitacions"
+
+msgid "Expiry Action"
+msgstr ""
+
+msgid "Choose what happens to users when their invitation expires"
+msgstr "Tria què passa amb els usuaris quan caduca la seva invitació"
 
 msgid "Server Capabilities"
 msgstr "Capacitats del servidor"
@@ -2129,67 +2446,56 @@ msgstr ""
 "Si se selecciona «Desactiva l'usuari» però el servidor no ho admet, l'usuari "
 "se suprimirà."
 
-msgid "Choose what happens to users when their invitation expires"
-msgstr "Tria què passa amb els usuaris quan caduca la seva invitació"
+msgid "Clean Expired Users"
+msgstr "Netejar usuaris caducats"
 
 msgid "Immediately process all expired users based on the expiry action above"
 msgstr ""
 "Processa immediatament tots els usuaris caducats segons l'acció de caducitat "
 "de dalt"
 
-msgid "API Key Management"
-msgstr "Gestió de claus API"
+msgid ""
+"Are you sure you want to clean all expired users? This action cannot be "
+"undone."
+msgstr ""
+"Estàs segur que vols netejar tots els usuaris caducats? Aquesta acció no es "
+"pot desfer."
 
-msgid "Manage API keys for accessing Wizarr programmatically"
-msgstr "Gestiona les claus API per accedir a Wizarr de manera programàtica"
-
-msgid "Your API Keys"
-msgstr "Les teves claus API"
-
-msgid "Create and manage API keys for external applications"
-msgstr "Crea i gestiona claus API per a aplicacions externes"
-
-msgid "Loading API keys..."
-msgstr "S'estan carregant les claus API..."
+msgid "Version"
+msgstr "Versió"
 
 msgid "Save Settings"
 msgstr "Guarda la configuració"
 
-msgid "Settings"
-msgstr "Configuració"
-
-msgid "Manage your application settings and preferences"
-msgstr "Gestiona la configuració i les preferències de l'aplicació"
+msgid "Wizarr"
+msgstr "Wizarr"
 
 msgid "General"
 msgstr "General"
 
+msgid "Wizard"
+msgstr "Auxiliar"
+
 msgid "Alerts"
 msgstr "Alertes"
 
-msgid "Servers"
-msgstr "Servidors"
-
-msgid "Activity"
-msgstr "Activitat"
-
-msgid "Admins"
-msgstr "Administradors"
-
-msgid "Wizard"
-msgstr "Auxiliar"
+msgid "Access"
+msgstr ""
 
 msgid "Audit"
 msgstr "Auditoria"
 
+msgid "Manage your application settings and preferences"
+msgstr "Gestiona la configuració i les preferències de l'aplicació"
+
 msgid "LDAP Settings"
 msgstr "Configuració d'LDAP"
 
-msgid "Experimental"
-msgstr "Experimental"
-
 msgid "Configure LDAP for user authentication and management"
 msgstr "Configura LDAP per a l'autenticació i la gestió d'usuaris"
+
+msgid "Experimental"
+msgstr "Experimental"
 
 msgid "Enable LDAP"
 msgstr "Activa LDAP"
@@ -2203,6 +2509,9 @@ msgstr "Connexió"
 msgid "LDAP server connection"
 msgstr "Connexió amb el servidor LDAP"
 
+msgid "LDAP Server URL"
+msgstr ""
+
 msgid "e.g., ldap://server:3890 or ldaps://server:6360"
 msgstr "p. ex., ldap://servidor:3890 o ldaps://servidor:6360"
 
@@ -2211,6 +2520,12 @@ msgstr "Utilitza TLS"
 
 msgid "Verify Cert"
 msgstr "Verifica el certificat"
+
+msgid "Service Account DN"
+msgstr ""
+
+msgid "Service Account Password"
+msgstr ""
 
 msgid "Encrypted before storage"
 msgstr "S'encripta abans de desar-se"
@@ -2221,6 +2536,9 @@ msgstr "Configuració d'usuaris i grups"
 msgid "Where to find users and groups"
 msgstr "On trobar els usuaris i els grups"
 
+msgid "User Base DN"
+msgstr ""
+
 msgid ""
 "Optional. User sync imports only the users that match this filter and the "
 "user object class. Login does not use this filter."
@@ -2228,6 +2546,9 @@ msgstr ""
 "Opcional. La sincronització d'usuaris només importa els usuaris que "
 "coincideixen amb aquest filtre i amb la classe d'objecte d'usuari. L'inici "
 "de sessió no fa servir aquest filtre."
+
+msgid "Group Base DN"
+msgstr ""
 
 msgid "Optional - only needed for admin group restriction"
 msgstr "Opcional: només cal per restringir el grup d'administradors"
@@ -2249,12 +2570,27 @@ msgstr ""
 "Els valors predeterminats estan optimitzats per a LLDAP. Canvia'ls només si "
 "fas servir un altre servidor LDAP."
 
+msgid "User Search Filter"
+msgstr ""
+
+msgid "Username Attribute"
+msgstr ""
+
+msgid "Email Attribute"
+msgstr ""
+
+msgid "User Object Class"
+msgstr ""
+
+msgid "Group Object Class"
+msgstr ""
+
+msgid "Group Member Attribute"
+msgstr ""
+
 msgid "Manage all users - both LDAP and local authentication"
 msgstr ""
 "Gestiona tots els usuaris, tant els d'LDAP com els d'autenticació local"
-
-msgid "Sync from LDAP"
-msgstr "Sincronitza des d'LDAP"
 
 msgid ""
 "Users can authenticate via LDAP or locally. Sync automatically imports new "
@@ -2262,6 +2598,9 @@ msgid ""
 msgstr ""
 "Els usuaris es poden autenticar per LDAP o localment. La sincronització "
 "importa automàticament els usuaris nous d'LDAP."
+
+msgid "Sync from LDAP"
+msgstr "Sincronitza des d'LDAP"
 
 msgid "Admin Authentication"
 msgstr "Autenticació d'administrador"
@@ -2274,6 +2613,9 @@ msgstr "Permet l'inici de sessió d'administrador per LDAP"
 
 msgid "Enable admin login using LDAP credentials"
 msgstr "Activa l'inici de sessió d'administrador amb credencials LDAP"
+
+msgid "Admin Group DN"
+msgstr ""
 
 msgid ""
 "Required for admin login via LDAP: only members of this LDAP group can sign "
@@ -2296,9 +2638,6 @@ msgstr "Afegeix un agent"
 msgid "Edit agent"
 msgstr "Edita l'agent"
 
-msgid "Are you sure you want to delete"
-msgstr "Segur que vols suprimir"
-
 msgid "Delete agent"
 msgstr "Suprimeix l'agent"
 
@@ -2314,29 +2653,64 @@ msgstr "Cap agent de notificacions"
 msgid "Get started by creating your first notification agent"
 msgstr "Comença creant el teu primer agent de notificacions"
 
+msgid "New Agent"
+msgstr "Nou agent"
+
+msgid "Edit Agent"
+msgstr "Edita l'agent"
+
+#, python-format
+msgid "%(num)d server"
+msgid_plural "%(num)d servers"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Verified"
+msgstr "Verificat"
+
 msgid "Unverified"
 msgstr "Sense verificar"
 
 msgid "Checking..."
 msgstr "S'està comprovant..."
 
-msgid "Create a new external service connection for automated user invitations"
+#, python-format
+msgid ""
+"Delete the server %(name)s? Its users, libraries and activity are deleted "
+"too."
 msgstr ""
-"Crea una connexió nova amb un servei extern per a invitacions d'usuari "
-"automatitzades"
 
-msgid "Update the connection settings"
-msgstr "Actualitza la configuració de la connexió"
+msgid "Connection Type"
+msgstr ""
 
 msgid "Select the type of connection to configure"
 msgstr "Selecciona el tipus de connexió que vols configurar"
 
+msgid "Connection Name"
+msgstr "Nom de la connexió"
+
 msgid "A friendly name to identify this connection"
 msgstr "Un nom fàcil de recordar per identificar aquesta connexió"
+
+msgid "Media Server"
+msgstr "Servidor multimèdia"
 
 msgid "Which media server should trigger invitations to this external service"
 msgstr ""
 "Quin servidor multimèdia ha d'activar les invitacions a aquest servei extern"
+
+msgid "Seerr Information"
+msgstr "Informació de Seerr"
+
+msgid ""
+"Seerr creates an account the first time someone signs in, so by default an "
+"invited user has no account there until they visit and log in themselves. "
+"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
+msgstr ""
+"Seerr crea un compte la primera vegada que algú inicia la sessió, de manera "
+"que, per defecte, un usuari convidat no hi té cap compte fins que hi entra i "
+"inicia la sessió per si mateix. Overseerr i Jellyseerr, que es van fusionar "
+"a Seerr, funcionen de la mateixa manera."
 
 msgid "To have Wizarr create the account instead:"
 msgstr "Perquè sigui Wizarr qui creï el compte:"
@@ -2357,11 +2731,200 @@ msgstr ""
 "Fa servir la ruta d'inici de sessió pròpia del servei, així que no cal "
 "configurar cap clau API."
 
+msgid "Service URL"
+msgstr ""
+
+msgid ""
+"Must be https if the service has CSRF protection enabled, which sets its "
+"cookies Secure."
+msgstr ""
+"Ha de ser https si el servei té activada la protecció CSRF, que marca les "
+"seves galetes com a Secure."
+
 msgid "The full URL to your external service instance"
 msgstr "L'URL complet de la teva instància del servei extern"
 
 msgid "API key from your external service settings"
 msgstr "Clau API de la configuració del teu servei extern"
+
+msgid "Create a new external service connection for automated user invitations"
+msgstr ""
+"Crea una connexió nova amb un servei extern per a invitacions d'usuari "
+"automatitzades"
+
+msgid "Update the connection settings"
+msgstr "Actualitza la configuració de la connexió"
+
+#, python-brace-format
+msgid "Passkeys for {}"
+msgstr "Claus d'accés de {}"
+
+msgid "Reset All Passkeys"
+msgstr "Restableix totes les claus d'accés"
+
+#, python-brace-format
+msgid "Are you sure you want to reset ALL passkeys for {}?"
+msgstr "Segur que vols restablir TOTES les claus d'accés de {}?"
+
+msgid "This action cannot be undone."
+msgstr "Aquesta acció no es pot desfer."
+
+msgid "No passkeys registered for this user."
+msgstr "Aquest usuari no té cap clau d'accés registrada."
+
+msgid "Passkey Name"
+msgstr "Nom de la clau d'accés"
+
+msgid "e.g., My iPhone, Work Laptop"
+msgstr "p. ex., el meu iPhone, portàtil de la feina"
+
+msgid "Create Passkey"
+msgstr "Crea una clau d'accés"
+
+msgid "Try again"
+msgstr ""
+
+msgid "Added"
+msgstr "Afegida"
+
+msgid "Are you sure you want to delete this passkey?"
+msgstr "Segur que vols suprimir aquesta clau d'accés?"
+
+msgid "No passkeys registered"
+msgstr "No hi ha cap clau d'accés registrada"
+
+msgid "Add your first passkey for enhanced security"
+msgstr "Afegeix la teva primera clau d'accés per millorar la seguretat"
+
+msgid "Passkeys"
+msgstr "Claus d'accés"
+
+msgid "Manage your passkeys for passwordless authentication."
+msgstr ""
+"Gestiona les teves claus d'accés per a l'autenticació sense contrasenya."
+
+msgid "To use passkeys, please access this page over HTTPS."
+msgstr ""
+"Per utilitzar les claus d'accés, accedeix a aquesta pàgina mitjançant HTTPS."
+
+msgid "Passkeys require HTTPS connection"
+msgstr "Les claus d'accés requereixen una connexió HTTPS"
+
+msgid "Loading passkeys..."
+msgstr "S'estan carregant les claus d'accés..."
+
+msgid "Add Passkey"
+msgstr "Afegeix una clau d'accés"
+
+msgid "Add New Passkey"
+msgstr "Afegeix una clau d'accés"
+
+msgid "WebAuthn not supported in this browser"
+msgstr ""
+
+msgid "Failed to register passkey"
+msgstr "No s'ha pogut registrar la clau d'accés"
+
+msgid "Failed to complete passkey registration"
+msgstr "No s'ha pogut completar el registre de la clau d'accés"
+
+msgid "Creating passkey for"
+msgstr "S'està creant la clau d'accés per a"
+
+msgid "Please follow your device's prompts to complete setup"
+msgstr ""
+"Segueix les indicacions del teu dispositiu per completar la configuració"
+
+msgid "Drag to reorder"
+msgstr ""
+
+msgid "Requires interaction"
+msgstr ""
+
+msgid "Edit step"
+msgstr "Edita l'etapa"
+
+msgid "Delete step"
+msgstr "Suprimeix l'etapa"
+
+msgid "Are you sure you want to delete this step?"
+msgstr "Segur que vols suprimir aquesta etapa?"
+
+msgid "Markdown"
+msgstr ""
+
+msgid "Add..."
+msgstr "Afegeix..."
+
+msgid "Recently Added Media"
+msgstr "Contingut afegit recentment"
+
+msgid "Show recent content"
+msgstr "Mostra el contingut recent"
+
+msgid "Collection Media"
+msgstr "Contingut d'una col·lecció"
+
+msgid "Show media from a Plex collection"
+msgstr "Mostra contingut d'una col·lecció de Plex"
+
+msgid "Button"
+msgstr "Botó"
+
+msgid "Add a clickable link button"
+msgstr "Afegeix un botó d'enllaç clicable"
+
+msgid "Card"
+msgstr "Targeta"
+
+msgid "Add a styled content card"
+msgstr "Afegeix una targeta de contingut amb estil"
+
+msgid "Before Invite Acceptance"
+msgstr "Abans d'acceptar la invitació"
+
+msgid "After Invite Acceptance"
+msgstr "Després d'acceptar la invitació"
+
+msgid "Category"
+msgstr ""
+
+msgid "Choose when this step should be shown to users"
+msgstr "Tria quan s'ha de mostrar aquesta etapa als usuaris"
+
+msgid "Require User Interaction"
+msgstr ""
+
+msgid ""
+"Block the user continuing, until they click a button or link in this step."
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Preset"
+msgstr ""
+
+msgid "Discord Server ID"
+msgstr "ID del servidor de Discord"
+
+msgid "Your Discord server ID"
+msgstr "L'ID del teu servidor de Discord"
+
+msgid "URL to your Seerr/Ombi instance"
+msgstr "URL de la teva instància de Seerr/Ombi"
+
+msgid "JSON File"
+msgstr ""
+
+msgid "Click to upload"
+msgstr "Fes clic per pujar"
+
+msgid "or drag and drop"
+msgstr "o arrossega-hi el fitxer"
+
+msgid "Replace Existing"
+msgstr ""
 
 msgid "Default Steps"
 msgstr "Etapes predeterminades"
@@ -2372,63 +2935,20 @@ msgstr "Paquets personalitzats"
 msgid "Import"
 msgstr "Importa"
 
-msgid "Import Configuration"
-msgstr "Importa la configuració"
-
-msgid "Import steps or bundles from JSON file"
-msgstr "Importa etapes o paquets des d'un fitxer JSON"
-
-msgid "Create"
-msgstr "Crea"
-
-msgid "Add a new wizard step"
-msgstr "Afegeix una etapa nova a l'auxiliar"
-
-msgid "Add Step to Bundle"
-msgstr "Afegeix una etapa al paquet"
-
-msgid "No bundles available yet"
-msgstr "Encara no hi ha cap paquet disponible"
-
 msgid "Add Preset"
 msgstr "Afegeix una plantilla"
-
-msgid "Create step from template"
-msgstr "Crea una etapa a partir d'una plantilla"
 
 msgid "Create Bundle"
 msgstr "Crea un paquet"
 
-msgid "Create a collection of steps"
-msgstr "Crea un conjunt d'etapes"
-
-msgid "No bundles found."
-msgstr "No s'ha trobat cap paquet."
-
-msgid "Preview Wizard"
-msgstr "Previsualitza l'auxiliar"
-
-#, python-format
-msgid "Export %(bundle_name)s Bundle"
-msgstr "Exporta el paquet %(bundle_name)s"
-
-msgid "Are you sure you want to delete this bundle?"
-msgstr "Segur que vols suprimir aquest paquet?"
-
-msgid "Before Invite Acceptance"
-msgstr "Abans d'acceptar la invitació"
+msgid "Create Wizard Bundle"
+msgstr ""
 
 msgid "Steps shown to users before they accept the invitation"
 msgstr "Etapes que es mostren als usuaris abans que acceptin la invitació"
 
-msgid "Are you sure you want to delete this step?"
-msgstr "Segur que vols suprimir aquesta etapa?"
-
 msgid "No pre-invite steps configured"
 msgstr "No hi ha cap etapa prèvia a la invitació configurada"
-
-msgid "After Invite Acceptance"
-msgstr "Després d'acceptar la invitació"
 
 msgid "Steps shown to users after they accept the invitation"
 msgstr "Etapes que es mostren als usuaris després que acceptin la invitació"
@@ -2444,6 +2964,25 @@ msgstr ""
 "Les etapes que utilitzen categories personalitzades conserven aquí el seu "
 "ordre."
 
+msgid "Add Step"
+msgstr ""
+
+msgid "Preview Wizard"
+msgstr "Previsualitza l'auxiliar"
+
+#, python-format
+msgid "Export %(bundle_name)s Bundle"
+msgstr "Exporta el paquet %(bundle_name)s"
+
+msgid "Edit bundle"
+msgstr ""
+
+msgid "Delete bundle"
+msgstr ""
+
+msgid "Are you sure you want to delete this bundle?"
+msgstr "Segur que vols suprimir aquest paquet?"
+
 msgid "Orphaned Steps"
 msgstr "Etapes òrfenes"
 
@@ -2457,14 +2996,23 @@ msgstr ""
 msgid "Step deleted (orphaned)"
 msgstr "Etapa suprimida (orfe)"
 
-msgid "Are you sure you want to remove this orphaned step?"
-msgstr "Segur que vols eliminar aquesta etapa òrfena?"
-
 msgid "Remove orphaned step"
 msgstr "Elimina l'etapa òrfena"
 
-msgid "Preview"
-msgstr "Vista prèvia"
+msgid "Are you sure you want to remove this orphaned step?"
+msgstr "Segur que vols eliminar aquesta etapa òrfena?"
+
+msgid "Remove"
+msgstr ""
+
+msgid "No bundles found."
+msgstr "No s'ha trobat cap paquet."
+
+msgid "Wizard Steps"
+msgstr "Etapes de l'auxiliar"
+
+msgid "Create Wizard Step"
+msgstr ""
 
 msgid "Import Wizard Configuration"
 msgstr "Importa la configuració de l'auxiliar"
@@ -2475,6 +3023,9 @@ msgid ""
 msgstr ""
 "Importa etapes o paquets de l'auxiliar des d'un fitxer JSON per configurar-"
 "lo ràpidament o restaurar-ne la configuració."
+
+msgid "Import Configuration"
+msgstr "Importa la configuració"
 
 msgid "Select JSON File"
 msgstr "Selecciona un fitxer JSON"
@@ -2536,51 +3087,13 @@ msgstr "Per a l'exportació de paquets:"
 msgid "Back to Steps"
 msgstr "Torna a les etapes"
 
-msgid "Please select a JSON file to import."
-msgstr "Selecciona un fitxer JSON per importar."
+#, python-format
+msgid "Export %(server)s Steps"
+msgstr "Exporta les etapes de %(server)s"
 
-msgid "Please select a valid JSON file."
-msgstr "Selecciona un fitxer JSON vàlid."
-
-msgid ""
-"This will permanently replace all existing wizard configuration (steps and "
-"bundles). Are you sure you want to continue?"
-msgstr ""
-"Això substituirà permanentment tota la configuració de l'auxiliar (etapes i "
-"paquets). Segur que vols continuar?"
-
-msgid "Wizard Steps"
-msgstr "Etapes de l'auxiliar"
-
-msgid "Manage your wizard steps and bundles for user onboarding"
-msgstr "Gestiona les etapes i els paquets de l'auxiliar per a l'alta d'usuaris"
-
-msgid "No wizard steps found"
-msgstr "No s'ha trobat cap etapa de l'auxiliar"
-
-msgid "Get started by creating your first wizard step"
-msgstr "Comença creant la teva primera etapa de l'auxiliar"
-
-msgid "Server"
-msgstr "Servidor"
-
-msgid "steps configured"
-msgstr "etapes configurades"
-
-msgid "Untitled Step"
-msgstr "Etapa sense títol"
-
-msgid "Step"
-msgstr "Etapa"
-
-msgid "Edit step"
-msgstr "Edita l'etapa"
-
-msgid "Delete step"
-msgstr "Suprimeix l'etapa"
-
-msgid "No steps found."
-msgstr "No s'ha trobat cap etapa."
+#, python-format
+msgid "Reset %(server)s Steps to Defaults"
+msgstr "Restableix les etapes de %(server)s als valors predeterminats"
 
 #, python-format
 msgid ""
@@ -2591,16 +3104,20 @@ msgstr ""
 "predeterminats? Això suprimirà totes les etapes personalitzades i tornarà a "
 "importar les predeterminades."
 
-#, python-format
-msgid "Reset %(server)s Steps to Defaults"
-msgstr "Restableix les etapes de %(server)s als valors predeterminats"
+msgid "Reset"
+msgstr ""
 
-#, python-format
-msgid "Export %(server)s Steps"
-msgstr "Exporta les etapes de %(server)s"
+msgid "No wizard steps found"
+msgstr "No s'ha trobat cap etapa de l'auxiliar"
+
+msgid "Get started by creating your first wizard step"
+msgstr "Comença creant la teva primera etapa de l'auxiliar"
 
 msgid "Setup Wizarr"
 msgstr "Configurar Wizarr"
+
+msgid "Create the account of the first administrator."
+msgstr ""
 
 msgid "Create an account"
 msgstr "Crea un compte"
@@ -2608,71 +3125,104 @@ msgstr "Crea un compte"
 msgid "Pagination"
 msgstr "Paginació"
 
+msgid "Unknown User"
+msgstr ""
+
+msgid "Deleted"
+msgstr ""
+
 msgid "Show more"
 msgstr "Mostra'n més"
 
-msgid "Unlimited"
-msgstr "Il·limitat"
+#, python-format
+msgid "Error loading expired users: %(error)s"
+msgstr ""
 
-msgid "There are currently no invitations."
-msgstr "Actualment no hi ha cap invitació."
+msgid "No expired users found"
+msgstr ""
+
+msgid "Users deleted due to expiry will appear here for historical tracking"
+msgstr ""
+
+#, python-format
+msgid "%(num)d expired user in total"
+msgid_plural "%(num)d expired users in total"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Users are automatically deleted when their access expires"
+msgstr ""
+
+#, python-format
+msgid "Error loading expiring users: %(error)s"
+msgstr ""
+
+msgid "No users expiring this week"
+msgstr ""
 
 msgid "Used by"
 msgstr "Utilitzada per"
 
-msgid "Used"
-msgstr "Utilitzat"
-
-msgid "Not used yet"
-msgstr "Encara no s'ha utilitzat"
-
 msgid "Bundle"
 msgstr "Paquet"
-
-msgid "days"
-msgstr "dies"
 
 msgid "Default"
 msgstr "Predeterminat"
 
-msgid "Copy invite link"
-msgstr "Copia l'enllaç de la invitació"
+msgid "Not used yet"
+msgstr "Encara no s'ha utilitzat"
 
-msgid "Delete invite"
-msgstr "Suprimeix la invitació"
+msgid "Copy Link"
+msgstr "Copia l'enllaç"
 
-msgid "There are currently no users."
-msgstr "Actualment no hi ha cap usuari."
+msgid "There are currently no invitations."
+msgstr "Actualment no hi ha cap invitació."
 
-msgid "Edit nickname"
-msgstr "Edita l'àlies"
+#, python-format
+msgid "Select %(name)s"
+msgstr ""
 
 msgid "Home User"
 msgstr "Usuari local"
 
-msgid "Invited"
-msgstr "Convidat"
-
-msgid "Disabled"
-msgstr "Desactivat"
-
-msgid "Downloads enabled"
-msgstr "Baixades activades"
-
-msgid "Live TV enabled"
-msgstr "TV en directe activada"
+#, python-format
+msgid "Open %(name)s"
+msgstr ""
 
 msgid "View details"
 msgstr "Mostra els detalls"
 
-msgid "Edit user"
-msgstr "Edita l'usuari"
+msgid "There are currently no users."
+msgstr "Actualment no hi ha cap usuari."
 
-msgid "Reset password"
-msgstr "Restableix la contrasenya"
+#, python-format
+msgid "Step %(num)d of %(total)d"
+msgstr ""
 
-msgid "Remove user"
-msgstr "Elimina l'usuari"
+msgid "Before Invitation"
+msgstr "Abans de la invitació"
+
+msgid "After Invitation"
+msgstr "Després de la invitació"
+
+msgid "You're all set"
+msgstr ""
+
+msgid "Setup complete! Welcome to your media server."
+msgstr "Configuració completa! Benvingut al teu servidor de media."
+
+#, python-format
+msgid "Open %(server_type)s"
+msgstr ""
+
+msgid "Get the app"
+msgstr ""
+
+msgid "Open the app of your media server and sign in."
+msgstr ""
+
+msgid "You can close this page."
+msgstr ""
 
 msgid "Setup Guide"
 msgstr "Guia de configuració"
@@ -2696,14 +3246,8 @@ msgid ""
 msgstr ""
 "Si ja has acceptat la invitació, demana ajuda a l'administrador del servidor."
 
-msgid "Before Invitation"
-msgstr "Abans de la invitació"
-
-msgid "After Invitation"
-msgstr "Després de la invitació"
-
-msgid "Previous"
-msgstr "Anterior"
+msgid "Finish"
+msgstr ""
 
 msgid "Click the link in this step to be able to continue"
 msgstr "Fes clic a l'enllaç d'aquesta etapa per poder continuar"
@@ -3357,6 +3901,381 @@ msgstr "Bones notícies! Ara tens accés a la nostra col·lecció de jocs."
 msgid "Open RomM"
 msgstr "Obre RomM"
 
+#, python-brace-format
+#~ msgid "Successfully cleaned {count} expired user(s)."
+#~ msgstr "S'han netejat {count} usuari(s) caducats."
+
+#, python-brace-format
+#~ msgid "Cleaned up {} orphaned step(s)"
+#~ msgstr "S'han netejat {} etapes òrfenes"
+
+#~ msgid "Complete your account setup for local servers"
+#~ msgstr "Completa la configuració del teu compte pels servidors locals"
+
+#~ msgid "Complete Your Account Setup"
+#~ msgstr "Completa la configuració del compte"
+
+#~ msgid "Plex Authentication Complete!"
+#~ msgstr "Autenticació de Plex Completa!"
+
+#~ msgid "Now please set a password for your local server accounts."
+#~ msgstr ""
+#~ "Ara, si us plau, estableix una contrasenya per als teus comptes del "
+#~ "servidor local."
+
+#~ msgid "Local Servers"
+#~ msgstr "Servidors locals"
+
+#~ msgid "Set Password for Local Servers"
+#~ msgstr "Estableix una contrasenya pels servidors locals"
+
+#~ msgid "Error!"
+#~ msgstr "Error!"
+
+#~ msgid "Your username"
+#~ msgstr "El teu nom d'usuari"
+
+#~ msgid "Email Address"
+#~ msgstr "Adreça de Correu electrònic"
+
+#~ msgid "your.email@example.com"
+#~ msgstr "el teu.correu@exemple.com"
+
+#~ msgid "Your password"
+#~ msgstr "La teva contrasenya"
+
+#~ msgid "I agree to the"
+#~ msgstr "Accepto els"
+
+#~ msgid "Terms and Conditions"
+#~ msgstr "Termes i condicions"
+
+#~ msgid "Complete Setup"
+#~ msgstr "Completa la configuració"
+
+#~ msgid "Setting up..."
+#~ msgstr "S'està configurant..."
+
+#~ msgid "What happens next?"
+#~ msgstr "Què passarà ara?"
+
+#~ msgid "Your Plex account is already set up and ready to use"
+#~ msgstr "El teu compte de Plex ja està configurat i a punt"
+
+#~ msgid "This password will be used to create accounts on your local servers"
+#~ msgstr ""
+#~ "Aquesta contrasenya s'utilitzarà per crear comptes als teus servidors "
+#~ "locals"
+
+#~ msgid "You'll be redirected to the setup wizard to complete configuration"
+#~ msgstr "Se't redirigirà a l'auxiliar de configuració per acabar-la"
+
+#~ msgid "Only want to use Plex?"
+#~ msgstr "Només vols fer servir Plex?"
+
+#~ msgid "Skip local servers"
+#~ msgstr "Omet els servidors locals"
+
+#~ msgid "Password too short"
+#~ msgstr "La contrasenya és massa curta"
+
+#~ msgid "Password strength: Medium"
+#~ msgstr "Seguretat de la contrasenya: mitjana"
+
+#~ msgid "Password strength: Strong"
+#~ msgstr "Seguretat de la contrasenya: alta"
+
+#~ msgid "Passwords do not match"
+#~ msgstr "Les contrasenyes no coincideixen"
+
+#~ msgid "Error:"
+#~ msgstr "Error:"
+
+#~ msgid "Password must be:"
+#~ msgstr "La contrasenya ha de ser:"
+
+#~ msgid "Invite User"
+#~ msgstr "Convidar l'usuari"
+
+#~ msgid "Get ready to join the magic"
+#~ msgstr "Prepara't per unir-te a la màgia"
+
+#~ msgid "Showing"
+#~ msgstr "Es mostren"
+
+#~ msgid "of"
+#~ msgstr "de"
+
+#~ msgid "Page"
+#~ msgstr "Pàgina"
+
+#~ msgid "Library Breakdown"
+#~ msgstr "Desglossament de la biblioteca"
+
+#~ msgid "Per Server"
+#~ msgstr "Per servidor"
+
+#~ msgid "No libraries found"
+#~ msgstr "No s'ha trobat cap biblioteca"
+
+#~ msgid "Configure your media servers to see library statistics"
+#~ msgstr ""
+#~ "Configura els teus servidors multimèdia per veure les estadístiques de la "
+#~ "biblioteca"
+
+#~ msgid "Failed to load libraries"
+#~ msgstr "No s'han pogut carregar les biblioteques"
+
+#~ msgid "Recently Added"
+#~ msgstr "Afegit recentment"
+
+#~ msgid "Showing latest 10 items"
+#~ msgstr "Es mostren els 10 elements més recents"
+
+#~ msgid "No recent content found"
+#~ msgstr "No s'ha trobat contingut recent"
+
+#~ msgid "Add some content to your media servers to see it here"
+#~ msgstr "Afegeix contingut als teus servidors multimèdia per veure'l aquí"
+
+#~ msgid "Failed to load recent content"
+#~ msgstr "No s'ha pogut carregar el contingut recent"
+
+#~ msgid "Active Sessions"
+#~ msgstr "Sessions actives"
+
+#~ msgid "servers online"
+#~ msgstr "servidors en línia"
+
+#~ msgid "server(s) need attention"
+#~ msgstr "servidor(s) requereixen atenció"
+
+#~ msgid "Server Overview"
+#~ msgstr "Resum del servidor"
+
+#~ msgid "Items"
+#~ msgstr "Elements"
+
+#~ msgid "Server Breakdown"
+#~ msgstr "Desglossament per servidor"
+
+#~ msgid "No active servers found"
+#~ msgstr "No s'ha trobat cap servidor actiu"
+
+#~ msgid "Failed to load statistics"
+#~ msgstr "No s'han pogut carregar les estadístiques"
+
+#~ msgid "User Details"
+#~ msgstr "Detalls de l'usuari"
+
+#~ msgid "All libraries"
+#~ msgstr "Totes les biblioteques"
+
+#~ msgid "Permissions"
+#~ msgstr "Permisos"
+
+#~ msgid "Downloads"
+#~ msgstr "Baixades"
+
+#~ msgid "Live TV"
+#~ msgstr "TV en directe"
+
+#~ msgid "Camera Upload"
+#~ msgstr "Pujada des de la càmera"
+
+#~ msgid "Basic Access"
+#~ msgstr "Accés bàsic"
+
+#~ msgid "Edit User"
+#~ msgstr "Edita l'usuari"
+
+#~ msgid "Close modal"
+#~ msgstr "Tanca la finestra"
+
+#~ msgid "Tabs"
+#~ msgstr "Pestanyes"
+
+#~ msgid "Permission Management"
+#~ msgstr "Gestió de permisos"
+
+#~ msgid "Toggle downloads permission"
+#~ msgstr "Activa o desactiva el permís de baixades"
+
+#~ msgid "Toggle live TV permission"
+#~ msgstr "Activa o desactiva el permís de TV en directe"
+
+#~ msgid "Toggle camera upload permission"
+#~ msgstr "Activa o desactiva el permís de pujada des de la càmera"
+
+#~ msgid ""
+#~ "Scan libraries from the invitation page to enable library restrictions"
+#~ msgstr ""
+#~ "Escaneja les biblioteques des de la pàgina d'invitació per activar les "
+#~ "restriccions de biblioteca"
+
+#~ msgid "Current expiry"
+#~ msgstr "Caducitat actual"
+
+#~ msgid "No expiry set"
+#~ msgstr "Sense caducitat"
+
+#~ msgid "Failed to delete passkey"
+#~ msgstr "No s'ha pogut suprimir la clau d'accés"
+
+#~ msgid "An error occurred while deleting the passkey"
+#~ msgstr "S'ha produït un error en suprimir la clau d'accés"
+
+#~ msgid "All passkeys have been reset"
+#~ msgstr "S'han restablert totes les claus d'accés"
+
+#~ msgid "Failed to reset passkeys"
+#~ msgstr "No s'han pogut restablir les claus d'accés"
+
+#~ msgid "An error occurred while resetting passkeys"
+#~ msgstr "S'ha produït un error en restablir les claus d'accés"
+
+#~ msgid ""
+#~ "Set the Service URL and turn on account creation below, and Wizarr signs "
+#~ "them in during the invite so their account exists before they arrive. "
+#~ "This uses the service's own sign-in route rather than an API key, so it "
+#~ "needs 'Enable New Plex Sign-In' under its Settings → Users."
+#~ msgstr ""
+#~ "Defineix l'URL del servei i activa la creació de comptes a continuació, i "
+#~ "Wizarr iniciarà la sessió dels usuaris durant la invitació perquè el "
+#~ "compte ja existeixi abans que hi arribin. Fa servir la ruta d'inici de "
+#~ "sessió pròpia del servei en lloc d'una clau API, de manera que cal "
+#~ "activar «Enable New Plex Sign-In» a Settings → Users del servei."
+
+#~ msgid "API Key Created"
+#~ msgstr "Clau API creada"
+
+#~ msgid "Edit Identity"
+#~ msgstr "Edita la identitat"
+
+#~ msgid "Invite Settings"
+#~ msgstr "Configuració de la invitació"
+
+#~ msgid "LDAP Integration"
+#~ msgstr "Integració amb LDAP"
+
+#~ msgid "Password Reset Link"
+#~ msgstr "Enllaç de restabliment de contrasenya"
+
+#~ msgid "Generate Password Reset Link"
+#~ msgstr "Genera un enllaç de restabliment de contrasenya"
+
+#~ msgid "Reset link copied to clipboard!"
+#~ msgstr "L'enllaç de restabliment s'ha copiat al porta-retalls!"
+
+#~ msgid "Please manually copy the link"
+#~ msgstr "Copia l'enllaç manualment"
+
+#~ msgid "Import Options"
+#~ msgstr "Opcions d'importació"
+
+#~ msgid "Widgets"
+#~ msgstr "Widgets"
+
+#~ msgid "Elements"
+#~ msgstr "Elements"
+
+#~ msgid "Media Servers"
+#~ msgstr "Servidors multimèdia"
+
+#~ msgid "Type"
+#~ msgstr "Tipus"
+
+#~ msgid "URL"
+#~ msgstr "URL"
+
+#~ msgid "Actions"
+#~ msgstr "Accions"
+
+#~ msgid "Delete this server?"
+#~ msgstr "Vols suprimir aquest servidor?"
+
+#~ msgid "No servers configured yet."
+#~ msgstr "Encara no hi ha cap servidor configurat."
+
+#~ msgid "General Settings"
+#~ msgstr "Configuració general"
+
+#~ msgid "Configure your application's basic settings and preferences"
+#~ msgstr "Configura els paràmetres bàsics i les preferències de l'aplicació"
+
+#~ msgid "API Key Management"
+#~ msgstr "Gestió de claus API"
+
+#~ msgid "Your API Keys"
+#~ msgstr "Les teves claus API"
+
+#~ msgid "Create and manage API keys for external applications"
+#~ msgstr "Crea i gestiona claus API per a aplicacions externes"
+
+#~ msgid "Loading API keys..."
+#~ msgstr "S'estan carregant les claus API..."
+
+#~ msgid "Are you sure you want to delete"
+#~ msgstr "Segur que vols suprimir"
+
+#~ msgid "Import steps or bundles from JSON file"
+#~ msgstr "Importa etapes o paquets des d'un fitxer JSON"
+
+#~ msgid "Create"
+#~ msgstr "Crea"
+
+#~ msgid "Add Step to Bundle"
+#~ msgstr "Afegeix una etapa al paquet"
+
+#~ msgid "No bundles available yet"
+#~ msgstr "Encara no hi ha cap paquet disponible"
+
+#~ msgid "Create step from template"
+#~ msgstr "Crea una etapa a partir d'una plantilla"
+
+#~ msgid "Create a collection of steps"
+#~ msgstr "Crea un conjunt d'etapes"
+
+#~ msgid "Please select a JSON file to import."
+#~ msgstr "Selecciona un fitxer JSON per importar."
+
+#~ msgid "Please select a valid JSON file."
+#~ msgstr "Selecciona un fitxer JSON vàlid."
+
+#~ msgid "Manage your wizard steps and bundles for user onboarding"
+#~ msgstr ""
+#~ "Gestiona les etapes i els paquets de l'auxiliar per a l'alta d'usuaris"
+
+#~ msgid "steps configured"
+#~ msgstr "etapes configurades"
+
+#~ msgid "Untitled Step"
+#~ msgstr "Etapa sense títol"
+
+#~ msgid "Step"
+#~ msgstr "Etapa"
+
+#~ msgid "No steps found."
+#~ msgstr "No s'ha trobat cap etapa."
+
+#~ msgid "days"
+#~ msgstr "dies"
+
+#~ msgid "Copy invite link"
+#~ msgstr "Copia l'enllaç de la invitació"
+
+#~ msgid "Invited"
+#~ msgstr "Convidat"
+
+#~ msgid "Downloads enabled"
+#~ msgstr "Baixades activades"
+
+#~ msgid "Live TV enabled"
+#~ msgstr "TV en directe activada"
+
+#~ msgid "Edit user"
+#~ msgstr "Edita l'usuari"
+
 #~ msgid "No pending 2FA authentication"
 #~ msgstr "No hi ha autenticació 2FA pendent"
 
@@ -3482,9 +4401,6 @@ msgstr "Obre RomM"
 #~ msgid "Request instance (Ombi, Overseerr...)"
 #~ msgstr "Sol·licitud d'instància (Ombi, Overseerr, etc.)"
 
-#~ msgid "Discord Server ID"
-#~ msgstr "ID del servidor de Discord"
-
 #~ msgid ""
 #~ "Environment Variables are being\n"
 #~ "                    deprecated and replaced by a secure sign-up. Please "
@@ -3551,9 +4467,6 @@ msgstr "Obre RomM"
 
 #~ msgid "Invite Used"
 #~ msgstr "Invitació utilitzada"
-
-#~ msgid "User"
-#~ msgstr "Usuari"
 
 #~ msgid "Passwords do not match."
 #~ msgstr "Les contrassenyes no coincideixen."
@@ -3825,9 +4738,6 @@ msgstr "Obre RomM"
 #~ msgid "User Policy"
 #~ msgstr "Política d'usuari"
 
-#~ msgid "Home"
-#~ msgstr "Inici"
-
 #~ msgid "Server settings"
 #~ msgstr "Configuració del servidor"
 
@@ -3887,9 +4797,6 @@ msgstr "Obre RomM"
 
 #~ msgid "Available"
 #~ msgstr "Disponible"
-
-#~ msgid "Limit"
-#~ msgstr "Il·limitat"
 
 #~ msgid "libs"
 #~ msgstr "Biblioteques"

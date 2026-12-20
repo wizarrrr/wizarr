@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 09:23+0000\n"
+"POT-Creation-Date: 2026-12-20 20:28+0100\n"
 "PO-Revision-Date: 2025-11-03 20:07+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Icelandic <https://hosted.weblate.org/projects/wizarr/wizarr-"
@@ -127,7 +127,373 @@ msgstr ""
 msgid "An internal error has occurred."
 msgstr ""
 
+msgid "Unable to load activity data"
+msgstr ""
+
+msgid "No activity found"
+msgstr ""
+
+msgid "No media sessions found for the selected period"
+msgstr ""
+
+msgid "User"
+msgstr "Notandi"
+
+msgid "Server"
+msgstr "Aldrei"
+
+msgid "Media"
+msgstr ""
+
+msgid "Playback"
+msgstr ""
+
+msgid "Device"
+msgstr ""
+
+#, fuzzy
+msgid "Duration"
+msgstr "Gildistími"
+
+msgid "Started"
+msgstr ""
+
+msgid "Activity"
+msgstr ""
+
 msgid "Unknown"
+msgstr ""
+
+msgid "View session details"
+msgstr ""
+
+msgid "Unknown Device"
+msgstr ""
+
+msgid "Live"
+msgstr ""
+
+msgid "N/A"
+msgstr ""
+
+#, python-format
+msgid "Showing %(start)d to %(end)d of %(num)d session"
+msgid_plural "Showing %(start)d to %(end)d of %(num)d sessions"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Queued"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "Unknown Server"
+msgstr ""
+
+msgid "Range"
+msgstr ""
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Limit"
+msgstr "Ótakmarkað"
+
+msgid "Unlimited"
+msgstr "Ótakmarkað"
+
+msgid "Finished"
+msgstr ""
+
+msgid "Processed"
+msgstr ""
+
+msgid "Stored"
+msgstr ""
+
+msgid "Remove this import job?"
+msgstr ""
+
+msgid "Remove job"
+msgstr ""
+
+msgid "Import progress"
+msgstr ""
+
+msgid "Import in progress…"
+msgstr ""
+
+msgid "No historical import jobs yet."
+msgstr ""
+
+msgid "Video"
+msgstr ""
+
+msgid "Audio"
+msgstr ""
+
+msgid "Resolution"
+msgstr ""
+
+msgid "Container"
+msgstr ""
+
+msgid "Raw stream payload"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Total Sessions"
+msgstr ""
+
+msgid "Active Users"
+msgstr ""
+
+msgid "Total Stream Time"
+msgstr ""
+
+msgid "Avg Session Length"
+msgstr ""
+
+msgid "Activity Over Time"
+msgstr ""
+
+msgid "Media Type Distribution"
+msgstr ""
+
+msgid "Streaming Time Distribution (24h)"
+msgstr ""
+
+msgid "Activity by Day of Week"
+msgstr ""
+
+msgid "Most Streamed Content"
+msgstr ""
+
+#, python-format
+msgid "%(num)d play"
+msgid_plural "%(num)d plays"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "No content data available"
+msgstr ""
+
+msgid "Most Active Users"
+msgstr ""
+
+#, python-format
+msgid "%(num)d session"
+msgid_plural "%(num)d sessions"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(duration)s streamed"
+msgstr ""
+
+msgid "No user data available"
+msgstr ""
+
+msgid "Server Activity"
+msgstr ""
+
+msgid "Sessions"
+msgstr ""
+
+msgid "Users"
+msgstr "Notendur"
+
+msgid "Stream Time"
+msgstr ""
+
+msgid "No server data available"
+msgstr ""
+
+msgid "All Servers"
+msgstr ""
+
+msgid "Search by username..."
+msgstr ""
+
+msgid "Media type"
+msgstr ""
+
+msgid "All Media Types"
+msgstr ""
+
+msgid "Movies"
+msgstr ""
+
+msgid "TV Episodes"
+msgstr ""
+
+msgid "Music"
+msgstr ""
+
+msgid "Audiobooks"
+msgstr ""
+
+msgid "Sort by"
+msgstr ""
+
+msgid "Start Time · Newest first"
+msgstr ""
+
+msgid "Start Time · Oldest first"
+msgstr ""
+
+msgid "User · A → Z"
+msgstr ""
+
+msgid "User · Z → A"
+msgstr ""
+
+msgid "Playback · Transcoding first"
+msgstr ""
+
+msgid "Playback · Direct play first"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Refresh activity list"
+msgstr ""
+
+msgid "Updates ready. Select Refresh to show them."
+msgstr ""
+
+msgid "Loading activity data..."
+msgstr ""
+
+msgid "Session Details"
+msgstr ""
+
+msgid "Monitor media playback activity and statistics"
+msgstr ""
+
+msgid "Time range"
+msgstr ""
+
+msgid "Last 24 hours"
+msgstr ""
+
+msgid "Last 7 days"
+msgstr ""
+
+msgid "Last 30 days"
+msgstr ""
+
+msgid "Last year"
+msgstr ""
+
+msgid "All time"
+msgstr ""
+
+msgid "Dashboard"
+msgstr ""
+
+msgid "History"
+msgstr ""
+
+msgid "Activity Tracking"
+msgstr ""
+
+msgid "Control background playback tracking for all media servers"
+msgstr ""
+
+msgid "Track playback activity"
+msgstr ""
+
+msgid ""
+"Turn this off to stop background server checks and activity history updates. "
+"Existing activity data stays available."
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Data Management"
+msgstr ""
+
+msgid ""
+"Cleanup live telemetry and import historical sessions from connected servers"
+msgstr ""
+
+msgid "Live Activity Data"
+msgstr ""
+
+msgid "Remove all current monitoring records."
+msgstr ""
+
+msgid ""
+"Are you sure you want to delete all activity monitoring data? This action "
+"cannot be undone."
+msgstr ""
+
+msgid "Delete Live Data"
+msgstr ""
+
+msgid "Historical Data Import"
+msgstr ""
+
+msgid ""
+"Fetch watched history from Plex, Jellyfin, Emby, or AudiobookShelf to enrich "
+"analytics and dashboards"
+msgstr ""
+
+msgid "Select a server..."
+msgstr ""
+
+msgid "Compatible Servers"
+msgstr ""
+
+msgid "Import Range (days)"
+msgstr ""
+
+msgid "Choose how many days of history to fetch (1–365)"
+msgstr ""
+
+msgid "Result Limit (optional)"
+msgstr ""
+
+msgid "Leave empty for unlimited"
+msgstr ""
+
+msgid ""
+"Default is unlimited – set a number to restrict how many entries are imported"
+msgstr ""
+
+msgid "Import Historical Data"
+msgstr ""
+
+msgid "Importing..."
+msgstr ""
+
+msgid ""
+"No verified Plex, Jellyfin, Emby, or AudiobookShelf servers available. Add "
+"and verify a server to enable historical imports."
+msgstr ""
+
+msgid "Import Jobs"
+msgstr ""
+
+msgid "Track queued, running, and recently completed imports"
+msgstr ""
+
+msgid "Loading recent jobs..."
 msgstr ""
 
 msgid "Never"
@@ -215,6 +581,11 @@ msgstr ""
 msgid "User is not authorized as an administrator"
 msgstr ""
 
+msgid ""
+"The directory entry has no username. Check the username attribute in the "
+"LDAP settings."
+msgstr ""
+
 msgid "Passkey required"
 msgstr ""
 
@@ -263,6 +634,9 @@ msgstr ""
 msgid "Invalid form data: %(errors)s"
 msgstr ""
 
+msgid "External URL must start with http:// or https://"
+msgstr ""
+
 msgid ""
 "There was an issue setting up your access. Please contact your server admin."
 msgstr ""
@@ -309,19 +683,13 @@ msgstr ""
 msgid "Library scan failed"
 msgstr ""
 
-#, python-brace-format
-msgid "Successfully cleaned {count} expired user(s)."
-msgstr ""
+#, python-format
+msgid "Successfully cleaned %(num)d expired user."
+msgid_plural "Successfully cleaned %(num)d expired users."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "No expired users found to clean."
-msgstr ""
-
-msgid ""
-"Are you sure you want to clean all expired users? This action cannot be "
-"undone."
-msgstr ""
-
-msgid "Clean Expired Users"
 msgstr ""
 
 #, python-brace-format
@@ -384,9 +752,6 @@ msgid ""
 "Unable to load wizard steps. Setup complete! Welcome to your media server."
 msgstr ""
 
-msgid "Setup complete! Welcome to your media server."
-msgstr ""
-
 msgid "Unable to load wizard configuration. Please try again."
 msgstr ""
 
@@ -404,9 +769,11 @@ msgid ""
 "the page and try again."
 msgstr ""
 
-#, python-brace-format
-msgid "Cleaned up {} orphaned step(s)"
-msgstr ""
+#, python-format
+msgid "Cleaned up %(num)d orphaned step"
+msgid_plural "Cleaned up %(num)d orphaned steps"
+msgstr[0] ""
+msgstr[1] ""
 
 #, fuzzy
 msgid "Step created"
@@ -664,16 +1031,45 @@ msgstr ""
 msgid "Admin"
 msgstr "Stjórnandi"
 
-msgid ""
-"Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
-"off. The rate limits then count all visitors together. Set "
-"TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
+msgid "Home"
+msgstr "Heim"
+
+msgid "People"
 msgstr ""
 
-msgid "Read more"
+#, fuzzy
+msgid "Servers"
+msgstr "Aldrei"
+
+msgid "Settings"
+msgstr "Stillingar"
+
+msgid "Skip to content"
 msgstr ""
 
-msgid "Close"
+msgid "Menu"
+msgstr ""
+
+msgid "New Invite"
+msgstr ""
+
+msgid "Main menu"
+msgstr ""
+
+msgid "Sections"
+msgstr ""
+
+msgid "support development"
+msgstr ""
+
+#, python-format
+msgid "If you like Wizarr, please %(support)s."
+msgstr ""
+
+msgid "Thank you"
+msgstr ""
+
+msgid "Account"
 msgstr ""
 
 msgid "Profile"
@@ -682,15 +1078,72 @@ msgstr ""
 msgid "Logout"
 msgstr ""
 
+msgid "Dark mode"
+msgstr ""
+
+msgid "Duplicate admin accounts"
+msgstr ""
+
+msgid ""
+"These admin accounts have the same name or the same LDAP entry. Each line is "
+"one person. Delete the accounts that are not in use in Settings > Admins."
+msgstr ""
+
+msgid ""
+"Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
+"off. The rate limits then count all visitors together. Set "
+"TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
+msgstr ""
+
+msgid ""
+"The proxy uses HTTPS, but Wizarr sends the sign-in cookies without the "
+"Secure attribute."
+msgstr ""
+
+msgid "Read more"
+msgstr ""
+
+msgid "A new update is available!"
+msgstr ""
+
+msgid "Something's missing."
+msgstr "Það vantar eitthvað."
+
+msgid "Sorry, we can't find that page. It doesn't seem to exist!"
+msgstr "Afsakið en við getum ekki fundið þessa síðu. Hún sýnist ekki vera til!"
+
+msgid "Please copy this link manually:"
+msgstr ""
+
 msgid "Complete your access"
+msgstr ""
+
+#, python-format
+msgid "This invitation gives you %(num)d server."
+msgid_plural "This invitation gives you %(num)d servers."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Signed in with Plex as %(username)s"
+msgstr ""
+
+msgid "Done"
 msgstr ""
 
 msgid "Choose a password for the remaining servers"
 msgstr ""
 
 #, fuzzy
+msgid "Create a password"
+msgstr "Búa til aðgang"
+
+#, fuzzy
 msgid "Confirm Password"
 msgstr "Lykilorð"
+
+msgid "Confirm your password"
+msgstr ""
 
 msgid "Generate a strong random password instead"
 msgstr ""
@@ -702,99 +1155,15 @@ msgstr ""
 msgid "Invitation Code"
 msgstr "Boðslykill"
 
-#, fuzzy
-msgid "Wizarr"
-msgstr "Setja upp Wizarr"
-
 msgid "Enter Code to Continue"
+msgstr ""
+
+msgid "Type the code from your invitation."
 msgstr ""
 
 #, fuzzy
 msgid "Enter your code"
 msgstr "Boðslykill"
-
-msgid "Complete your account setup for local servers"
-msgstr ""
-
-msgid "Complete Your Account Setup"
-msgstr ""
-
-msgid "Plex Authentication Complete!"
-msgstr ""
-
-msgid "Now please set a password for your local server accounts."
-msgstr ""
-
-#, fuzzy
-msgid "Local Servers"
-msgstr "Aldrei"
-
-msgid "Set Password for Local Servers"
-msgstr ""
-
-msgid "Error!"
-msgstr ""
-
-#, fuzzy
-msgid "Your username"
-msgstr "Notandanafn"
-
-msgid "Email Address"
-msgstr ""
-
-msgid "your.email@example.com"
-msgstr ""
-
-#, fuzzy
-msgid "Your password"
-msgstr "Lykilorð"
-
-msgid "Confirm your password"
-msgstr ""
-
-msgid "I agree to the"
-msgstr ""
-
-msgid "Terms and Conditions"
-msgstr ""
-
-msgid "Complete Setup"
-msgstr ""
-
-#, fuzzy
-msgid "Setting up..."
-msgstr "Stillingar"
-
-msgid "What happens next?"
-msgstr ""
-
-msgid "Your Plex account is already set up and ready to use"
-msgstr ""
-
-msgid "This password will be used to create accounts on your local servers"
-msgstr ""
-
-msgid "You'll be redirected to the setup wizard to complete configuration"
-msgstr ""
-
-msgid "Only want to use Plex?"
-msgstr ""
-
-msgid "Skip local servers"
-msgstr ""
-
-#, fuzzy
-msgid "Password too short"
-msgstr "Lykilorð"
-
-msgid "Password strength: Medium"
-msgstr ""
-
-msgid "Password strength: Strong"
-msgstr ""
-
-msgid "Passwords do not match"
-msgstr ""
 
 #, fuzzy
 msgid "Invalid Invitation"
@@ -804,11 +1173,84 @@ msgid ""
 "This invitation link is no longer valid. Please request a new invitation."
 msgstr ""
 
-msgid "Two-Factor Authentication"
+msgid "Ask the person who invited you for a new invitation."
 msgstr ""
+
+msgid "Accept Invitation"
+msgstr "Samþyggja boð"
+
+#, python-format
+msgid "You've been invited to join the %(name)s server!"
+msgstr "Þér hefur verið boðið í netþjóninn þeirra %(name)s!"
+
+msgid "You've been invited!"
+msgstr ""
+
+msgid "Join the ultimate media server experience."
+msgstr ""
+
+#, fuzzy
+msgid "To join"
+msgstr "Tengjast"
+
+#, python-format
+msgid "and %(num)d more"
+msgid_plural "and %(num)d more"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Expires"
+msgstr ""
+
+msgid "Pop-up blocked. Allow pop-ups for this site and try again."
+msgstr ""
+
+msgid "Sign-in cancelled. Hit Join Server to try again."
+msgstr ""
+
+msgid "Plex sign-in failed. Try again, or contact your server admin."
+msgstr ""
+
+#, fuzzy
+msgid "Join Server"
+msgstr "Tengdu við Plex netþjóninn"
+
+msgid "Previous"
+msgstr ""
+
+#, fuzzy
+msgid "Create Account"
+msgstr "Búa til aðgang"
+
+#, fuzzy
+msgid "Set up your magical account"
+msgstr "Búa til aðgang"
+
+#, fuzzy
+msgid "Creating account..."
+msgstr "Búa til aðgang"
+
+msgid "Enter your username"
+msgstr ""
+
+msgid "Email"
+msgstr "Netfang"
+
+msgid "Enter your email"
+msgstr ""
+
+msgid "Invite Code"
+msgstr "Boðslykill"
+
+#, fuzzy
+msgid "Enter invite code"
+msgstr "Boðslykill"
 
 msgid "Login"
 msgstr "Innskrá"
+
+msgid "Two-Factor Authentication"
+msgstr ""
 
 msgid "This is the administrator login page."
 msgstr ""
@@ -816,11 +1258,11 @@ msgstr ""
 msgid "Go to your media server instead"
 msgstr ""
 
-#, python-brace-format
-msgid "Welcome back, {}!"
+msgid "Please authenticate with your passkey to complete login."
 msgstr ""
 
-msgid "Please authenticate with your passkey to complete login."
+#, python-brace-format
+msgid "Welcome back, {}!"
 msgstr ""
 
 #, fuzzy
@@ -840,6 +1282,15 @@ msgstr "Muna eftir mér"
 msgid "Sign in"
 msgstr "Innskráning"
 
+msgid "Authenticating..."
+msgstr ""
+
+msgid "Failed to complete 2FA login"
+msgstr ""
+
+msgid "Passkey authentication failed. Please try again or use your password."
+msgstr ""
+
 msgid "Authenticate with Passkey"
 msgstr ""
 
@@ -852,21 +1303,15 @@ msgstr ""
 msgid "Sign in with Passkey"
 msgstr ""
 
-msgid "Authenticating..."
+msgid "Do you want to sign out?"
 msgstr ""
 
-msgid "Failed to complete 2FA login"
-msgstr ""
-
-msgid "Passkey authentication failed. Please try again or use your password."
+msgid "Cancel"
 msgstr ""
 
 #, fuzzy
 msgid "Password Reset Error"
 msgstr "Lykilorð"
-
-msgid "Error:"
-msgstr ""
 
 msgid "This password reset link is invalid."
 msgstr ""
@@ -921,16 +1366,12 @@ msgstr ""
 msgid "Enter new password (8-128 characters)"
 msgstr ""
 
+msgid "Between 8 and 128 characters"
+msgstr ""
+
 #, fuzzy
 msgid "Confirm new password"
 msgstr "Lykilorð"
-
-#, fuzzy
-msgid "Password must be:"
-msgstr "Lykilorð"
-
-msgid "Between 8 and 128 characters"
-msgstr ""
 
 msgid "Match the confirmation"
 msgstr ""
@@ -952,19 +1393,13 @@ msgstr ""
 msgid "You can now use your new password to log in to your media server."
 msgstr ""
 
-msgid "What's next?"
-msgstr ""
-
 msgid "Log in to your media server with your username and new password."
 msgstr ""
 
+msgid "What's next?"
+msgstr ""
+
 msgid "Signing you in"
-msgstr ""
-
-msgid "Finishing up with Plex. This only takes a moment."
-msgstr ""
-
-msgid "Back to your invitation"
 msgstr ""
 
 msgid "Nothing to finish"
@@ -988,6 +1423,12 @@ msgstr ""
 msgid "We did not hear back from Plex. Please try signing in again."
 msgstr ""
 
+msgid "Finishing up with Plex. This only takes a moment."
+msgstr ""
+
+msgid "Back to your invitation"
+msgstr ""
+
 msgid "Administrator"
 msgstr ""
 
@@ -1005,76 +1446,14 @@ msgstr ""
 msgid "Change Password"
 msgstr "Lykilorð"
 
-#, python-format
-msgid "You've been invited to join the %(name)s server!"
-msgstr "Þér hefur verið boðið í netþjóninn þeirra %(name)s!"
-
-msgid "You've been invited!"
+msgid "Members"
 msgstr ""
 
-#, fuzzy
-msgid "To join"
-msgstr "Tengjast"
+msgid "Invitations"
+msgstr "Boð"
 
-msgid "Join the ultimate media server experience."
+msgid "Everyone who can watch, and the invitations on the way."
 msgstr ""
-
-#, fuzzy
-msgid "Join Server"
-msgstr "Tengdu við Plex netþjóninn"
-
-msgid "Secure invitation system powered by Wizarr"
-msgstr ""
-
-msgid "Pop-up blocked. Allow pop-ups for this site and try again."
-msgstr ""
-
-msgid "Sign-in cancelled. Hit Join Server to try again."
-msgstr ""
-
-msgid "Plex sign-in failed. Try again, or contact your server admin."
-msgstr ""
-
-msgid "Invite User"
-msgstr "Bjóða notanda"
-
-msgid "Accept Invitation"
-msgstr "Samþyggja boð"
-
-msgid "Get ready to join the magic"
-msgstr ""
-
-#, fuzzy
-msgid "Create Account"
-msgstr "Búa til aðgang"
-
-#, fuzzy
-msgid "Set up your magical account"
-msgstr "Búa til aðgang"
-
-msgid "Enter your username"
-msgstr ""
-
-msgid "Email"
-msgstr "Netfang"
-
-msgid "Enter your email"
-msgstr ""
-
-#, fuzzy
-msgid "Create a password"
-msgstr "Búa til aðgang"
-
-msgid "Invite Code"
-msgstr "Boðslykill"
-
-#, fuzzy
-msgid "Enter invite code"
-msgstr "Boðslykill"
-
-#, fuzzy
-msgid "Creating account..."
-msgstr "Búa til aðgang"
 
 msgid "Latest Accepted Invites"
 msgstr ""
@@ -1082,16 +1461,11 @@ msgstr ""
 msgid "Recently joined"
 msgstr ""
 
-msgid "Showing"
-msgstr ""
-
-msgid "of"
+#, python-format
+msgid "Showing %(start)d-%(end)d of %(total)d"
 msgstr ""
 
 msgid "Prev"
-msgstr ""
-
-msgid "Page"
 msgstr ""
 
 msgid "Next"
@@ -1103,35 +1477,51 @@ msgstr ""
 msgid "Accepted invitations will appear here"
 msgstr ""
 
-msgid "Dashboard"
-msgstr ""
-
-msgid "New Invite"
+msgid "Loading expired users history..."
 msgstr ""
 
 msgid "Now Playing"
 msgstr ""
 
-msgid "Invitations"
-msgstr "Boð"
+#, fuzzy
+msgid "Loading…"
+msgstr "Innskrá"
 
-msgid "Library Breakdown"
+msgid "Delete invite"
+msgstr ""
+
+msgid "Needs you"
+msgstr ""
+
+msgid "Server is currently unreachable"
 msgstr ""
 
 #, fuzzy
-msgid "Per Server"
-msgstr "Aldrei"
+msgid "Admins"
+msgstr "Stjórnandi"
 
-msgid "No libraries found"
+msgid "Reverse proxy"
 msgstr ""
 
-msgid "Configure your media servers to see library statistics"
-msgstr ""
+#, python-format
+msgid "%(num)d user expiring within the next week"
+msgid_plural "%(num)d users expiring within the next week"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "Failed to load libraries"
-msgstr ""
+#, python-format
+msgid "%(num)d invitation ends soon without use"
+msgid_plural "%(num)d invitations end soon without use"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "Unknown error occurred"
+#, python-format
+msgid "%(num)d invitation expired this week without use"
+msgid_plural "%(num)d invitations expired this week without use"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Update Wizarr to get the new features and fixes."
 msgstr ""
 
 msgid "Unable to load now playing"
@@ -1146,24 +1536,82 @@ msgstr ""
 msgid "No active media sessions found across your servers"
 msgstr ""
 
-msgid "Recently Added"
+msgid "Transcode"
 msgstr ""
 
-msgid "Showing latest 10 items"
+msgid "Direct Play"
 msgstr ""
 
-msgid "No recent content found"
+msgid "Direct Stream"
 msgstr ""
 
-msgid "Add some content to your media servers to see it here"
+msgid "Details"
 msgstr ""
 
-msgid "Failed to load recent content"
+msgid "Playing"
+msgstr ""
+
+msgid "Paused"
+msgstr ""
+
+msgid "Progress"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Client"
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "Audio Codec"
+msgstr ""
+
+msgid "Bitrate"
+msgstr ""
+
+msgid "Format"
+msgstr ""
+
+msgid "File Size"
+msgstr ""
+
+msgid "Files"
+msgstr ""
+
+#, python-format
+msgid "%(current)d of %(total)d"
+msgstr ""
+
+msgid "Current File"
+msgstr ""
+
+msgid "Video Codec"
+msgstr ""
+
+msgid "Stream Type"
+msgstr ""
+
+msgid "Transcoding Speed"
+msgstr ""
+
+msgid "Session ID"
+msgstr ""
+
+msgid "Position"
 msgstr ""
 
 #, fuzzy
 msgid "Server Health"
 msgstr "Breyta stillingum þjóns"
+
+#, python-format
+msgid "%(online)d of %(num)d server online"
+msgid_plural "%(online)d of %(num)d servers online"
+msgstr[0] ""
+msgstr[1] ""
 
 #, fuzzy
 msgid "Online"
@@ -1178,22 +1626,11 @@ msgstr ""
 msgid "Transcoding"
 msgstr ""
 
-msgid "Users"
-msgstr "Notendur"
-
-msgid "Active Sessions"
-msgstr ""
-
-msgid "Server is currently unreachable"
-msgstr ""
-
-#, fuzzy
-msgid "servers online"
-msgstr "Breyta stillingum þjóns"
-
-#, fuzzy
-msgid "server(s) need attention"
-msgstr "Breyta stillingum þjóns"
+#, python-format
+msgid "%(num)d server needs attention"
+msgid_plural "%(num)d servers need attention"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "No servers configured"
 msgstr ""
@@ -1204,60 +1641,52 @@ msgstr ""
 msgid "Failed to load server health"
 msgstr ""
 
-#, fuzzy
-msgid "Server Overview"
-msgstr "Breyta stillingum þjóns"
-
-msgid "Items"
+msgid "Unknown error occurred"
 msgstr ""
 
-msgid "Server Breakdown"
+msgid "Expiring soon"
 msgstr ""
 
-msgid "No active servers found"
+msgid "Disabled"
 msgstr ""
 
-msgid "Failed to load statistics"
+msgid "Edit nickname"
 msgstr ""
 
-msgid "User Details"
+#, python-format
+msgid "Watching %(title)s"
 msgstr ""
 
 #, fuzzy
-msgid "Joined"
-msgstr "Tengjast"
+msgid "Reset password"
+msgstr "Lykilorð"
+
+msgid "Recent activity"
+msgstr ""
+
+msgid "No activity yet"
+msgstr ""
+
+msgid "What this person watches shows here."
+msgstr ""
 
 msgid "Account Details"
 msgstr ""
 
-msgid "Expires"
-msgstr ""
-
-msgid "All libraries"
+msgid "Local"
 msgstr ""
 
 #, fuzzy
-msgid "Permissions"
-msgstr "Leifi hafnað."
-
-#, fuzzy
-msgid "Downloads"
+msgid "Allow Camera Upload"
 msgstr "Hlaða niður"
 
-msgid "Live TV"
+msgid "Library Access"
 msgstr ""
 
-msgid "Camera Upload"
+msgid "Click to toggle library access. Updates save automatically."
 msgstr ""
 
-msgid "Basic Access"
-msgstr ""
-
-#, fuzzy
-msgid "Edit User"
-msgstr "Aldrei"
-
-msgid "Close modal"
+msgid "No libraries available"
 msgstr ""
 
 msgid "Update"
@@ -1268,56 +1697,21 @@ msgid ""
 "user. Wizarr does not send it to the media server."
 msgstr ""
 
-msgid "Tabs"
-msgstr ""
-
-msgid "Local"
-msgstr ""
-
-msgid "Notes"
-msgstr ""
-
-#, fuzzy
-msgid "Permission Management"
-msgstr "Notandanafn"
-
-msgid "Toggle downloads permission"
-msgstr ""
-
-msgid "Toggle live TV permission"
-msgstr ""
-
-#, fuzzy
-msgid "Allow Camera Upload"
-msgstr "Hlaða niður"
-
-msgid "Toggle camera upload permission"
-msgstr ""
-
-msgid "Library Access"
-msgstr ""
-
-msgid "No libraries available"
-msgstr ""
-
-msgid "Scan libraries from the invitation page to enable library restrictions"
-msgstr ""
-
-msgid "Click to toggle library access. Updates save automatically."
-msgstr ""
-
 #, fuzzy
 msgid "Expiry Management"
 msgstr "Notandanafn"
+
+msgid "1 week"
+msgstr "1 vika"
+
+msgid "1 month"
+msgstr "1 mánuður"
 
 #, fuzzy
 msgid "Expiry date"
 msgstr "Gildistími"
 
-msgid "Current expiry"
-msgstr ""
-
-msgid "No expiry set"
+msgid "Notes"
 msgstr ""
 
 #, fuzzy
@@ -1330,118 +1724,77 @@ msgstr ""
 msgid "Update Notes"
 msgstr ""
 
+msgid "Invitation"
+msgstr ""
+
+#, fuzzy
+msgid "Joined"
+msgstr "Tengjast"
+
+msgid "Wizard bundle"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+#, fuzzy
+msgid "Remove user"
+msgstr "Heim"
+
+msgid "Sync"
+msgstr ""
+
 msgid "Sync users from media servers"
 msgstr ""
 
-msgid "Sync"
+msgid "Search users..."
+msgstr ""
+
+msgid "Name (A-Z)"
+msgstr ""
+
+msgid "Name (Z-A)"
+msgstr ""
+
+msgid "Invited (oldest first)"
+msgstr ""
+
+msgid "Invited (newest first)"
+msgstr ""
+
+msgid "Expires (soonest first)"
+msgstr ""
+
+msgid "Expires (latest first)"
+msgstr ""
+
+msgid "Selected"
 msgstr ""
 
 #, fuzzy
 msgid "Link"
 msgstr "Innskrá"
 
+msgid "Link the selected accounts to one person"
+msgstr ""
+
 msgid "Unlink"
 msgstr ""
 
-msgid "Delete"
+msgid ""
+"Delete the selected users from their media servers? This cannot be undone."
 msgstr ""
 
-#, python-brace-format
-msgid "Passkeys for {}"
+msgid "Plex API request limit reached. Please try again later."
 msgstr ""
 
-msgid "Created"
-msgstr "Búið til"
+msgid "An error occurred. Please try again later."
+msgstr ""
 
-#, fuzzy
-msgid "Last used"
+msgid "Used"
 msgstr "Notað"
 
-msgid "Reset All Passkeys"
-msgstr ""
-
-msgid "No passkeys registered for this user."
-msgstr ""
-
-msgid "Are you sure you want to delete this passkey?"
-msgstr ""
-
-msgid "Failed to delete passkey"
-msgstr ""
-
-msgid "An error occurred while deleting the passkey"
-msgstr ""
-
-#, python-brace-format
-msgid "Are you sure you want to reset ALL passkeys for {}?"
-msgstr ""
-
-msgid "This action cannot be undone."
-msgstr ""
-
-msgid "All passkeys have been reset"
-msgstr ""
-
-msgid "Failed to reset passkeys"
-msgstr ""
-
-msgid "An error occurred while resetting passkeys"
-msgstr ""
-
-msgid "Add New Passkey"
-msgstr ""
-
-#, fuzzy
-msgid "Passkey Name"
-msgstr "Notandanafn"
-
-msgid "e.g., My iPhone, Work Laptop"
-msgstr ""
-
-msgid "Cancel"
-msgstr ""
-
-#, fuzzy
-msgid "Create Passkey"
-msgstr "Búa til aðgang"
-
-msgid "Added"
-msgstr ""
-
-msgid "No passkeys registered"
-msgstr ""
-
-msgid "Add your first passkey for enhanced security"
-msgstr ""
-
-msgid "Passkeys"
-msgstr ""
-
-msgid "Passkeys require HTTPS connection"
-msgstr ""
-
-msgid "Add Passkey"
-msgstr ""
-
-msgid "To use passkeys, please access this page over HTTPS."
-msgstr ""
-
-msgid "Manage your passkeys for passwordless authentication."
-msgstr ""
-
-msgid "Loading passkeys..."
-msgstr ""
-
-msgid "Creating passkey for"
-msgstr ""
-
-msgid "Please follow your device's prompts to complete setup"
-msgstr ""
-
-msgid "Failed to register passkey"
-msgstr ""
-
-msgid "Failed to complete passkey registration"
+msgid "Show password"
 msgstr ""
 
 msgid "Request refused."
@@ -1456,12 +1809,6 @@ msgstr "Leifi hafnað."
 msgid "You are attempting to do something you shouldn't be doing..."
 msgstr "Þú ert að reyna eitthvað sem þú ættir ekki að vera gera..."
 
-msgid "Something's missing."
-msgstr "Það vantar eitthvað."
-
-msgid "Sorry, we can't find that page. It doesn't seem to exist!"
-msgstr "Afsakið en við getum ekki fundið þessa síðu. Hún sýnist ekki vera til!"
-
 msgid "Slow down."
 msgstr ""
 
@@ -1471,95 +1818,17 @@ msgstr "Innra netþjóns villa."
 msgid " Something has gone wrong. Please try again later."
 msgstr " Eitthvað fór úrskeiðis. Vinsamlegast prófaðu aftur seinna."
 
-msgid "Add steps to bundle"
-msgstr ""
-
-#, fuzzy
-msgid "Untitled"
-msgstr "Ótakmarkað"
-
-msgid "All steps are already included."
-msgstr ""
-
-msgid "Add"
-msgstr ""
-
-msgid "Add New Connection"
-msgstr ""
-
-msgid "Edit Connection"
-msgstr ""
-
-msgid "Seerr Information"
-msgstr ""
-
-msgid ""
-"Seerr creates an account the first time someone signs in, so by default an "
-"invited user has no account there until they visit and log in themselves. "
-"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
-msgstr ""
-
-msgid ""
-"Set the Service URL and turn on account creation below, and Wizarr signs "
-"them in during the invite so their account exists before they arrive. This "
-"uses the service's own sign-in route rather than an API key, so it needs "
-"'Enable New Plex Sign-In' under its Settings → Users."
-msgstr ""
-
-msgid ""
-"Must be https if the service has CSRF protection enabled, which sets its "
-"cookies Secure."
-msgstr ""
-
-msgid "Testing connection..."
-msgstr ""
-
-#, fuzzy
-msgid "Create Connection"
-msgstr "Búa til aðgang"
-
-msgid "Update Connection"
-msgstr ""
-
-msgid "Test Connection"
-msgstr ""
-
-msgid "Add Administrator"
-msgstr ""
-
-#, fuzzy
-msgid "API Key Created"
-msgstr "Búið til"
-
-#, fuzzy
-msgid "Create API Key"
-msgstr "Búa til aðgang"
-
-msgid "API Key Created Successfully"
-msgstr ""
-
-msgid ""
-"Your API key has been created. Please copy it now as it will not be shown "
-"again."
-msgstr ""
-
-msgid "Copy to clipboard"
-msgstr ""
-
-#, fuzzy
-msgid "Name:"
+msgid "Name"
 msgstr "Notandanafn"
 
-msgid "Done"
+msgid "e.g. My Agent"
 msgstr ""
 
-msgid "API Key Name"
-msgstr ""
+#, fuzzy
+msgid "Notification Service"
+msgstr "Boð"
 
-msgid "Enter a descriptive name to help you identify this API key later."
-msgstr ""
-
-msgid "New Agent"
+msgid "Choose a service"
 msgstr ""
 
 msgid "User Key"
@@ -1599,6 +1868,64 @@ msgstr "Tengjast"
 msgid "Update Available"
 msgstr ""
 
+msgid "Add steps to bundle"
+msgstr ""
+
+#, fuzzy
+msgid "Untitled"
+msgstr "Ótakmarkað"
+
+msgid "All steps are already included."
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Testing connection..."
+msgstr ""
+
+msgid "Test Connection"
+msgstr ""
+
+#, fuzzy
+msgid "Create Connection"
+msgstr "Búa til aðgang"
+
+msgid "Update Connection"
+msgstr ""
+
+msgid ""
+"Your API key has been created. Please copy it now as it will not be shown "
+"again."
+msgstr ""
+
+msgid "API Key Created Successfully"
+msgstr ""
+
+#, fuzzy
+msgid "Name:"
+msgstr "Notandanafn"
+
+msgid "Copy to clipboard"
+msgstr ""
+
+#, fuzzy
+msgid "Copied!"
+msgstr "Tengjast"
+
+msgid "API Key Name"
+msgstr ""
+
+msgid "Enter a descriptive name for this API key"
+msgstr ""
+
+msgid "Enter a descriptive name to help you identify this API key later."
+msgstr ""
+
+#, fuzzy
+msgid "Create API Key"
+msgstr "Búa til aðgang"
+
 msgid "Test & Create Agent"
 msgstr ""
 
@@ -1606,13 +1933,7 @@ msgstr ""
 msgid "Add Server"
 msgstr "Aldrei"
 
-msgid "Hide new users from login screens"
-msgstr ""
-
 msgid "Test & Add"
-msgstr ""
-
-msgid "Edit Administrator"
 msgstr ""
 
 #, fuzzy
@@ -1622,22 +1943,11 @@ msgstr "(valfrjálst)"
 msgid "Save"
 msgstr ""
 
-msgid "Edit Identity"
-msgstr ""
-
 msgid "Nickname"
 msgstr ""
 
-#, fuzzy
-msgid "Edit Agent"
-msgstr "Búa til aðgang"
-
-msgid "Name"
-msgstr "Notandanafn"
-
-#, fuzzy
-msgid "Notification Service"
-msgstr "Boð"
+msgid "Wizarr shows this name instead of the user name."
+msgstr ""
 
 msgid "Test & Save Changes"
 msgstr ""
@@ -1646,11 +1956,19 @@ msgstr ""
 msgid "Edit Server"
 msgstr "Aldrei"
 
-#, fuzzy
-msgid "Loading…"
-msgstr "Innskrá"
+msgid "1 day"
+msgstr "1 dagur"
 
-msgid "Please select at least one server for the invitation."
+msgid "Expires in 1 day"
+msgstr ""
+
+msgid "Expires in 1 week"
+msgstr ""
+
+msgid "Expires in 1 month"
+msgstr ""
+
+msgid "Never expires"
 msgstr ""
 
 msgid "Create Invitation"
@@ -1659,34 +1977,6 @@ msgstr ""
 #, fuzzy
 msgid "Invitation Created"
 msgstr "Boð"
-
-msgid "Invite Code String"
-msgstr ""
-
-#, fuzzy
-msgid "optional"
-msgstr "(valfrjálst)"
-
-msgid "E.g. XMFGEJIKNQ"
-msgstr ""
-
-msgid "Expiration"
-msgstr "Gildistími"
-
-msgid "1 day"
-msgstr "1 dagur"
-
-msgid "1 week"
-msgstr "1 vika"
-
-msgid "1 month"
-msgstr "1 mánuður"
-
-msgid "Wizard bundle"
-msgstr ""
-
-msgid "Automatic"
-msgstr ""
 
 #, fuzzy
 msgid "Target servers"
@@ -1716,19 +2006,36 @@ msgstr ""
 msgid "Select Libraries"
 msgstr ""
 
+msgid "Add a media server first."
+msgstr ""
+
+msgid "Please select at least one server for the invitation."
+msgstr ""
+
+msgid "Expiration"
+msgstr "Gildistími"
+
+msgid "Automatic"
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
 msgid "Advanced Options"
 msgstr ""
 
+msgid "Invite Code String"
+msgstr ""
+
 #, fuzzy
-msgid "Invite Settings"
-msgstr "Stillingar"
+msgid "optional"
+msgstr "(valfrjálst)"
+
+msgid "E.g. XMFGEJIKNQ"
+msgstr ""
 
 msgid "Unlimited Usages"
 msgstr "Ótakmarkað"
-
-#, fuzzy
-msgid "Duration"
-msgstr "Gildistími"
 
 #, fuzzy
 msgid "in days"
@@ -1738,10 +2045,6 @@ msgid ""
 "When set, invited user(s) will be removed from the Plex server after a "
 "number of days. (1-999)"
 msgstr ""
-
-#, fuzzy
-msgid "LDAP Integration"
-msgstr "Boð"
 
 #, fuzzy
 msgid "Create LDAP User"
@@ -1766,13 +2069,6 @@ msgstr ""
 #, fuzzy
 msgid "Create Another"
 msgstr "Búa til aðgang"
-
-#, fuzzy
-msgid "Password Reset Link"
-msgstr "(valfrjálst)"
-
-msgid "Generate Password Reset Link"
-msgstr ""
 
 #, fuzzy
 msgid "Password reset link for"
@@ -1807,49 +2103,36 @@ msgstr ""
 msgid "Generate a secure password reset link for"
 msgstr ""
 
-#, fuzzy
-msgid "Generate Reset Link"
-msgstr "Breyta stillingum þjóns"
-
 msgid "The link will be valid for 24 hours and can only be used once."
 msgstr ""
 
 #, fuzzy
-msgid "Copy Link"
-msgstr "Innskrá"
+msgid "Generate Reset Link"
+msgstr "Breyta stillingum þjóns"
 
-#, fuzzy
-msgid "Copied!"
-msgstr "Tengjast"
-
-msgid "Reset link copied to clipboard!"
+msgid "New Wizard Bundle"
 msgstr ""
 
-msgid "Please manually copy the link"
+msgid "Edit Wizard Bundle"
 msgstr ""
 
 msgid "Import Wizard Steps"
 msgstr ""
 
-msgid "Click to upload"
+msgid ""
+"This will permanently replace all existing wizard configuration (steps and "
+"bundles). Are you sure you want to continue?"
 msgstr ""
 
-msgid "or drag and drop"
+msgid "Import Steps"
 msgstr ""
 
 msgid "JSON files only"
 msgstr ""
 
-#, fuzzy
-msgid "Import Options"
-msgstr "(valfrjálst)"
-
 msgid ""
 "When checked, existing steps will be replaced. When unchecked, imported "
 "steps will be merged with existing ones."
-msgstr ""
-
-msgid "Important Notice"
 msgstr ""
 
 msgid ""
@@ -1857,60 +2140,43 @@ msgid ""
 "your current steps before importing if you want to preserve them."
 msgstr ""
 
-msgid "Import Steps"
+msgid "Important Notice"
 msgstr ""
 
 msgid "Add Preset Wizard Step"
-msgstr ""
-
-msgid "Choose when this step should be shown to users"
-msgstr ""
-
-msgid "Your Discord server ID"
-msgstr ""
-
-msgid "URL to your Seerr/Ombi instance"
 msgstr ""
 
 #, fuzzy
 msgid "Create Step"
 msgstr "Búa til aðgang"
 
-msgid "Add..."
+msgid "New Step"
 msgstr ""
 
-msgid "Widgets"
+msgid "Edit Step"
 msgstr ""
 
-msgid "Recently Added Media"
+msgid "Add a new wizard step"
 msgstr ""
 
-msgid "Show recent content"
+msgid "Edit Wizard Step"
 msgstr ""
 
-msgid "Collection Media"
-msgstr ""
-
-msgid "Show media from a Plex collection"
-msgstr ""
-
-msgid "Button"
-msgstr ""
-
-msgid "Add a clickable link button"
-msgstr ""
+msgid "Created"
+msgstr "Búið til"
 
 #, fuzzy
-msgid "Elements"
-msgstr "Búa til aðgang"
+msgid "Last used"
+msgstr "Notað"
 
-msgid "Card"
-msgstr ""
-
-msgid "Add a styled content card"
+msgid "Never used"
 msgstr ""
 
 msgid "Delete API Key"
+msgstr ""
+
+msgid ""
+"Are you sure you want to delete this API key? This action cannot be undone."
 msgstr ""
 
 msgid "No API keys"
@@ -1927,9 +2193,6 @@ msgid ""
 "with commas. Leave a field empty for no filter. Requires Plex Pass."
 msgstr ""
 
-msgid "Movies"
-msgstr ""
-
 msgid "E.g. G, PG, PG-13"
 msgstr ""
 
@@ -1943,9 +2206,6 @@ msgid "E.g. TV-Y, TV-G"
 msgstr ""
 
 msgid "E.g. TV-MA"
-msgstr ""
-
-msgid "Music"
 msgstr ""
 
 msgid "Exclude labels"
@@ -1966,46 +2226,81 @@ msgstr ""
 msgid "Exclude ratings"
 msgstr ""
 
-#, fuzzy
-msgid "Media Servers"
-msgstr "Aldrei"
-
-msgid "Type"
+msgid "This page is open in an in-app browser"
 msgstr ""
 
-msgid "URL"
+msgid "For the best result, open this page in your default browser."
 msgstr ""
 
-msgid "Verified"
+msgid ""
+"Tap the Safari icon or the Share button at the bottom of the screen, then "
+"select \"Open in Safari\"."
 msgstr ""
 
-msgid "Actions"
-msgstr "Boð"
-
-msgid "Edit"
+msgid "Open in browser"
 msgstr ""
 
-msgid "Delete this server?"
+msgid "Secure invitation system powered by Wizarr"
 msgstr ""
 
-msgid "No servers configured yet."
+msgid "Setup"
+msgstr ""
+
+msgid "Connected"
+msgstr ""
+
+msgid "Connection Error"
+msgstr ""
+
+msgid "E.g. My Plex"
+msgstr ""
+
+msgid "URL (Internal)"
+msgstr ""
+
+msgid "External URL (Optional)"
+msgstr ""
+
+msgid "Hide new users from login screens"
+msgstr ""
+
+msgid "Scan Libraries"
+msgstr ""
+
+msgid "Scanning..."
 msgstr ""
 
 #, fuzzy
 msgid "Administrators"
 msgstr "Boð"
 
-msgid "Manage Passkeys"
-msgstr ""
-
-msgid "No administrators yet."
+msgid "Manage administrator accounts"
 msgstr ""
 
 #, fuzzy
 msgid "Add Admin"
 msgstr "Stjórnandi"
 
+msgid "Manage Passkeys"
+msgstr ""
+
+msgid "Edit Administrator"
+msgstr ""
+
+#, python-format
+msgid "Are you sure you want to delete %(name)s?"
+msgstr ""
+
+msgid "No administrators yet."
+msgstr ""
+
+msgid "Add Administrator"
+msgstr ""
+
 msgid "API Keys"
+msgstr ""
+
+msgid "Manage API keys for accessing Wizarr programmatically"
 msgstr ""
 
 msgid "Connections"
@@ -2016,13 +2311,6 @@ msgstr ""
 
 msgid "Add Connection"
 msgstr ""
-
-msgid "Connection Name"
-msgstr ""
-
-#, fuzzy
-msgid "Media Server"
-msgstr "Aldrei"
 
 msgid "Seerr"
 msgstr ""
@@ -2039,6 +2327,9 @@ msgstr ""
 msgid "Auto-import enabled"
 msgstr ""
 
+msgid "Edit"
+msgstr ""
+
 msgid "Are you sure you want to delete this connection?"
 msgstr ""
 
@@ -2053,21 +2344,34 @@ msgstr ""
 msgid "Add Your First Connection"
 msgstr ""
 
-#, fuzzy
-msgid "General Settings"
-msgstr "Breyta stillingum þjóns"
-
-msgid "Configure your application's basic settings and preferences"
+msgid "Add New Connection"
 msgstr ""
 
-#, fuzzy
-msgid "Version"
-msgstr "Leifi hafnað."
+msgid "Edit Connection"
+msgstr ""
+
+msgid "Delete User"
+msgstr ""
+
+msgid "Disable User (if supported)"
+msgstr ""
+
+msgid "First server (default)"
+msgstr ""
+
+msgid "The server the invite is for"
+msgstr ""
 
 msgid "Display"
 msgstr ""
 
 msgid "Configure how your application appears to users"
+msgstr ""
+
+msgid "Display Name"
+msgstr ""
+
+msgid "Join Page Posters"
 msgstr ""
 
 msgid ""
@@ -2081,6 +2385,9 @@ msgstr ""
 msgid "Manage user access and permissions"
 msgstr ""
 
+msgid "Protect Wizard Access"
+msgstr ""
+
 msgid "Control access to the wizard setup process"
 msgstr ""
 
@@ -2089,6 +2396,12 @@ msgid "User Management"
 msgstr "Notandanafn"
 
 msgid "Configure how users are managed when invitations expire"
+msgstr ""
+
+msgid "Expiry Action"
+msgstr ""
+
+msgid "Choose what happens to users when their invitation expires"
 msgstr ""
 
 #, fuzzy
@@ -2107,71 +2420,58 @@ msgid ""
 "will be deleted instead."
 msgstr ""
 
-msgid "Choose what happens to users when their invitation expires"
+msgid "Clean Expired Users"
 msgstr ""
 
 msgid "Immediately process all expired users based on the expiry action above"
 msgstr ""
 
-msgid "API Key Management"
+msgid ""
+"Are you sure you want to clean all expired users? This action cannot be "
+"undone."
 msgstr ""
 
-msgid "Manage API keys for accessing Wizarr programmatically"
-msgstr ""
-
-msgid "Your API Keys"
-msgstr ""
-
-msgid "Create and manage API keys for external applications"
-msgstr ""
-
-msgid "Loading API keys..."
-msgstr ""
+#, fuzzy
+msgid "Version"
+msgstr "Leifi hafnað."
 
 #, fuzzy
 msgid "Save Settings"
 msgstr "Breyta stillingum þjóns"
 
-msgid "Settings"
-msgstr "Stillingar"
-
-msgid "Manage your application settings and preferences"
-msgstr ""
+#, fuzzy
+msgid "Wizarr"
+msgstr "Setja upp Wizarr"
 
 msgid "General"
+msgstr ""
+
+msgid "Wizard"
 msgstr ""
 
 msgid "Alerts"
 msgstr ""
 
-#, fuzzy
-msgid "Servers"
-msgstr "Aldrei"
-
-msgid "Activity"
-msgstr ""
-
-#, fuzzy
-msgid "Admins"
-msgstr "Stjórnandi"
-
-msgid "Wizard"
+msgid "Access"
 msgstr ""
 
 #, fuzzy
 msgid "Audit"
 msgstr "Stjórnandi"
 
+msgid "Manage your application settings and preferences"
+msgstr ""
+
 #, fuzzy
 msgid "LDAP Settings"
 msgstr "Breyta stillingum þjóns"
 
+msgid "Configure LDAP for user authentication and management"
+msgstr ""
+
 #, fuzzy
 msgid "Experimental"
 msgstr "Búa til aðgang"
-
-msgid "Configure LDAP for user authentication and management"
-msgstr ""
 
 msgid "Enable LDAP"
 msgstr ""
@@ -2187,6 +2487,9 @@ msgstr "Búa til aðgang"
 msgid "LDAP server connection"
 msgstr "Búa til aðgang"
 
+msgid "LDAP Server URL"
+msgstr ""
+
 msgid "e.g., ldap://server:3890 or ldaps://server:6360"
 msgstr ""
 
@@ -2195,6 +2498,12 @@ msgid "Use TLS"
 msgstr "Notendur"
 
 msgid "Verify Cert"
+msgstr ""
+
+msgid "Service Account DN"
+msgstr ""
+
+msgid "Service Account Password"
 msgstr ""
 
 msgid "Encrypted before storage"
@@ -2207,9 +2516,15 @@ msgstr "Breyta stillingum þjóns"
 msgid "Where to find users and groups"
 msgstr ""
 
+msgid "User Base DN"
+msgstr ""
+
 msgid ""
 "Optional. User sync imports only the users that match this filter and the "
 "user object class. Login does not use this filter."
+msgstr ""
+
+msgid "Group Base DN"
 msgstr ""
 
 msgid "Optional - only needed for admin group restriction"
@@ -2230,15 +2545,33 @@ msgid ""
 "server."
 msgstr ""
 
-msgid "Manage all users - both LDAP and local authentication"
+msgid "User Search Filter"
 msgstr ""
 
-msgid "Sync from LDAP"
+msgid "Username Attribute"
+msgstr ""
+
+msgid "Email Attribute"
+msgstr ""
+
+msgid "User Object Class"
+msgstr ""
+
+msgid "Group Object Class"
+msgstr ""
+
+msgid "Group Member Attribute"
+msgstr ""
+
+msgid "Manage all users - both LDAP and local authentication"
 msgstr ""
 
 msgid ""
 "Users can authenticate via LDAP or locally. Sync automatically imports new "
 "users from LDAP."
+msgstr ""
+
+msgid "Sync from LDAP"
 msgstr ""
 
 msgid "Admin Authentication"
@@ -2251,6 +2584,9 @@ msgid "Allow Admin Login via LDAP"
 msgstr ""
 
 msgid "Enable admin login using LDAP credentials"
+msgstr ""
+
+msgid "Admin Group DN"
 msgstr ""
 
 msgid ""
@@ -2272,9 +2608,6 @@ msgstr "Búa til aðgang"
 msgid "Edit agent"
 msgstr "Búa til aðgang"
 
-msgid "Are you sure you want to delete"
-msgstr ""
-
 #, fuzzy
 msgid "Delete agent"
 msgstr "Búa til aðgang"
@@ -2293,6 +2626,22 @@ msgstr "Boð"
 msgid "Get started by creating your first notification agent"
 msgstr ""
 
+msgid "New Agent"
+msgstr ""
+
+#, fuzzy
+msgid "Edit Agent"
+msgstr "Búa til aðgang"
+
+#, python-format
+msgid "%(num)d server"
+msgid_plural "%(num)d servers"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Verified"
+msgstr ""
+
 #, fuzzy
 msgid "Unverified"
 msgstr "Ótakmarkað"
@@ -2300,19 +2649,38 @@ msgstr "Ótakmarkað"
 msgid "Checking..."
 msgstr ""
 
-msgid "Create a new external service connection for automated user invitations"
+#, python-format
+msgid ""
+"Delete the server %(name)s? Its users, libraries and activity are deleted "
+"too."
 msgstr ""
 
-msgid "Update the connection settings"
+msgid "Connection Type"
 msgstr ""
 
 msgid "Select the type of connection to configure"
 msgstr ""
 
+msgid "Connection Name"
+msgstr ""
+
 msgid "A friendly name to identify this connection"
 msgstr ""
 
+#, fuzzy
+msgid "Media Server"
+msgstr "Aldrei"
+
 msgid "Which media server should trigger invitations to this external service"
+msgstr ""
+
+msgid "Seerr Information"
+msgstr ""
+
+msgid ""
+"Seerr creates an account the first time someone signs in, so by default an "
+"invited user has no account there until they visit and log in themselves. "
+"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
 msgstr ""
 
 msgid "To have Wizarr create the account instead:"
@@ -2332,10 +2700,195 @@ msgid ""
 "configure."
 msgstr ""
 
+msgid "Service URL"
+msgstr ""
+
+msgid ""
+"Must be https if the service has CSRF protection enabled, which sets its "
+"cookies Secure."
+msgstr ""
+
 msgid "The full URL to your external service instance"
 msgstr ""
 
 msgid "API key from your external service settings"
+msgstr ""
+
+msgid "Create a new external service connection for automated user invitations"
+msgstr ""
+
+msgid "Update the connection settings"
+msgstr ""
+
+#, python-brace-format
+msgid "Passkeys for {}"
+msgstr ""
+
+msgid "Reset All Passkeys"
+msgstr ""
+
+#, python-brace-format
+msgid "Are you sure you want to reset ALL passkeys for {}?"
+msgstr ""
+
+msgid "This action cannot be undone."
+msgstr ""
+
+msgid "No passkeys registered for this user."
+msgstr ""
+
+#, fuzzy
+msgid "Passkey Name"
+msgstr "Notandanafn"
+
+msgid "e.g., My iPhone, Work Laptop"
+msgstr ""
+
+#, fuzzy
+msgid "Create Passkey"
+msgstr "Búa til aðgang"
+
+msgid "Try again"
+msgstr ""
+
+msgid "Added"
+msgstr ""
+
+msgid "Are you sure you want to delete this passkey?"
+msgstr ""
+
+msgid "No passkeys registered"
+msgstr ""
+
+msgid "Add your first passkey for enhanced security"
+msgstr ""
+
+msgid "Passkeys"
+msgstr ""
+
+msgid "Manage your passkeys for passwordless authentication."
+msgstr ""
+
+msgid "To use passkeys, please access this page over HTTPS."
+msgstr ""
+
+msgid "Passkeys require HTTPS connection"
+msgstr ""
+
+msgid "Loading passkeys..."
+msgstr ""
+
+msgid "Add Passkey"
+msgstr ""
+
+msgid "Add New Passkey"
+msgstr ""
+
+msgid "WebAuthn not supported in this browser"
+msgstr ""
+
+msgid "Failed to register passkey"
+msgstr ""
+
+msgid "Failed to complete passkey registration"
+msgstr ""
+
+msgid "Creating passkey for"
+msgstr ""
+
+msgid "Please follow your device's prompts to complete setup"
+msgstr ""
+
+msgid "Drag to reorder"
+msgstr ""
+
+msgid "Requires interaction"
+msgstr ""
+
+msgid "Edit step"
+msgstr ""
+
+msgid "Delete step"
+msgstr ""
+
+msgid "Are you sure you want to delete this step?"
+msgstr ""
+
+msgid "Markdown"
+msgstr ""
+
+msgid "Add..."
+msgstr ""
+
+msgid "Recently Added Media"
+msgstr ""
+
+msgid "Show recent content"
+msgstr ""
+
+msgid "Collection Media"
+msgstr ""
+
+msgid "Show media from a Plex collection"
+msgstr ""
+
+msgid "Button"
+msgstr ""
+
+msgid "Add a clickable link button"
+msgstr ""
+
+msgid "Card"
+msgstr ""
+
+msgid "Add a styled content card"
+msgstr ""
+
+msgid "Before Invite Acceptance"
+msgstr ""
+
+#, fuzzy
+msgid "After Invite Acceptance"
+msgstr "Boðslykill"
+
+msgid "Category"
+msgstr ""
+
+msgid "Choose when this step should be shown to users"
+msgstr ""
+
+msgid "Require User Interaction"
+msgstr ""
+
+msgid ""
+"Block the user continuing, until they click a button or link in this step."
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Preset"
+msgstr ""
+
+msgid "Discord Server ID"
+msgstr ""
+
+msgid "Your Discord server ID"
+msgstr ""
+
+msgid "URL to your Seerr/Ombi instance"
+msgstr ""
+
+msgid "JSON File"
+msgstr ""
+
+msgid "Click to upload"
+msgstr ""
+
+msgid "or drag and drop"
+msgstr ""
+
+msgid "Replace Existing"
 msgstr ""
 
 msgid "Default Steps"
@@ -2347,67 +2900,21 @@ msgstr ""
 msgid "Import"
 msgstr ""
 
-msgid "Import Configuration"
-msgstr ""
-
-msgid "Import steps or bundles from JSON file"
-msgstr ""
-
-#, fuzzy
-msgid "Create"
-msgstr "Búið til"
-
-msgid "Add a new wizard step"
-msgstr ""
-
-#, fuzzy
-msgid "Add Step to Bundle"
-msgstr "Búið til"
-
-msgid "No bundles available yet"
-msgstr ""
-
 msgid "Add Preset"
-msgstr ""
-
-msgid "Create step from template"
 msgstr ""
 
 #, fuzzy
 msgid "Create Bundle"
 msgstr "Búið til"
 
-msgid "Create a collection of steps"
-msgstr ""
-
-msgid "No bundles found."
-msgstr ""
-
-msgid "Preview Wizard"
-msgstr ""
-
-#, python-format
-msgid "Export %(bundle_name)s Bundle"
-msgstr ""
-
-msgid "Are you sure you want to delete this bundle?"
-msgstr ""
-
-msgid "Before Invite Acceptance"
+msgid "Create Wizard Bundle"
 msgstr ""
 
 msgid "Steps shown to users before they accept the invitation"
 msgstr ""
 
-msgid "Are you sure you want to delete this step?"
-msgstr ""
-
 msgid "No pre-invite steps configured"
 msgstr ""
-
-#, fuzzy
-msgid "After Invite Acceptance"
-msgstr "Boðslykill"
 
 msgid "Steps shown to users after they accept the invitation"
 msgstr ""
@@ -2421,6 +2928,25 @@ msgstr ""
 msgid "Steps that use custom categories keep their order here."
 msgstr ""
 
+msgid "Add Step"
+msgstr ""
+
+msgid "Preview Wizard"
+msgstr ""
+
+#, python-format
+msgid "Export %(bundle_name)s Bundle"
+msgstr ""
+
+msgid "Edit bundle"
+msgstr ""
+
+msgid "Delete bundle"
+msgstr ""
+
+msgid "Are you sure you want to delete this bundle?"
+msgstr ""
+
 msgid "Orphaned Steps"
 msgstr ""
 
@@ -2432,13 +2958,22 @@ msgstr ""
 msgid "Step deleted (orphaned)"
 msgstr ""
 
-msgid "Are you sure you want to remove this orphaned step?"
-msgstr ""
-
 msgid "Remove orphaned step"
 msgstr ""
 
-msgid "Preview"
+msgid "Are you sure you want to remove this orphaned step?"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "No bundles found."
+msgstr ""
+
+msgid "Wizard Steps"
+msgstr ""
+
+msgid "Create Wizard Step"
 msgstr ""
 
 msgid "Import Wizard Configuration"
@@ -2447,6 +2982,9 @@ msgstr ""
 msgid ""
 "Import wizard steps or bundles from a JSON file to quickly set up or restore "
 "your wizard configuration."
+msgstr ""
+
+msgid "Import Configuration"
 msgstr ""
 
 msgid "Select JSON File"
@@ -2500,49 +3038,12 @@ msgstr ""
 msgid "Back to Steps"
 msgstr ""
 
-msgid "Please select a JSON file to import."
+#, python-format
+msgid "Export %(server)s Steps"
 msgstr ""
 
-msgid "Please select a valid JSON file."
-msgstr ""
-
-msgid ""
-"This will permanently replace all existing wizard configuration (steps and "
-"bundles). Are you sure you want to continue?"
-msgstr ""
-
-msgid "Wizard Steps"
-msgstr ""
-
-msgid "Manage your wizard steps and bundles for user onboarding"
-msgstr ""
-
-msgid "No wizard steps found"
-msgstr ""
-
-msgid "Get started by creating your first wizard step"
-msgstr ""
-
-msgid "Server"
-msgstr "Aldrei"
-
-msgid "steps configured"
-msgstr ""
-
-#, fuzzy
-msgid "Untitled Step"
-msgstr "Ótakmarkað"
-
-msgid "Step"
-msgstr ""
-
-msgid "Edit step"
-msgstr ""
-
-msgid "Delete step"
-msgstr ""
-
-msgid "No steps found."
+#, python-format
+msgid "Reset %(server)s Steps to Defaults"
 msgstr ""
 
 #, python-format
@@ -2551,16 +3052,20 @@ msgid ""
 "will delete all custom steps and reimport the default ones."
 msgstr ""
 
-#, python-format
-msgid "Reset %(server)s Steps to Defaults"
+msgid "Reset"
 msgstr ""
 
-#, python-format
-msgid "Export %(server)s Steps"
+msgid "No wizard steps found"
+msgstr ""
+
+msgid "Get started by creating your first wizard step"
 msgstr ""
 
 msgid "Setup Wizarr"
 msgstr "Setja upp Wizarr"
+
+msgid "Create the account of the first administrator."
+msgstr ""
 
 msgid "Create an account"
 msgstr "Búa til aðgang"
@@ -2568,80 +3073,111 @@ msgstr "Búa til aðgang"
 msgid "Pagination"
 msgstr ""
 
+msgid "Unknown User"
+msgstr ""
+
+msgid "Deleted"
+msgstr ""
+
 msgid "Show more"
 msgstr ""
 
-msgid "Unlimited"
-msgstr "Ótakmarkað"
+#, python-format
+msgid "Error loading expired users: %(error)s"
+msgstr ""
 
-msgid "There are currently no invitations."
+msgid "No expired users found"
+msgstr ""
+
+msgid "Users deleted due to expiry will appear here for historical tracking"
+msgstr ""
+
+#, python-format
+msgid "%(num)d expired user in total"
+msgid_plural "%(num)d expired users in total"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Users are automatically deleted when their access expires"
+msgstr ""
+
+#, python-format
+msgid "Error loading expiring users: %(error)s"
+msgstr ""
+
+msgid "No users expiring this week"
 msgstr ""
 
 #, fuzzy
 msgid "Used by"
 msgstr "Notað"
 
-msgid "Used"
-msgstr "Notað"
+#, fuzzy
+msgid "Bundle"
+msgstr "Búið til"
+
+msgid "Default"
+msgstr ""
 
 #, fuzzy
 msgid "Not used yet"
 msgstr "Notað"
 
 #, fuzzy
-msgid "Bundle"
-msgstr "Búið til"
+msgid "Copy Link"
+msgstr "Innskrá"
 
-#, fuzzy
-msgid "days"
-msgstr "1 dagur"
-
-msgid "Default"
+msgid "There are currently no invitations."
 msgstr ""
 
-msgid "Copy invite link"
-msgstr ""
-
-msgid "Delete invite"
-msgstr ""
-
-msgid "There are currently no users."
-msgstr ""
-
-msgid "Edit nickname"
+#, python-format
+msgid "Select %(name)s"
 msgstr ""
 
 msgid "Home User"
 msgstr "Heimanotandi"
 
-#, fuzzy
-msgid "Invited"
-msgstr "Boðslykill"
-
-msgid "Disabled"
-msgstr ""
-
-msgid "Downloads enabled"
-msgstr ""
-
-msgid "Live TV enabled"
+#, python-format
+msgid "Open %(name)s"
 msgstr ""
 
 #, fuzzy
 msgid "View details"
 msgstr "Boð"
 
-#, fuzzy
-msgid "Edit user"
-msgstr "Aldrei"
+msgid "There are currently no users."
+msgstr ""
+
+#, python-format
+msgid "Step %(num)d of %(total)d"
+msgstr ""
 
 #, fuzzy
-msgid "Reset password"
-msgstr "Lykilorð"
+msgid "Before Invitation"
+msgstr "Boð"
 
 #, fuzzy
-msgid "Remove user"
-msgstr "Heim"
+msgid "After Invitation"
+msgstr "Boð"
+
+msgid "You're all set"
+msgstr ""
+
+msgid "Setup complete! Welcome to your media server."
+msgstr ""
+
+#, python-format
+msgid "Open %(server_type)s"
+msgstr ""
+
+msgid "Get the app"
+msgstr ""
+
+msgid "Open the app of your media server and sign in."
+msgstr ""
+
+msgid "You can close this page."
+msgstr ""
 
 msgid "Setup Guide"
 msgstr ""
@@ -2662,15 +3198,7 @@ msgid ""
 "help."
 msgstr ""
 
-#, fuzzy
-msgid "Before Invitation"
-msgstr "Boð"
-
-#, fuzzy
-msgid "After Invitation"
-msgstr "Boð"
-
-msgid "Previous"
+msgid "Finish"
 msgstr ""
 
 msgid "Click the link in this step to be able to continue"
@@ -3259,6 +3787,124 @@ msgstr ""
 msgid "Open RomM"
 msgstr ""
 
+#, fuzzy
+#~ msgid "Local Servers"
+#~ msgstr "Aldrei"
+
+#, fuzzy
+#~ msgid "Your username"
+#~ msgstr "Notandanafn"
+
+#, fuzzy
+#~ msgid "Your password"
+#~ msgstr "Lykilorð"
+
+#, fuzzy
+#~ msgid "Setting up..."
+#~ msgstr "Stillingar"
+
+#, fuzzy
+#~ msgid "Password too short"
+#~ msgstr "Lykilorð"
+
+#, fuzzy
+#~ msgid "Password must be:"
+#~ msgstr "Lykilorð"
+
+#~ msgid "Invite User"
+#~ msgstr "Bjóða notanda"
+
+#, fuzzy
+#~ msgid "Per Server"
+#~ msgstr "Aldrei"
+
+#, fuzzy
+#~ msgid "servers online"
+#~ msgstr "Breyta stillingum þjóns"
+
+#, fuzzy
+#~ msgid "server(s) need attention"
+#~ msgstr "Breyta stillingum þjóns"
+
+#, fuzzy
+#~ msgid "Server Overview"
+#~ msgstr "Breyta stillingum þjóns"
+
+#, fuzzy
+#~ msgid "Permissions"
+#~ msgstr "Leifi hafnað."
+
+#, fuzzy
+#~ msgid "Downloads"
+#~ msgstr "Hlaða niður"
+
+#, fuzzy
+#~ msgid "Edit User"
+#~ msgstr "Aldrei"
+
+#, fuzzy
+#~ msgid "Permission Management"
+#~ msgstr "Notandanafn"
+
+#, fuzzy
+#~ msgid "API Key Created"
+#~ msgstr "Búið til"
+
+#, fuzzy
+#~ msgid "Invite Settings"
+#~ msgstr "Stillingar"
+
+#, fuzzy
+#~ msgid "LDAP Integration"
+#~ msgstr "Boð"
+
+#, fuzzy
+#~ msgid "Password Reset Link"
+#~ msgstr "(valfrjálst)"
+
+#, fuzzy
+#~ msgid "Import Options"
+#~ msgstr "(valfrjálst)"
+
+#, fuzzy
+#~ msgid "Elements"
+#~ msgstr "Búa til aðgang"
+
+#, fuzzy
+#~ msgid "Media Servers"
+#~ msgstr "Aldrei"
+
+#~ msgid "Actions"
+#~ msgstr "Boð"
+
+#, fuzzy
+#~ msgid "General Settings"
+#~ msgstr "Breyta stillingum þjóns"
+
+#, fuzzy
+#~ msgid "Create"
+#~ msgstr "Búið til"
+
+#, fuzzy
+#~ msgid "Add Step to Bundle"
+#~ msgstr "Búið til"
+
+#, fuzzy
+#~ msgid "Untitled Step"
+#~ msgstr "Ótakmarkað"
+
+#, fuzzy
+#~ msgid "days"
+#~ msgstr "1 dagur"
+
+#, fuzzy
+#~ msgid "Invited"
+#~ msgstr "Boðslykill"
+
+#, fuzzy
+#~ msgid "Edit user"
+#~ msgstr "Aldrei"
+
 #~ msgid "Invitation Details"
 #~ msgstr "Boð"
 
@@ -3294,9 +3940,6 @@ msgstr ""
 
 #~ msgid "Invite Used"
 #~ msgstr "Bjóða notanda"
-
-#~ msgid "User"
-#~ msgstr "Notandi"
 
 #~ msgid "Passwords do not match."
 #~ msgstr "lykilorð eru ekki eins."
@@ -3352,9 +3995,6 @@ msgstr ""
 #~ msgid "Open Plex"
 #~ msgstr "Opna Plex"
 
-#~ msgid "Home"
-#~ msgstr "Heim"
-
 #~ msgid "Server settings"
 #~ msgstr "Breyta stillingum þjóns"
 
@@ -3366,9 +4006,6 @@ msgstr ""
 
 #~ msgid "Share"
 #~ msgstr "Deila"
-
-#~ msgid "Limit"
-#~ msgstr "Ótakmarkað"
 
 #~ msgid "Pre-Invite"
 #~ msgstr "Boðslykill"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 09:23+0000\n"
+"POT-Creation-Date: 2026-12-20 20:28+0100\n"
 "PO-Revision-Date: 2025-11-03 20:09+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://hosted.weblate.org/projects/wizarr/wizarr-"
@@ -127,8 +127,377 @@ msgstr "Nu poți elimina o sarcină care este încă în coadă sau în desfăș
 msgid "An internal error has occurred."
 msgstr "A apărut o eroare internă."
 
+msgid "Unable to load activity data"
+msgstr ""
+
+msgid "No activity found"
+msgstr ""
+
+msgid "No media sessions found for the selected period"
+msgstr ""
+
+msgid "User"
+msgstr "Utilizator"
+
+msgid "Server"
+msgstr "Server"
+
+msgid "Media"
+msgstr ""
+
+msgid "Playback"
+msgstr ""
+
+msgid "Device"
+msgstr ""
+
+msgid "Duration"
+msgstr "Durată"
+
+msgid "Started"
+msgstr ""
+
+msgid "Activity"
+msgstr "Activitate"
+
 msgid "Unknown"
 msgstr "Necunoscut"
+
+msgid "View session details"
+msgstr ""
+
+msgid "Unknown Device"
+msgstr ""
+
+msgid "Live"
+msgstr ""
+
+msgid "N/A"
+msgstr ""
+
+#, python-format
+msgid "Showing %(start)d to %(end)d of %(num)d session"
+msgid_plural "Showing %(start)d to %(end)d of %(num)d sessions"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "Queued"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "Unknown Server"
+msgstr ""
+
+msgid "Range"
+msgstr ""
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "Limit"
+msgstr "Nelimitat"
+
+msgid "Unlimited"
+msgstr "Nelimitat"
+
+msgid "Finished"
+msgstr ""
+
+msgid "Processed"
+msgstr ""
+
+msgid "Stored"
+msgstr ""
+
+msgid "Remove this import job?"
+msgstr ""
+
+msgid "Remove job"
+msgstr ""
+
+msgid "Import progress"
+msgstr ""
+
+msgid "Import in progress…"
+msgstr ""
+
+msgid "No historical import jobs yet."
+msgstr ""
+
+msgid "Video"
+msgstr ""
+
+msgid "Audio"
+msgstr ""
+
+msgid "Resolution"
+msgstr ""
+
+msgid "Container"
+msgstr ""
+
+msgid "Raw stream payload"
+msgstr ""
+
+msgid "Close"
+msgstr "Închide"
+
+msgid "Total Sessions"
+msgstr ""
+
+msgid "Active Users"
+msgstr ""
+
+msgid "Total Stream Time"
+msgstr ""
+
+msgid "Avg Session Length"
+msgstr ""
+
+msgid "Activity Over Time"
+msgstr ""
+
+msgid "Media Type Distribution"
+msgstr ""
+
+msgid "Streaming Time Distribution (24h)"
+msgstr ""
+
+msgid "Activity by Day of Week"
+msgstr ""
+
+msgid "Most Streamed Content"
+msgstr ""
+
+#, python-format
+msgid "%(num)d play"
+msgid_plural "%(num)d plays"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "No content data available"
+msgstr ""
+
+msgid "Most Active Users"
+msgstr ""
+
+#, python-format
+msgid "%(num)d session"
+msgid_plural "%(num)d sessions"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#, python-format
+msgid "%(duration)s streamed"
+msgstr ""
+
+msgid "No user data available"
+msgstr ""
+
+msgid "Server Activity"
+msgstr ""
+
+msgid "Sessions"
+msgstr ""
+
+msgid "Users"
+msgstr "Utilizatori"
+
+msgid "Stream Time"
+msgstr ""
+
+msgid "No server data available"
+msgstr ""
+
+msgid "All Servers"
+msgstr ""
+
+msgid "Search by username..."
+msgstr ""
+
+msgid "Media type"
+msgstr ""
+
+msgid "All Media Types"
+msgstr ""
+
+msgid "Movies"
+msgstr ""
+
+msgid "TV Episodes"
+msgstr ""
+
+msgid "Music"
+msgstr ""
+
+msgid "Audiobooks"
+msgstr ""
+
+msgid "Sort by"
+msgstr ""
+
+msgid "Start Time · Newest first"
+msgstr ""
+
+msgid "Start Time · Oldest first"
+msgstr ""
+
+msgid "User · A → Z"
+msgstr ""
+
+msgid "User · Z → A"
+msgstr ""
+
+msgid "Playback · Transcoding first"
+msgstr ""
+
+msgid "Playback · Direct play first"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Refresh activity list"
+msgstr ""
+
+msgid "Updates ready. Select Refresh to show them."
+msgstr ""
+
+msgid "Loading activity data..."
+msgstr ""
+
+msgid "Session Details"
+msgstr ""
+
+msgid "Monitor media playback activity and statistics"
+msgstr ""
+
+msgid "Time range"
+msgstr ""
+
+msgid "Last 24 hours"
+msgstr ""
+
+msgid "Last 7 days"
+msgstr ""
+
+msgid "Last 30 days"
+msgstr ""
+
+msgid "Last year"
+msgstr ""
+
+msgid "All time"
+msgstr ""
+
+msgid "Dashboard"
+msgstr "Tablou de bord"
+
+msgid "History"
+msgstr ""
+
+msgid "Activity Tracking"
+msgstr ""
+
+msgid "Control background playback tracking for all media servers"
+msgstr ""
+
+msgid "Track playback activity"
+msgstr ""
+
+msgid ""
+"Turn this off to stop background server checks and activity history updates. "
+"Existing activity data stays available."
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Data Management"
+msgstr ""
+
+msgid ""
+"Cleanup live telemetry and import historical sessions from connected servers"
+msgstr ""
+
+msgid "Live Activity Data"
+msgstr ""
+
+msgid "Remove all current monitoring records."
+msgstr ""
+
+msgid ""
+"Are you sure you want to delete all activity monitoring data? This action "
+"cannot be undone."
+msgstr ""
+
+msgid "Delete Live Data"
+msgstr ""
+
+msgid "Historical Data Import"
+msgstr ""
+
+msgid ""
+"Fetch watched history from Plex, Jellyfin, Emby, or AudiobookShelf to enrich "
+"analytics and dashboards"
+msgstr ""
+
+msgid "Select a server..."
+msgstr ""
+
+msgid "Compatible Servers"
+msgstr ""
+
+msgid "Import Range (days)"
+msgstr ""
+
+msgid "Choose how many days of history to fetch (1–365)"
+msgstr ""
+
+msgid "Result Limit (optional)"
+msgstr ""
+
+msgid "Leave empty for unlimited"
+msgstr ""
+
+msgid ""
+"Default is unlimited – set a number to restrict how many entries are imported"
+msgstr ""
+
+msgid "Import Historical Data"
+msgstr ""
+
+msgid "Importing..."
+msgstr ""
+
+msgid ""
+"No verified Plex, Jellyfin, Emby, or AudiobookShelf servers available. Add "
+"and verify a server to enable historical imports."
+msgstr ""
+
+msgid "Import Jobs"
+msgstr ""
+
+msgid "Track queued, running, and recently completed imports"
+msgstr ""
+
+msgid "Loading recent jobs..."
+msgstr ""
 
 msgid "Never"
 msgstr "Niciodată"
@@ -219,6 +588,11 @@ msgstr ""
 msgid "User is not authorized as an administrator"
 msgstr ""
 
+msgid ""
+"The directory entry has no username. Check the username attribute in the "
+"LDAP settings."
+msgstr ""
+
 msgid "Passkey required"
 msgstr ""
 
@@ -268,6 +642,9 @@ msgstr "Reîncarcă pagina și încearcă din nou (tokenul CSRF a expirat)"
 msgid "Invalid form data: %(errors)s"
 msgstr "Date de formular nevalide: %(errors)s"
 
+msgid "External URL must start with http:// or https://"
+msgstr ""
+
 msgid ""
 "There was an issue setting up your access. Please contact your server admin."
 msgstr ""
@@ -312,23 +689,16 @@ msgstr "Eroare"
 msgid "Library scan failed"
 msgstr "Scanarea bibliotecii a eșuat"
 
-#, python-brace-format
-msgid "Successfully cleaned {count} expired user(s)."
-msgstr ""
+#, python-format
+msgid "Successfully cleaned %(num)d expired user."
+msgid_plural "Successfully cleaned %(num)d expired users."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 #, fuzzy
 msgid "No expired users found to clean."
 msgstr "Nu au fost găsiți pași ai expertului"
-
-#, fuzzy
-msgid ""
-"Are you sure you want to clean all expired users? This action cannot be "
-"undone."
-msgstr "Sigur dorești să ștergi acest pachet?"
-
-#, fuzzy
-msgid "Clean Expired Users"
-msgstr "Fără dată de expirare"
 
 #, fuzzy, python-brace-format
 msgid "Failed to clean expired users: {error}"
@@ -399,9 +769,6 @@ msgstr ""
 "Pașii expertului nu pot fi încărcați. Configurarea este finalizată! Bun "
 "venit pe serverul tău media."
 
-msgid "Setup complete! Welcome to your media server."
-msgstr "Configurarea este completă! Bun venit pe serverul tău media."
-
 msgid "Unable to load wizard configuration. Please try again."
 msgstr ""
 "Nu se poate încărca configurația expertului. Te rugăm să încerci din nou."
@@ -420,9 +787,12 @@ msgid ""
 "the page and try again."
 msgstr ""
 
-#, python-brace-format
-msgid "Cleaned up {} orphaned step(s)"
-msgstr "Au fost curățați {} pași orfani"
+#, python-format
+msgid "Cleaned up %(num)d orphaned step"
+msgid_plural "Cleaned up %(num)d orphaned steps"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "Step created"
 msgstr "Pas creat"
@@ -676,17 +1046,45 @@ msgstr ""
 msgid "Admin"
 msgstr "Administrator"
 
-msgid ""
-"Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
-"off. The rate limits then count all visitors together. Set "
-"TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
+msgid "Home"
+msgstr "Acasă"
+
+msgid "People"
 msgstr ""
 
-msgid "Read more"
+msgid "Servers"
+msgstr "Servere"
+
+msgid "Settings"
+msgstr "Setări"
+
+msgid "Skip to content"
 msgstr ""
 
-msgid "Close"
-msgstr "Închide"
+msgid "Menu"
+msgstr ""
+
+msgid "New Invite"
+msgstr "Invitație nouă"
+
+msgid "Main menu"
+msgstr ""
+
+msgid "Sections"
+msgstr ""
+
+msgid "support development"
+msgstr ""
+
+#, python-format
+msgid "If you like Wizarr, please %(support)s."
+msgstr ""
+
+msgid "Thank you"
+msgstr ""
+
+msgid "Account"
+msgstr ""
 
 msgid "Profile"
 msgstr "Profil"
@@ -694,13 +1092,70 @@ msgstr "Profil"
 msgid "Logout"
 msgstr "Deconectare"
 
+msgid "Dark mode"
+msgstr ""
+
+msgid "Duplicate admin accounts"
+msgstr ""
+
+msgid ""
+"These admin accounts have the same name or the same LDAP entry. Each line is "
+"one person. Delete the accounts that are not in use in Settings > Admins."
+msgstr ""
+
+msgid ""
+"Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
+"off. The rate limits then count all visitors together. Set "
+"TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
+msgstr ""
+
+msgid ""
+"The proxy uses HTTPS, but Wizarr sends the sign-in cookies without the "
+"Secure attribute."
+msgstr ""
+
+msgid "Read more"
+msgstr ""
+
+msgid "A new update is available!"
+msgstr ""
+
+msgid "Something's missing."
+msgstr "Ceva lipsește."
+
+msgid "Sorry, we can't find that page. It doesn't seem to exist!"
+msgstr "Scuze, nu am putut găsi acea pagină. Nu pare să existe!"
+
+msgid "Please copy this link manually:"
+msgstr ""
+
 msgid "Complete your access"
 msgstr "Finalizează accesul"
+
+#, python-format
+msgid "This invitation gives you %(num)d server."
+msgid_plural "This invitation gives you %(num)d servers."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#, python-format
+msgid "Signed in with Plex as %(username)s"
+msgstr ""
+
+msgid "Done"
+msgstr "Gata"
 
 msgid "Choose a password for the remaining servers"
 msgstr "Alege o parolă pentru serverele rămase"
 
+msgid "Create a password"
+msgstr "Creează o parolă"
+
 msgid "Confirm Password"
+msgstr "Confirmă parola"
+
+msgid "Confirm your password"
 msgstr "Confirmă parola"
 
 msgid "Generate a strong random password instead"
@@ -712,95 +1167,14 @@ msgstr "Continuă"
 msgid "Invitation Code"
 msgstr "Cod de invitație"
 
-#, fuzzy
-msgid "Wizarr"
-msgstr "Configurează Wizarr"
-
 msgid "Enter Code to Continue"
 msgstr "Introdu codul pentru a continua"
 
+msgid "Type the code from your invitation."
+msgstr ""
+
 msgid "Enter your code"
 msgstr "Introdu codul"
-
-msgid "Complete your account setup for local servers"
-msgstr "Finalizează configurarea contului pentru serverele locale"
-
-msgid "Complete Your Account Setup"
-msgstr "Finalizează configurarea contului"
-
-msgid "Plex Authentication Complete!"
-msgstr "Autentificarea Plex s-a încheiat!"
-
-msgid "Now please set a password for your local server accounts."
-msgstr "Setează acum o parolă pentru conturile tale de pe serverele locale."
-
-msgid "Local Servers"
-msgstr "Servere locale"
-
-msgid "Set Password for Local Servers"
-msgstr "Setează parola pentru serverele locale"
-
-msgid "Error!"
-msgstr "Eroare!"
-
-msgid "Your username"
-msgstr "Numele tău de utilizator"
-
-msgid "Email Address"
-msgstr "Adresă de email"
-
-msgid "your.email@example.com"
-msgstr "nume.tău@email.com"
-
-msgid "Your password"
-msgstr "Parola ta"
-
-msgid "Confirm your password"
-msgstr "Confirmă parola"
-
-msgid "I agree to the"
-msgstr "Sunt de acord cu"
-
-msgid "Terms and Conditions"
-msgstr "Termenii și condițiile"
-
-msgid "Complete Setup"
-msgstr "Finalizează configurarea"
-
-msgid "Setting up..."
-msgstr "Se configurează..."
-
-msgid "What happens next?"
-msgstr "Ce urmează?"
-
-msgid "Your Plex account is already set up and ready to use"
-msgstr "Contul tău Plex este deja configurat și gata de utilizare"
-
-msgid "This password will be used to create accounts on your local servers"
-msgstr ""
-"Această parolă va fi folosită pentru a crea conturi pe serverele tale locale"
-
-msgid "You'll be redirected to the setup wizard to complete configuration"
-msgstr ""
-"Vei fi redirecționat către expertul de configurare pentru a finaliza setările"
-
-msgid "Only want to use Plex?"
-msgstr "Vrei să folosești doar Plex?"
-
-msgid "Skip local servers"
-msgstr "Sari peste serverele locale"
-
-msgid "Password too short"
-msgstr "Parolă prea scurtă"
-
-msgid "Password strength: Medium"
-msgstr "Putere parolă: medie"
-
-msgid "Password strength: Strong"
-msgstr "Putere parolă: mare"
-
-msgid "Passwords do not match"
-msgstr "Parolele nu coincid"
 
 msgid "Invalid Invitation"
 msgstr "Invitație invalidă"
@@ -810,11 +1184,79 @@ msgid ""
 msgstr ""
 "Acest link de invitație nu mai este valabil. Solicită o invitație nouă."
 
-msgid "Two-Factor Authentication"
-msgstr "Autentificare cu doi factori"
+msgid "Ask the person who invited you for a new invitation."
+msgstr ""
+
+msgid "Accept Invitation"
+msgstr "Acceptă invitația"
+
+#, python-format
+msgid "You've been invited to join the %(name)s server!"
+msgstr "Ai fost invitat să te alături server-ului %(name)s!"
+
+msgid "You've been invited!"
+msgstr "Ai primit o invitație!"
+
+msgid "Join the ultimate media server experience."
+msgstr "Alătură-te celei mai bune experiențe media."
+
+msgid "To join"
+msgstr "Pentru a te alătura"
+
+#, python-format
+msgid "and %(num)d more"
+msgid_plural "and %(num)d more"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "Expires"
+msgstr "Expiră"
+
+msgid "Pop-up blocked. Allow pop-ups for this site and try again."
+msgstr ""
+
+msgid "Sign-in cancelled. Hit Join Server to try again."
+msgstr ""
+
+msgid "Plex sign-in failed. Try again, or contact your server admin."
+msgstr ""
+
+msgid "Join Server"
+msgstr "Alătură-te serverului"
+
+msgid "Previous"
+msgstr "Înapoi"
+
+msgid "Create Account"
+msgstr "Creează cont"
+
+msgid "Set up your magical account"
+msgstr "Configurează-ți contul magic"
+
+msgid "Creating account..."
+msgstr "Se creează contul..."
+
+msgid "Enter your username"
+msgstr "Introdu numele de utilizator"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Enter your email"
+msgstr "Introdu emailul tău"
+
+msgid "Invite Code"
+msgstr "Cod de invitație"
+
+msgid "Enter invite code"
+msgstr "Introdu codul de invitație"
 
 msgid "Login"
 msgstr "Logare"
+
+msgid "Two-Factor Authentication"
+msgstr "Autentificare cu doi factori"
 
 msgid "This is the administrator login page."
 msgstr ""
@@ -823,12 +1265,12 @@ msgstr ""
 msgid "Go to your media server instead"
 msgstr "ID-ul serverului tău Discord"
 
+msgid "Please authenticate with your passkey to complete login."
+msgstr "Autentifică-te cu passkey-ul pentru a finaliza logarea."
+
 #, python-brace-format
 msgid "Welcome back, {}!"
 msgstr "Bine ai revenit, {}!"
-
-msgid "Please authenticate with your passkey to complete login."
-msgstr "Autentifică-te cu passkey-ul pentru a finaliza logarea."
 
 #, fuzzy
 msgid "Authentication Method"
@@ -847,6 +1289,16 @@ msgstr "Reține-mă"
 msgid "Sign in"
 msgstr "Înregistrare"
 
+msgid "Authenticating..."
+msgstr "Se autentifică..."
+
+msgid "Failed to complete 2FA login"
+msgstr "Autentificarea 2FA nu a putut fi finalizată"
+
+msgid "Passkey authentication failed. Please try again or use your password."
+msgstr ""
+"Autentificarea cu passkey a eșuat. Încearcă din nou sau folosește parola."
+
 msgid "Authenticate with Passkey"
 msgstr "Autentifică-te cu Passkey"
 
@@ -859,22 +1311,15 @@ msgstr "Sau"
 msgid "Sign in with Passkey"
 msgstr "Autentifică-te cu Passkey"
 
-msgid "Authenticating..."
-msgstr "Se autentifică..."
-
-msgid "Failed to complete 2FA login"
-msgstr "Autentificarea 2FA nu a putut fi finalizată"
-
-msgid "Passkey authentication failed. Please try again or use your password."
+msgid "Do you want to sign out?"
 msgstr ""
-"Autentificarea cu passkey a eșuat. Încearcă din nou sau folosește parola."
+
+msgid "Cancel"
+msgstr "Anulează"
 
 #, fuzzy
 msgid "Password Reset Error"
 msgstr "Parolă"
-
-msgid "Error:"
-msgstr ""
 
 msgid "This password reset link is invalid."
 msgstr ""
@@ -929,16 +1374,12 @@ msgstr ""
 msgid "Enter new password (8-128 characters)"
 msgstr ""
 
+msgid "Between 8 and 128 characters"
+msgstr ""
+
 #, fuzzy
 msgid "Confirm new password"
 msgstr "Parolă"
-
-#, fuzzy
-msgid "Password must be:"
-msgstr "Parolă"
-
-msgid "Between 8 and 128 characters"
-msgstr ""
 
 msgid "Match the confirmation"
 msgstr ""
@@ -960,19 +1401,13 @@ msgstr ""
 msgid "You can now use your new password to log in to your media server."
 msgstr ""
 
-msgid "What's next?"
-msgstr ""
-
 msgid "Log in to your media server with your username and new password."
 msgstr ""
 
+msgid "What's next?"
+msgstr ""
+
 msgid "Signing you in"
-msgstr ""
-
-msgid "Finishing up with Plex. This only takes a moment."
-msgstr ""
-
-msgid "Back to your invitation"
 msgstr ""
 
 msgid "Nothing to finish"
@@ -996,6 +1431,12 @@ msgstr ""
 msgid "We did not hear back from Plex. Please try signing in again."
 msgstr ""
 
+msgid "Finishing up with Plex. This only takes a moment."
+msgstr ""
+
+msgid "Back to your invitation"
+msgstr ""
+
 msgid "Administrator"
 msgstr "Administrator"
 
@@ -1011,69 +1452,14 @@ msgstr "Confirmă parola nouă"
 msgid "Change Password"
 msgstr "Schimbă parola"
 
-#, python-format
-msgid "You've been invited to join the %(name)s server!"
-msgstr "Ai fost invitat să te alături server-ului %(name)s!"
-
-msgid "You've been invited!"
-msgstr "Ai primit o invitație!"
-
-msgid "To join"
-msgstr "Pentru a te alătura"
-
-msgid "Join the ultimate media server experience."
-msgstr "Alătură-te celei mai bune experiențe media."
-
-msgid "Join Server"
-msgstr "Alătură-te serverului"
-
-msgid "Secure invitation system powered by Wizarr"
-msgstr "Sistem de invitații securizat, oferit de Wizarr"
-
-msgid "Pop-up blocked. Allow pop-ups for this site and try again."
+msgid "Members"
 msgstr ""
 
-msgid "Sign-in cancelled. Hit Join Server to try again."
+msgid "Invitations"
+msgstr "Invitații"
+
+msgid "Everyone who can watch, and the invitations on the way."
 msgstr ""
-
-msgid "Plex sign-in failed. Try again, or contact your server admin."
-msgstr ""
-
-msgid "Invite User"
-msgstr "Invită Utilizator"
-
-msgid "Accept Invitation"
-msgstr "Acceptă invitația"
-
-msgid "Get ready to join the magic"
-msgstr "Pregătește-te să intri în magie"
-
-msgid "Create Account"
-msgstr "Creează cont"
-
-msgid "Set up your magical account"
-msgstr "Configurează-ți contul magic"
-
-msgid "Enter your username"
-msgstr "Introdu numele de utilizator"
-
-msgid "Email"
-msgstr "Email"
-
-msgid "Enter your email"
-msgstr "Introdu emailul tău"
-
-msgid "Create a password"
-msgstr "Creează o parolă"
-
-msgid "Invite Code"
-msgstr "Cod de invitație"
-
-msgid "Enter invite code"
-msgstr "Introdu codul de invitație"
-
-msgid "Creating account..."
-msgstr "Se creează contul..."
 
 msgid "Latest Accepted Invites"
 msgstr "Cele mai recente invitații acceptate"
@@ -1081,17 +1467,12 @@ msgstr "Cele mai recente invitații acceptate"
 msgid "Recently joined"
 msgstr "S-au alăturat recent"
 
-msgid "Showing"
-msgstr "Se afișează"
-
-msgid "of"
-msgstr "din"
+#, python-format
+msgid "Showing %(start)d-%(end)d of %(total)d"
+msgstr ""
 
 msgid "Prev"
 msgstr "Înapoi"
-
-msgid "Page"
-msgstr "Pagină"
 
 msgid "Next"
 msgstr "Înainte"
@@ -1102,35 +1483,53 @@ msgstr "Nu există invitații acceptate recent"
 msgid "Accepted invitations will appear here"
 msgstr "Invitațiile acceptate vor apărea aici"
 
-msgid "Dashboard"
-msgstr "Tablou de bord"
-
-msgid "New Invite"
-msgstr "Invitație nouă"
+msgid "Loading expired users history..."
+msgstr ""
 
 msgid "Now Playing"
 msgstr "În redare"
 
-msgid "Invitations"
-msgstr "Invitații"
+msgid "Loading…"
+msgstr "Se încarcă…"
 
-msgid "Library Breakdown"
-msgstr "Structură bibliotecă"
+msgid "Delete invite"
+msgstr "Șterge invitația"
 
-msgid "Per Server"
-msgstr "Pe server"
+msgid "Needs you"
+msgstr ""
 
-msgid "No libraries found"
-msgstr "Nu au fost găsite biblioteci"
+msgid "Server is currently unreachable"
+msgstr "Serverul nu poate fi accesat momentan"
 
-msgid "Configure your media servers to see library statistics"
-msgstr "Configurează serverele media pentru a vedea statisticile bibliotecii"
+msgid "Admins"
+msgstr "Administratori"
 
-msgid "Failed to load libraries"
-msgstr "Nu s-au putut încărca bibliotecile"
+msgid "Reverse proxy"
+msgstr ""
 
-msgid "Unknown error occurred"
-msgstr "A apărut o eroare necunoscută"
+#, python-format
+msgid "%(num)d user expiring within the next week"
+msgid_plural "%(num)d users expiring within the next week"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#, python-format
+msgid "%(num)d invitation ends soon without use"
+msgid_plural "%(num)d invitations end soon without use"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#, python-format
+msgid "%(num)d invitation expired this week without use"
+msgid_plural "%(num)d invitations expired this week without use"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "Update Wizarr to get the new features and fixes."
+msgstr ""
 
 msgid "Unable to load now playing"
 msgstr "Nu se poate încărca lista de redare curentă"
@@ -1145,23 +1544,82 @@ msgstr "Nimeni nu urmărește nimic"
 msgid "No active media sessions found across your servers"
 msgstr "Nu există sesiuni media active pe serverele tale"
 
-msgid "Recently Added"
-msgstr "Adăugate recent"
+msgid "Transcode"
+msgstr ""
 
-msgid "Showing latest 10 items"
-msgstr "Se afișează ultimele 10 elemente"
+msgid "Direct Play"
+msgstr ""
 
-msgid "No recent content found"
-msgstr "Nu s-a găsit conținut recent"
+msgid "Direct Stream"
+msgstr ""
 
-msgid "Add some content to your media servers to see it here"
-msgstr "Adaugă conținut pe serverele media pentru a-l vedea aici"
+msgid "Details"
+msgstr ""
 
-msgid "Failed to load recent content"
-msgstr "Nu s-a putut încărca conținutul recent"
+msgid "Playing"
+msgstr ""
+
+msgid "Paused"
+msgstr ""
+
+msgid "Progress"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Client"
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "Audio Codec"
+msgstr ""
+
+msgid "Bitrate"
+msgstr ""
+
+msgid "Format"
+msgstr ""
+
+msgid "File Size"
+msgstr ""
+
+msgid "Files"
+msgstr ""
+
+#, python-format
+msgid "%(current)d of %(total)d"
+msgstr ""
+
+msgid "Current File"
+msgstr ""
+
+msgid "Video Codec"
+msgstr ""
+
+msgid "Stream Type"
+msgstr ""
+
+msgid "Transcoding Speed"
+msgstr ""
+
+msgid "Session ID"
+msgstr ""
+
+msgid "Position"
+msgstr ""
 
 msgid "Server Health"
 msgstr "Stare server"
+
+#, python-format
+msgid "%(online)d of %(num)d server online"
+msgid_plural "%(online)d of %(num)d servers online"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "Online"
 msgstr "Online"
@@ -1175,20 +1633,12 @@ msgstr "Activ"
 msgid "Transcoding"
 msgstr "Transcodare"
 
-msgid "Users"
-msgstr "Utilizatori"
-
-msgid "Active Sessions"
-msgstr "Sesiuni active"
-
-msgid "Server is currently unreachable"
-msgstr "Serverul nu poate fi accesat momentan"
-
-msgid "servers online"
-msgstr "servere online"
-
-msgid "server(s) need attention"
-msgstr "server(e) necesită atenție"
+#, python-format
+msgid "%(num)d server needs attention"
+msgid_plural "%(num)d servers need attention"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "No servers configured"
 msgstr "Nu există servere configurate"
@@ -1199,56 +1649,54 @@ msgstr "Adaugă servere media pentru a le monitoriza starea"
 msgid "Failed to load server health"
 msgstr "Nu s-a putut încărca starea serverului"
 
-msgid "Server Overview"
-msgstr "Prezentare server"
+msgid "Unknown error occurred"
+msgstr "A apărut o eroare necunoscută"
 
-msgid "Items"
-msgstr "Elemente"
+msgid "Expiring soon"
+msgstr ""
 
-msgid "Server Breakdown"
-msgstr "Structură server"
+msgid "Disabled"
+msgstr "Dezactivat"
 
-msgid "No active servers found"
-msgstr "Nu s-au găsit servere active"
+msgid "Edit nickname"
+msgstr "Editează porecla"
 
-msgid "Failed to load statistics"
-msgstr "Nu s-au putut încărca statisticile"
+#, python-format
+msgid "Watching %(title)s"
+msgstr ""
 
-msgid "User Details"
-msgstr "Detalii utilizator"
+#, fuzzy
+msgid "Reset password"
+msgstr "Parolă"
 
-msgid "Joined"
-msgstr "S-a alăturat"
+msgid "Recent activity"
+msgstr ""
+
+msgid "No activity yet"
+msgstr ""
+
+msgid "What this person watches shows here."
+msgstr ""
 
 msgid "Account Details"
 msgstr "Detalii cont"
 
-msgid "Expires"
-msgstr "Expiră"
+msgid "Local"
+msgstr "Local"
 
-msgid "All libraries"
-msgstr "Toate bibliotecile"
+msgid "Allow Camera Upload"
+msgstr "Permite încărcarea din cameră"
 
-msgid "Permissions"
-msgstr "Permisiuni"
+msgid "Library Access"
+msgstr "Acces la biblioteci"
 
-msgid "Downloads"
-msgstr "Descărcări"
+msgid "Click to toggle library access. Updates save automatically."
+msgstr ""
+"Apasă pentru a comuta accesul la bibliotecă. Modificările se salvează "
+"automat."
 
-msgid "Live TV"
-msgstr "TV în direct"
-
-msgid "Camera Upload"
-msgstr "Încărcare cameră"
-
-msgid "Basic Access"
-msgstr "Acces de bază"
-
-msgid "Edit User"
-msgstr "Editează utilizator"
-
-msgid "Close modal"
-msgstr "Închide fereastra"
+msgid "No libraries available"
+msgstr "Nu există biblioteci disponibile"
 
 msgid "Update"
 msgstr "Actualizează"
@@ -1258,56 +1706,20 @@ msgid ""
 "user. Wizarr does not send it to the media server."
 msgstr ""
 
-msgid "Tabs"
-msgstr "File"
-
-msgid "Local"
-msgstr "Local"
-
-msgid "Notes"
-msgstr "Notițe"
-
-msgid "Permission Management"
-msgstr "Administrare permisiuni"
-
-msgid "Toggle downloads permission"
-msgstr "Comută permisiunea de descărcare"
-
-msgid "Toggle live TV permission"
-msgstr "Comută permisiunea TV în direct"
-
-msgid "Allow Camera Upload"
-msgstr "Permite încărcarea din cameră"
-
-msgid "Toggle camera upload permission"
-msgstr "Comută permisiunea de încărcare din cameră"
-
-msgid "Library Access"
-msgstr "Acces la biblioteci"
-
-msgid "No libraries available"
-msgstr "Nu există biblioteci disponibile"
-
-msgid "Scan libraries from the invitation page to enable library restrictions"
-msgstr ""
-"Scanează bibliotecile din pagina de invitație pentru a activa restricțiile"
-
-msgid "Click to toggle library access. Updates save automatically."
-msgstr ""
-"Apasă pentru a comuta accesul la bibliotecă. Modificările se salvează "
-"automat."
-
 msgid "Expiry Management"
 msgstr "Administrare expirare"
+
+msgid "1 week"
+msgstr "1 săptămână"
+
+msgid "1 month"
+msgstr "1 lună"
 
 msgid "Expiry date"
 msgstr "Data expirării"
 
-msgid "Current expiry"
-msgstr "Data curentă de expirare"
-
-msgid "No expiry set"
-msgstr "Fără dată de expirare"
+msgid "Notes"
+msgstr "Notițe"
 
 msgid "User notes"
 msgstr "Notițe utilizator"
@@ -1318,115 +1730,75 @@ msgstr "Adaugă notițe despre acest utilizator..."
 msgid "Update Notes"
 msgstr "Actualizează notițele"
 
+msgid "Invitation"
+msgstr ""
+
+msgid "Joined"
+msgstr "S-a alăturat"
+
+msgid "Wizard bundle"
+msgstr "Pachet de pași"
+
+msgid "Delete"
+msgstr "Șterge"
+
+msgid "Remove user"
+msgstr "Șterge utilizatorul"
+
+msgid "Sync"
+msgstr ""
+
 msgid "Sync users from media servers"
 msgstr ""
 
-msgid "Sync"
+msgid "Search users..."
+msgstr ""
+
+msgid "Name (A-Z)"
+msgstr ""
+
+msgid "Name (Z-A)"
+msgstr ""
+
+msgid "Invited (oldest first)"
+msgstr ""
+
+msgid "Invited (newest first)"
+msgstr ""
+
+msgid "Expires (soonest first)"
+msgstr ""
+
+msgid "Expires (latest first)"
+msgstr ""
+
+msgid "Selected"
 msgstr ""
 
 msgid "Link"
 msgstr "Leagă"
 
+msgid "Link the selected accounts to one person"
+msgstr ""
+
 msgid "Unlink"
 msgstr "Dezleagă"
 
-msgid "Delete"
-msgstr "Șterge"
+msgid ""
+"Delete the selected users from their media servers? This cannot be undone."
+msgstr ""
 
-#, python-brace-format
-msgid "Passkeys for {}"
-msgstr "Passkey-uri pentru {}"
+msgid "Plex API request limit reached. Please try again later."
+msgstr ""
 
-msgid "Created"
-msgstr "Creat"
+msgid "An error occurred. Please try again later."
+msgstr ""
 
-msgid "Last used"
-msgstr "Ultima utilizare"
+msgid "Used"
+msgstr "Folosit"
 
-msgid "Reset All Passkeys"
-msgstr "Resetează toate passkey-urile"
-
-msgid "No passkeys registered for this user."
-msgstr "Nu există passkey-uri înregistrate pentru acest utilizator."
-
-msgid "Are you sure you want to delete this passkey?"
-msgstr "Sigur vrei să ștergi acest passkey?"
-
-msgid "Failed to delete passkey"
-msgstr "Nu s-a putut șterge passkey-ul"
-
-msgid "An error occurred while deleting the passkey"
-msgstr "A apărut o eroare la ștergerea passkey-ului"
-
-#, python-brace-format
-msgid "Are you sure you want to reset ALL passkeys for {}?"
-msgstr "Sigur dorești să resetezi TOATE passkey-urile pentru {}?"
-
-msgid "This action cannot be undone."
-msgstr "Această acțiune nu poate fi anulată."
-
-msgid "All passkeys have been reset"
-msgstr "Toate passkey-urile au fost resetate"
-
-msgid "Failed to reset passkeys"
-msgstr "Nu s-au putut reseta passkey-urile"
-
-msgid "An error occurred while resetting passkeys"
-msgstr "A apărut o eroare la resetarea passkey-urilor"
-
-msgid "Add New Passkey"
-msgstr "Adaugă un passkey nou"
-
-msgid "Passkey Name"
-msgstr "Nume passkey"
-
-msgid "e.g., My iPhone, Work Laptop"
-msgstr "ex.: iPhone-ul meu, laptopul de serviciu"
-
-msgid "Cancel"
-msgstr "Anulează"
-
-msgid "Create Passkey"
-msgstr "Creează passkey"
-
-msgid "Added"
-msgstr "Adăugat"
-
-msgid "No passkeys registered"
-msgstr "Nu există passkey-uri înregistrate"
-
-msgid "Add your first passkey for enhanced security"
-msgstr "Adaugă primul tău passkey pentru securitate sporită"
-
-msgid "Passkeys"
-msgstr "Passkey-uri"
-
-msgid "Passkeys require HTTPS connection"
-msgstr "Passkey-urile necesită conexiune HTTPS"
-
-msgid "Add Passkey"
-msgstr "Adaugă passkey"
-
-msgid "To use passkeys, please access this page over HTTPS."
-msgstr "Pentru a folosi passkey-uri, accesează această pagină prin HTTPS."
-
-msgid "Manage your passkeys for passwordless authentication."
-msgstr "Administrează-ți passkey-urile pentru autentificare fără parolă."
-
-msgid "Loading passkeys..."
-msgstr "Se încarcă passkey-urile..."
-
-msgid "Creating passkey for"
-msgstr "Se creează passkey-ul pentru"
-
-msgid "Please follow your device's prompts to complete setup"
-msgstr "Urmează instrucțiunile dispozitivului pentru a finaliza configurarea"
-
-msgid "Failed to register passkey"
-msgstr "Nu s-a putut înregistra passkey-ul"
-
-msgid "Failed to complete passkey registration"
-msgstr "Nu s-a putut finaliza înregistrarea passkey-ului"
+msgid "Show password"
+msgstr ""
 
 msgid "Request refused."
 msgstr ""
@@ -1440,12 +1812,6 @@ msgstr "Permisiune respinsă."
 msgid "You are attempting to do something you shouldn't be doing..."
 msgstr "Încercați să faceți ceva ce nu se trebui să faceți..."
 
-msgid "Something's missing."
-msgstr "Ceva lipsește."
-
-msgid "Sorry, we can't find that page. It doesn't seem to exist!"
-msgstr "Scuze, nu am putut găsi acea pagină. Nu pare să existe!"
-
 msgid "Slow down."
 msgstr ""
 
@@ -1455,92 +1821,17 @@ msgstr "Eroare internă a server-ului."
 msgid " Something has gone wrong. Please try again later."
 msgstr " Ceva nu a mers bine. Te rog să reîncerci mai târziu."
 
-msgid "Add steps to bundle"
-msgstr "Adaugă pași în pachet"
+msgid "Name"
+msgstr "Nume"
 
-msgid "Untitled"
-msgstr "Fără titlu"
-
-msgid "All steps are already included."
-msgstr "Toți pașii sunt deja incluși."
-
-msgid "Add"
-msgstr "Adaugă"
-
-msgid "Add New Connection"
-msgstr "Adaugă o conexiune nouă"
-
-msgid "Edit Connection"
-msgstr "Editează conexiunea"
-
-msgid "Seerr Information"
+msgid "e.g. My Agent"
 msgstr ""
 
-msgid ""
-"Seerr creates an account the first time someone signs in, so by default an "
-"invited user has no account there until they visit and log in themselves. "
-"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
+msgid "Notification Service"
+msgstr "Serviciu de notificare"
+
+msgid "Choose a service"
 msgstr ""
-
-msgid ""
-"Set the Service URL and turn on account creation below, and Wizarr signs "
-"them in during the invite so their account exists before they arrive. This "
-"uses the service's own sign-in route rather than an API key, so it needs "
-"'Enable New Plex Sign-In' under its Settings → Users."
-msgstr ""
-
-msgid ""
-"Must be https if the service has CSRF protection enabled, which sets its "
-"cookies Secure."
-msgstr ""
-
-msgid "Testing connection..."
-msgstr "Se testează conexiunea..."
-
-msgid "Create Connection"
-msgstr "Creează conexiune"
-
-msgid "Update Connection"
-msgstr "Actualizează conexiunea"
-
-msgid "Test Connection"
-msgstr "Testează conexiunea"
-
-msgid "Add Administrator"
-msgstr "Adaugă administrator"
-
-msgid "API Key Created"
-msgstr "Creat"
-
-msgid "Create API Key"
-msgstr "Creează cheie API"
-
-msgid "API Key Created Successfully"
-msgstr "Cheia API a fost creată cu succes"
-
-msgid ""
-"Your API key has been created. Please copy it now as it will not be shown "
-"again."
-msgstr "Cheia API a fost creată. Copiaz-o acum deoarece nu va mai fi afișată."
-
-msgid "Copy to clipboard"
-msgstr "Copiază în clipboard"
-
-msgid "Name:"
-msgstr "Nume:"
-
-msgid "Done"
-msgstr "Gata"
-
-msgid "API Key Name"
-msgstr "Numele cheii API"
-
-msgid "Enter a descriptive name to help you identify this API key later."
-msgstr ""
-"Introdu un nume descriptiv pentru a identifica ulterior această cheie API."
-
-msgid "New Agent"
-msgstr "Agent nou"
 
 msgid "User Key"
 msgstr ""
@@ -1577,20 +1868,69 @@ msgstr "Utilizator s-a alăturat"
 msgid "Update Available"
 msgstr "Actualizare disponibilă"
 
+msgid "Add steps to bundle"
+msgstr "Adaugă pași în pachet"
+
+msgid "Untitled"
+msgstr "Fără titlu"
+
+msgid "All steps are already included."
+msgstr "Toți pașii sunt deja incluși."
+
+msgid "Add"
+msgstr "Adaugă"
+
+msgid "Testing connection..."
+msgstr "Se testează conexiunea..."
+
+msgid "Test Connection"
+msgstr "Testează conexiunea"
+
+msgid "Create Connection"
+msgstr "Creează conexiune"
+
+msgid "Update Connection"
+msgstr "Actualizează conexiunea"
+
+msgid ""
+"Your API key has been created. Please copy it now as it will not be shown "
+"again."
+msgstr "Cheia API a fost creată. Copiaz-o acum deoarece nu va mai fi afișată."
+
+msgid "API Key Created Successfully"
+msgstr "Cheia API a fost creată cu succes"
+
+msgid "Name:"
+msgstr "Nume:"
+
+msgid "Copy to clipboard"
+msgstr "Copiază în clipboard"
+
+#, fuzzy
+msgid "Copied!"
+msgstr "Alătură-te"
+
+msgid "API Key Name"
+msgstr "Numele cheii API"
+
+msgid "Enter a descriptive name for this API key"
+msgstr ""
+
+msgid "Enter a descriptive name to help you identify this API key later."
+msgstr ""
+"Introdu un nume descriptiv pentru a identifica ulterior această cheie API."
+
+msgid "Create API Key"
+msgstr "Creează cheie API"
+
 msgid "Test & Create Agent"
 msgstr "Testează și creează agentul"
 
 msgid "Add Server"
 msgstr "Adaugă server"
 
-msgid "Hide new users from login screens"
-msgstr ""
-
 msgid "Test & Add"
 msgstr "Testează și adaugă"
-
-msgid "Edit Administrator"
-msgstr "Editează administrator"
 
 msgid "New Password (optional)"
 msgstr "Parolă nouă (opțional)"
@@ -1598,20 +1938,11 @@ msgstr "Parolă nouă (opțional)"
 msgid "Save"
 msgstr "Salvare"
 
-msgid "Edit Identity"
-msgstr "Editează identitatea"
-
 msgid "Nickname"
 msgstr "Poreclă"
 
-msgid "Edit Agent"
-msgstr "Editează agentul"
-
-msgid "Name"
-msgstr "Nume"
-
-msgid "Notification Service"
-msgstr "Serviciu de notificare"
+msgid "Wizarr shows this name instead of the user name."
+msgstr ""
 
 msgid "Test & Save Changes"
 msgstr "Testează și salvează modificările"
@@ -1619,44 +1950,26 @@ msgstr "Testează și salvează modificările"
 msgid "Edit Server"
 msgstr "Editează serverul"
 
-msgid "Loading…"
-msgstr "Se încarcă…"
+msgid "1 day"
+msgstr "1 zi"
 
-msgid "Please select at least one server for the invitation."
-msgstr "Selectează cel puțin un server pentru invitație."
+msgid "Expires in 1 day"
+msgstr ""
+
+msgid "Expires in 1 week"
+msgstr ""
+
+msgid "Expires in 1 month"
+msgstr ""
+
+msgid "Never expires"
+msgstr ""
 
 msgid "Create Invitation"
 msgstr "Creează Invitație"
 
 msgid "Invitation Created"
 msgstr "Invitație creată"
-
-msgid "Invite Code String"
-msgstr "String pentru cod de invitație"
-
-msgid "optional"
-msgstr "(opțional)"
-
-msgid "E.g. XMFGEJIKNQ"
-msgstr "Ex.: XMFGEJIKNQ"
-
-msgid "Expiration"
-msgstr "Expirare"
-
-msgid "1 day"
-msgstr "1 zi"
-
-msgid "1 week"
-msgstr "1 săptămână"
-
-msgid "1 month"
-msgstr "1 lună"
-
-msgid "Wizard bundle"
-msgstr "Pachet de pași"
-
-msgid "Automatic"
-msgstr "Automat"
 
 msgid "Target servers"
 msgstr "Servere țintă"
@@ -1684,17 +1997,35 @@ msgstr ""
 msgid "Select Libraries"
 msgstr "Selectează bibliotecile"
 
+msgid "Add a media server first."
+msgstr ""
+
+msgid "Please select at least one server for the invitation."
+msgstr "Selectează cel puțin un server pentru invitație."
+
+msgid "Expiration"
+msgstr "Expirare"
+
+msgid "Automatic"
+msgstr "Automat"
+
+msgid "Preview"
+msgstr "Previzualizare"
+
 msgid "Advanced Options"
 msgstr "Opțiuni avansate"
 
-msgid "Invite Settings"
-msgstr "Setări invitație"
+msgid "Invite Code String"
+msgstr "String pentru cod de invitație"
+
+msgid "optional"
+msgstr "(opțional)"
+
+msgid "E.g. XMFGEJIKNQ"
+msgstr "Ex.: XMFGEJIKNQ"
 
 msgid "Unlimited Usages"
 msgstr "Utilizări nelimitate"
-
-msgid "Duration"
-msgstr "Durată"
 
 msgid "in days"
 msgstr "(în zile)"
@@ -1705,10 +2036,6 @@ msgid ""
 msgstr ""
 "Când este activată, persoanele invitate vor fi eliminate de pe serverul Plex "
 "după un anumit număr de zile (1-999)."
-
-#, fuzzy
-msgid "LDAP Integration"
-msgstr "Acceptă invitația"
 
 #, fuzzy
 msgid "Create LDAP User"
@@ -1731,13 +2058,6 @@ msgstr "Link-ul a fost copiat cu succes în clipboard!"
 
 msgid "Create Another"
 msgstr "Creează altă invitație"
-
-#, fuzzy
-msgid "Password Reset Link"
-msgstr "(opțional)"
-
-msgid "Generate Password Reset Link"
-msgstr ""
 
 #, fuzzy
 msgid "Password reset link for"
@@ -1773,42 +2093,34 @@ msgstr ""
 msgid "Generate a secure password reset link for"
 msgstr ""
 
-#, fuzzy
-msgid "Generate Reset Link"
-msgstr "Setări server"
-
 msgid "The link will be valid for 24 hours and can only be used once."
 msgstr ""
 
 #, fuzzy
-msgid "Copy Link"
-msgstr "Logare"
+msgid "Generate Reset Link"
+msgstr "Setări server"
 
-#, fuzzy
-msgid "Copied!"
-msgstr "Alătură-te"
+msgid "New Wizard Bundle"
+msgstr ""
 
-#, fuzzy
-msgid "Reset link copied to clipboard!"
-msgstr "Link-ul a fost copiat cu succes în clipboard!"
-
-msgid "Please manually copy the link"
+msgid "Edit Wizard Bundle"
 msgstr ""
 
 msgid "Import Wizard Steps"
 msgstr "Importă pașii expertului"
 
-msgid "Click to upload"
-msgstr "Fă clic pentru a încărca"
+msgid ""
+"This will permanently replace all existing wizard configuration (steps and "
+"bundles). Are you sure you want to continue?"
+msgstr ""
+"Aceasta va înlocui definitiv configurația actuală (pași și pachete). Sigur "
+"dorești să continui?"
 
-msgid "or drag and drop"
-msgstr "sau trage și plasează"
+msgid "Import Steps"
+msgstr "Importă pașii"
 
 msgid "JSON files only"
 msgstr "Numai fișiere JSON"
-
-msgid "Import Options"
-msgstr "Opțiuni de import"
 
 msgid ""
 "When checked, existing steps will be replaced. When unchecked, imported "
@@ -1817,9 +2129,6 @@ msgstr ""
 "Dacă este bifat, pașii existenți vor fi înlocuiți. Dacă este debifat, pașii "
 "importați vor fi îmbinați cu cei existenți."
 
-msgid "Important Notice"
-msgstr "Atenție importantă"
-
 msgid ""
 "This action will modify your wizard steps configuration. Make sure to backup "
 "your current steps before importing if you want to preserve them."
@@ -1827,59 +2136,42 @@ msgstr ""
 "Această acțiune va modifica configurarea pașilor. Fă backup pașilor actuali "
 "înainte de import dacă dorești să-i păstrezi."
 
-msgid "Import Steps"
-msgstr "Importă pașii"
+msgid "Important Notice"
+msgstr "Atenție importantă"
 
 msgid "Add Preset Wizard Step"
 msgstr "Adaugă un pas prestabilit"
 
-msgid "Choose when this step should be shown to users"
-msgstr "Alege când să fie arătat acest pas utilizatorilor"
-
-msgid "Your Discord server ID"
-msgstr "ID-ul serverului tău Discord"
-
-msgid "URL to your Seerr/Ombi instance"
-msgstr ""
-
 msgid "Create Step"
 msgstr "Creează pas"
 
-msgid "Add..."
-msgstr "Adaugă..."
-
-msgid "Widgets"
-msgstr "Widget-uri"
-
-msgid "Recently Added Media"
-msgstr "Media adăugate recent"
-
-msgid "Show recent content"
-msgstr "Afișează conținutul recent"
-
-msgid "Collection Media"
+msgid "New Step"
 msgstr ""
 
-msgid "Show media from a Plex collection"
+msgid "Edit Step"
 msgstr ""
 
-msgid "Button"
-msgstr "Buton"
+msgid "Add a new wizard step"
+msgstr "Adaugă un pas nou în expert"
 
-msgid "Add a clickable link button"
-msgstr "Adaugă un buton cu link"
+msgid "Edit Wizard Step"
+msgstr ""
 
-msgid "Elements"
-msgstr "Elemente"
+msgid "Created"
+msgstr "Creat"
 
-msgid "Card"
-msgstr "Card"
+msgid "Last used"
+msgstr "Ultima utilizare"
 
-msgid "Add a styled content card"
-msgstr "Adaugă un card stilizat"
+msgid "Never used"
+msgstr ""
 
 msgid "Delete API Key"
 msgstr "Șterge cheia API"
+
+msgid ""
+"Are you sure you want to delete this API key? This action cannot be undone."
+msgstr ""
 
 msgid "No API keys"
 msgstr "Nu există chei API"
@@ -1895,9 +2187,6 @@ msgid ""
 "with commas. Leave a field empty for no filter. Requires Plex Pass."
 msgstr ""
 
-msgid "Movies"
-msgstr ""
-
 msgid "E.g. G, PG, PG-13"
 msgstr ""
 
@@ -1911,9 +2200,6 @@ msgid "E.g. TV-Y, TV-G"
 msgstr ""
 
 msgid "E.g. TV-MA"
-msgstr ""
-
-msgid "Music"
 msgstr ""
 
 msgid "Exclude labels"
@@ -1934,44 +2220,80 @@ msgstr ""
 msgid "Exclude ratings"
 msgstr ""
 
-msgid "Media Servers"
-msgstr "Servere media"
+msgid "This page is open in an in-app browser"
+msgstr ""
 
-msgid "Type"
-msgstr "Tip"
+msgid "For the best result, open this page in your default browser."
+msgstr ""
 
-msgid "URL"
-msgstr "URL"
+msgid ""
+"Tap the Safari icon or the Share button at the bottom of the screen, then "
+"select \"Open in Safari\"."
+msgstr ""
 
-msgid "Verified"
-msgstr "Verificat"
+msgid "Open in browser"
+msgstr ""
 
-msgid "Actions"
-msgstr "Acțiuni"
+msgid "Secure invitation system powered by Wizarr"
+msgstr "Sistem de invitații securizat, oferit de Wizarr"
 
-msgid "Edit"
-msgstr "Editează"
+msgid "Setup"
+msgstr ""
 
-msgid "Delete this server?"
-msgstr "Ștergi acest server?"
+msgid "Connected"
+msgstr ""
 
-msgid "No servers configured yet."
-msgstr "Încă nu există servere configurate."
+msgid "Connection Error"
+msgstr ""
+
+msgid "E.g. My Plex"
+msgstr ""
+
+msgid "URL (Internal)"
+msgstr ""
+
+msgid "External URL (Optional)"
+msgstr ""
+
+msgid "Hide new users from login screens"
+msgstr ""
+
+msgid "Scan Libraries"
+msgstr ""
+
+msgid "Scanning..."
+msgstr ""
 
 msgid "Administrators"
 msgstr "Administratori"
 
-msgid "Manage Passkeys"
-msgstr "Gestionează passkey-urile"
-
-msgid "No administrators yet."
-msgstr "Nu există încă administratori."
+msgid "Manage administrator accounts"
+msgstr ""
 
 msgid "Add Admin"
 msgstr "Adaugă administrator"
 
+msgid "Manage Passkeys"
+msgstr "Gestionează passkey-urile"
+
+msgid "Edit Administrator"
+msgstr "Editează administrator"
+
+#, python-format
+msgid "Are you sure you want to delete %(name)s?"
+msgstr ""
+
+msgid "No administrators yet."
+msgstr "Nu există încă administratori."
+
+msgid "Add Administrator"
+msgstr "Adaugă administrator"
+
 msgid "API Keys"
 msgstr "Chei API"
+
+msgid "Manage API keys for accessing Wizarr programmatically"
+msgstr "Gestionează cheile API pentru acces programatic la Wizarr"
 
 msgid "Connections"
 msgstr "Conexiuni"
@@ -1981,12 +2303,6 @@ msgstr "Gestionează conexiunile cu servicii externe pentru invitații automate"
 
 msgid "Add Connection"
 msgstr "Adaugă conexiune"
-
-msgid "Connection Name"
-msgstr "Numele conexiunii"
-
-msgid "Media Server"
-msgstr "Server media"
 
 msgid "Seerr"
 msgstr ""
@@ -2002,6 +2318,9 @@ msgstr "Audiobookrequest"
 
 msgid "Auto-import enabled"
 msgstr "Import automat activat"
+
+msgid "Edit"
+msgstr "Editează"
 
 msgid "Are you sure you want to delete this connection?"
 msgstr "Sigur dorești să ștergi această conexiune?"
@@ -2019,20 +2338,35 @@ msgstr ""
 msgid "Add Your First Connection"
 msgstr "Adaugă prima conexiune"
 
-msgid "General Settings"
-msgstr "Setări generale"
+msgid "Add New Connection"
+msgstr "Adaugă o conexiune nouă"
 
-msgid "Configure your application's basic settings and preferences"
-msgstr "Configurează setările și preferințele de bază ale aplicației"
+msgid "Edit Connection"
+msgstr "Editează conexiunea"
 
-msgid "Version"
-msgstr "Versiune"
+msgid "Delete User"
+msgstr ""
+
+msgid "Disable User (if supported)"
+msgstr ""
+
+msgid "First server (default)"
+msgstr ""
+
+msgid "The server the invite is for"
+msgstr ""
 
 msgid "Display"
 msgstr "Interfață"
 
 msgid "Configure how your application appears to users"
 msgstr "Configurează modul în care aplicația este afișată utilizatorilor"
+
+msgid "Display Name"
+msgstr ""
+
+msgid "Join Page Posters"
+msgstr ""
 
 msgid ""
 "Which server's posters fill the background of the public join page. 'The "
@@ -2045,6 +2379,9 @@ msgstr "Control acces"
 msgid "Manage user access and permissions"
 msgstr "Gestionează accesul și permisiunile utilizatorilor"
 
+msgid "Protect Wizard Access"
+msgstr ""
+
 msgid "Control access to the wizard setup process"
 msgstr "Controlează accesul la procesul de configurare"
 
@@ -2055,6 +2392,12 @@ msgid "Configure how users are managed when invitations expire"
 msgstr ""
 "Configurează modul în care sunt gestionați utilizatorii după expirarea "
 "invitațiilor"
+
+msgid "Expiry Action"
+msgstr ""
+
+msgid "Choose what happens to users when their invitation expires"
+msgstr "Alege ce se întâmplă cu utilizatorii când invitația expiră"
 
 msgid "Server Capabilities"
 msgstr "Capabilități server"
@@ -2072,67 +2415,57 @@ msgstr ""
 "Dacă serverul nu suportă opțiunea „Dezactivează utilizatorul”, acesta va fi "
 "șters."
 
-msgid "Choose what happens to users when their invitation expires"
-msgstr "Alege ce se întâmplă cu utilizatorii când invitația expiră"
+#, fuzzy
+msgid "Clean Expired Users"
+msgstr "Fără dată de expirare"
 
 msgid "Immediately process all expired users based on the expiry action above"
 msgstr ""
 
-msgid "API Key Management"
-msgstr "Administrarea cheilor API"
+#, fuzzy
+msgid ""
+"Are you sure you want to clean all expired users? This action cannot be "
+"undone."
+msgstr "Sigur dorești să ștergi acest pachet?"
 
-msgid "Manage API keys for accessing Wizarr programmatically"
-msgstr "Gestionează cheile API pentru acces programatic la Wizarr"
-
-msgid "Your API Keys"
-msgstr "Cheile tale API"
-
-msgid "Create and manage API keys for external applications"
-msgstr "Creează și administrează chei API pentru aplicații externe"
-
-msgid "Loading API keys..."
-msgstr "Se încarcă cheile API..."
+msgid "Version"
+msgstr "Versiune"
 
 msgid "Save Settings"
 msgstr "Salvează setările"
 
-msgid "Settings"
-msgstr "Setări"
-
-msgid "Manage your application settings and preferences"
-msgstr "Gestionează setările și preferințele aplicației"
+#, fuzzy
+msgid "Wizarr"
+msgstr "Configurează Wizarr"
 
 msgid "General"
 msgstr "General"
 
-msgid "Alerts"
-msgstr "Alerte"
-
-msgid "Servers"
-msgstr "Servere"
-
-msgid "Activity"
-msgstr "Activitate"
-
-msgid "Admins"
-msgstr "Administratori"
-
 msgid "Wizard"
 msgstr "Expert"
 
+msgid "Alerts"
+msgstr "Alerte"
+
+msgid "Access"
+msgstr ""
+
 msgid "Audit"
 msgstr "Audit"
+
+msgid "Manage your application settings and preferences"
+msgstr "Gestionează setările și preferințele aplicației"
 
 #, fuzzy
 msgid "LDAP Settings"
 msgstr "Salvează setările"
 
+msgid "Configure LDAP for user authentication and management"
+msgstr ""
+
 #, fuzzy
 msgid "Experimental"
 msgstr "Elemente"
-
-msgid "Configure LDAP for user authentication and management"
-msgstr ""
 
 msgid "Enable LDAP"
 msgstr ""
@@ -2148,6 +2481,9 @@ msgstr "Conexiuni"
 msgid "LDAP server connection"
 msgstr "Actualizează conexiunea"
 
+msgid "LDAP Server URL"
+msgstr ""
+
 msgid "e.g., ldap://server:3890 or ldaps://server:6360"
 msgstr ""
 
@@ -2159,6 +2495,12 @@ msgstr "Detalii utilizator"
 msgid "Verify Cert"
 msgstr "Verificat"
 
+msgid "Service Account DN"
+msgstr ""
+
+msgid "Service Account Password"
+msgstr ""
+
 msgid "Encrypted before storage"
 msgstr ""
 
@@ -2169,9 +2511,15 @@ msgstr "Salvează setările"
 msgid "Where to find users and groups"
 msgstr ""
 
+msgid "User Base DN"
+msgstr ""
+
 msgid ""
 "Optional. User sync imports only the users that match this filter and the "
 "user object class. Login does not use this filter."
+msgstr ""
+
+msgid "Group Base DN"
 msgstr ""
 
 msgid "Optional - only needed for admin group restriction"
@@ -2192,16 +2540,34 @@ msgid ""
 "server."
 msgstr ""
 
+msgid "User Search Filter"
+msgstr ""
+
+msgid "Username Attribute"
+msgstr ""
+
+msgid "Email Attribute"
+msgstr ""
+
+msgid "User Object Class"
+msgstr ""
+
+msgid "Group Object Class"
+msgstr ""
+
+msgid "Group Member Attribute"
+msgstr ""
+
 #, fuzzy
 msgid "Manage all users - both LDAP and local authentication"
 msgstr "Administrează-ți passkey-urile pentru autentificare fără parolă."
 
-msgid "Sync from LDAP"
-msgstr ""
-
 msgid ""
 "Users can authenticate via LDAP or locally. Sync automatically imports new "
 "users from LDAP."
+msgstr ""
+
+msgid "Sync from LDAP"
 msgstr ""
 
 #, fuzzy
@@ -2215,6 +2581,9 @@ msgid "Allow Admin Login via LDAP"
 msgstr ""
 
 msgid "Enable admin login using LDAP credentials"
+msgstr ""
+
+msgid "Admin Group DN"
 msgstr ""
 
 msgid ""
@@ -2236,9 +2605,6 @@ msgstr "Adaugă agent"
 msgid "Edit agent"
 msgstr "Editează agentul"
 
-msgid "Are you sure you want to delete"
-msgstr "Sigur dorești să ștergi"
-
 msgid "Delete agent"
 msgstr "Șterge agentul"
 
@@ -2254,28 +2620,61 @@ msgstr "Nu există agenți de notificare"
 msgid "Get started by creating your first notification agent"
 msgstr "Începe prin a crea primul agent de notificare"
 
+msgid "New Agent"
+msgstr "Agent nou"
+
+msgid "Edit Agent"
+msgstr "Editează agentul"
+
+#, python-format
+msgid "%(num)d server"
+msgid_plural "%(num)d servers"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "Verified"
+msgstr "Verificat"
+
 msgid "Unverified"
 msgstr "Neverificat"
 
 msgid "Checking..."
 msgstr "Se verifică..."
 
-msgid "Create a new external service connection for automated user invitations"
+#, python-format
+msgid ""
+"Delete the server %(name)s? Its users, libraries and activity are deleted "
+"too."
 msgstr ""
-"Creează o nouă conexiune cu un serviciu extern pentru invitații automate"
 
-msgid "Update the connection settings"
-msgstr "Actualizează setările conexiunii"
+msgid "Connection Type"
+msgstr ""
 
 msgid "Select the type of connection to configure"
 msgstr "Selectează tipul de conexiune pe care dorești să o configurezi"
 
+msgid "Connection Name"
+msgstr "Numele conexiunii"
+
 msgid "A friendly name to identify this connection"
 msgstr "Un nume prietenos pentru a identifica această conexiune"
+
+msgid "Media Server"
+msgstr "Server media"
 
 msgid "Which media server should trigger invitations to this external service"
 msgstr ""
 "Ce server media ar trebui să trimită invitații către acest serviciu extern"
+
+msgid "Seerr Information"
+msgstr ""
+
+msgid ""
+"Seerr creates an account the first time someone signs in, so by default an "
+"invited user has no account there until they visit and log in themselves. "
+"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
+msgstr ""
 
 msgid "To have Wizarr create the account instead:"
 msgstr ""
@@ -2294,11 +2693,194 @@ msgid ""
 "configure."
 msgstr ""
 
+msgid "Service URL"
+msgstr ""
+
+msgid ""
+"Must be https if the service has CSRF protection enabled, which sets its "
+"cookies Secure."
+msgstr ""
+
 msgid "The full URL to your external service instance"
 msgstr "URL-ul complet al instanței serviciului extern"
 
 msgid "API key from your external service settings"
 msgstr "Cheia API din setările serviciului extern"
+
+msgid "Create a new external service connection for automated user invitations"
+msgstr ""
+"Creează o nouă conexiune cu un serviciu extern pentru invitații automate"
+
+msgid "Update the connection settings"
+msgstr "Actualizează setările conexiunii"
+
+#, python-brace-format
+msgid "Passkeys for {}"
+msgstr "Passkey-uri pentru {}"
+
+msgid "Reset All Passkeys"
+msgstr "Resetează toate passkey-urile"
+
+#, python-brace-format
+msgid "Are you sure you want to reset ALL passkeys for {}?"
+msgstr "Sigur dorești să resetezi TOATE passkey-urile pentru {}?"
+
+msgid "This action cannot be undone."
+msgstr "Această acțiune nu poate fi anulată."
+
+msgid "No passkeys registered for this user."
+msgstr "Nu există passkey-uri înregistrate pentru acest utilizator."
+
+msgid "Passkey Name"
+msgstr "Nume passkey"
+
+msgid "e.g., My iPhone, Work Laptop"
+msgstr "ex.: iPhone-ul meu, laptopul de serviciu"
+
+msgid "Create Passkey"
+msgstr "Creează passkey"
+
+msgid "Try again"
+msgstr ""
+
+msgid "Added"
+msgstr "Adăugat"
+
+msgid "Are you sure you want to delete this passkey?"
+msgstr "Sigur vrei să ștergi acest passkey?"
+
+msgid "No passkeys registered"
+msgstr "Nu există passkey-uri înregistrate"
+
+msgid "Add your first passkey for enhanced security"
+msgstr "Adaugă primul tău passkey pentru securitate sporită"
+
+msgid "Passkeys"
+msgstr "Passkey-uri"
+
+msgid "Manage your passkeys for passwordless authentication."
+msgstr "Administrează-ți passkey-urile pentru autentificare fără parolă."
+
+msgid "To use passkeys, please access this page over HTTPS."
+msgstr "Pentru a folosi passkey-uri, accesează această pagină prin HTTPS."
+
+msgid "Passkeys require HTTPS connection"
+msgstr "Passkey-urile necesită conexiune HTTPS"
+
+msgid "Loading passkeys..."
+msgstr "Se încarcă passkey-urile..."
+
+msgid "Add Passkey"
+msgstr "Adaugă passkey"
+
+msgid "Add New Passkey"
+msgstr "Adaugă un passkey nou"
+
+msgid "WebAuthn not supported in this browser"
+msgstr ""
+
+msgid "Failed to register passkey"
+msgstr "Nu s-a putut înregistra passkey-ul"
+
+msgid "Failed to complete passkey registration"
+msgstr "Nu s-a putut finaliza înregistrarea passkey-ului"
+
+msgid "Creating passkey for"
+msgstr "Se creează passkey-ul pentru"
+
+msgid "Please follow your device's prompts to complete setup"
+msgstr "Urmează instrucțiunile dispozitivului pentru a finaliza configurarea"
+
+msgid "Drag to reorder"
+msgstr ""
+
+msgid "Requires interaction"
+msgstr ""
+
+msgid "Edit step"
+msgstr "Editează pasul"
+
+msgid "Delete step"
+msgstr "Șterge pasul"
+
+msgid "Are you sure you want to delete this step?"
+msgstr "Sigur dorești să ștergi acest pas?"
+
+msgid "Markdown"
+msgstr ""
+
+msgid "Add..."
+msgstr "Adaugă..."
+
+msgid "Recently Added Media"
+msgstr "Media adăugate recent"
+
+msgid "Show recent content"
+msgstr "Afișează conținutul recent"
+
+msgid "Collection Media"
+msgstr ""
+
+msgid "Show media from a Plex collection"
+msgstr ""
+
+msgid "Button"
+msgstr "Buton"
+
+msgid "Add a clickable link button"
+msgstr "Adaugă un buton cu link"
+
+msgid "Card"
+msgstr "Card"
+
+msgid "Add a styled content card"
+msgstr "Adaugă un card stilizat"
+
+msgid "Before Invite Acceptance"
+msgstr "Înainte de acceptarea invitației"
+
+msgid "After Invite Acceptance"
+msgstr "După acceptarea invitației"
+
+msgid "Category"
+msgstr ""
+
+msgid "Choose when this step should be shown to users"
+msgstr "Alege când să fie arătat acest pas utilizatorilor"
+
+msgid "Require User Interaction"
+msgstr ""
+
+msgid ""
+"Block the user continuing, until they click a button or link in this step."
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Preset"
+msgstr ""
+
+msgid "Discord Server ID"
+msgstr ""
+
+msgid "Your Discord server ID"
+msgstr "ID-ul serverului tău Discord"
+
+msgid "URL to your Seerr/Ombi instance"
+msgstr ""
+
+msgid "JSON File"
+msgstr ""
+
+msgid "Click to upload"
+msgstr "Fă clic pentru a încărca"
+
+msgid "or drag and drop"
+msgstr "sau trage și plasează"
+
+msgid "Replace Existing"
+msgstr ""
 
 msgid "Default Steps"
 msgstr "Pași impliciți"
@@ -2309,63 +2891,20 @@ msgstr "Pachete personalizate"
 msgid "Import"
 msgstr "Importă"
 
-msgid "Import Configuration"
-msgstr "Importă configurația"
-
-msgid "Import steps or bundles from JSON file"
-msgstr "Importă pași sau pachete dintr-un fișier JSON"
-
-msgid "Create"
-msgstr "Creează"
-
-msgid "Add a new wizard step"
-msgstr "Adaugă un pas nou în expert"
-
-msgid "Add Step to Bundle"
-msgstr "Adaugă pas în pachet"
-
-msgid "No bundles available yet"
-msgstr "Nu există încă pachete"
-
 msgid "Add Preset"
 msgstr "Adaugă presetare"
-
-msgid "Create step from template"
-msgstr "Creează un pas din șablon"
 
 msgid "Create Bundle"
 msgstr "Creează pachet"
 
-msgid "Create a collection of steps"
-msgstr "Creează o colecție de pași"
-
-msgid "No bundles found."
-msgstr "Nu s-au găsit pachete."
-
-msgid "Preview Wizard"
-msgstr "Previzualizează expertul"
-
-#, python-format
-msgid "Export %(bundle_name)s Bundle"
-msgstr "Exportă pachetul %(bundle_name)s"
-
-msgid "Are you sure you want to delete this bundle?"
-msgstr "Sigur dorești să ștergi acest pachet?"
-
-msgid "Before Invite Acceptance"
-msgstr "Înainte de acceptarea invitației"
+msgid "Create Wizard Bundle"
+msgstr ""
 
 msgid "Steps shown to users before they accept the invitation"
 msgstr "Pași afișați înainte ca utilizatorii să accepte invitația"
 
-msgid "Are you sure you want to delete this step?"
-msgstr "Sigur dorești să ștergi acest pas?"
-
 msgid "No pre-invite steps configured"
 msgstr "Nu sunt configurați pași pre-invitație"
-
-msgid "After Invite Acceptance"
-msgstr "După acceptarea invitației"
 
 msgid "Steps shown to users after they accept the invitation"
 msgstr "Pași afișați după ce utilizatorii acceptă invitația"
@@ -2380,6 +2919,25 @@ msgid "Steps that use custom categories keep their order here."
 msgstr ""
 "Pașii care folosesc categorii personalizate își păstrează ordinea aici."
 
+msgid "Add Step"
+msgstr ""
+
+msgid "Preview Wizard"
+msgstr "Previzualizează expertul"
+
+#, python-format
+msgid "Export %(bundle_name)s Bundle"
+msgstr "Exportă pachetul %(bundle_name)s"
+
+msgid "Edit bundle"
+msgstr ""
+
+msgid "Delete bundle"
+msgstr ""
+
+msgid "Are you sure you want to delete this bundle?"
+msgstr "Sigur dorești să ștergi acest pachet?"
+
 msgid "Orphaned Steps"
 msgstr "Pași orfani"
 
@@ -2393,14 +2951,23 @@ msgstr ""
 msgid "Step deleted (orphaned)"
 msgstr "Pas șters (orfan)"
 
-msgid "Are you sure you want to remove this orphaned step?"
-msgstr "Sigur dorești să elimini acest pas orfan?"
-
 msgid "Remove orphaned step"
 msgstr "Elimină pasul orfan"
 
-msgid "Preview"
-msgstr "Previzualizare"
+msgid "Are you sure you want to remove this orphaned step?"
+msgstr "Sigur dorești să elimini acest pas orfan?"
+
+msgid "Remove"
+msgstr ""
+
+msgid "No bundles found."
+msgstr "Nu s-au găsit pachete."
+
+msgid "Wizard Steps"
+msgstr "Pași ai expertului"
+
+msgid "Create Wizard Step"
+msgstr ""
 
 msgid "Import Wizard Configuration"
 msgstr "Importă configurația expertului"
@@ -2411,6 +2978,9 @@ msgid ""
 msgstr ""
 "Importă pași sau pachete dintr-un fișier JSON pentru a configura sau "
 "restaura rapid expertul."
+
+msgid "Import Configuration"
+msgstr "Importă configurația"
 
 msgid "Select JSON File"
 msgstr "Selectează fișierul JSON"
@@ -2470,52 +3040,13 @@ msgstr "Pentru exportul pachetelor:"
 msgid "Back to Steps"
 msgstr "Înapoi la pași"
 
-msgid "Please select a JSON file to import."
-msgstr "Selectează un fișier JSON pentru import."
+#, python-format
+msgid "Export %(server)s Steps"
+msgstr "Exportă pașii %(server)s"
 
-msgid "Please select a valid JSON file."
-msgstr "Selectează un fișier JSON valid."
-
-msgid ""
-"This will permanently replace all existing wizard configuration (steps and "
-"bundles). Are you sure you want to continue?"
-msgstr ""
-"Aceasta va înlocui definitiv configurația actuală (pași și pachete). Sigur "
-"dorești să continui?"
-
-msgid "Wizard Steps"
-msgstr "Pași ai expertului"
-
-msgid "Manage your wizard steps and bundles for user onboarding"
-msgstr ""
-"Gestionează pașii și pachetele expertului pentru onboarding-ul utilizatorilor"
-
-msgid "No wizard steps found"
-msgstr "Nu au fost găsiți pași ai expertului"
-
-msgid "Get started by creating your first wizard step"
-msgstr "Începe prin a crea primul pas al expertului"
-
-msgid "Server"
-msgstr "Server"
-
-msgid "steps configured"
-msgstr "pași configurați"
-
-msgid "Untitled Step"
-msgstr "Pas fără titlu"
-
-msgid "Step"
-msgstr "Pas"
-
-msgid "Edit step"
-msgstr "Editează pasul"
-
-msgid "Delete step"
-msgstr "Șterge pasul"
-
-msgid "No steps found."
-msgstr "Nu s-au găsit pași."
+#, python-format
+msgid "Reset %(server)s Steps to Defaults"
+msgstr "Resetează pașii %(server)s la implicite"
 
 #, python-format
 msgid ""
@@ -2526,16 +3057,20 @@ msgstr ""
 "implicite? Pașii personalizați vor fi șterși și vor fi importate valorile "
 "implicite."
 
-#, python-format
-msgid "Reset %(server)s Steps to Defaults"
-msgstr "Resetează pașii %(server)s la implicite"
+msgid "Reset"
+msgstr ""
 
-#, python-format
-msgid "Export %(server)s Steps"
-msgstr "Exportă pașii %(server)s"
+msgid "No wizard steps found"
+msgstr "Nu au fost găsiți pași ai expertului"
+
+msgid "Get started by creating your first wizard step"
+msgstr "Începe prin a crea primul pas al expertului"
 
 msgid "Setup Wizarr"
 msgstr "Configurează Wizarr"
+
+msgid "Create the account of the first administrator."
+msgstr ""
 
 msgid "Create an account"
 msgstr "Creează un cont"
@@ -2543,72 +3078,106 @@ msgstr "Creează un cont"
 msgid "Pagination"
 msgstr ""
 
+msgid "Unknown User"
+msgstr ""
+
+msgid "Deleted"
+msgstr ""
+
 msgid "Show more"
 msgstr ""
 
-msgid "Unlimited"
-msgstr "Nelimitat"
+#, python-format
+msgid "Error loading expired users: %(error)s"
+msgstr ""
 
-msgid "There are currently no invitations."
-msgstr "Momentan nu există invitații."
+msgid "No expired users found"
+msgstr ""
+
+msgid "Users deleted due to expiry will appear here for historical tracking"
+msgstr ""
+
+#, python-format
+msgid "%(num)d expired user in total"
+msgid_plural "%(num)d expired users in total"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "Users are automatically deleted when their access expires"
+msgstr ""
+
+#, python-format
+msgid "Error loading expiring users: %(error)s"
+msgstr ""
+
+msgid "No users expiring this week"
+msgstr ""
 
 msgid "Used by"
 msgstr "Folosit de"
 
-msgid "Used"
-msgstr "Folosit"
-
-msgid "Not used yet"
-msgstr "Neutilizat încă"
-
 msgid "Bundle"
 msgstr "Pachet"
-
-msgid "days"
-msgstr "zile"
 
 msgid "Default"
 msgstr "Implicit"
 
-msgid "Copy invite link"
-msgstr "Copiază link-ul invitației"
+msgid "Not used yet"
+msgstr "Neutilizat încă"
 
-msgid "Delete invite"
-msgstr "Șterge invitația"
+#, fuzzy
+msgid "Copy Link"
+msgstr "Logare"
 
-msgid "There are currently no users."
-msgstr "Momentan nu există utilizatori."
+msgid "There are currently no invitations."
+msgstr "Momentan nu există invitații."
 
-msgid "Edit nickname"
-msgstr "Editează porecla"
+#, python-format
+msgid "Select %(name)s"
+msgstr ""
 
 msgid "Home User"
 msgstr "Utilizator al casei"
 
-msgid "Invited"
-msgstr "Invitat"
-
-msgid "Disabled"
-msgstr "Dezactivat"
-
-msgid "Downloads enabled"
-msgstr "Descărcări permise"
-
-msgid "Live TV enabled"
-msgstr "TV în direct permis"
+#, python-format
+msgid "Open %(name)s"
+msgstr ""
 
 msgid "View details"
 msgstr "Vezi detalii"
 
-msgid "Edit user"
-msgstr "Editează utilizatorul"
+msgid "There are currently no users."
+msgstr "Momentan nu există utilizatori."
 
-#, fuzzy
-msgid "Reset password"
-msgstr "Parolă"
+#, python-format
+msgid "Step %(num)d of %(total)d"
+msgstr ""
 
-msgid "Remove user"
-msgstr "Șterge utilizatorul"
+msgid "Before Invitation"
+msgstr "Înainte de invitație"
+
+msgid "After Invitation"
+msgstr "După invitație"
+
+msgid "You're all set"
+msgstr ""
+
+msgid "Setup complete! Welcome to your media server."
+msgstr "Configurarea este completă! Bun venit pe serverul tău media."
+
+#, python-format
+msgid "Open %(server_type)s"
+msgstr ""
+
+msgid "Get the app"
+msgstr ""
+
+msgid "Open the app of your media server and sign in."
+msgstr ""
+
+msgid "You can close this page."
+msgstr ""
 
 msgid "Setup Guide"
 msgstr ""
@@ -2629,14 +3198,8 @@ msgid ""
 "help."
 msgstr ""
 
-msgid "Before Invitation"
-msgstr "Înainte de invitație"
-
-msgid "After Invitation"
-msgstr "După invitație"
-
-msgid "Previous"
-msgstr "Înapoi"
+msgid "Finish"
+msgstr ""
 
 msgid "Click the link in this step to be able to continue"
 msgstr "Apasă linkul din acest pas pentru a putea continua"
@@ -3224,6 +3787,359 @@ msgstr ""
 msgid "Open RomM"
 msgstr ""
 
+#, python-brace-format
+#~ msgid "Cleaned up {} orphaned step(s)"
+#~ msgstr "Au fost curățați {} pași orfani"
+
+#~ msgid "Complete your account setup for local servers"
+#~ msgstr "Finalizează configurarea contului pentru serverele locale"
+
+#~ msgid "Complete Your Account Setup"
+#~ msgstr "Finalizează configurarea contului"
+
+#~ msgid "Plex Authentication Complete!"
+#~ msgstr "Autentificarea Plex s-a încheiat!"
+
+#~ msgid "Now please set a password for your local server accounts."
+#~ msgstr "Setează acum o parolă pentru conturile tale de pe serverele locale."
+
+#~ msgid "Local Servers"
+#~ msgstr "Servere locale"
+
+#~ msgid "Set Password for Local Servers"
+#~ msgstr "Setează parola pentru serverele locale"
+
+#~ msgid "Error!"
+#~ msgstr "Eroare!"
+
+#~ msgid "Your username"
+#~ msgstr "Numele tău de utilizator"
+
+#~ msgid "Email Address"
+#~ msgstr "Adresă de email"
+
+#~ msgid "your.email@example.com"
+#~ msgstr "nume.tău@email.com"
+
+#~ msgid "Your password"
+#~ msgstr "Parola ta"
+
+#~ msgid "I agree to the"
+#~ msgstr "Sunt de acord cu"
+
+#~ msgid "Terms and Conditions"
+#~ msgstr "Termenii și condițiile"
+
+#~ msgid "Complete Setup"
+#~ msgstr "Finalizează configurarea"
+
+#~ msgid "Setting up..."
+#~ msgstr "Se configurează..."
+
+#~ msgid "What happens next?"
+#~ msgstr "Ce urmează?"
+
+#~ msgid "Your Plex account is already set up and ready to use"
+#~ msgstr "Contul tău Plex este deja configurat și gata de utilizare"
+
+#~ msgid "This password will be used to create accounts on your local servers"
+#~ msgstr ""
+#~ "Această parolă va fi folosită pentru a crea conturi pe serverele tale "
+#~ "locale"
+
+#~ msgid "You'll be redirected to the setup wizard to complete configuration"
+#~ msgstr ""
+#~ "Vei fi redirecționat către expertul de configurare pentru a finaliza "
+#~ "setările"
+
+#~ msgid "Only want to use Plex?"
+#~ msgstr "Vrei să folosești doar Plex?"
+
+#~ msgid "Skip local servers"
+#~ msgstr "Sari peste serverele locale"
+
+#~ msgid "Password too short"
+#~ msgstr "Parolă prea scurtă"
+
+#~ msgid "Password strength: Medium"
+#~ msgstr "Putere parolă: medie"
+
+#~ msgid "Password strength: Strong"
+#~ msgstr "Putere parolă: mare"
+
+#~ msgid "Passwords do not match"
+#~ msgstr "Parolele nu coincid"
+
+#, fuzzy
+#~ msgid "Password must be:"
+#~ msgstr "Parolă"
+
+#~ msgid "Invite User"
+#~ msgstr "Invită Utilizator"
+
+#~ msgid "Get ready to join the magic"
+#~ msgstr "Pregătește-te să intri în magie"
+
+#~ msgid "Showing"
+#~ msgstr "Se afișează"
+
+#~ msgid "of"
+#~ msgstr "din"
+
+#~ msgid "Page"
+#~ msgstr "Pagină"
+
+#~ msgid "Library Breakdown"
+#~ msgstr "Structură bibliotecă"
+
+#~ msgid "Per Server"
+#~ msgstr "Pe server"
+
+#~ msgid "No libraries found"
+#~ msgstr "Nu au fost găsite biblioteci"
+
+#~ msgid "Configure your media servers to see library statistics"
+#~ msgstr ""
+#~ "Configurează serverele media pentru a vedea statisticile bibliotecii"
+
+#~ msgid "Failed to load libraries"
+#~ msgstr "Nu s-au putut încărca bibliotecile"
+
+#~ msgid "Recently Added"
+#~ msgstr "Adăugate recent"
+
+#~ msgid "Showing latest 10 items"
+#~ msgstr "Se afișează ultimele 10 elemente"
+
+#~ msgid "No recent content found"
+#~ msgstr "Nu s-a găsit conținut recent"
+
+#~ msgid "Add some content to your media servers to see it here"
+#~ msgstr "Adaugă conținut pe serverele media pentru a-l vedea aici"
+
+#~ msgid "Failed to load recent content"
+#~ msgstr "Nu s-a putut încărca conținutul recent"
+
+#~ msgid "Active Sessions"
+#~ msgstr "Sesiuni active"
+
+#~ msgid "servers online"
+#~ msgstr "servere online"
+
+#~ msgid "server(s) need attention"
+#~ msgstr "server(e) necesită atenție"
+
+#~ msgid "Server Overview"
+#~ msgstr "Prezentare server"
+
+#~ msgid "Items"
+#~ msgstr "Elemente"
+
+#~ msgid "Server Breakdown"
+#~ msgstr "Structură server"
+
+#~ msgid "No active servers found"
+#~ msgstr "Nu s-au găsit servere active"
+
+#~ msgid "Failed to load statistics"
+#~ msgstr "Nu s-au putut încărca statisticile"
+
+#~ msgid "User Details"
+#~ msgstr "Detalii utilizator"
+
+#~ msgid "All libraries"
+#~ msgstr "Toate bibliotecile"
+
+#~ msgid "Permissions"
+#~ msgstr "Permisiuni"
+
+#~ msgid "Downloads"
+#~ msgstr "Descărcări"
+
+#~ msgid "Live TV"
+#~ msgstr "TV în direct"
+
+#~ msgid "Camera Upload"
+#~ msgstr "Încărcare cameră"
+
+#~ msgid "Basic Access"
+#~ msgstr "Acces de bază"
+
+#~ msgid "Edit User"
+#~ msgstr "Editează utilizator"
+
+#~ msgid "Close modal"
+#~ msgstr "Închide fereastra"
+
+#~ msgid "Tabs"
+#~ msgstr "File"
+
+#~ msgid "Permission Management"
+#~ msgstr "Administrare permisiuni"
+
+#~ msgid "Toggle downloads permission"
+#~ msgstr "Comută permisiunea de descărcare"
+
+#~ msgid "Toggle live TV permission"
+#~ msgstr "Comută permisiunea TV în direct"
+
+#~ msgid "Toggle camera upload permission"
+#~ msgstr "Comută permisiunea de încărcare din cameră"
+
+#~ msgid ""
+#~ "Scan libraries from the invitation page to enable library restrictions"
+#~ msgstr ""
+#~ "Scanează bibliotecile din pagina de invitație pentru a activa restricțiile"
+
+#~ msgid "Current expiry"
+#~ msgstr "Data curentă de expirare"
+
+#~ msgid "No expiry set"
+#~ msgstr "Fără dată de expirare"
+
+#~ msgid "Failed to delete passkey"
+#~ msgstr "Nu s-a putut șterge passkey-ul"
+
+#~ msgid "An error occurred while deleting the passkey"
+#~ msgstr "A apărut o eroare la ștergerea passkey-ului"
+
+#~ msgid "All passkeys have been reset"
+#~ msgstr "Toate passkey-urile au fost resetate"
+
+#~ msgid "Failed to reset passkeys"
+#~ msgstr "Nu s-au putut reseta passkey-urile"
+
+#~ msgid "An error occurred while resetting passkeys"
+#~ msgstr "A apărut o eroare la resetarea passkey-urilor"
+
+#~ msgid "API Key Created"
+#~ msgstr "Creat"
+
+#~ msgid "Edit Identity"
+#~ msgstr "Editează identitatea"
+
+#~ msgid "Invite Settings"
+#~ msgstr "Setări invitație"
+
+#, fuzzy
+#~ msgid "LDAP Integration"
+#~ msgstr "Acceptă invitația"
+
+#, fuzzy
+#~ msgid "Password Reset Link"
+#~ msgstr "(opțional)"
+
+#, fuzzy
+#~ msgid "Reset link copied to clipboard!"
+#~ msgstr "Link-ul a fost copiat cu succes în clipboard!"
+
+#~ msgid "Import Options"
+#~ msgstr "Opțiuni de import"
+
+#~ msgid "Widgets"
+#~ msgstr "Widget-uri"
+
+#~ msgid "Elements"
+#~ msgstr "Elemente"
+
+#~ msgid "Media Servers"
+#~ msgstr "Servere media"
+
+#~ msgid "Type"
+#~ msgstr "Tip"
+
+#~ msgid "URL"
+#~ msgstr "URL"
+
+#~ msgid "Actions"
+#~ msgstr "Acțiuni"
+
+#~ msgid "Delete this server?"
+#~ msgstr "Ștergi acest server?"
+
+#~ msgid "No servers configured yet."
+#~ msgstr "Încă nu există servere configurate."
+
+#~ msgid "General Settings"
+#~ msgstr "Setări generale"
+
+#~ msgid "Configure your application's basic settings and preferences"
+#~ msgstr "Configurează setările și preferințele de bază ale aplicației"
+
+#~ msgid "API Key Management"
+#~ msgstr "Administrarea cheilor API"
+
+#~ msgid "Your API Keys"
+#~ msgstr "Cheile tale API"
+
+#~ msgid "Create and manage API keys for external applications"
+#~ msgstr "Creează și administrează chei API pentru aplicații externe"
+
+#~ msgid "Loading API keys..."
+#~ msgstr "Se încarcă cheile API..."
+
+#~ msgid "Are you sure you want to delete"
+#~ msgstr "Sigur dorești să ștergi"
+
+#~ msgid "Import steps or bundles from JSON file"
+#~ msgstr "Importă pași sau pachete dintr-un fișier JSON"
+
+#~ msgid "Create"
+#~ msgstr "Creează"
+
+#~ msgid "Add Step to Bundle"
+#~ msgstr "Adaugă pas în pachet"
+
+#~ msgid "No bundles available yet"
+#~ msgstr "Nu există încă pachete"
+
+#~ msgid "Create step from template"
+#~ msgstr "Creează un pas din șablon"
+
+#~ msgid "Create a collection of steps"
+#~ msgstr "Creează o colecție de pași"
+
+#~ msgid "Please select a JSON file to import."
+#~ msgstr "Selectează un fișier JSON pentru import."
+
+#~ msgid "Please select a valid JSON file."
+#~ msgstr "Selectează un fișier JSON valid."
+
+#~ msgid "Manage your wizard steps and bundles for user onboarding"
+#~ msgstr ""
+#~ "Gestionează pașii și pachetele expertului pentru onboarding-ul "
+#~ "utilizatorilor"
+
+#~ msgid "steps configured"
+#~ msgstr "pași configurați"
+
+#~ msgid "Untitled Step"
+#~ msgstr "Pas fără titlu"
+
+#~ msgid "Step"
+#~ msgstr "Pas"
+
+#~ msgid "No steps found."
+#~ msgstr "Nu s-au găsit pași."
+
+#~ msgid "days"
+#~ msgstr "zile"
+
+#~ msgid "Copy invite link"
+#~ msgstr "Copiază link-ul invitației"
+
+#~ msgid "Invited"
+#~ msgstr "Invitat"
+
+#~ msgid "Downloads enabled"
+#~ msgstr "Descărcări permise"
+
+#~ msgid "Live TV enabled"
+#~ msgstr "TV în direct permis"
+
+#~ msgid "Edit user"
+#~ msgstr "Editează utilizatorul"
+
 #~ msgid "No pending 2FA authentication"
 #~ msgstr "Nu există autentificare 2FA în așteptare"
 
@@ -3293,9 +4209,6 @@ msgstr ""
 
 #~ msgid "Invite Used"
 #~ msgstr "Invitație utilizată"
-
-#~ msgid "User"
-#~ msgstr "Utilizator"
 
 #~ msgid "Passwords do not match."
 #~ msgstr "Parolele nu coincid."
@@ -3568,9 +4481,6 @@ msgstr ""
 #~ msgid "User Policy"
 #~ msgstr "Politica utilizatorului"
 
-#~ msgid "Home"
-#~ msgstr "Acasă"
-
 #~ msgid "Server settings"
 #~ msgstr "Setări server"
 
@@ -3623,9 +4533,6 @@ msgstr ""
 
 #~ msgid "Available"
 #~ msgstr "Disponibil"
-
-#~ msgid "Limit"
-#~ msgstr "Nelimitat"
 
 #~ msgid "libs"
 #~ msgstr "Biblioteci"

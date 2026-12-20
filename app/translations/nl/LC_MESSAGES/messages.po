@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 09:23+0000\n"
+"POT-Creation-Date: 2026-12-20 20:28+0100\n"
 "PO-Revision-Date: 2026-09-25 07:09+0000\n"
 "Last-Translator: Jelmer Houtman <jelmerhout15@gmail.com>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/wizarr/wizarr-"
@@ -129,8 +129,374 @@ msgstr ""
 msgid "An internal error has occurred."
 msgstr "Er is een interne fout opgetreden."
 
+msgid "Unable to load activity data"
+msgstr ""
+
+msgid "No activity found"
+msgstr ""
+
+msgid "No media sessions found for the selected period"
+msgstr ""
+
+msgid "User"
+msgstr "Gebruiker"
+
+msgid "Server"
+msgstr "Server"
+
+msgid "Media"
+msgstr ""
+
+msgid "Playback"
+msgstr ""
+
+msgid "Device"
+msgstr ""
+
+msgid "Duration"
+msgstr "Duur"
+
+msgid "Started"
+msgstr ""
+
+#, fuzzy
+msgid "Activity"
+msgstr "Actief"
+
 msgid "Unknown"
 msgstr "Onbekend"
+
+msgid "View session details"
+msgstr ""
+
+msgid "Unknown Device"
+msgstr ""
+
+msgid "Live"
+msgstr ""
+
+msgid "N/A"
+msgstr ""
+
+#, python-format
+msgid "Showing %(start)d to %(end)d of %(num)d session"
+msgid_plural "Showing %(start)d to %(end)d of %(num)d sessions"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Queued"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "Unknown Server"
+msgstr ""
+
+msgid "Range"
+msgstr ""
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Limit"
+msgstr "Limiet"
+
+msgid "Unlimited"
+msgstr "Ongelimiteerd"
+
+msgid "Finished"
+msgstr ""
+
+msgid "Processed"
+msgstr ""
+
+msgid "Stored"
+msgstr ""
+
+msgid "Remove this import job?"
+msgstr ""
+
+msgid "Remove job"
+msgstr ""
+
+msgid "Import progress"
+msgstr ""
+
+msgid "Import in progress…"
+msgstr ""
+
+msgid "No historical import jobs yet."
+msgstr ""
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Audio"
+msgstr ""
+
+msgid "Resolution"
+msgstr ""
+
+msgid "Container"
+msgstr ""
+
+msgid "Raw stream payload"
+msgstr ""
+
+msgid "Close"
+msgstr "Sluiten"
+
+msgid "Total Sessions"
+msgstr ""
+
+msgid "Active Users"
+msgstr ""
+
+msgid "Total Stream Time"
+msgstr ""
+
+msgid "Avg Session Length"
+msgstr ""
+
+msgid "Activity Over Time"
+msgstr ""
+
+msgid "Media Type Distribution"
+msgstr ""
+
+msgid "Streaming Time Distribution (24h)"
+msgstr ""
+
+msgid "Activity by Day of Week"
+msgstr ""
+
+msgid "Most Streamed Content"
+msgstr ""
+
+#, python-format
+msgid "%(num)d play"
+msgid_plural "%(num)d plays"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "No content data available"
+msgstr ""
+
+msgid "Most Active Users"
+msgstr ""
+
+#, python-format
+msgid "%(num)d session"
+msgid_plural "%(num)d sessions"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(duration)s streamed"
+msgstr ""
+
+msgid "No user data available"
+msgstr ""
+
+msgid "Server Activity"
+msgstr ""
+
+msgid "Sessions"
+msgstr ""
+
+msgid "Users"
+msgstr "Gebruikers"
+
+msgid "Stream Time"
+msgstr ""
+
+msgid "No server data available"
+msgstr ""
+
+msgid "All Servers"
+msgstr ""
+
+msgid "Search by username..."
+msgstr ""
+
+msgid "Media type"
+msgstr ""
+
+msgid "All Media Types"
+msgstr ""
+
+msgid "Movies"
+msgstr ""
+
+msgid "TV Episodes"
+msgstr ""
+
+msgid "Music"
+msgstr ""
+
+msgid "Audiobooks"
+msgstr ""
+
+msgid "Sort by"
+msgstr ""
+
+msgid "Start Time · Newest first"
+msgstr ""
+
+msgid "Start Time · Oldest first"
+msgstr ""
+
+msgid "User · A → Z"
+msgstr ""
+
+msgid "User · Z → A"
+msgstr ""
+
+msgid "Playback · Transcoding first"
+msgstr ""
+
+msgid "Playback · Direct play first"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Refresh activity list"
+msgstr ""
+
+msgid "Updates ready. Select Refresh to show them."
+msgstr ""
+
+msgid "Loading activity data..."
+msgstr ""
+
+msgid "Session Details"
+msgstr ""
+
+msgid "Monitor media playback activity and statistics"
+msgstr ""
+
+msgid "Time range"
+msgstr ""
+
+msgid "Last 24 hours"
+msgstr ""
+
+msgid "Last 7 days"
+msgstr ""
+
+msgid "Last 30 days"
+msgstr ""
+
+msgid "Last year"
+msgstr ""
+
+msgid "All time"
+msgstr ""
+
+msgid "Dashboard"
+msgstr "Dashboard"
+
+msgid "History"
+msgstr ""
+
+msgid "Activity Tracking"
+msgstr ""
+
+msgid "Control background playback tracking for all media servers"
+msgstr ""
+
+msgid "Track playback activity"
+msgstr ""
+
+msgid ""
+"Turn this off to stop background server checks and activity history updates. "
+"Existing activity data stays available."
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Data Management"
+msgstr ""
+
+msgid ""
+"Cleanup live telemetry and import historical sessions from connected servers"
+msgstr ""
+
+msgid "Live Activity Data"
+msgstr ""
+
+msgid "Remove all current monitoring records."
+msgstr ""
+
+msgid ""
+"Are you sure you want to delete all activity monitoring data? This action "
+"cannot be undone."
+msgstr ""
+
+msgid "Delete Live Data"
+msgstr ""
+
+msgid "Historical Data Import"
+msgstr ""
+
+msgid ""
+"Fetch watched history from Plex, Jellyfin, Emby, or AudiobookShelf to enrich "
+"analytics and dashboards"
+msgstr ""
+
+msgid "Select a server..."
+msgstr ""
+
+msgid "Compatible Servers"
+msgstr ""
+
+msgid "Import Range (days)"
+msgstr ""
+
+msgid "Choose how many days of history to fetch (1–365)"
+msgstr ""
+
+msgid "Result Limit (optional)"
+msgstr ""
+
+msgid "Leave empty for unlimited"
+msgstr ""
+
+msgid ""
+"Default is unlimited – set a number to restrict how many entries are imported"
+msgstr ""
+
+msgid "Import Historical Data"
+msgstr ""
+
+msgid "Importing..."
+msgstr ""
+
+msgid ""
+"No verified Plex, Jellyfin, Emby, or AudiobookShelf servers available. Add "
+"and verify a server to enable historical imports."
+msgstr ""
+
+msgid "Import Jobs"
+msgstr ""
+
+msgid "Track queued, running, and recently completed imports"
+msgstr ""
+
+msgid "Loading recent jobs..."
+msgstr ""
 
 msgid "Never"
 msgstr "Nooit"
@@ -220,6 +586,11 @@ msgstr "Gebruikers-DN niet gevonden in LDAP-response"
 msgid "User is not authorized as an administrator"
 msgstr "Gebruiker is niet gemachtigd als beheerder"
 
+msgid ""
+"The directory entry has no username. Check the username attribute in the "
+"LDAP settings."
+msgstr ""
+
 msgid "Passkey required"
 msgstr ""
 
@@ -267,6 +638,9 @@ msgstr "Ververs de pagina en probeer opnieuw (CSRF token verlopen)"
 msgid "Invalid form data: %(errors)s"
 msgstr "Ongeldige formuliergegevens: %(errors)s"
 
+msgid "External URL must start with http:// or https://"
+msgstr ""
+
 msgid ""
 "There was an issue setting up your access. Please contact your server admin."
 msgstr ""
@@ -313,22 +687,14 @@ msgstr "Fout"
 msgid "Library scan failed"
 msgstr "Bibliotheek scan mislukt"
 
-#, python-brace-format
-msgid "Successfully cleaned {count} expired user(s)."
-msgstr "{count} verlopen gebruiker(s) succesvol opgeschoond."
+#, python-format
+msgid "Successfully cleaned %(num)d expired user."
+msgid_plural "Successfully cleaned %(num)d expired users."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "No expired users found to clean."
 msgstr "Geen ongebruikte gebruikers gevonden om op te ruimen."
-
-msgid ""
-"Are you sure you want to clean all expired users? This action cannot be "
-"undone."
-msgstr ""
-"Weet u zeker dat u ongebruikte gebruikers wilt verwijderen? Deze actie kan "
-"niet ongedaan gemaakt worden."
-
-msgid "Clean Expired Users"
-msgstr "Verwijder ongebruikte gebruikers"
 
 #, python-brace-format
 msgid "Failed to clean expired users: {error}"
@@ -399,9 +765,6 @@ msgid ""
 msgstr ""
 "Kan wizardstappen niet laden. Installatie voltooid! Welkom op je mediaserver."
 
-msgid "Setup complete! Welcome to your media server."
-msgstr "Installatie voltooid! Welkom op je mediaserver."
-
 #, fuzzy
 msgid "Unable to load wizard configuration. Please try again."
 msgstr "Kan nu afspelen niet laden"
@@ -422,9 +785,11 @@ msgid ""
 "the page and try again."
 msgstr ""
 
-#, python-brace-format
-msgid "Cleaned up {} orphaned step(s)"
-msgstr "Verweesde stap(pen) {} opgeruimd"
+#, python-format
+msgid "Cleaned up %(num)d orphaned step"
+msgid_plural "Cleaned up %(num)d orphaned steps"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Step created"
 msgstr "Stap aangemaakt"
@@ -690,17 +1055,45 @@ msgstr ""
 msgid "Admin"
 msgstr "Administrator"
 
-msgid ""
-"Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
-"off. The rate limits then count all visitors together. Set "
-"TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
+msgid "Home"
+msgstr "Home"
+
+msgid "People"
 msgstr ""
 
-msgid "Read more"
+msgid "Servers"
+msgstr "Servers"
+
+msgid "Settings"
+msgstr "Instellingen"
+
+msgid "Skip to content"
 msgstr ""
 
-msgid "Close"
-msgstr "Sluiten"
+msgid "Menu"
+msgstr ""
+
+msgid "New Invite"
+msgstr "Nieuwe uitnodiging"
+
+msgid "Main menu"
+msgstr ""
+
+msgid "Sections"
+msgstr ""
+
+msgid "support development"
+msgstr ""
+
+#, python-format
+msgid "If you like Wizarr, please %(support)s."
+msgstr ""
+
+msgid "Thank you"
+msgstr ""
+
+msgid "Account"
+msgstr ""
 
 msgid "Profile"
 msgstr "Profiel"
@@ -708,14 +1101,70 @@ msgstr "Profiel"
 msgid "Logout"
 msgstr "Uitloggen"
 
+msgid "Dark mode"
+msgstr ""
+
+msgid "Duplicate admin accounts"
+msgstr ""
+
+msgid ""
+"These admin accounts have the same name or the same LDAP entry. Each line is "
+"one person. Delete the accounts that are not in use in Settings > Admins."
+msgstr ""
+
+msgid ""
+"Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
+"off. The rate limits then count all visitors together. Set "
+"TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
+msgstr ""
+
+msgid ""
+"The proxy uses HTTPS, but Wizarr sends the sign-in cookies without the "
+"Secure attribute."
+msgstr ""
+
+msgid "Read more"
+msgstr ""
+
+msgid "A new update is available!"
+msgstr ""
+
+msgid "Something's missing."
+msgstr "Er ontbreekt iets."
+
+msgid "Sorry, we can't find that page. It doesn't seem to exist!"
+msgstr "Sorry, we kunnen deze pagina niet vinden. Deze lijkt niet te bestaan!"
+
+msgid "Please copy this link manually:"
+msgstr ""
+
 msgid "Complete your access"
 msgstr "Maak uw toegang compleet"
+
+#, python-format
+msgid "This invitation gives you %(num)d server."
+msgid_plural "This invitation gives you %(num)d servers."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Signed in with Plex as %(username)s"
+msgstr ""
+
+msgid "Done"
+msgstr "Klaar"
 
 msgid "Choose a password for the remaining servers"
 msgstr "Kies een wachtwoord voor de overgebleven servers"
 
+msgid "Create a password"
+msgstr "Maak een wachtwoord"
+
 msgid "Confirm Password"
 msgstr "Bevestig wachtwoord"
+
+msgid "Confirm your password"
+msgstr "Bevestig je wachtwoord"
 
 msgid "Generate a strong random password instead"
 msgstr "Genereer in plaats daarvan een sterk willekeurig wachtwoord"
@@ -726,96 +1175,14 @@ msgstr "Doorgaan"
 msgid "Invitation Code"
 msgstr "Uitnodigingscode"
 
-#, fuzzy
-msgid "Wizarr"
-msgstr "Wizard"
-
 msgid "Enter Code to Continue"
 msgstr "Voer code in om door te gaan"
 
+msgid "Type the code from your invitation."
+msgstr ""
+
 msgid "Enter your code"
 msgstr "Voer code in"
-
-msgid "Complete your account setup for local servers"
-msgstr "Voltooi uw accountconfiguratie voor lokale servers"
-
-msgid "Complete Your Account Setup"
-msgstr "Voltooi Je Account Configuratie"
-
-msgid "Plex Authentication Complete!"
-msgstr "Plex Authenticatie Compleet!"
-
-msgid "Now please set a password for your local server accounts."
-msgstr "Stel nu een wachtwoord in voor uw lokale serveraccounts."
-
-msgid "Local Servers"
-msgstr "Lokale Servers"
-
-msgid "Set Password for Local Servers"
-msgstr "Stel wachtwoord in voor Lokale Servers"
-
-msgid "Error!"
-msgstr "Fout!"
-
-msgid "Your username"
-msgstr "Je gebruikersnaam"
-
-msgid "Email Address"
-msgstr "Emailadres"
-
-msgid "your.email@example.com"
-msgstr "your.email@example.com"
-
-msgid "Your password"
-msgstr "Je wachtwoord"
-
-msgid "Confirm your password"
-msgstr "Bevestig je wachtwoord"
-
-msgid "I agree to the"
-msgstr "Ik ga akkoord met de"
-
-msgid "Terms and Conditions"
-msgstr "Algemene Voorwaarden"
-
-msgid "Complete Setup"
-msgstr "Voltooi Configuratie"
-
-msgid "Setting up..."
-msgstr "Instellen..."
-
-msgid "What happens next?"
-msgstr "Wat gebeurt er daarna?"
-
-msgid "Your Plex account is already set up and ready to use"
-msgstr "Je Plex account is al ingesteld en klaar voor gebruik"
-
-msgid "This password will be used to create accounts on your local servers"
-msgstr ""
-"Dit wachtwoord wordt gebruikt om accounts op je lokale servers aan te maken"
-
-msgid "You'll be redirected to the setup wizard to complete configuration"
-msgstr ""
-"Je wordt nu doorverwezen naar de installatiewizard om de configuratie te "
-"voltooien"
-
-msgid "Only want to use Plex?"
-msgstr "Alleen Plex gebruiken?"
-
-msgid "Skip local servers"
-msgstr "Lokale servers overslaan"
-
-msgid "Password too short"
-msgstr "Wachtwoord te kort"
-
-msgid "Password strength: Medium"
-msgstr "Wachtwoord sterkte: Middel"
-
-msgid "Password strength: Strong"
-msgstr "Wachtwoord sterkte: Sterk"
-
-msgid "Passwords do not match"
-msgstr "Wachtwoorden komen niet overeen"
 
 msgid "Invalid Invitation"
 msgstr "Ongeldige Uitnodiging"
@@ -825,11 +1192,78 @@ msgid ""
 msgstr ""
 "Deze uitnodigingslink is niet meer geldig. Vraag een nieuwe uitnodiging aan."
 
-msgid "Two-Factor Authentication"
-msgstr "Twee-Factor Authenticatie"
+msgid "Ask the person who invited you for a new invitation."
+msgstr ""
+
+msgid "Accept Invitation"
+msgstr "Accepteer Uitnodiging"
+
+#, python-format
+msgid "You've been invited to join the %(name)s server!"
+msgstr "Je bent uitgenodigd voor %(name)s server!"
+
+msgid "You've been invited!"
+msgstr "Je bent uitgenodigd!"
+
+msgid "Join the ultimate media server experience."
+msgstr "Word lid van de ultieme media server ervaring."
+
+msgid "To join"
+msgstr "Lid worden"
+
+#, python-format
+msgid "and %(num)d more"
+msgid_plural "and %(num)d more"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Expires"
+msgstr "Verloopt"
+
+msgid "Pop-up blocked. Allow pop-ups for this site and try again."
+msgstr "Pop-up geblokkeerd. Sta pop-ups voor deze site toe en probeer opnieuw."
+
+msgid "Sign-in cancelled. Hit Join Server to try again."
+msgstr ""
+
+msgid "Plex sign-in failed. Try again, or contact your server admin."
+msgstr ""
+
+msgid "Join Server"
+msgstr "Word lid van de server"
+
+msgid "Previous"
+msgstr "Vorige"
+
+msgid "Create Account"
+msgstr "Maak Account"
+
+msgid "Set up your magical account"
+msgstr "Stel uw magische account in"
+
+msgid "Creating account..."
+msgstr "Account wordt aangemaakt..."
+
+msgid "Enter your username"
+msgstr "Vul je gebruikersnaam in"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Enter your email"
+msgstr "Vul je email in"
+
+msgid "Invite Code"
+msgstr "Uitnodigingscode"
+
+msgid "Enter invite code"
+msgstr "Vul je uitnodigingscode in"
 
 msgid "Login"
 msgstr "Inloggen"
+
+msgid "Two-Factor Authentication"
+msgstr "Twee-Factor Authenticatie"
 
 msgid "This is the administrator login page."
 msgstr "Dit is de inlogpagina voor beheerders."
@@ -838,12 +1272,12 @@ msgstr "Dit is de inlogpagina voor beheerders."
 msgid "Go to your media server instead"
 msgstr "Je Discord server ID"
 
+msgid "Please authenticate with your passkey to complete login."
+msgstr "Meld je aan met je passkey om het inloggen te voltooien."
+
 #, python-brace-format
 msgid "Welcome back, {}!"
 msgstr "Welkom terug, {}!"
-
-msgid "Please authenticate with your passkey to complete login."
-msgstr "Meld je aan met je passkey om het inloggen te voltooien."
 
 #, fuzzy
 msgid "Authentication Method"
@@ -862,6 +1296,16 @@ msgstr "Onthoud mij"
 msgid "Sign in"
 msgstr "Log in"
 
+msgid "Authenticating..."
+msgstr "Authenticeren..."
+
+msgid "Failed to complete 2FA login"
+msgstr "Het voltooien van de 2FA-aanmelding is mislukt"
+
+msgid "Passkey authentication failed. Please try again or use your password."
+msgstr ""
+"Passkey authenticatie gefaald. Probeer opnieuw of gebruik je wachtwoord."
+
 msgid "Authenticate with Passkey"
 msgstr "Authenticeer met Passkey"
 
@@ -874,23 +1318,15 @@ msgstr "Of"
 msgid "Sign in with Passkey"
 msgstr "Log in met Passkey"
 
-msgid "Authenticating..."
-msgstr "Authenticeren..."
-
-msgid "Failed to complete 2FA login"
-msgstr "Het voltooien van de 2FA-aanmelding is mislukt"
-
-msgid "Passkey authentication failed. Please try again or use your password."
+msgid "Do you want to sign out?"
 msgstr ""
-"Passkey authenticatie gefaald. Probeer opnieuw of gebruik je wachtwoord."
+
+msgid "Cancel"
+msgstr "Annuleren"
 
 #, fuzzy
 msgid "Password Reset Error"
 msgstr "Wachtwoord te kort"
-
-#, fuzzy
-msgid "Error:"
-msgstr "Fout"
 
 msgid "This password reset link is invalid."
 msgstr "Deze link om je wachtwoord opnieuw in te stellen is ongeldig."
@@ -949,16 +1385,12 @@ msgstr "Deze link verloopt op"
 msgid "Enter new password (8-128 characters)"
 msgstr "Voer een nieuw wachtwoord in (8-128 tekens)"
 
+msgid "Between 8 and 128 characters"
+msgstr "Tussen 8 en 128 tekens"
+
 #, fuzzy
 msgid "Confirm new password"
 msgstr "Bevestig Nieuwe Wachtwoord"
-
-#, fuzzy
-msgid "Password must be:"
-msgstr "Wachtwoorden komen niet overeen"
-
-msgid "Between 8 and 128 characters"
-msgstr "Tussen 8 en 128 tekens"
 
 #, fuzzy
 msgid "Match the confirmation"
@@ -983,20 +1415,14 @@ msgstr "API sleutel succesvol verwijderd"
 msgid "You can now use your new password to log in to your media server."
 msgstr "Je kunt nu met je nieuwe wachtwoord inloggen op je mediaserver."
 
+msgid "Log in to your media server with your username and new password."
+msgstr "Log in op je mediaserver met je gebruikersnaam en nieuwe wachtwoord."
+
 #, fuzzy
 msgid "What's next?"
 msgstr "Wat gebeurt er daarna?"
 
-msgid "Log in to your media server with your username and new password."
-msgstr "Log in op je mediaserver met je gebruikersnaam en nieuwe wachtwoord."
-
 msgid "Signing you in"
-msgstr ""
-
-msgid "Finishing up with Plex. This only takes a moment."
-msgstr ""
-
-msgid "Back to your invitation"
 msgstr ""
 
 msgid "Nothing to finish"
@@ -1020,6 +1446,12 @@ msgstr ""
 msgid "We did not hear back from Plex. Please try signing in again."
 msgstr ""
 
+msgid "Finishing up with Plex. This only takes a moment."
+msgstr ""
+
+msgid "Back to your invitation"
+msgstr ""
+
 msgid "Administrator"
 msgstr "Administrator"
 
@@ -1035,69 +1467,14 @@ msgstr "Bevestig Nieuwe Wachtwoord"
 msgid "Change Password"
 msgstr "Wijzig Wachtwoord"
 
-#, python-format
-msgid "You've been invited to join the %(name)s server!"
-msgstr "Je bent uitgenodigd voor %(name)s server!"
-
-msgid "You've been invited!"
-msgstr "Je bent uitgenodigd!"
-
-msgid "To join"
-msgstr "Lid worden"
-
-msgid "Join the ultimate media server experience."
-msgstr "Word lid van de ultieme media server ervaring."
-
-msgid "Join Server"
-msgstr "Word lid van de server"
-
-msgid "Secure invitation system powered by Wizarr"
-msgstr "Veilig uitnodigingssysteem aangestuurd door Wizarr"
-
-msgid "Pop-up blocked. Allow pop-ups for this site and try again."
-msgstr "Pop-up geblokkeerd. Sta pop-ups voor deze site toe en probeer opnieuw."
-
-msgid "Sign-in cancelled. Hit Join Server to try again."
+msgid "Members"
 msgstr ""
 
-msgid "Plex sign-in failed. Try again, or contact your server admin."
+msgid "Invitations"
+msgstr "Uitnodigingen"
+
+msgid "Everyone who can watch, and the invitations on the way."
 msgstr ""
-
-msgid "Invite User"
-msgstr "Gebruiker uitnodigen"
-
-msgid "Accept Invitation"
-msgstr "Accepteer Uitnodiging"
-
-msgid "Get ready to join the magic"
-msgstr "Maak je klaar om deel te namen aan de magie"
-
-msgid "Create Account"
-msgstr "Maak Account"
-
-msgid "Set up your magical account"
-msgstr "Stel uw magische account in"
-
-msgid "Enter your username"
-msgstr "Vul je gebruikersnaam in"
-
-msgid "Email"
-msgstr "Email"
-
-msgid "Enter your email"
-msgstr "Vul je email in"
-
-msgid "Create a password"
-msgstr "Maak een wachtwoord"
-
-msgid "Invite Code"
-msgstr "Uitnodigingscode"
-
-msgid "Enter invite code"
-msgstr "Vul je uitnodigingscode in"
-
-msgid "Creating account..."
-msgstr "Account wordt aangemaakt..."
 
 msgid "Latest Accepted Invites"
 msgstr "Laatste geaccepteerde uitnodigingen"
@@ -1105,19 +1482,13 @@ msgstr "Laatste geaccepteerde uitnodigingen"
 msgid "Recently joined"
 msgstr "Recent lid geworden"
 
-msgid "Showing"
-msgstr "Toont"
-
-msgid "of"
-msgstr "of"
+#, python-format
+msgid "Showing %(start)d-%(end)d of %(total)d"
+msgstr ""
 
 #, fuzzy
 msgid "Prev"
 msgstr "Voorvertoning"
-
-#, fuzzy
-msgid "Page"
-msgstr "Update"
 
 msgid "Next"
 msgstr "Volgende"
@@ -1128,35 +1499,50 @@ msgstr "Geen recente uitnodigingen geaccepteerd"
 msgid "Accepted invitations will appear here"
 msgstr "Geaccepteerde uitnodigingen verschijnen hier"
 
-msgid "Dashboard"
-msgstr "Dashboard"
-
-msgid "New Invite"
-msgstr "Nieuwe uitnodiging"
+msgid "Loading expired users history..."
+msgstr ""
 
 msgid "Now Playing"
 msgstr "Nu aan het spelen"
 
-msgid "Invitations"
-msgstr "Uitnodigingen"
+msgid "Loading…"
+msgstr "Laden…"
 
-msgid "Library Breakdown"
-msgstr "Bibliotheekoverzicht"
+msgid "Delete invite"
+msgstr "Verwijder uitnodiging"
 
-msgid "Per Server"
-msgstr "Per Server"
+msgid "Needs you"
+msgstr ""
 
-msgid "No libraries found"
-msgstr "Geen bibliotheken gevonden"
+msgid "Server is currently unreachable"
+msgstr "Server is momenteel onbereikbaar"
 
-msgid "Configure your media servers to see library statistics"
-msgstr "Configureer uw mediaservers om bibliotheekstatistieken te zien"
+msgid "Admins"
+msgstr "Beheerders"
 
-msgid "Failed to load libraries"
-msgstr "Kon de bibliotheken niet laden"
+msgid "Reverse proxy"
+msgstr ""
 
-msgid "Unknown error occurred"
-msgstr "Er is een onbekende fout opgetreden"
+#, python-format
+msgid "%(num)d user expiring within the next week"
+msgid_plural "%(num)d users expiring within the next week"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)d invitation ends soon without use"
+msgid_plural "%(num)d invitations end soon without use"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)d invitation expired this week without use"
+msgid_plural "%(num)d invitations expired this week without use"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Update Wizarr to get the new features and fixes."
+msgstr ""
 
 msgid "Unable to load now playing"
 msgstr "Kan nu afspelen niet laden"
@@ -1171,23 +1557,81 @@ msgstr "Niemand is aan het kijken"
 msgid "No active media sessions found across your servers"
 msgstr "Geen actieve media sessie gevonden op de servers"
 
-msgid "Recently Added"
-msgstr "Recent toegevoegd"
+msgid "Transcode"
+msgstr ""
 
-msgid "Showing latest 10 items"
-msgstr "Laatste 10 items weergegeven"
+msgid "Direct Play"
+msgstr ""
 
-msgid "No recent content found"
-msgstr "Geen recente content gevonden"
+msgid "Direct Stream"
+msgstr ""
 
-msgid "Add some content to your media servers to see it here"
-msgstr "Voeg wat content toe aan je media servers om het hier te zien"
+msgid "Details"
+msgstr ""
 
-msgid "Failed to load recent content"
-msgstr "Mislukt om recente content te laden"
+msgid "Playing"
+msgstr ""
+
+msgid "Paused"
+msgstr ""
+
+msgid "Progress"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Client"
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "Audio Codec"
+msgstr ""
+
+msgid "Bitrate"
+msgstr ""
+
+msgid "Format"
+msgstr ""
+
+msgid "File Size"
+msgstr ""
+
+msgid "Files"
+msgstr ""
+
+#, python-format
+msgid "%(current)d of %(total)d"
+msgstr ""
+
+msgid "Current File"
+msgstr ""
+
+msgid "Video Codec"
+msgstr ""
+
+msgid "Stream Type"
+msgstr ""
+
+msgid "Transcoding Speed"
+msgstr ""
+
+msgid "Session ID"
+msgstr ""
+
+msgid "Position"
+msgstr ""
 
 msgid "Server Health"
 msgstr "Server Health"
+
+#, python-format
+msgid "%(online)d of %(num)d server online"
+msgid_plural "%(online)d of %(num)d servers online"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Online"
 msgstr "Online"
@@ -1201,20 +1645,11 @@ msgstr "Actief"
 msgid "Transcoding"
 msgstr "Transcoderen"
 
-msgid "Users"
-msgstr "Gebruikers"
-
-msgid "Active Sessions"
-msgstr "Actieve sessies"
-
-msgid "Server is currently unreachable"
-msgstr "Server is momenteel onbereikbaar"
-
-msgid "servers online"
-msgstr "servers online"
-
-msgid "server(s) need attention"
-msgstr "server(s) heeft aandacht nodig"
+#, python-format
+msgid "%(num)d server needs attention"
+msgid_plural "%(num)d servers need attention"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "No servers configured"
 msgstr "Geen servers geconfigureerd"
@@ -1225,57 +1660,58 @@ msgstr "Voeg mediaservers toe om hun status te controleren"
 msgid "Failed to load server health"
 msgstr "Kan de server status niet laden"
 
-msgid "Server Overview"
-msgstr "Server Overzicht"
+msgid "Unknown error occurred"
+msgstr "Er is een onbekende fout opgetreden"
 
-msgid "Items"
-msgstr "Items"
+msgid "Expiring soon"
+msgstr ""
 
-msgid "Server Breakdown"
-msgstr "Serverstoring"
+#, fuzzy
+msgid "Disabled"
+msgstr "Live TV uitgeschakeld"
 
-msgid "No active servers found"
-msgstr "Geen actieve servers gevonden"
+msgid "Edit nickname"
+msgstr "Wijzig bijnaam"
 
-msgid "Failed to load statistics"
-msgstr "Mislukt om statistieken te laden"
+#, python-format
+msgid "Watching %(title)s"
+msgstr ""
 
-msgid "User Details"
-msgstr "Gebruikersgegevens"
+#, fuzzy
+msgid "Reset password"
+msgstr "Huidige Wachtwoord"
 
-msgid "Joined"
-msgstr "Lid geworden"
+msgid "Recent activity"
+msgstr ""
+
+msgid "No activity yet"
+msgstr ""
+
+msgid "What this person watches shows here."
+msgstr ""
 
 msgid "Account Details"
 msgstr "Accountgegevens"
 
-msgid "Expires"
-msgstr "Verloopt"
-
-msgid "All libraries"
-msgstr "Alle bibliotheken"
-
-msgid "Permissions"
-msgstr "Rechten"
-
-msgid "Downloads"
-msgstr "Downloads"
-
-msgid "Live TV"
-msgstr "Live TV"
-
-msgid "Camera Upload"
-msgstr "Camera Upload"
-
-msgid "Basic Access"
-msgstr "Basis toegang"
+msgid "Local"
+msgstr "Lokaal"
 
 #, fuzzy
-msgid "Edit User"
-msgstr "Wijzig Server"
+msgid "Allow Camera Upload"
+msgstr "Camera Upload"
 
-msgid "Close modal"
-msgstr "Sluiten modaal"
+#, fuzzy
+msgid "Library Access"
+msgstr "Bibliotheken"
+
+msgid "Click to toggle library access. Updates save automatically."
+msgstr ""
+"Klik om bibliotheektoegang in of uit te schakelen. Wijzigingen worden "
+"automatisch opgeslagen."
+
+#, fuzzy
+msgid "No libraries available"
+msgstr "Geen bibliotheken gevonden"
 
 msgid "Update"
 msgstr "Update"
@@ -1286,62 +1722,20 @@ msgid ""
 msgstr ""
 
 #, fuzzy
-msgid "Tabs"
-msgstr "Status"
-
-msgid "Local"
-msgstr "Lokaal"
-
-msgid "Notes"
-msgstr "Notities"
-
-#, fuzzy
-msgid "Permission Management"
-msgstr "API Sleutel Beheer"
-
-msgid "Toggle downloads permission"
-msgstr "Downloadrechten in-/uitschakelen"
-
-msgid "Toggle live TV permission"
-msgstr "Live-tv-rechten in-/uitschakelen"
-
-#, fuzzy
-msgid "Allow Camera Upload"
-msgstr "Camera Upload"
-
-msgid "Toggle camera upload permission"
-msgstr "Camera-uploadrechten in-/uitschakelen"
-
-#, fuzzy
-msgid "Library Access"
-msgstr "Bibliotheken"
-
-#, fuzzy
-msgid "No libraries available"
-msgstr "Geen bibliotheken gevonden"
-
-msgid "Scan libraries from the invitation page to enable library restrictions"
-msgstr ""
-"Scan bibliotheken vanaf de uitnodigingspagina om bibliotheekbeperkingen in "
-"te schakelen"
-
-msgid "Click to toggle library access. Updates save automatically."
-msgstr ""
-"Klik om bibliotheektoegang in of uit te schakelen. Wijzigingen worden "
-"automatisch opgeslagen."
-
-#, fuzzy
 msgid "Expiry Management"
 msgstr "API Sleutel Beheer"
+
+msgid "1 week"
+msgstr "1 week"
+
+msgid "1 month"
+msgstr "1 maand"
 
 msgid "Expiry date"
 msgstr "Vervaldatum"
 
-msgid "Current expiry"
-msgstr "Huidige vervaldatum"
-
-msgid "No expiry set"
-msgstr "Geen vervaldatum ingesteld"
+msgid "Notes"
+msgstr "Notities"
 
 #, fuzzy
 msgid "User notes"
@@ -1353,115 +1747,75 @@ msgstr "Voeg notities toe over deze gebruiker..."
 msgid "Update Notes"
 msgstr "Update Notities"
 
+msgid "Invitation"
+msgstr ""
+
+msgid "Joined"
+msgstr "Lid geworden"
+
+msgid "Wizard bundle"
+msgstr "Wizard bundel"
+
+msgid "Delete"
+msgstr "Verwijder"
+
+msgid "Remove user"
+msgstr "Verwijder gebruiker"
+
+msgid "Sync"
+msgstr ""
+
 msgid "Sync users from media servers"
 msgstr ""
 
-msgid "Sync"
+msgid "Search users..."
+msgstr ""
+
+msgid "Name (A-Z)"
+msgstr ""
+
+msgid "Name (Z-A)"
+msgstr ""
+
+msgid "Invited (oldest first)"
+msgstr ""
+
+msgid "Invited (newest first)"
+msgstr ""
+
+msgid "Expires (soonest first)"
+msgstr ""
+
+msgid "Expires (latest first)"
+msgstr ""
+
+msgid "Selected"
 msgstr ""
 
 msgid "Link"
 msgstr "Koppel"
 
+msgid "Link the selected accounts to one person"
+msgstr ""
+
 msgid "Unlink"
 msgstr "Ontkoppel"
 
-msgid "Delete"
-msgstr "Verwijder"
+msgid ""
+"Delete the selected users from their media servers? This cannot be undone."
+msgstr ""
 
-#, python-brace-format
-msgid "Passkeys for {}"
-msgstr "Passkeys voor {}"
+msgid "Plex API request limit reached. Please try again later."
+msgstr ""
 
-msgid "Created"
-msgstr "Aangemaakt"
+msgid "An error occurred. Please try again later."
+msgstr ""
 
-msgid "Last used"
-msgstr "Laatst gebruikt"
+msgid "Used"
+msgstr "Gebruikt"
 
-msgid "Reset All Passkeys"
-msgstr "Alle passkeys opnieuw instellen"
-
-msgid "No passkeys registered for this user."
-msgstr "Geen passkeys geregistreerd voor deze gebruiker."
-
-msgid "Are you sure you want to delete this passkey?"
-msgstr "Weet je zeker dat je deze passkey wilt verwijderen?"
-
-msgid "Failed to delete passkey"
-msgstr "Mislukt om passkey te verwijderen"
-
-msgid "An error occurred while deleting the passkey"
-msgstr "Een fout is opgetreden tijdens het verwijderen van de passkey"
-
-#, python-brace-format
-msgid "Are you sure you want to reset ALL passkeys for {}?"
-msgstr "Weet je zeker dat je ALLE passkeys opnieuw wilt instellen voor {}?"
-
-msgid "This action cannot be undone."
-msgstr "Deze actie kan niet ongedaan worden gemaakt."
-
-msgid "All passkeys have been reset"
-msgstr "Alle passkeys zijn opnieuw ingesteld"
-
-msgid "Failed to reset passkeys"
-msgstr "Mislukt om passkeys opnieuw in te stellen"
-
-msgid "An error occurred while resetting passkeys"
-msgstr "En fout is opgetreden tijdens het opnieuw instellen van de passkeys"
-
-msgid "Add New Passkey"
-msgstr "Nieuwe Passkey Toevoegen"
-
-msgid "Passkey Name"
-msgstr "Passkey naam"
-
-msgid "e.g., My iPhone, Work Laptop"
-msgstr "bijv, Mijn iPhone, Werk Laptop"
-
-msgid "Cancel"
-msgstr "Annuleren"
-
-msgid "Create Passkey"
-msgstr "Maak Passkey Aan"
-
-msgid "Added"
-msgstr "Toegevoegd"
-
-msgid "No passkeys registered"
-msgstr "Geen passkeys geregistreerd"
-
-msgid "Add your first passkey for enhanced security"
-msgstr "Voeg je eerste passkey toe voor extra beveiliging"
-
-msgid "Passkeys"
-msgstr "Passkeys"
-
-msgid "Passkeys require HTTPS connection"
-msgstr "Passkeys vereisen een HTTPS connectie"
-
-msgid "Add Passkey"
-msgstr "Voeg Passkey Toe"
-
-msgid "To use passkeys, please access this page over HTTPS."
-msgstr "Om passkeys te gebruiken, ga naar deze pagina via HTTPS."
-
-msgid "Manage your passkeys for passwordless authentication."
-msgstr "Beheer je passkeys voor wachtwoordloos authenticatie."
-
-msgid "Loading passkeys..."
-msgstr "Passkeys laden..."
-
-msgid "Creating passkey for"
-msgstr "Passkey aanmaken voor"
-
-msgid "Please follow your device's prompts to complete setup"
-msgstr "Volg de instructies op uw apparaat om de installatie te voltooien"
-
-msgid "Failed to register passkey"
-msgstr "Mislukt om passkey te registreren"
-
-msgid "Failed to complete passkey registration"
-msgstr "Registratie van passkey is mislukt"
+msgid "Show password"
+msgstr ""
 
 msgid "Request refused."
 msgstr ""
@@ -1475,12 +1829,6 @@ msgstr "Toegang geweigerd."
 msgid "You are attempting to do something you shouldn't be doing..."
 msgstr "Je probeert iets te doen wat je niet zou moeten doen..."
 
-msgid "Something's missing."
-msgstr "Er ontbreekt iets."
-
-msgid "Sorry, we can't find that page. It doesn't seem to exist!"
-msgstr "Sorry, we kunnen deze pagina niet vinden. Deze lijkt niet te bestaan!"
-
 msgid "Slow down."
 msgstr ""
 
@@ -1490,95 +1838,18 @@ msgstr "Interne serverfout."
 msgid " Something has gone wrong. Please try again later."
 msgstr " Er is iets misgegaan. Probeer later opnieuw."
 
-msgid "Add steps to bundle"
-msgstr "Toevoegen stappen aan bundel"
+msgid "Name"
+msgstr "Naam"
 
-msgid "Untitled"
-msgstr "Ongetiteld"
-
-msgid "All steps are already included."
-msgstr "Alle stappen zijn al inbegrepen."
-
-msgid "Add"
-msgstr "Toevoegen"
-
-msgid "Add New Connection"
-msgstr "Toevoegen Nieuwe Verbinding"
-
-msgid "Edit Connection"
-msgstr "Wijzig Verbinding"
-
-msgid "Seerr Information"
+msgid "e.g. My Agent"
 msgstr ""
 
-msgid ""
-"Seerr creates an account the first time someone signs in, so by default an "
-"invited user has no account there until they visit and log in themselves. "
-"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
+#, fuzzy
+msgid "Notification Service"
+msgstr "Meldings Agents"
+
+msgid "Choose a service"
 msgstr ""
-
-msgid ""
-"Set the Service URL and turn on account creation below, and Wizarr signs "
-"them in during the invite so their account exists before they arrive. This "
-"uses the service's own sign-in route rather than an API key, so it needs "
-"'Enable New Plex Sign-In' under its Settings → Users."
-msgstr ""
-
-msgid ""
-"Must be https if the service has CSRF protection enabled, which sets its "
-"cookies Secure."
-msgstr ""
-
-msgid "Testing connection..."
-msgstr "Verbinding testen..."
-
-msgid "Create Connection"
-msgstr "Aanmaken Verbinding"
-
-msgid "Update Connection"
-msgstr "Bijwerken verbinding"
-
-msgid "Test Connection"
-msgstr "Test Verbinding"
-
-msgid "Add Administrator"
-msgstr "Administrator Toevoegen"
-
-msgid "API Key Created"
-msgstr "API Sleutel Aangemaakt"
-
-msgid "Create API Key"
-msgstr "Aanmaken API Sleutel"
-
-msgid "API Key Created Successfully"
-msgstr "API Sleutel Succesvol Aangemaakt"
-
-msgid ""
-"Your API key has been created. Please copy it now as it will not be shown "
-"again."
-msgstr ""
-"Je API sleutel is aangemaakt. Kopieer het nu want het wordt niet meer "
-"weergegeven."
-
-msgid "Copy to clipboard"
-msgstr "Kopiëren naar klembord"
-
-msgid "Name:"
-msgstr "Naam:"
-
-msgid "Done"
-msgstr "Klaar"
-
-msgid "API Key Name"
-msgstr "API Sleutel Naam"
-
-msgid "Enter a descriptive name to help you identify this API key later."
-msgstr ""
-"Voer een beschrijvende naam in, zodat u deze API-sleutel later gemakkelijk "
-"kunt herkennen."
-
-msgid "New Agent"
-msgstr "Nieuwe Agent"
 
 msgid "User Key"
 msgstr ""
@@ -1616,20 +1887,72 @@ msgstr "Lid geworden"
 msgid "Update Available"
 msgstr "Update beschikbaar"
 
+msgid "Add steps to bundle"
+msgstr "Toevoegen stappen aan bundel"
+
+msgid "Untitled"
+msgstr "Ongetiteld"
+
+msgid "All steps are already included."
+msgstr "Alle stappen zijn al inbegrepen."
+
+msgid "Add"
+msgstr "Toevoegen"
+
+msgid "Testing connection..."
+msgstr "Verbinding testen..."
+
+msgid "Test Connection"
+msgstr "Test Verbinding"
+
+msgid "Create Connection"
+msgstr "Aanmaken Verbinding"
+
+msgid "Update Connection"
+msgstr "Bijwerken verbinding"
+
+msgid ""
+"Your API key has been created. Please copy it now as it will not be shown "
+"again."
+msgstr ""
+"Je API sleutel is aangemaakt. Kopieer het nu want het wordt niet meer "
+"weergegeven."
+
+msgid "API Key Created Successfully"
+msgstr "API Sleutel Succesvol Aangemaakt"
+
+msgid "Name:"
+msgstr "Naam:"
+
+msgid "Copy to clipboard"
+msgstr "Kopiëren naar klembord"
+
+#, fuzzy
+msgid "Copied!"
+msgstr "Lid geworden"
+
+msgid "API Key Name"
+msgstr "API Sleutel Naam"
+
+msgid "Enter a descriptive name for this API key"
+msgstr ""
+
+msgid "Enter a descriptive name to help you identify this API key later."
+msgstr ""
+"Voer een beschrijvende naam in, zodat u deze API-sleutel later gemakkelijk "
+"kunt herkennen."
+
+msgid "Create API Key"
+msgstr "Aanmaken API Sleutel"
+
 msgid "Test & Create Agent"
 msgstr "Test & Creëer Agent"
 
 msgid "Add Server"
 msgstr "Toevoegen Server"
 
-msgid "Hide new users from login screens"
-msgstr ""
-
 msgid "Test & Add"
 msgstr "Test & Toevoegen"
-
-msgid "Edit Administrator"
-msgstr "Wijzig Administrator"
 
 msgid "New Password (optional)"
 msgstr "Nieuwe Wachtwoord (optioneel)"
@@ -1637,22 +1960,11 @@ msgstr "Nieuwe Wachtwoord (optioneel)"
 msgid "Save"
 msgstr "Opslaan"
 
-msgid "Edit Identity"
-msgstr "Aanpassen Identiteit"
-
 msgid "Nickname"
 msgstr "Bijnaam"
 
-#, fuzzy
-msgid "Edit Agent"
-msgstr "Nieuwe Agent"
-
-msgid "Name"
-msgstr "Naam"
-
-#, fuzzy
-msgid "Notification Service"
-msgstr "Meldings Agents"
+msgid "Wizarr shows this name instead of the user name."
+msgstr ""
 
 #, fuzzy
 msgid "Test & Save Changes"
@@ -1661,44 +1973,26 @@ msgstr "Test & Creëer Agent"
 msgid "Edit Server"
 msgstr "Wijzig Server"
 
-msgid "Loading…"
-msgstr "Laden…"
+msgid "1 day"
+msgstr "1 dag"
 
-msgid "Please select at least one server for the invitation."
-msgstr "Selecteer op zn minst een server voor de uitnodiging."
+msgid "Expires in 1 day"
+msgstr ""
+
+msgid "Expires in 1 week"
+msgstr ""
+
+msgid "Expires in 1 month"
+msgstr ""
+
+msgid "Never expires"
+msgstr ""
 
 msgid "Create Invitation"
 msgstr "Maak Uitnodiging"
 
 msgid "Invitation Created"
 msgstr "Uitnodiging Aangemaakt"
-
-msgid "Invite Code String"
-msgstr "Uitnodigings Code"
-
-msgid "optional"
-msgstr "optioneel"
-
-msgid "E.g. XMFGEJIKNQ"
-msgstr "Bijv. XMFGEJIKNQ"
-
-msgid "Expiration"
-msgstr "Vervaltijd"
-
-msgid "1 day"
-msgstr "1 dag"
-
-msgid "1 week"
-msgstr "1 week"
-
-msgid "1 month"
-msgstr "1 maand"
-
-msgid "Wizard bundle"
-msgstr "Wizard bundel"
-
-msgid "Automatic"
-msgstr "Automatisch"
 
 msgid "Target servers"
 msgstr "Doel servers"
@@ -1727,17 +2021,35 @@ msgstr ""
 msgid "Select Libraries"
 msgstr "Selecteer Bibliotheken"
 
+msgid "Add a media server first."
+msgstr ""
+
+msgid "Please select at least one server for the invitation."
+msgstr "Selecteer op zn minst een server voor de uitnodiging."
+
+msgid "Expiration"
+msgstr "Vervaltijd"
+
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "Preview"
+msgstr "Voorvertoning"
+
 msgid "Advanced Options"
 msgstr "Geadvanceerde Opties"
 
-msgid "Invite Settings"
-msgstr "Uitnodigings Instellingen"
+msgid "Invite Code String"
+msgstr "Uitnodigings Code"
+
+msgid "optional"
+msgstr "optioneel"
+
+msgid "E.g. XMFGEJIKNQ"
+msgstr "Bijv. XMFGEJIKNQ"
 
 msgid "Unlimited Usages"
 msgstr "Ongelimiteerd Gebruiksmogelijkheden"
-
-msgid "Duration"
-msgstr "Duur"
 
 msgid "in days"
 msgstr "in dagen"
@@ -1748,10 +2060,6 @@ msgid ""
 msgstr ""
 "Indien ingevuld, uitgenodigde gebruiker(s) worden verwijderd van de Plex "
 "server na een aantal dagen. (1-999)"
-
-#, fuzzy
-msgid "LDAP Integration"
-msgstr "Accepteer Uitnodiging"
 
 #, fuzzy
 msgid "Create LDAP User"
@@ -1776,13 +2084,6 @@ msgstr "De link is gekopieerd naar het klembord!"
 
 msgid "Create Another"
 msgstr "Maak nog een"
-
-#, fuzzy
-msgid "Password Reset Link"
-msgstr "Wachtwoord (optioneel)"
-
-msgid "Generate Password Reset Link"
-msgstr "Wachtwoordresetlink genereren"
 
 #, fuzzy
 msgid "Password reset link for"
@@ -1822,42 +2123,34 @@ msgstr "Verstuur deze veilig, bijvoorbeeld via e-mail of bericht"
 msgid "Generate a secure password reset link for"
 msgstr "Genereer in plaats daarvan een sterk willekeurig wachtwoord"
 
-#, fuzzy
-msgid "Generate Reset Link"
-msgstr "Algemene Instellingen"
-
 msgid "The link will be valid for 24 hours and can only be used once."
 msgstr "De link is 24 uur geldig en kan maar één keer worden gebruikt."
 
 #, fuzzy
-msgid "Copy Link"
-msgstr "Kopieer uitnodigingslink"
+msgid "Generate Reset Link"
+msgstr "Algemene Instellingen"
 
-#, fuzzy
-msgid "Copied!"
-msgstr "Lid geworden"
+msgid "New Wizard Bundle"
+msgstr ""
 
-#, fuzzy
-msgid "Reset link copied to clipboard!"
-msgstr "De link is gekopieerd naar het klembord!"
-
-msgid "Please manually copy the link"
-msgstr "Kopieer de link handmatig"
+msgid "Edit Wizard Bundle"
+msgstr ""
 
 msgid "Import Wizard Steps"
 msgstr "Importeer Wizard Stappen"
 
-msgid "Click to upload"
-msgstr "Klik om te uploaden"
+msgid ""
+"This will permanently replace all existing wizard configuration (steps and "
+"bundles). Are you sure you want to continue?"
+msgstr ""
+"Hiermee worden alle bestaande wizardconfiguraties (stappen en bundels) "
+"permanent vervangen. Weet u zeker dat u wilt doorgaan?"
 
-msgid "or drag and drop"
-msgstr "of sleep en loslaten"
+msgid "Import Steps"
+msgstr "Importeer Stappen"
 
 msgid "JSON files only"
 msgstr "Alleen JSON-bestanden"
-
-msgid "Import Options"
-msgstr "Importeer Opties"
 
 msgid ""
 "When checked, existing steps will be replaced. When unchecked, imported "
@@ -1865,9 +2158,6 @@ msgid ""
 msgstr ""
 "Indien aangevinkt, worden bestaande stappen vervangen. Indien uitgevinkt, "
 "worden geïmporteerde stappen samengevoegd met bestaande stappen."
-
-msgid "Important Notice"
-msgstr "Belangrijke Mededeling"
 
 msgid ""
 "This action will modify your wizard steps configuration. Make sure to backup "
@@ -1877,64 +2167,42 @@ msgstr ""
 "ervoor dat u een back-up van uw huidige stappen maakt voordat u ze "
 "importeert, als u ze wilt behouden."
 
-msgid "Import Steps"
-msgstr "Importeer Stappen"
+msgid "Important Notice"
+msgstr "Belangrijke Mededeling"
 
 msgid "Add Preset Wizard Step"
 msgstr "Toevoegen Vooringesteld Wizard Stap"
 
-msgid "Choose when this step should be shown to users"
-msgstr "Kies wanneer deze stap aan gebruikers wordt getoond"
-
-msgid "Your Discord server ID"
-msgstr "Je Discord server ID"
-
-msgid "URL to your Seerr/Ombi instance"
-msgstr ""
-
 msgid "Create Step"
 msgstr "Creëer Stap"
 
-#, fuzzy
-msgid "Add..."
-msgstr "Toevoegen"
-
-msgid "Widgets"
-msgstr "Widgets"
-
-#, fuzzy
-msgid "Recently Added Media"
-msgstr "Recent toegevoegd"
-
-#, fuzzy
-msgid "Show recent content"
-msgstr "Geen recente content gevonden"
-
-msgid "Collection Media"
+msgid "New Step"
 msgstr ""
 
-msgid "Show media from a Plex collection"
+msgid "Edit Step"
 msgstr ""
 
-msgid "Button"
-msgstr "Knop"
+msgid "Add a new wizard step"
+msgstr "Nieuwe wizard stap toevoegen"
 
-msgid "Add a clickable link button"
-msgstr "Klikbare knop met link toevoegen"
+msgid "Edit Wizard Step"
+msgstr ""
 
-#, fuzzy
-msgid "Elements"
-msgstr "Verwijder Agent"
+msgid "Created"
+msgstr "Aangemaakt"
 
-#, fuzzy
-msgid "Card"
-msgstr "Wizard"
+msgid "Last used"
+msgstr "Laatst gebruikt"
 
-msgid "Add a styled content card"
-msgstr "Opgemaakte contentkaart toevoegen"
+msgid "Never used"
+msgstr ""
 
 msgid "Delete API Key"
 msgstr "Verwijder API Sleutel"
+
+msgid ""
+"Are you sure you want to delete this API key? This action cannot be undone."
+msgstr ""
 
 msgid "No API keys"
 msgstr "Geen API sleutels"
@@ -1950,9 +2218,6 @@ msgid ""
 "with commas. Leave a field empty for no filter. Requires Plex Pass."
 msgstr ""
 
-msgid "Movies"
-msgstr ""
-
 msgid "E.g. G, PG, PG-13"
 msgstr ""
 
@@ -1966,9 +2231,6 @@ msgid "E.g. TV-Y, TV-G"
 msgstr ""
 
 msgid "E.g. TV-MA"
-msgstr ""
-
-msgid "Music"
 msgstr ""
 
 msgid "Exclude labels"
@@ -1989,44 +2251,80 @@ msgstr ""
 msgid "Exclude ratings"
 msgstr ""
 
-msgid "Media Servers"
-msgstr "Media Servers"
+msgid "This page is open in an in-app browser"
+msgstr ""
 
-msgid "Type"
-msgstr "Soort"
+msgid "For the best result, open this page in your default browser."
+msgstr ""
 
-msgid "URL"
-msgstr "URL"
+msgid ""
+"Tap the Safari icon or the Share button at the bottom of the screen, then "
+"select \"Open in Safari\"."
+msgstr ""
 
-msgid "Verified"
-msgstr "Geverifieerd"
+msgid "Open in browser"
+msgstr ""
 
-msgid "Actions"
-msgstr "Acties"
+msgid "Secure invitation system powered by Wizarr"
+msgstr "Veilig uitnodigingssysteem aangestuurd door Wizarr"
 
-msgid "Edit"
-msgstr "Wijzig"
+msgid "Setup"
+msgstr ""
 
-msgid "Delete this server?"
-msgstr "Verwijder deze server?"
+msgid "Connected"
+msgstr ""
 
-msgid "No servers configured yet."
-msgstr "Geen server geconfigureerd nog."
+msgid "Connection Error"
+msgstr ""
+
+msgid "E.g. My Plex"
+msgstr ""
+
+msgid "URL (Internal)"
+msgstr ""
+
+msgid "External URL (Optional)"
+msgstr ""
+
+msgid "Hide new users from login screens"
+msgstr ""
+
+msgid "Scan Libraries"
+msgstr ""
+
+msgid "Scanning..."
+msgstr ""
 
 msgid "Administrators"
 msgstr "Administrators"
 
-msgid "Manage Passkeys"
-msgstr "Beheer Passkeys"
-
-msgid "No administrators yet."
-msgstr "Geen administrators nog."
+msgid "Manage administrator accounts"
+msgstr ""
 
 msgid "Add Admin"
 msgstr "Toevoegen Administrator"
 
+msgid "Manage Passkeys"
+msgstr "Beheer Passkeys"
+
+msgid "Edit Administrator"
+msgstr "Wijzig Administrator"
+
+#, python-format
+msgid "Are you sure you want to delete %(name)s?"
+msgstr ""
+
+msgid "No administrators yet."
+msgstr "Geen administrators nog."
+
+msgid "Add Administrator"
+msgstr "Administrator Toevoegen"
+
 msgid "API Keys"
 msgstr "API Sleutels"
+
+msgid "Manage API keys for accessing Wizarr programmatically"
+msgstr "API-sleutels beheren voor programmatische toegang tot Wizarr"
 
 msgid "Connections"
 msgstr "Verbindingen"
@@ -2037,12 +2335,6 @@ msgstr ""
 
 msgid "Add Connection"
 msgstr "Verbinding Toevoegen"
-
-msgid "Connection Name"
-msgstr "Verbinding Naam"
-
-msgid "Media Server"
-msgstr "Media Server"
 
 msgid "Seerr"
 msgstr ""
@@ -2058,6 +2350,9 @@ msgstr "Audiobookrequest"
 
 msgid "Auto-import enabled"
 msgstr "Automatisch importeren inschakelen"
+
+msgid "Edit"
+msgstr "Wijzig"
 
 msgid "Are you sure you want to delete this connection?"
 msgstr "Weet je zeker dat je deze verbinding wilt verwijderen?"
@@ -2075,21 +2370,35 @@ msgstr ""
 msgid "Add Your First Connection"
 msgstr "Eerste Verbinding Toevoegen"
 
-msgid "General Settings"
-msgstr "Algemene Instellingen"
+msgid "Add New Connection"
+msgstr "Toevoegen Nieuwe Verbinding"
 
-msgid "Configure your application's basic settings and preferences"
-msgstr "Configureer je applicatie basis instellingen en voorkeuren"
+msgid "Edit Connection"
+msgstr "Wijzig Verbinding"
 
-#, fuzzy
-msgid "Version"
-msgstr "Rechten"
+msgid "Delete User"
+msgstr ""
+
+msgid "Disable User (if supported)"
+msgstr ""
+
+msgid "First server (default)"
+msgstr ""
+
+msgid "The server the invite is for"
+msgstr ""
 
 msgid "Display"
 msgstr "Weergave"
 
 msgid "Configure how your application appears to users"
 msgstr "Configureer hoe de applicatie voor gebruikers wordt weergegeven"
+
+msgid "Display Name"
+msgstr ""
+
+msgid "Join Page Posters"
+msgstr ""
 
 msgid ""
 "Which server's posters fill the background of the public join page. 'The "
@@ -2102,6 +2411,9 @@ msgstr "Toegangsbeheer"
 msgid "Manage user access and permissions"
 msgstr "Beheer gebruiker toegang en rechten"
 
+msgid "Protect Wizard Access"
+msgstr ""
+
 msgid "Control access to the wizard setup process"
 msgstr "Beheer toegang tot het wizard-installatieproces"
 
@@ -2111,6 +2423,12 @@ msgstr "API Sleutel Beheer"
 
 msgid "Configure how users are managed when invitations expire"
 msgstr "Stel in hoe gebruikers worden beheerd wanneer uitnodigingen verlopen"
+
+msgid "Expiry Action"
+msgstr ""
+
+msgid "Choose what happens to users when their invitation expires"
+msgstr "Kies wat er met gebruikers gebeurt wanneer hun uitnodiging verloopt"
 
 #, fuzzy
 msgid "Server Capabilities"
@@ -2130,71 +2448,61 @@ msgstr ""
 "Als ‘Gebruiker uitschakelen’ is geselecteerd maar de server dit niet "
 "ondersteunt, wordt de gebruiker in plaats daarvan verwijderd."
 
-msgid "Choose what happens to users when their invitation expires"
-msgstr "Kies wat er met gebruikers gebeurt wanneer hun uitnodiging verloopt"
+msgid "Clean Expired Users"
+msgstr "Verwijder ongebruikte gebruikers"
 
 msgid "Immediately process all expired users based on the expiry action above"
 msgstr ""
 "Verwerk alle verlopen gebruikers direct op basis van de bovenstaande "
 "verloopactie"
 
-msgid "API Key Management"
-msgstr "API Sleutel Beheer"
+msgid ""
+"Are you sure you want to clean all expired users? This action cannot be "
+"undone."
+msgstr ""
+"Weet u zeker dat u ongebruikte gebruikers wilt verwijderen? Deze actie kan "
+"niet ongedaan gemaakt worden."
 
-msgid "Manage API keys for accessing Wizarr programmatically"
-msgstr "API-sleutels beheren voor programmatische toegang tot Wizarr"
-
-msgid "Your API Keys"
-msgstr "Je API Sleutels"
-
-msgid "Create and manage API keys for external applications"
-msgstr "Aanmaken en beheren API sleutel voor externe applicaties"
-
-msgid "Loading API keys..."
-msgstr "API sleutels laden..."
+#, fuzzy
+msgid "Version"
+msgstr "Rechten"
 
 msgid "Save Settings"
 msgstr "Instellingen Opslaan"
 
-msgid "Settings"
-msgstr "Instellingen"
-
-msgid "Manage your application settings and preferences"
-msgstr "Beheer je applicatie instellingen en voorkeuren"
+#, fuzzy
+msgid "Wizarr"
+msgstr "Wizard"
 
 msgid "General"
 msgstr "Algemeen"
 
+msgid "Wizard"
+msgstr "Wizard"
+
 msgid "Alerts"
 msgstr "Alarmen"
 
-msgid "Servers"
-msgstr "Servers"
-
-#, fuzzy
-msgid "Activity"
-msgstr "Actief"
-
-msgid "Admins"
-msgstr "Beheerders"
-
-msgid "Wizard"
-msgstr "Wizard"
+msgid "Access"
+msgstr ""
 
 #, fuzzy
 msgid "Audit"
 msgstr "Wijzig"
 
+msgid "Manage your application settings and preferences"
+msgstr "Beheer je applicatie instellingen en voorkeuren"
+
 #, fuzzy
 msgid "LDAP Settings"
 msgstr "Instellingen Opslaan"
 
+msgid "Configure LDAP for user authentication and management"
+msgstr "Configureer LDAP voor gebruikersauthenticatie en -beheer"
+
 #, fuzzy
 msgid "Experimental"
 msgstr "Verwijder Agent"
-
-msgid "Configure LDAP for user authentication and management"
-msgstr "Configureer LDAP voor gebruikersauthenticatie en -beheer"
 
 msgid "Enable LDAP"
 msgstr "LDAP inschakelen"
@@ -2210,6 +2518,9 @@ msgstr "Verbindingen"
 msgid "LDAP server connection"
 msgstr "Bijwerken verbinding"
 
+msgid "LDAP Server URL"
+msgstr ""
+
 msgid "e.g., ldap://server:3890 or ldaps://server:6360"
 msgstr "bijv. ldap://server:3890 of ldaps://server:6360"
 
@@ -2221,6 +2532,12 @@ msgstr "Gebruikersgegevens"
 msgid "Verify Cert"
 msgstr "Geverifieerd"
 
+msgid "Service Account DN"
+msgstr ""
+
+msgid "Service Account Password"
+msgstr ""
+
 msgid "Encrypted before storage"
 msgstr "Versleuteld vóór opslag"
 
@@ -2231,9 +2548,15 @@ msgstr "Instellingen Opslaan"
 msgid "Where to find users and groups"
 msgstr "Waar gebruikers en groepen gevonden worden"
 
+msgid "User Base DN"
+msgstr ""
+
 msgid ""
 "Optional. User sync imports only the users that match this filter and the "
 "user object class. Login does not use this filter."
+msgstr ""
+
+msgid "Group Base DN"
 msgstr ""
 
 msgid "Optional - only needed for admin group restriction"
@@ -2256,12 +2579,27 @@ msgstr ""
 "De standaardwaarden zijn geoptimaliseerd voor LLDAP. Wijzig dit alleen als "
 "je een andere LDAP-server gebruikt."
 
+msgid "User Search Filter"
+msgstr ""
+
+msgid "Username Attribute"
+msgstr ""
+
+msgid "Email Attribute"
+msgstr ""
+
+msgid "User Object Class"
+msgstr ""
+
+msgid "Group Object Class"
+msgstr ""
+
+msgid "Group Member Attribute"
+msgstr ""
+
 #, fuzzy
 msgid "Manage all users - both LDAP and local authentication"
 msgstr "Beheer je passkeys voor wachtwoordloos authenticatie."
-
-msgid "Sync from LDAP"
-msgstr "Synchroniseren vanuit LDAP"
 
 msgid ""
 "Users can authenticate via LDAP or locally. Sync automatically imports new "
@@ -2269,6 +2607,9 @@ msgid ""
 msgstr ""
 "Gebruikers kunnen inloggen via LDAP of lokaal. Synchronisatie importeert "
 "automatisch nieuwe gebruikers vanuit LDAP."
+
+msgid "Sync from LDAP"
+msgstr "Synchroniseren vanuit LDAP"
 
 #, fuzzy
 msgid "Admin Authentication"
@@ -2282,6 +2623,9 @@ msgstr "Beheerderslogin via LDAP toestaan"
 
 msgid "Enable admin login using LDAP credentials"
 msgstr "Inloggen als beheerder met LDAP-inloggegevens inschakelen"
+
+msgid "Admin Group DN"
+msgstr ""
 
 msgid ""
 "Required for admin login via LDAP: only members of this LDAP group can sign "
@@ -2303,9 +2647,6 @@ msgstr "Agent Toevoegen"
 msgid "Edit agent"
 msgstr "Nieuwe Agent"
 
-msgid "Are you sure you want to delete"
-msgstr "Weet je zeker dat je wilt verwijderen"
-
 msgid "Delete agent"
 msgstr "Verwijder Agent"
 
@@ -2322,29 +2663,61 @@ msgstr "Geen notificatie agents"
 msgid "Get started by creating your first notification agent"
 msgstr "Ga aan de slag met het maken van uw eerste meldingsagent"
 
+msgid "New Agent"
+msgstr "Nieuwe Agent"
+
+#, fuzzy
+msgid "Edit Agent"
+msgstr "Nieuwe Agent"
+
+#, python-format
+msgid "%(num)d server"
+msgid_plural "%(num)d servers"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Verified"
+msgstr "Geverifieerd"
+
 msgid "Unverified"
 msgstr "Ongeverifieerd"
 
 msgid "Checking..."
 msgstr "Controleren..."
 
-msgid "Create a new external service connection for automated user invitations"
+#, python-format
+msgid ""
+"Delete the server %(name)s? Its users, libraries and activity are deleted "
+"too."
 msgstr ""
-"Nieuwe externe serviceverbinding maken voor geautomatiseerde "
-"gebruikersuitnodigingen"
 
-msgid "Update the connection settings"
-msgstr "Verbindinginstellingen bijwerken"
+msgid "Connection Type"
+msgstr ""
 
 msgid "Select the type of connection to configure"
 msgstr "Selecteer het soort verbinding om te configureren"
 
+msgid "Connection Name"
+msgstr "Verbinding Naam"
+
 msgid "A friendly name to identify this connection"
 msgstr "Een vriendelijke naam om deze verbinding te identificeren"
+
+msgid "Media Server"
+msgstr "Media Server"
 
 msgid "Which media server should trigger invitations to this external service"
 msgstr ""
 "Welke mediaserver moet uitnodigingen voor deze externe service activeren"
+
+msgid "Seerr Information"
+msgstr ""
+
+msgid ""
+"Seerr creates an account the first time someone signs in, so by default an "
+"invited user has no account there until they visit and log in themselves. "
+"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
+msgstr ""
 
 msgid "To have Wizarr create the account instead:"
 msgstr ""
@@ -2363,11 +2736,201 @@ msgid ""
 "configure."
 msgstr ""
 
+msgid "Service URL"
+msgstr ""
+
+msgid ""
+"Must be https if the service has CSRF protection enabled, which sets its "
+"cookies Secure."
+msgstr ""
+
 msgid "The full URL to your external service instance"
 msgstr "De volledige URL van je externe service omgeving"
 
 msgid "API key from your external service settings"
 msgstr "API sleutel van je externe service instellingen"
+
+msgid "Create a new external service connection for automated user invitations"
+msgstr ""
+"Nieuwe externe serviceverbinding maken voor geautomatiseerde "
+"gebruikersuitnodigingen"
+
+msgid "Update the connection settings"
+msgstr "Verbindinginstellingen bijwerken"
+
+#, python-brace-format
+msgid "Passkeys for {}"
+msgstr "Passkeys voor {}"
+
+msgid "Reset All Passkeys"
+msgstr "Alle passkeys opnieuw instellen"
+
+#, python-brace-format
+msgid "Are you sure you want to reset ALL passkeys for {}?"
+msgstr "Weet je zeker dat je ALLE passkeys opnieuw wilt instellen voor {}?"
+
+msgid "This action cannot be undone."
+msgstr "Deze actie kan niet ongedaan worden gemaakt."
+
+msgid "No passkeys registered for this user."
+msgstr "Geen passkeys geregistreerd voor deze gebruiker."
+
+msgid "Passkey Name"
+msgstr "Passkey naam"
+
+msgid "e.g., My iPhone, Work Laptop"
+msgstr "bijv, Mijn iPhone, Werk Laptop"
+
+msgid "Create Passkey"
+msgstr "Maak Passkey Aan"
+
+msgid "Try again"
+msgstr ""
+
+msgid "Added"
+msgstr "Toegevoegd"
+
+msgid "Are you sure you want to delete this passkey?"
+msgstr "Weet je zeker dat je deze passkey wilt verwijderen?"
+
+msgid "No passkeys registered"
+msgstr "Geen passkeys geregistreerd"
+
+msgid "Add your first passkey for enhanced security"
+msgstr "Voeg je eerste passkey toe voor extra beveiliging"
+
+msgid "Passkeys"
+msgstr "Passkeys"
+
+msgid "Manage your passkeys for passwordless authentication."
+msgstr "Beheer je passkeys voor wachtwoordloos authenticatie."
+
+msgid "To use passkeys, please access this page over HTTPS."
+msgstr "Om passkeys te gebruiken, ga naar deze pagina via HTTPS."
+
+msgid "Passkeys require HTTPS connection"
+msgstr "Passkeys vereisen een HTTPS connectie"
+
+msgid "Loading passkeys..."
+msgstr "Passkeys laden..."
+
+msgid "Add Passkey"
+msgstr "Voeg Passkey Toe"
+
+msgid "Add New Passkey"
+msgstr "Nieuwe Passkey Toevoegen"
+
+msgid "WebAuthn not supported in this browser"
+msgstr ""
+
+msgid "Failed to register passkey"
+msgstr "Mislukt om passkey te registreren"
+
+msgid "Failed to complete passkey registration"
+msgstr "Registratie van passkey is mislukt"
+
+msgid "Creating passkey for"
+msgstr "Passkey aanmaken voor"
+
+msgid "Please follow your device's prompts to complete setup"
+msgstr "Volg de instructies op uw apparaat om de installatie te voltooien"
+
+msgid "Drag to reorder"
+msgstr ""
+
+msgid "Requires interaction"
+msgstr ""
+
+msgid "Edit step"
+msgstr "Wijzig stap"
+
+msgid "Delete step"
+msgstr "Verwijder stap"
+
+msgid "Are you sure you want to delete this step?"
+msgstr "Weet je zeker dat je deze stap wilt verwijderen?"
+
+msgid "Markdown"
+msgstr ""
+
+#, fuzzy
+msgid "Add..."
+msgstr "Toevoegen"
+
+#, fuzzy
+msgid "Recently Added Media"
+msgstr "Recent toegevoegd"
+
+#, fuzzy
+msgid "Show recent content"
+msgstr "Geen recente content gevonden"
+
+msgid "Collection Media"
+msgstr ""
+
+msgid "Show media from a Plex collection"
+msgstr ""
+
+msgid "Button"
+msgstr "Knop"
+
+msgid "Add a clickable link button"
+msgstr "Klikbare knop met link toevoegen"
+
+#, fuzzy
+msgid "Card"
+msgstr "Wizard"
+
+msgid "Add a styled content card"
+msgstr "Opgemaakte contentkaart toevoegen"
+
+#, fuzzy
+msgid "Before Invite Acceptance"
+msgstr "Geen recente uitnodigingen geaccepteerd"
+
+#, fuzzy
+msgid "After Invite Acceptance"
+msgstr "Vul je uitnodigingscode in"
+
+msgid "Category"
+msgstr ""
+
+msgid "Choose when this step should be shown to users"
+msgstr "Kies wanneer deze stap aan gebruikers wordt getoond"
+
+msgid "Require User Interaction"
+msgstr ""
+
+msgid ""
+"Block the user continuing, until they click a button or link in this step."
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Preset"
+msgstr ""
+
+msgid "Discord Server ID"
+msgstr "Discord Server ID"
+
+msgid "Your Discord server ID"
+msgstr "Je Discord server ID"
+
+msgid "URL to your Seerr/Ombi instance"
+msgstr ""
+
+msgid "JSON File"
+msgstr ""
+
+msgid "Click to upload"
+msgstr "Klik om te uploaden"
+
+msgid "or drag and drop"
+msgstr "of sleep en loslaten"
+
+msgid "Replace Existing"
+msgstr ""
 
 msgid "Default Steps"
 msgstr "Standaard Stappen"
@@ -2378,69 +2941,23 @@ msgstr "Aangepaste Bundels"
 msgid "Import"
 msgstr "Importeren"
 
-msgid "Import Configuration"
-msgstr "Importeer Configuratie"
-
-msgid "Import steps or bundles from JSON file"
-msgstr "Importeer stappen of bundels van JSON bestand"
-
-msgid "Create"
-msgstr "Aanmaken"
-
-msgid "Add a new wizard step"
-msgstr "Nieuwe wizard stap toevoegen"
-
-#, fuzzy
-msgid "Add Step to Bundle"
-msgstr "Toevoegen stappen aan bundel"
-
-msgid "No bundles available yet"
-msgstr "Er zijn nog geen bundels beschikbaar"
-
 msgid "Add Preset"
 msgstr "Voorinstelling Toevoegen"
-
-msgid "Create step from template"
-msgstr "Stap aanmaken van sjabloon"
 
 msgid "Create Bundle"
 msgstr "Bundel Aanmaken"
 
-msgid "Create a collection of steps"
-msgstr "Collectie van stappen aanmaken"
-
-msgid "No bundles found."
-msgstr "Geen bundels gevonden."
-
-msgid "Preview Wizard"
-msgstr "Voorvertoning Wizard"
-
-#, python-format
-msgid "Export %(bundle_name)s Bundle"
-msgstr "Exporteer %(bundle_name)s Bundel"
-
-msgid "Are you sure you want to delete this bundle?"
-msgstr "Weet je zeker dat je deze bundel wilt verwijderen?"
-
-#, fuzzy
-msgid "Before Invite Acceptance"
-msgstr "Geen recente uitnodigingen geaccepteerd"
+msgid "Create Wizard Bundle"
+msgstr ""
 
 msgid "Steps shown to users before they accept the invitation"
 msgstr ""
 "Stappen die aan gebruikers worden getoond voordat ze de uitnodiging "
 "accepteren"
 
-msgid "Are you sure you want to delete this step?"
-msgstr "Weet je zeker dat je deze stap wilt verwijderen?"
-
 #, fuzzy
 msgid "No pre-invite steps configured"
 msgstr "stappen geconfigureerd"
-
-#, fuzzy
-msgid "After Invite Acceptance"
-msgstr "Vul je uitnodigingscode in"
 
 msgid "Steps shown to users after they accept the invitation"
 msgstr ""
@@ -2456,6 +2973,25 @@ msgstr "Extra categorieën"
 msgid "Steps that use custom categories keep their order here."
 msgstr "Stappen met aangepaste categorieën behouden hier hun volgorde."
 
+msgid "Add Step"
+msgstr ""
+
+msgid "Preview Wizard"
+msgstr "Voorvertoning Wizard"
+
+#, python-format
+msgid "Export %(bundle_name)s Bundle"
+msgstr "Exporteer %(bundle_name)s Bundel"
+
+msgid "Edit bundle"
+msgstr ""
+
+msgid "Delete bundle"
+msgstr ""
+
+msgid "Are you sure you want to delete this bundle?"
+msgstr "Weet je zeker dat je deze bundel wilt verwijderen?"
+
 #, fuzzy
 msgid "Orphaned Steps"
 msgstr "Verweese stap verwijderen"
@@ -2470,14 +3006,23 @@ msgstr ""
 msgid "Step deleted (orphaned)"
 msgstr "Stap verwijderd (verweesd)"
 
-msgid "Are you sure you want to remove this orphaned step?"
-msgstr "Weet je zeker dat je deze verweesde stap wilt verwijderen?"
-
 msgid "Remove orphaned step"
 msgstr "Verweese stap verwijderen"
 
-msgid "Preview"
-msgstr "Voorvertoning"
+msgid "Are you sure you want to remove this orphaned step?"
+msgstr "Weet je zeker dat je deze verweesde stap wilt verwijderen?"
+
+msgid "Remove"
+msgstr ""
+
+msgid "No bundles found."
+msgstr "Geen bundels gevonden."
+
+msgid "Wizard Steps"
+msgstr "Wizard Stappen"
+
+msgid "Create Wizard Step"
+msgstr ""
 
 msgid "Import Wizard Configuration"
 msgstr "Importeer Wizard Configuratie"
@@ -2488,6 +3033,9 @@ msgid ""
 msgstr ""
 "Importeerd wizard stappen of bundels van een JSON bestand om snel je wizard "
 "configuratie op te zetten of herstellen."
+
+msgid "Import Configuration"
+msgstr "Importeer Configuratie"
 
 msgid "Select JSON File"
 msgstr "Selecteer JSON Bestand"
@@ -2548,51 +3096,13 @@ msgstr "Voor bundels exporteren:"
 msgid "Back to Steps"
 msgstr "Terug naar Stappen"
 
-msgid "Please select a JSON file to import."
-msgstr "Selecteer een JSON-bestand om te importeren."
+#, python-format
+msgid "Export %(server)s Steps"
+msgstr "Exporteer %(server)s Stappen"
 
-msgid "Please select a valid JSON file."
-msgstr "Selecteer een geldig JSON-bestand."
-
-msgid ""
-"This will permanently replace all existing wizard configuration (steps and "
-"bundles). Are you sure you want to continue?"
-msgstr ""
-"Hiermee worden alle bestaande wizardconfiguraties (stappen en bundels) "
-"permanent vervangen. Weet u zeker dat u wilt doorgaan?"
-
-msgid "Wizard Steps"
-msgstr "Wizard Stappen"
-
-msgid "Manage your wizard steps and bundles for user onboarding"
-msgstr "Beheer je wizard stappen en bundels voor toetredende gebruikers"
-
-msgid "No wizard steps found"
-msgstr "Geen wizard stappen gevonden"
-
-msgid "Get started by creating your first wizard step"
-msgstr "Maak je klaar om je eerste wizard stap te maken"
-
-msgid "Server"
-msgstr "Server"
-
-msgid "steps configured"
-msgstr "stappen geconfigureerd"
-
-msgid "Untitled Step"
-msgstr "Ongetitelde Stap"
-
-msgid "Step"
-msgstr "Stap"
-
-msgid "Edit step"
-msgstr "Wijzig stap"
-
-msgid "Delete step"
-msgstr "Verwijder stap"
-
-msgid "No steps found."
-msgstr "Geen stappen gevonden."
+#, fuzzy, python-format
+msgid "Reset %(server)s Steps to Defaults"
+msgstr "Exporteer %(server)s Stappen"
 
 #, python-format
 msgid ""
@@ -2603,16 +3113,20 @@ msgstr ""
 "standaardinstellingen? Hiermee worden alle aangepaste stappen verwijderd en "
 "worden de standaardstappen opnieuw geïmporteerd."
 
-#, fuzzy, python-format
-msgid "Reset %(server)s Steps to Defaults"
-msgstr "Exporteer %(server)s Stappen"
+msgid "Reset"
+msgstr ""
 
-#, python-format
-msgid "Export %(server)s Steps"
-msgstr "Exporteer %(server)s Stappen"
+msgid "No wizard steps found"
+msgstr "Geen wizard stappen gevonden"
+
+msgid "Get started by creating your first wizard step"
+msgstr "Maak je klaar om je eerste wizard stap te maken"
 
 msgid "Setup Wizarr"
 msgstr "Configureer Wizarr"
+
+msgid "Create the account of the first administrator."
+msgstr ""
 
 msgid "Create an account"
 msgstr "Maak een account"
@@ -2620,77 +3134,110 @@ msgstr "Maak een account"
 msgid "Pagination"
 msgstr ""
 
+msgid "Unknown User"
+msgstr ""
+
+msgid "Deleted"
+msgstr ""
+
 msgid "Show more"
 msgstr ""
 
-msgid "Unlimited"
-msgstr "Ongelimiteerd"
+#, python-format
+msgid "Error loading expired users: %(error)s"
+msgstr ""
 
-msgid "There are currently no invitations."
-msgstr "Er zijn momenteel geen uitnodigingen."
+msgid "No expired users found"
+msgstr ""
+
+msgid "Users deleted due to expiry will appear here for historical tracking"
+msgstr ""
+
+#, python-format
+msgid "%(num)d expired user in total"
+msgid_plural "%(num)d expired users in total"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Users are automatically deleted when their access expires"
+msgstr ""
+
+#, python-format
+msgid "Error loading expiring users: %(error)s"
+msgstr ""
+
+msgid "No users expiring this week"
+msgstr ""
 
 msgid "Used by"
-msgstr "Gebruikt door"
-
-msgid "Used"
-msgstr "Gebruikt"
-
-#, fuzzy
-msgid "Not used yet"
 msgstr "Gebruikt door"
 
 #, fuzzy
 msgid "Bundle"
 msgstr "Wizard bundel"
 
-msgid "days"
-msgstr "dagen"
-
 msgid "Default"
 msgstr "Standaard"
 
-msgid "Copy invite link"
+#, fuzzy
+msgid "Not used yet"
+msgstr "Gebruikt door"
+
+#, fuzzy
+msgid "Copy Link"
 msgstr "Kopieer uitnodigingslink"
 
-msgid "Delete invite"
-msgstr "Verwijder uitnodiging"
+msgid "There are currently no invitations."
+msgstr "Er zijn momenteel geen uitnodigingen."
 
-msgid "There are currently no users."
-msgstr "Er zijn momenteel geen gebruikers."
-
-msgid "Edit nickname"
-msgstr "Wijzig bijnaam"
+#, python-format
+msgid "Select %(name)s"
+msgstr ""
 
 msgid "Home User"
 msgstr "Gebruiker uitnodigen"
 
-msgid "Invited"
-msgstr "Uitgenodigd"
-
-#, fuzzy
-msgid "Disabled"
-msgstr "Live TV uitgeschakeld"
-
-msgid "Downloads enabled"
-msgstr "Downloaden toegestaan"
-
-msgid "Live TV enabled"
-msgstr "Live TV ingeschakeld"
+#, python-format
+msgid "Open %(name)s"
+msgstr ""
 
 #, fuzzy
 msgid "View details"
 msgstr "Gebruikersgegevens"
 
-#, fuzzy
-msgid "Edit user"
-msgstr "Wijzig Server"
+msgid "There are currently no users."
+msgstr "Er zijn momenteel geen gebruikers."
+
+#, python-format
+msgid "Step %(num)d of %(total)d"
+msgstr ""
 
 #, fuzzy
-msgid "Reset password"
-msgstr "Huidige Wachtwoord"
+msgid "Before Invitation"
+msgstr "Maak Uitnodiging"
 
-msgid "Remove user"
-msgstr "Verwijder gebruiker"
+#, fuzzy
+msgid "After Invitation"
+msgstr "Maak Uitnodiging"
+
+msgid "You're all set"
+msgstr ""
+
+msgid "Setup complete! Welcome to your media server."
+msgstr "Installatie voltooid! Welkom op je mediaserver."
+
+#, python-format
+msgid "Open %(server_type)s"
+msgstr ""
+
+msgid "Get the app"
+msgstr ""
+
+msgid "Open the app of your media server and sign in."
+msgstr ""
+
+msgid "You can close this page."
+msgstr ""
 
 msgid "Setup Guide"
 msgstr ""
@@ -2711,16 +3258,8 @@ msgid ""
 "help."
 msgstr ""
 
-#, fuzzy
-msgid "Before Invitation"
-msgstr "Maak Uitnodiging"
-
-#, fuzzy
-msgid "After Invitation"
-msgstr "Maak Uitnodiging"
-
-msgid "Previous"
-msgstr "Vorige"
+msgid "Finish"
+msgstr ""
 
 msgid "Click the link in this step to be able to continue"
 msgstr "Klik de link in deze stap om door te gaan"
@@ -3308,6 +3847,378 @@ msgstr ""
 msgid "Open RomM"
 msgstr ""
 
+#, python-brace-format
+#~ msgid "Successfully cleaned {count} expired user(s)."
+#~ msgstr "{count} verlopen gebruiker(s) succesvol opgeschoond."
+
+#, python-brace-format
+#~ msgid "Cleaned up {} orphaned step(s)"
+#~ msgstr "Verweesde stap(pen) {} opgeruimd"
+
+#~ msgid "Complete your account setup for local servers"
+#~ msgstr "Voltooi uw accountconfiguratie voor lokale servers"
+
+#~ msgid "Complete Your Account Setup"
+#~ msgstr "Voltooi Je Account Configuratie"
+
+#~ msgid "Plex Authentication Complete!"
+#~ msgstr "Plex Authenticatie Compleet!"
+
+#~ msgid "Now please set a password for your local server accounts."
+#~ msgstr "Stel nu een wachtwoord in voor uw lokale serveraccounts."
+
+#~ msgid "Local Servers"
+#~ msgstr "Lokale Servers"
+
+#~ msgid "Set Password for Local Servers"
+#~ msgstr "Stel wachtwoord in voor Lokale Servers"
+
+#~ msgid "Error!"
+#~ msgstr "Fout!"
+
+#~ msgid "Your username"
+#~ msgstr "Je gebruikersnaam"
+
+#~ msgid "Email Address"
+#~ msgstr "Emailadres"
+
+#~ msgid "your.email@example.com"
+#~ msgstr "your.email@example.com"
+
+#~ msgid "Your password"
+#~ msgstr "Je wachtwoord"
+
+#~ msgid "I agree to the"
+#~ msgstr "Ik ga akkoord met de"
+
+#~ msgid "Terms and Conditions"
+#~ msgstr "Algemene Voorwaarden"
+
+#~ msgid "Complete Setup"
+#~ msgstr "Voltooi Configuratie"
+
+#~ msgid "Setting up..."
+#~ msgstr "Instellen..."
+
+#~ msgid "What happens next?"
+#~ msgstr "Wat gebeurt er daarna?"
+
+#~ msgid "Your Plex account is already set up and ready to use"
+#~ msgstr "Je Plex account is al ingesteld en klaar voor gebruik"
+
+#~ msgid "This password will be used to create accounts on your local servers"
+#~ msgstr ""
+#~ "Dit wachtwoord wordt gebruikt om accounts op je lokale servers aan te "
+#~ "maken"
+
+#~ msgid "You'll be redirected to the setup wizard to complete configuration"
+#~ msgstr ""
+#~ "Je wordt nu doorverwezen naar de installatiewizard om de configuratie te "
+#~ "voltooien"
+
+#~ msgid "Only want to use Plex?"
+#~ msgstr "Alleen Plex gebruiken?"
+
+#~ msgid "Skip local servers"
+#~ msgstr "Lokale servers overslaan"
+
+#~ msgid "Password too short"
+#~ msgstr "Wachtwoord te kort"
+
+#~ msgid "Password strength: Medium"
+#~ msgstr "Wachtwoord sterkte: Middel"
+
+#~ msgid "Password strength: Strong"
+#~ msgstr "Wachtwoord sterkte: Sterk"
+
+#~ msgid "Passwords do not match"
+#~ msgstr "Wachtwoorden komen niet overeen"
+
+#, fuzzy
+#~ msgid "Error:"
+#~ msgstr "Fout"
+
+#, fuzzy
+#~ msgid "Password must be:"
+#~ msgstr "Wachtwoorden komen niet overeen"
+
+#~ msgid "Invite User"
+#~ msgstr "Gebruiker uitnodigen"
+
+#~ msgid "Get ready to join the magic"
+#~ msgstr "Maak je klaar om deel te namen aan de magie"
+
+#~ msgid "Showing"
+#~ msgstr "Toont"
+
+#~ msgid "of"
+#~ msgstr "of"
+
+#, fuzzy
+#~ msgid "Page"
+#~ msgstr "Update"
+
+#~ msgid "Library Breakdown"
+#~ msgstr "Bibliotheekoverzicht"
+
+#~ msgid "Per Server"
+#~ msgstr "Per Server"
+
+#~ msgid "No libraries found"
+#~ msgstr "Geen bibliotheken gevonden"
+
+#~ msgid "Configure your media servers to see library statistics"
+#~ msgstr "Configureer uw mediaservers om bibliotheekstatistieken te zien"
+
+#~ msgid "Failed to load libraries"
+#~ msgstr "Kon de bibliotheken niet laden"
+
+#~ msgid "Recently Added"
+#~ msgstr "Recent toegevoegd"
+
+#~ msgid "Showing latest 10 items"
+#~ msgstr "Laatste 10 items weergegeven"
+
+#~ msgid "No recent content found"
+#~ msgstr "Geen recente content gevonden"
+
+#~ msgid "Add some content to your media servers to see it here"
+#~ msgstr "Voeg wat content toe aan je media servers om het hier te zien"
+
+#~ msgid "Failed to load recent content"
+#~ msgstr "Mislukt om recente content te laden"
+
+#~ msgid "Active Sessions"
+#~ msgstr "Actieve sessies"
+
+#~ msgid "servers online"
+#~ msgstr "servers online"
+
+#~ msgid "server(s) need attention"
+#~ msgstr "server(s) heeft aandacht nodig"
+
+#~ msgid "Server Overview"
+#~ msgstr "Server Overzicht"
+
+#~ msgid "Items"
+#~ msgstr "Items"
+
+#~ msgid "Server Breakdown"
+#~ msgstr "Serverstoring"
+
+#~ msgid "No active servers found"
+#~ msgstr "Geen actieve servers gevonden"
+
+#~ msgid "Failed to load statistics"
+#~ msgstr "Mislukt om statistieken te laden"
+
+#~ msgid "User Details"
+#~ msgstr "Gebruikersgegevens"
+
+#~ msgid "All libraries"
+#~ msgstr "Alle bibliotheken"
+
+#~ msgid "Permissions"
+#~ msgstr "Rechten"
+
+#~ msgid "Downloads"
+#~ msgstr "Downloads"
+
+#~ msgid "Live TV"
+#~ msgstr "Live TV"
+
+#~ msgid "Camera Upload"
+#~ msgstr "Camera Upload"
+
+#~ msgid "Basic Access"
+#~ msgstr "Basis toegang"
+
+#, fuzzy
+#~ msgid "Edit User"
+#~ msgstr "Wijzig Server"
+
+#~ msgid "Close modal"
+#~ msgstr "Sluiten modaal"
+
+#, fuzzy
+#~ msgid "Tabs"
+#~ msgstr "Status"
+
+#, fuzzy
+#~ msgid "Permission Management"
+#~ msgstr "API Sleutel Beheer"
+
+#~ msgid "Toggle downloads permission"
+#~ msgstr "Downloadrechten in-/uitschakelen"
+
+#~ msgid "Toggle live TV permission"
+#~ msgstr "Live-tv-rechten in-/uitschakelen"
+
+#~ msgid "Toggle camera upload permission"
+#~ msgstr "Camera-uploadrechten in-/uitschakelen"
+
+#~ msgid ""
+#~ "Scan libraries from the invitation page to enable library restrictions"
+#~ msgstr ""
+#~ "Scan bibliotheken vanaf de uitnodigingspagina om bibliotheekbeperkingen "
+#~ "in te schakelen"
+
+#~ msgid "Current expiry"
+#~ msgstr "Huidige vervaldatum"
+
+#~ msgid "No expiry set"
+#~ msgstr "Geen vervaldatum ingesteld"
+
+#~ msgid "Failed to delete passkey"
+#~ msgstr "Mislukt om passkey te verwijderen"
+
+#~ msgid "An error occurred while deleting the passkey"
+#~ msgstr "Een fout is opgetreden tijdens het verwijderen van de passkey"
+
+#~ msgid "All passkeys have been reset"
+#~ msgstr "Alle passkeys zijn opnieuw ingesteld"
+
+#~ msgid "Failed to reset passkeys"
+#~ msgstr "Mislukt om passkeys opnieuw in te stellen"
+
+#~ msgid "An error occurred while resetting passkeys"
+#~ msgstr "En fout is opgetreden tijdens het opnieuw instellen van de passkeys"
+
+#~ msgid "API Key Created"
+#~ msgstr "API Sleutel Aangemaakt"
+
+#~ msgid "Edit Identity"
+#~ msgstr "Aanpassen Identiteit"
+
+#~ msgid "Invite Settings"
+#~ msgstr "Uitnodigings Instellingen"
+
+#, fuzzy
+#~ msgid "LDAP Integration"
+#~ msgstr "Accepteer Uitnodiging"
+
+#, fuzzy
+#~ msgid "Password Reset Link"
+#~ msgstr "Wachtwoord (optioneel)"
+
+#~ msgid "Generate Password Reset Link"
+#~ msgstr "Wachtwoordresetlink genereren"
+
+#, fuzzy
+#~ msgid "Reset link copied to clipboard!"
+#~ msgstr "De link is gekopieerd naar het klembord!"
+
+#~ msgid "Please manually copy the link"
+#~ msgstr "Kopieer de link handmatig"
+
+#~ msgid "Import Options"
+#~ msgstr "Importeer Opties"
+
+#~ msgid "Widgets"
+#~ msgstr "Widgets"
+
+#, fuzzy
+#~ msgid "Elements"
+#~ msgstr "Verwijder Agent"
+
+#~ msgid "Media Servers"
+#~ msgstr "Media Servers"
+
+#~ msgid "Type"
+#~ msgstr "Soort"
+
+#~ msgid "URL"
+#~ msgstr "URL"
+
+#~ msgid "Actions"
+#~ msgstr "Acties"
+
+#~ msgid "Delete this server?"
+#~ msgstr "Verwijder deze server?"
+
+#~ msgid "No servers configured yet."
+#~ msgstr "Geen server geconfigureerd nog."
+
+#~ msgid "General Settings"
+#~ msgstr "Algemene Instellingen"
+
+#~ msgid "Configure your application's basic settings and preferences"
+#~ msgstr "Configureer je applicatie basis instellingen en voorkeuren"
+
+#~ msgid "API Key Management"
+#~ msgstr "API Sleutel Beheer"
+
+#~ msgid "Your API Keys"
+#~ msgstr "Je API Sleutels"
+
+#~ msgid "Create and manage API keys for external applications"
+#~ msgstr "Aanmaken en beheren API sleutel voor externe applicaties"
+
+#~ msgid "Loading API keys..."
+#~ msgstr "API sleutels laden..."
+
+#~ msgid "Are you sure you want to delete"
+#~ msgstr "Weet je zeker dat je wilt verwijderen"
+
+#~ msgid "Import steps or bundles from JSON file"
+#~ msgstr "Importeer stappen of bundels van JSON bestand"
+
+#~ msgid "Create"
+#~ msgstr "Aanmaken"
+
+#, fuzzy
+#~ msgid "Add Step to Bundle"
+#~ msgstr "Toevoegen stappen aan bundel"
+
+#~ msgid "No bundles available yet"
+#~ msgstr "Er zijn nog geen bundels beschikbaar"
+
+#~ msgid "Create step from template"
+#~ msgstr "Stap aanmaken van sjabloon"
+
+#~ msgid "Create a collection of steps"
+#~ msgstr "Collectie van stappen aanmaken"
+
+#~ msgid "Please select a JSON file to import."
+#~ msgstr "Selecteer een JSON-bestand om te importeren."
+
+#~ msgid "Please select a valid JSON file."
+#~ msgstr "Selecteer een geldig JSON-bestand."
+
+#~ msgid "Manage your wizard steps and bundles for user onboarding"
+#~ msgstr "Beheer je wizard stappen en bundels voor toetredende gebruikers"
+
+#~ msgid "steps configured"
+#~ msgstr "stappen geconfigureerd"
+
+#~ msgid "Untitled Step"
+#~ msgstr "Ongetitelde Stap"
+
+#~ msgid "Step"
+#~ msgstr "Stap"
+
+#~ msgid "No steps found."
+#~ msgstr "Geen stappen gevonden."
+
+#~ msgid "days"
+#~ msgstr "dagen"
+
+#~ msgid "Copy invite link"
+#~ msgstr "Kopieer uitnodigingslink"
+
+#~ msgid "Invited"
+#~ msgstr "Uitgenodigd"
+
+#~ msgid "Downloads enabled"
+#~ msgstr "Downloaden toegestaan"
+
+#~ msgid "Live TV enabled"
+#~ msgstr "Live TV ingeschakeld"
+
+#, fuzzy
+#~ msgid "Edit user"
+#~ msgstr "Wijzig Server"
+
 #~ msgid "No pending 2FA authentication"
 #~ msgstr "Geen openstaande 2FA authenicatie"
 
@@ -3498,9 +4409,6 @@ msgstr ""
 #~ msgid "or"
 #~ msgstr "of"
 
-#~ msgid "Video"
-#~ msgstr "Video"
-
 #~ msgid "settings."
 #~ msgstr "instellingen."
 
@@ -3644,9 +4552,6 @@ msgstr ""
 #~ msgid "Request instance (Ombi, Overseerr...)"
 #~ msgstr "URL verzoeksysteem (Ombi, Overseerr...)"
 
-#~ msgid "Discord Server ID"
-#~ msgstr "Discord Server ID"
-
 #~ msgid ""
 #~ "Environment Variables are being\n"
 #~ "                    deprecated and replaced by a secure sign-up. Please "
@@ -3705,9 +4610,6 @@ msgstr ""
 
 #~ msgid "Invite Used"
 #~ msgstr "Gebruiker uitnodigen"
-
-#~ msgid "User"
-#~ msgstr "Gebruiker"
 
 #~ msgid "Passwords do not match."
 #~ msgstr "Wachtwoorden komen niet overeen."
@@ -3894,9 +4796,6 @@ msgstr ""
 #~ msgid "No need to worry though, this can be easily resolved"
 #~ msgstr "Maar geen probleem, dit is gemakkelijk op te lossen!"
 
-#~ msgid "Home"
-#~ msgstr "Home"
-
 #~ msgid "Server settings"
 #~ msgstr "Server Instellingen"
 
@@ -3958,9 +4857,6 @@ msgstr ""
 
 #~ msgid "Available"
 #~ msgstr "Beschikbaar"
-
-#~ msgid "Limit"
-#~ msgstr "Limiet"
 
 #~ msgid "libs"
 #~ msgstr "bibliotheken"
