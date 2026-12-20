@@ -11,18 +11,23 @@ from pathlib import Path
 STATIC_JS = Path(__file__).resolve().parents[1] / "app/static/js"
 PLEX_OAUTH_JS = STATIC_JS / "plex-oauth.js"
 PLEX_JOIN_JS = STATIC_JS / "pages/plex-join.js"
+PLEX_CALLBACK_JS = STATIC_JS / "pages/plex-callback.js"
 
 
 def test_callback_page(client):
     # Plex forwards the browser here with no session of its own to present.
     resp = client.get("/plex/callback")
     assert resp.status_code == 200
-    html = resp.get_data(as_text=True)
+    page = resp.get_data(as_text=True)
 
     # The callback carries the form it needs when the opener is gone.
-    assert 'action="/join"' in html
-    assert 'name="code"' in html
-    assert 'name="token"' in html
+    assert 'action="/join"' in page
+    assert 'name="code"' in page
+    assert 'name="token"' in page
+
+    # The sign-in code is in the page module that the page loads.
+    assert "js/pages/plex-callback.js" in page
+    html = PLEX_CALLBACK_JS.read_text()
 
     # Whether to step aside is decided by whether the window that opened us is
     # still on screen, read from the opener's own visibilityState - not from
@@ -36,14 +41,15 @@ def test_callback_page(client):
     # mobile failure this page exists to prevent. It only ever navigates; the
     # opener is what closes the desktop popup.
     assert "window.close()" not in html
+    assert "window.close()" not in page
 
     # If the opener redeems the invite first, the session is shared, so the
     # visible window follows it to the wizard rather than stranding the user.
     assert "goToWizard" in html
-    assert "/wizard/" in html
+    assert 'data-wizard-url="/wizard/"' in page
 
     # The template must not reference a script that is not shipped.
-    assert "js/plex-oauth.js" in html
+    assert "js/plex-oauth.js" in page
     assert PLEX_OAUTH_JS.exists()
 
 
