@@ -1,10 +1,11 @@
 """Connection checks are owned by each media client and dispatched by the registry.
 
-The create/edit server routes, and the legacy settings route, each carried an
+The create/edit server routes, and a legacy settings route, each carried an
 if/elif chain over server types that fell through to ``check_jellyfin``. A type
 missing from a chain, including any new client, was silently checked as if it
 were Jellyfin and refused with a misleading error. The chains now defer to
-``MediaClient.check_connection`` via ``check_server_connection``.
+``MediaClient.check_connection`` via ``check_server_connection``. The
+Servers dialog and the setup wizard share ``server_form.check_connection``.
 """
 
 import base64
@@ -12,7 +13,7 @@ from unittest.mock import patch
 
 import pytest
 
-from app.blueprints.settings.routes import _check_server_connection
+from app.services import server_form
 from app.services.media.client_base import MediaClient
 from app.services.media.service import check_server_connection
 
@@ -88,9 +89,9 @@ def test_create_route_still_derives_the_romm_token(admin_client):
     romm.assert_called_once_with("http://romm.local", base64.b64encode(b"u:p").decode())
 
 
-def test_settings_check_still_derives_the_romm_token():
+def test_shared_form_check_still_derives_the_romm_token():
     with patch("app.services.servers.check_romm", return_value=(True, "")) as romm:
-        _check_server_connection(
+        server_form.check_connection(
             {
                 "server_type": "romm",
                 "server_url": "http://romm.local",
@@ -102,9 +103,9 @@ def test_settings_check_still_derives_the_romm_token():
     romm.assert_called_once_with("http://romm.local", base64.b64encode(b"u:p").decode())
 
 
-def test_settings_check_refuses_an_unknown_type():
+def test_shared_form_check_refuses_an_unknown_type():
     with patch("app.services.servers.check_jellyfin") as jf:
-        ok, message = _check_server_connection(
+        ok, message = server_form.check_connection(
             {"server_type": "mystery", "server_url": "http://x.local", "api_key": "t"}
         )
 
