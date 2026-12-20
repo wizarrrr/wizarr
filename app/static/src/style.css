@@ -133,6 +133,31 @@
 }
 
 /*
+  Animations of the public pages (invite, wizard, sign-in). Use them with
+  motion-safe: (for example motion-safe:animate-rise), so that the
+  "reduce motion" setting stops them. rise plays each time an element
+  appears, also when x-show shows it again. drift moves the poster wall
+  with the translate property, so it works with the rotate and scale
+  classes on the same element.
+*/
+@theme {
+  --animate-rise: rise 0.3s ease-out both;
+  --animate-drift: drift 120s linear infinite alternate;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+  @keyframes drift {
+    to {
+      translate: 0 -12%;
+    }
+  }
+}
+
+/*
   color-scheme stays unset: with "dark", the default text colour becomes
   white, and today some bg-white elements have no dark: text colour.
   .light gives the light values to a part of a dark page (the components
