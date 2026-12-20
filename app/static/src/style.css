@@ -266,6 +266,14 @@
   label.chip:has(:checked) {
     @apply bg-fg text-canvas hover:bg-fg;
   }
+  /* A tick in a label chip, shown while its checkbox is on: the state is
+     not only a colour. */
+  .chip-tick {
+    @apply hidden;
+  }
+  label.chip:has(:checked) .chip-tick {
+    @apply inline;
+  }
 
   /* Badges: status pills. Add a colour pair, for example
      bg-success-soft text-success, and a .dot. */
