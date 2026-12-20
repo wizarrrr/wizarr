@@ -72,10 +72,26 @@ window.addEventListener('popstate', (event) => {
 });
 
 window.addEventListener('hashchange', highlightNav);
+// A swap of #content removes the element with the focus when the user
+// pressed Enter on a link inside it (a People tab, a name): the focus went
+// to <body>, and a keyboard user started again at the top of the page.
+// Move it to the heading of the new section.
+function focusSection() {
+    const active = document.activeElement;
+    if (active && active !== document.body && document.contains(active)) return;
+    const heading = content().querySelector('h1');
+    if (heading && !heading.hasAttribute('tabindex')) {
+        heading.setAttribute('tabindex', '-1');
+        heading.classList.add('outline-none');
+    }
+    (heading || content()).focus({ preventScroll: true });
+}
+
 document.addEventListener('htmx:afterSwap', (event) => {
     if (event.detail?.target !== content()) return;
     highlightNav();
     closeDrawer();
+    focusSection();
 });
 new MutationObserver(syncThemeToggle).observe(document.documentElement, {
     attributes: true,

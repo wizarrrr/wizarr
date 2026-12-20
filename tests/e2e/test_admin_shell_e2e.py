@@ -138,3 +138,27 @@ def test_back_returns_to_the_previous_sections(signed_in: Page, admin_url):
     assert signed_in.evaluate("location.hash") in ("", "#")
     expect(signed_in.locator(".nav-btn[aria-current='page']")).to_have_text("Home")
     assert errors == []
+
+
+def test_keyboard_focus_stays_in_the_new_section(signed_in: Page, admin_url):
+    # Enter on a People tab swaps #content, and the tab with the focus goes
+    # away. The focus must go to the new section, not to <body>.
+    signed_in.goto(f"{admin_url}/admin#users")
+    tab = signed_in.locator("a.chip[href='#invites']")
+    expect(tab).to_be_visible()
+    # htmx binds the tab after the swap settles.
+    signed_in.wait_for_load_state("networkidle")
+    signed_in.wait_for_function(
+        "() => document.querySelector(\"a.chip[href='#invites']\")['htmx-internal-data']"
+    )
+
+    tab.focus()
+    signed_in.keyboard.press("Enter")
+
+    expect(
+        signed_in.locator("a.chip[aria-current='page'][href='#invites']")
+    ).to_be_visible()
+    signed_in.wait_for_function(
+        "() => document.activeElement && document.activeElement.closest('#content')"
+    )
+    assert signed_in.evaluate("document.activeElement.tagName") == "H1"
