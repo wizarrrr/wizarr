@@ -55,8 +55,12 @@ Every text colour has a contrast of 4.5:1 or more on the surfaces above.
 - Do not use `accent` or `primary` for text. Use `text-accent-text`.
 - Do not use the old names (`primary`, `primary_hover`, `secondary`,
   `gray-*` colours) in new markup. They stay until the end of the redesign.
-- Do not name a new token `brand`, `body`, `heading` or `default`, and do not
-  add `--radius-base`: the Flowbite plugin reads these variables.
+- Do not add a UI library (Flowbite, a component kit) or an animation
+  library. Use the component macros, the Alpine components and the
+  `rise` and `drift` animations.
+- Style a form control with the `field`, `checkbox` or `switch` class (the
+  `form.html` macros add them). Tailwind's base styles reset a control
+  without one of these classes: it has no border and no padding.
 - Do not set `color-scheme` yet.
 - Do not build class names from strings (`'bg-' + colour`), in Jinja or in
   JS. Tailwind finds only complete class names in the source.
@@ -249,17 +253,3 @@ translates them. Put `x-cloak` on elements that start hidden.
 - Every interactive element has a visible focus ring (`outline-ring`).
 - An icon-only button has a label (`icon_button` requires one).
 - Colour is never the only signal: a badge has a text, an error has a text.
-
-## Flowbite
-
-The redesign removes Flowbite. Do not add new uses. When a page no longer
-uses it, delete its code; the last change removes the dependency.
-
-- Flowbite CSS plugin: `style.css` (`@plugin 'flowbite/plugin'`). It styles
-  all native form controls; remove it when the forms use the `form.html`
-  macros. The admin pages do not need it any more; the invitee pages
-  (login, invite, password and wizard pages) still do.
-- Flowbite JS: removed. No template uses it.
-- It is in `app/static/package.json`.
-- Use the CSS animations of the tokens (`rise`, `drift`) for motion. Do not
-  add an animation library.
