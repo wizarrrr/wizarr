@@ -162,3 +162,29 @@ def test_keyboard_focus_stays_in_the_new_section(signed_in: Page, admin_url):
         "() => document.activeElement && document.activeElement.closest('#content')"
     )
     assert signed_in.evaluate("document.activeElement.tagName") == "H1"
+
+
+def test_phone_drawer_is_modal(signed_in: Page, admin_url):
+    # While the drawer is open, Tab stays out of the page behind it, and
+    # Escape closes it and gives the focus back to the menu button.
+    signed_in.set_viewport_size({"width": 390, "height": 844})
+    signed_in.goto(f"{admin_url}/admin#users")
+    expect(signed_in.locator("#content h1")).to_have_text("People")
+    menu = signed_in.get_by_role("button", name="Menu")
+
+    menu.click()
+
+    inside = "() => !!document.activeElement.closest('aside')"
+    signed_in.wait_for_function(inside)
+    assert signed_in.evaluate("document.getElementById('main').inert") is True
+    for _ in range(25):
+        signed_in.keyboard.press("Tab")
+        assert not signed_in.evaluate(
+            "() => !!document.activeElement.closest('#main, #admin-shell > header')"
+        )
+
+    signed_in.keyboard.press("Escape")
+
+    expect(menu).to_have_attribute("aria-expanded", "false")
+    expect(menu).to_be_focused()
+    assert signed_in.evaluate("document.getElementById('main').inert") is False

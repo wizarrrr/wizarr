@@ -21,9 +21,45 @@ function highlightNav() {
     });
 }
 
+// The phone drawer is modal: while it is open, the page behind it is inert
+// (no focus, no clicks), the focus goes into the drawer, and on close it
+// goes back to the menu button. On large screens the sidebar is a column.
+const drawer = () => document.querySelector('#admin-shell > aside');
+const phone = window.matchMedia('(max-width: 63.98rem)');
+let drawerOpen = false;
+
+function applyDrawer(open) {
+    if (open === drawerOpen) return;
+    drawerOpen = open;
+    const panel = drawer();
+    document.querySelectorAll('#admin-shell > header, #admin-shell > a[href="#content"], #main')
+        .forEach((element) => { element.inert = open; });
+    if (open) {
+        panel.setAttribute('role', 'dialog');
+        panel.setAttribute('aria-modal', 'true');
+        panel.querySelector('a[href], button')?.focus();
+    } else {
+        panel.removeAttribute('role');
+        panel.removeAttribute('aria-modal');
+        const active = document.activeElement;
+        if (!active || active === document.body || panel.contains(active)) {
+            document.getElementById('menu-button')?.focus();
+        }
+    }
+}
+
+function watchDrawer() {
+    const panel = drawer();
+    if (!panel) return;
+    new MutationObserver(() => applyDrawer(panel.dataset.open === 'true' && phone.matches))
+        .observe(panel, { attributes: true, attributeFilter: ['data-open'] });
+}
+
 function closeDrawer() {
     const shell = document.getElementById('admin-shell');
     if (shell && window.Alpine) window.Alpine.$data(shell).close?.();
+    // At once: the new section must be able to take the focus.
+    applyDrawer(false);
 }
 
 function syncThemeToggle() {
@@ -75,10 +111,11 @@ window.addEventListener('hashchange', highlightNav);
 // A swap of #content removes the element with the focus when the user
 // pressed Enter on a link inside it (a People tab, a name): the focus went
 // to <body>, and a keyboard user started again at the top of the page.
-// Move it to the heading of the new section.
-function focusSection() {
+// Move it to the heading of the new section, also after a link of the
+// phone drawer (*force*).
+function focusSection(force = false) {
     const active = document.activeElement;
-    if (active && active !== document.body && document.contains(active)) return;
+    if (!force && active && active !== document.body && document.contains(active)) return;
     const heading = content().querySelector('h1');
     if (heading && !heading.hasAttribute('tabindex')) {
         heading.setAttribute('tabindex', '-1');
@@ -90,8 +127,9 @@ function focusSection() {
 document.addEventListener('htmx:afterSwap', (event) => {
     if (event.detail?.target !== content()) return;
     highlightNav();
+    const fromDrawer = drawerOpen && drawer().contains(document.activeElement);
     closeDrawer();
-    focusSection();
+    focusSection(fromDrawer);
 });
 new MutationObserver(syncThemeToggle).observe(document.documentElement, {
     attributes: true,
@@ -101,3 +139,4 @@ new MutationObserver(syncThemeToggle).observe(document.documentElement, {
 highlightNav();
 syncThemeToggle();
 openPersonLink();
+watchDrawer();

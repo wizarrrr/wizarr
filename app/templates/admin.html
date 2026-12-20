@@ -30,6 +30,7 @@
     {# Phones: a top bar with the menu button. #}
     <header class="fixed inset-x-0 top-0 z-30 flex h-16 items-center gap-2 bg-surface px-3 shadow-card lg:hidden">
       <button type="button"
+              id="menu-button"
               class="btn btn-icon btn-ghost"
               aria-label="{{ _('Menu') }}"
               x-bind="trigger">{{ icon("bars-3") }}</button>
