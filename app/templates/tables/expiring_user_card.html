@@ -52,19 +52,14 @@
                            bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300
                          {% else %}
                            bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300
-                         {% endif %}">
-              {{ item.days_left|int }} day
-              {% if item.days_left != 1 %}s{% endif %}
-            </span>
+                         {% endif %}">{{ ngettext("%(num)d day", "%(num)d days", item.days_left|int) }}</span>
           </div>
         </div>
       {% endfor %}
     </div>
     <!-- Summary info -->
     <div class="mt-3 text-xs text-gray-500 dark:text-gray-400 text-center">
-      {{ expiring_users|length }} user
-      {% if expiring_users|length != 1 %}s{% endif %}
-      expiring within the next week
+      {{ ngettext("%(num)d user expiring within the next week", "%(num)d users expiring within the next week", expiring_users|length) }}
     </div>
   {% else %}
     <div class="text-center py-8">

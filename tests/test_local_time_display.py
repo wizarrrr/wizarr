@@ -13,7 +13,7 @@ import pytest
 
 from app import jinja_filters
 from app.extensions import db
-from app.models import MediaServer, User
+from app.models import Identity, MediaServer, User
 
 EDMONTON = ZoneInfo("America/Edmonton")
 
@@ -64,6 +64,39 @@ def test_local_date_renders_local_time(edmonton):
         jinja_filters.local_date(_naive(2025, 1, 15, 7, 0), "%Y-%m-%d %H:%M")
         == "2025-01-15 00:00"
     )
+
+
+@pytest.mark.parametrize(
+    ("lang", "shown"), [("en", "Jan 14, 2025"), ("fr", "14 janv. 2025")]
+)
+def test_localized_date_uses_local_time_and_locale(app, edmonton, lang, shown):
+    # 03:00 UTC on Jan 15 is 20:00 MST on Jan 14.
+    with app.test_request_context(f"/?lang={lang}"):
+        assert jinja_filters.localized_date(_naive(2025, 1, 15, 3, 0)) == shown
+
+
+def test_user_details_show_the_joined_date_not_the_raw_timestamp(
+    admin_client, session, edmonton
+):
+    identity = Identity(
+        primary_username="joined", created_at=_naive(2025, 1, 15, 3, 0, 46, 825771)
+    )
+    session.add(identity)
+    session.flush()
+    user = User(
+        token="t-joined",
+        username="joined",
+        email="joined@example.com",
+        code="JOINED",
+        identity_id=identity.id,
+    )
+    session.add(user)
+    session.commit()
+
+    modal = admin_client.get(f"/user/{user.id}/details").get_data(as_text=True)
+
+    assert "Jan 14, 2025" in modal
+    assert "825771" not in modal
 
 
 def test_user_modal_expiry_round_trips_in_local_time(admin_client, app, edmonton):

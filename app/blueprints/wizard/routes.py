@@ -825,16 +825,44 @@ def post_wizard(idx: int = 0):
     return _serve_wizard(server_type, idx, steps, "post")
 
 
+def _open_server_links(code: str | None) -> list[dict[str, str]]:
+    """Give a name and a URL for each server of the invitation with *code*.
+
+    Only servers with an external URL get a link: the internal URL often
+    does not work outside the home network. Look up the invitation without
+    the validity check, because a used invitation is no longer valid.
+    """
+    if not code:
+        return []
+    invitation = Invitation.query.filter(
+        db.func.lower(Invitation.code) == code.lower()
+    ).first()
+    if invitation is None:
+        return []
+    servers = invitation.servers or ([invitation.server] if invitation.server else [])
+    return [
+        {"name": server.name, "url": server.external_url}
+        for server in servers
+        if server.external_url
+        and server.external_url.lower().startswith(("http://", "https://"))
+    ]
+
+
 @wizard_bp.route("/complete")
 def complete():
-    """Completion page shown after user finishes all wizard steps.
+    """Done page after the last wizard step.
 
-    This endpoint provides a dedicated completion experience with:
-    - Success message confirming setup is complete
-    - Clear call-to-action to proceed to the application
-    - Automatic cleanup of all invitation-related session data
-    - Cookie with media server URL for login page redirect
+    It thanks the invitee and links to each server of the invitation that has
+    an external URL. It also clears the invitation data from the session and
+    sets a cookie with the media server URL for the login page.
     """
+    # A wizard step can request this URL with htmx. Load the done page as a
+    # full page; that request does the clean-up.
+    if request.headers.get("HX-Request"):
+        response = make_response("", 204)
+        response.headers["HX-Redirect"] = url_for("wizard.complete")
+        return response
+
     # Grab media server URL before clearing session data
     invite_code = InviteCodeManager.get_invite_code()
     media_server_url = None
@@ -849,17 +877,15 @@ def complete():
                 srv = servers[0]  # type: ignore
                 media_server_url = srv.external_url or srv.url
 
+    server_links = _open_server_links(invite_code or session.get("wizard_access"))
+
     # Clear all invitation-related session data
     InviteCodeManager.clear_invite_data()
     session.pop("wizard_access", None)
     session.pop("wizard_server_order", None)
     session.pop("wizard_bundle_id", None)
 
-    # Show success message
-    flash(_("Setup complete! Welcome to your media server."), "success")
-
-    # Redirect to home page (which will redirect to admin dashboard)
-    resp = redirect(url_for("public.root"))
+    resp = make_response(render_template("wizard/done.html", server_links=server_links))
 
     # Set a long-lived cookie so the login page can offer a media server link
     if media_server_url:

@@ -149,11 +149,8 @@
                     {% endif %}
                   </div>
                   <!-- Time display -->
-                  <span class="session-time-display">{{ (pos_seconds // 60) }}:
-                    {% if (pos_seconds % 60) < 10 %}0{% endif %}
-                    {{ pos_seconds % 60 }} / {{ (dur_seconds // 60) }}:
-                    {% if (dur_seconds % 60) < 10 %}0{% endif %}
-                  {{ dur_seconds % 60 }}</span>
+                  {# Same "m:ss / m:ss" text as the script in home.html, which updates it during playback. #}
+                  <span class="session-time-display">{{ "%d:%02d / %d:%02d" | format(pos_seconds // 60, pos_seconds % 60, dur_seconds // 60, dur_seconds % 60) }}</span>
                 </div>
               {% endif %}
               <!-- Progress bar -->
@@ -302,15 +299,11 @@
                     </div>
                     <div class="flex justify-between">
                       <span class="text-gray-600 dark:text-gray-400">Position:</span>
-                      <span class="text-gray-900 dark:text-white">{{ (position // 60000) }}:
-                        {% if ((position // 1000) % 60) < 10 %}0{% endif %}
-                      {{ (position // 1000) % 60 }}</span>
+                      <span class="text-gray-900 dark:text-white">{{ "%d:%02d" | format(position // 60000, (position // 1000) % 60) }}</span>
                     </div>
                     <div class="flex justify-between">
                       <span class="text-gray-600 dark:text-gray-400">Duration:</span>
-                      <span class="text-gray-900 dark:text-white">{{ (duration // 60000) }}:
-                        {% if ((duration // 1000) % 60) < 10 %}0{% endif %}
-                      {{ (duration // 1000) % 60 }}</span>
+                      <span class="text-gray-900 dark:text-white">{{ "%d:%02d" | format(duration // 60000, (duration // 1000) % 60) }}</span>
                     </div>
                   {% endif %}
                 </div>

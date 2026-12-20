@@ -4,6 +4,7 @@ import os
 import time
 from datetime import UTC, datetime
 
+from flask_babel import format_date
 from markupsafe import Markup, escape
 
 try:
@@ -215,6 +216,18 @@ def local_date(date_value, format_str="%m/%d %H:%M") -> str:
     return str(date_value)
 
 
+def localized_date(date_value, date_format="medium") -> str:
+    """Format the date in the local timezone and in the language of the page.
+
+    "medium" gives "Dec 20, 2026" in English and "20 déc. 2026" in French.
+    """
+    if not date_value:
+        return "—"
+    # to_local() already gives the local time; Flask-Babel must not convert
+    # it again to its own timezone.
+    return format_date(to_local(date_value), date_format, rebase=False)
+
+
 def nl2br(text: str) -> Markup:
     """Convert newlines to HTML <br> tags."""
     if not text:
@@ -251,6 +264,7 @@ def register_filters(app):
     app.jinja_env.filters.setdefault("server_colour", _server_colour)
     app.jinja_env.filters.setdefault("human_date", human_date)
     app.jinja_env.filters.setdefault("local_date", local_date)
+    app.jinja_env.filters.setdefault("localized_date", localized_date)
     app.jinja_env.filters.setdefault("nl2br", nl2br)
     app.jinja_env.filters.setdefault("render_jinja", render_jinja)
 
