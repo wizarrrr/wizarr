@@ -1,0 +1,69 @@
+{# Setup wizard, step 4 (/setup/invite): the first invitation, made with the
+   invitation service (app/services/invites.py) for the server of the
+   wizard. After the POST, ?created=<code> shows the link to copy
+   (copyText). #}
+{% extends "public/layout.html" %}
+{% from "components/alert.html" import alert %}
+{% from "components/button.html" import button, link_button %}
+{% from "components/form.html" import form, select, toggle %}
+{% from "components/icon.html" import icon %}
+{% from "public/macros.html" import server_label, server_logo %}
+{% from "setup/_macros.html" import progress, step_header, actions %}
+{% set card_width = "lg" %}
+{% set card_id = "setup-wizard" %}
+{% block title %}
+  {{ _("Invitation") }}
+{% endblock title %}
+{% block card %}
+  {{ progress(4) }}
+  {% if created %}
+    {{ step_header(_("Successfully generated an Invitation!") , _("Send this link to the person you invite. You can make more invitations on the dashboard.")) }}
+    <div class="mt-6" x-data="copyText">
+      <label for="link" class="label">{{ _("Invitation Link") }}</label>
+      <div class="flex gap-2">
+        <input readonly
+               type="text"
+               name="link"
+               id="link"
+               x-ref="source"
+               class="field min-w-0 flex-1"
+               value="{{ link }}">
+        {{ button(_("Copy") , icon="copy", attrs={"@click": "copy()"}) }}
+      </div>
+      <p id="successfully_copied"
+         role="status"
+         class="mt-2 min-h-5 text-meta font-medium text-success">
+        <span x-show="copied" x-cloak>{{ _("Link has been copied to clipboard!") }}</span>
+      </p>
+    </div>
+    {% call actions() %}
+      {{ link_button(_("Continue") , url_for('setup.done'), "primary", icon_end="arrow-right", attrs={"id": "setup-invite-continue"}) }}
+    {% endcall %}
+  {% else %}
+    {{ step_header(_("First invitation") , _("Make a link that invites one person to your server.")) }}
+    {% call form(url_for('setup.invite'), class="mt-6 space-y-5", attrs={"id": "setup-invite-form"}) %}
+      {% if error %}{{ alert(error, "danger") }}{% endif %}
+      <div class="flex items-center gap-3 rounded-card bg-surface-2 p-3">
+        {{ server_logo(server.server_type) }}
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-body font-semibold text-fg">{{ server.name }}</span>
+          <span class="block text-meta text-fg-muted">{{ server_label(server.server_type) }}</span>
+        </span>
+      </div>
+      {{ select("expires", _("Expires") , [("day", _("1 day")), ("week", _("1 week")), ("month", _("1 month")), ("never", _("Never"))], selected=expiry, id="expires", help=_("After this time, nobody can use the link.")) }}
+      <div class="rounded-card bg-surface-2 px-4 pb-3">
+        {{ toggle("unlimited", _("Unlimited Usages") , value="true", id="unlimited", help=_("Off: one person can use the link. On: any number of people can use it.")) }}
+      </div>
+      {% if bundles %}
+        {% set bundle_options = [("", _("Automatic"))] %}
+        {% for b in bundles %}
+          {% if bundle_options.append((b.id, b.name)) %}{% endif %}
+        {% endfor %}
+        {{ select("wizard_bundle_id", _("Wizard bundle") , bundle_options, id="wizard_bundle_id") }}
+      {% endif %}
+      {% call actions(later=url_for('setup.done')) %}
+        {{ button(_("Create Invitation") , type="submit", icon_end="arrow-right", attrs={"id": "setup-invite-create"}) }}
+      {% endcall %}
+    {% endcall %}
+  {% endif %}
+{% endblock card %}

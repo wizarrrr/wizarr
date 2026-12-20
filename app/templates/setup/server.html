@@ -1,0 +1,119 @@
+{# Setup wizard, step 2 (/setup/server): connect the first media server.
+   The types come from the client registry (server_type_choices). The Alpine
+   component serverForm (js/ui/components.js) shows the fields of the chosen
+   type. "Sign in with Plex" (js/pages/setup.js) puts the Plex token in the
+   field. "Test Connection" posts the form to /setup/server/test; the result
+   shows in #connection-result. With a server, the step shows the server. #}
+{% extends "public/layout.html" %}
+{% from "components/alert.html" import alert %}
+{% from "components/button.html" import button, link_button %}
+{% from "components/form.html" import field, form, toggle %}
+{% from "components/icon.html" import icon %}
+{% from "public/macros.html" import server_label, server_logo %}
+{% from "setup/_macros.html" import progress, step_header, actions %}
+{% set card_width = "lg" %}
+{% set card_id = "setup-wizard" %}
+{% set typed = values or {} %}
+{% block title %}
+  {{ _("Connect your media server") }}
+{% endblock title %}
+{% block card %}
+  {{ progress(2) }}
+  {{ step_header(_("Connect your media server") , _("Wizarr makes the accounts of your invited users on this server.")) }}
+  {% if server %}
+    <div class="mt-6 flex items-center gap-3 rounded-card bg-surface-2 p-4"
+         id="setup-server-connected">
+      {{ server_logo(server.server_type, "md") }}
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-body font-semibold text-fg">{{ server.name }}</p>
+        <p class="truncate text-meta text-fg-muted">
+          {{ server_label(server.server_type) }} · <bdi>{{ server.url }}</bdi>
+        </p>
+      </div>
+      <span class="shrink-0 text-success">{{ icon("check-circle") }}</span>
+    </div>
+    <p class="mt-3 text-meta text-fg-muted">{{ _("To add more servers, open Servers on the dashboard.") }}</p>
+    {% call actions() %}
+      {{ link_button(_("Continue") , url_for('setup.libraries'), "primary", icon_end="arrow-right") }}
+    {% endcall %}
+  {% else %}
+    {% call form(url_for('setup.server'), class="mt-6 space-y-6", attrs={"id": "setup-server-form", "x-data": "serverForm"}) %}
+      {% if error %}{{ alert(error, "danger") }}{% endif %}
+      <fieldset>
+        <legend class="label">{{ _("Server Type") }}</legend>
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {% for value, _label in server_types %}
+            <label class="flex min-h-14 cursor-pointer items-center gap-3 rounded-card bg-surface-2 p-3 ring-ring hover:bg-surface-3 outline-offset-2 has-checked:ring-2 has-focus-visible:outline-2 has-focus-visible:outline-ring">
+              <input type="radio"
+                     name="server_type"
+                     value="{{ value }}"
+                     class="sr-only"
+                     x-model="type"
+                     data-label="{{ server_label(value) }}"
+                     {% if typed.server_type == value %}checked{% endif %}
+                     required>
+              {{ server_logo(value) }}
+              <span class="min-w-0 truncate text-body font-semibold text-fg">{{ server_label(value) }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="space-y-5" x-show="type" x-cloak>
+        {{ field("server_url", _("URL (Internal)") , type="url", value=typed.server_url, id="server_url", required=True, placeholder="http://192.168.1.10:8096", help=_("The address that Wizarr uses to reach the server, often on your local network.") , attrs={"autocapitalize": "none", "spellcheck": "false"}) }}
+        <div id="setup-plex-credentials"
+             class="space-y-3"
+             x-show="type === 'plex'">
+          <div class="flex flex-wrap items-center gap-3">
+            {{ button(_("Sign in with Plex") , "secondary", icon="key", attrs={"id": "plex-signin", "data-plex-signin": "", "data-msg-blocked": _("Pop-up blocked. Allow pop-ups for this site and try again."), "data-msg-cancelled": _("Sign-in cancelled."), "data-msg-failed": _("Plex sign-in failed. Try again, or paste the token."), "data-msg-done": _("Signed in. The Plex token is in the field.")}) }}
+            <p id="plex-signin-status" class="text-meta text-fg-muted" role="status"></p>
+          </div>
+          {{ field("api_key", _("Plex token") , value=typed.api_key, id="api_key_plex", autocomplete="off", help=_("Sign in with Plex to fill in the token, or paste it.") , attrs={":disabled": "type !== 'plex'", "spellcheck": "false"}) }}
+        </div>
+        <div id="setup-api-key"
+             x-show="type && type !== 'plex' && type !== 'romm'">
+          {{ field("api_key", _("API Key") , value=typed.api_key, id="api_key", autocomplete="off", attrs={":disabled": "type === 'plex' || type === 'romm'", "spellcheck": "false"}) }}
+        </div>
+        <div id="setup-romm-credentials"
+             class="space-y-5"
+             x-show="type === 'romm'">
+          {{ field("server_username", _("RomM Username") , value=typed.server_username, id="server_username", autocomplete="off", placeholder="admin", attrs={":disabled": "type !== 'romm'"}) }}
+          {# Do not echo the password back into the page. #}
+          {{ field("server_password", _("RomM Password") , type="password", id="server_password", autocomplete="new-password", attrs={":disabled": "type !== 'romm'"}) }}
+        </div>
+        {{ field("external_url", _("External URL (Optional)") , type="url", value=typed.external_url, id="external_url", placeholder="https://media.example.com", help=_("The public address of the server. Invited users open it when they are done.") , attrs={"autocapitalize": "none", "spellcheck": "false"}) }}
+        {{ field("server_name", _("Name") , value=typed.server_name, id="server_name", help=_("Invited users see this name. Leave it empty to use the server type.")) }}
+        <div class="divide-y divide-line rounded-card bg-surface-2 px-4"
+             x-show="['plex', 'jellyfin', 'emby', 'audiobookshelf', 'komga'].includes(type)">
+          {{ toggle("allow_downloads", _("Allow Downloads") , checked=typed.allow_downloads, value="true", id="allow_downloads") }}
+          <div x-show="!['audiobookshelf', 'komga'].includes(type)">
+            {{ toggle("allow_live_tv", _("Allow Live TV") , checked=typed.allow_live_tv, value="true", id="allow_live_tv") }}
+          </div>
+          <div x-show="type === 'jellyfin'">
+            {{ toggle("hide_users_from_login", _("Hide new users from login screens") , checked=typed.hide_users_from_login if values else True, value="true", id="hide_users_from_login") }}
+          </div>
+        </div>
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-3">
+            {{ button(_("Test Connection") , "secondary", icon="bolt", attrs={"id": "setup-test-connection", "hx-post": url_for('setup.test_server'), "hx-target": "#connection-result", "hx-swap": "innerHTML", "hx-indicator": "#connection-indicator", "hx-disabled-elt": "this"}) }}
+            <span id="connection-indicator"
+                  class="htmx-indicator text-meta text-fg-muted"
+                  role="status">{{ _("Testing connection...") }}</span>
+          </div>
+          <div id="connection-result" aria-live="polite"></div>
+        </div>
+      </div>
+      {% call actions(later=url_for('setup.done')) %}
+        {{ button(_("Save and continue") , type="submit", icon_end="arrow-right", attrs={"id": "setup-server-save", ":disabled": "!type"}) }}
+      {% endcall %}
+    {% endcall %}
+  {% endif %}
+{% endblock card %}
+{% block page_scripts %}
+  {% if not server %}
+    {# bowser: the browser name in the Plex sign-in headers. #}
+    <script src="{{ url_for('static', filename='js/vendor/bowser.min.js', v=app_version) }}"></script>
+    <script src="{{ url_for('static', filename='js/plex-oauth.js', v=app_version) }}"></script>
+    <script type="module"
+            src="{{ url_for('static', filename='js/pages/setup.js', v=app_version) }}"></script>
+  {% endif %}
+{% endblock page_scripts %}

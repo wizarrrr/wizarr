@@ -1,14 +1,64 @@
 # app/blueprints/setup/routes.py
-from flask import Blueprint, flash, redirect, render_template, session, url_for
+"""The first-run setup wizard (/setup/).
+
+1. Admin account (/setup/), then an optional passkey (/setup/passkey)
+2. Connect your media server (/setup/server)
+3. Libraries (/setup/libraries)
+4. First invite (/setup/invite)
+5. Done (/setup/done)
+
+Step 1 is open only while no admin account exists. The other steps are for a
+signed-in admin. The admin can do steps 2 to 4 later ("Do this later").
+
+The progress comes from the data: a media server exists, the server has
+libraries, an invitation exists. The setting ``setup_pending`` tells that the
+wizard is not finished: steps 1 and 2 set it, and "Go to dashboard" on the
+Done step removes it. While it is set, /setup/ opens the first step that is
+not done. Without it, /setup/ opens step 2 while no media server exists, and
+else the dashboard.
+"""
+
+import logging
+from functools import wraps
+
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from flask_babel import _
+from flask_login import current_user, login_required
 
 from ...extensions import db, limiter
 from ...forms.setup import AdminAccountForm
-from ...models import AdminAccount, MediaServer, Settings
-from ...services import admin_identity
+from ...models import (
+    AdminAccount,
+    Invitation,
+    Library,
+    MediaServer,
+    Settings,
+    WizardBundle,
+)
+from ...services import admin_identity, server_form
+from ...services.invites import create_invite
+from ...services.media.service import (
+    scan_libraries_for_server,
+    server_type_choices,
+    upsert_scanned_libraries,
+)
 from ..auth.sessions import sign_in
 
 setup_bp = Blueprint("setup", __name__, url_prefix="/setup")
+
+STEP_COUNT = 5
+PENDING_KEY = "setup_pending"
+# The expiry choices of the first invitation (as in the create-invite sheet).
+EXPIRY_CHOICES = ("day", "week", "month", "never")
+DEFAULT_EXPIRY = "week"
 
 
 def _settings_as_dict():
@@ -40,13 +90,61 @@ def _ensure_keys_exist():
     db.session.commit()
 
 
+def _pending() -> bool:
+    setting = Settings.query.filter_by(key=PENDING_KEY).first()
+    return bool(setting and setting.value == "true")
+
+
+def _set_pending(pending: bool) -> None:
+    """Mark the wizard as open or finished. The caller commits."""
+    setting = Settings.query.filter_by(key=PENDING_KEY).first()
+    if pending and setting is None:
+        db.session.add(Settings(key=PENDING_KEY, value="true"))
+    elif pending:
+        setting.value = "true"
+    elif setting is not None:
+        db.session.delete(setting)
+
+
+def _first_server() -> MediaServer | None:
+    """The media server of the wizard: the first one."""
+    return MediaServer.query.order_by(MediaServer.id).first()
+
+
+def _next_step_url() -> str:
+    """The URL of the first step that is not done, or of the dashboard."""
+    server = _first_server()
+    if server is None:
+        return url_for(".server")
+    if not _pending():
+        return url_for("admin.dashboard")
+    if Library.query.filter_by(server_id=server.id).first() is None:
+        return url_for(".libraries")
+    if Invitation.query.first() is None:
+        return url_for(".invite")
+    return url_for(".done")
+
+
+def admin_step(view):
+    """Steps 2 to 5: for a signed-in admin, after the first admin exists."""
+    protected = login_required(view)
+
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        if AdminAccount.query.first() is None:
+            return redirect(url_for(".onboarding"))
+        return protected(*args, **kwargs)
+
+    return wrapper
+
+
 @setup_bp.route("/", methods=["GET", "POST"])
 @limiter.limit("10 per minute", methods=["POST"])
 def onboarding():
     _ensure_keys_exist()
     s = _settings_as_dict()
 
-    # ── Step 1: create admin account ───────────────────────────
+    # Step 1: the account of the first admin, only while no admin exists.
     if not AdminAccount.query.first():
         if s["admin_username"].value:
             # Onboarding finished before, and the admin accounts were removed
@@ -64,7 +162,6 @@ def onboarding():
             )
         form = AdminAccountForm()
         if form.validate_on_submit():
-            # Store credentials in new AdminAccount model
             account = AdminAccount()
             account.username = admin_identity.normalized(form.username.data)
             if form.password.data:
@@ -74,19 +171,219 @@ def onboarding():
             # The onboarding check reads this setting. Only AdminAccount keeps
             # the password.
             s["admin_username"].value = account.username
+            _set_pending(True)
 
             db.session.commit()
 
             sign_in(account)
             flash(_("Admin account created – welcome!"), "success")
-            # → Redirect straight to admin dashboard instead of the onboarding wizard
-            session["in_setup"] = True
-            return redirect(url_for("admin.dashboard"))
+            return redirect(url_for(".passkey"))
         return render_template("setup/admin_account.html", form=form)
 
-    # If admin already exists, check if a MediaServer exists
-    if not MediaServer.query.first():
-        session["in_setup"] = True
-        return redirect(url_for("settings.page"))
-    # Setup complete, go to admin
+    # The other steps are for a signed-in admin.
+    if not current_user.is_authenticated:
+        return current_app.login_manager.unauthorized()  # ty: ignore[unresolved-attribute]
+    return redirect(_next_step_url())
+
+
+@setup_bp.get("/passkey")
+@admin_step
+def passkey():
+    """Step 1, after the account: add a passkey now, or later."""
+    return render_template("setup/passkey.html")
+
+
+def _typed_values() -> dict[str, str]:
+    """The server form values that the admin typed, without the password."""
+    values = request.form.to_dict()
+    values.pop("server_password", None)
+    return values
+
+
+def _missing_server_fields(data: dict) -> str | None:
+    """The error of a server form without a known type or a URL, or None."""
+    types = {value for value, _label in server_type_choices()}
+    missing = []
+    if data.get("server_type") not in types:
+        missing.append(_("Server Type"))
+    if not (data.get("server_url") or "").strip():
+        missing.append(_("Server URL"))
+    if not missing:
+        return None
+    return _("Missing required fields: {fields}").format(fields=", ".join(missing))
+
+
+@setup_bp.route("/server", methods=["GET", "POST"])
+@admin_step
+@limiter.limit("10 per minute", methods=["POST"])
+def server():
+    """Step 2: connect the first media server."""
+    existing = _first_server()
+    if existing is not None:
+        # The wizard adds the first server only; Servers adds the others. A
+        # second POST (a double click, the Back button) adds nothing.
+        if request.method == "POST":
+            return redirect(url_for(".libraries"))
+        return render_template("setup/server.html", server=existing)
+
+    error = None
+    if request.method == "POST":
+        data = request.form.to_dict()
+        data["server_url"] = (data.get("server_url") or "").strip()
+        error = _missing_server_fields(data)
+        if error is None:
+            ok, error = server_form.check_connection(data)
+            if ok:
+                if not (data.get("server_name") or "").strip():
+                    data["server_name"] = dict(server_type_choices())[
+                        data["server_type"]
+                    ]
+                server_form.create_server(data)
+                _set_pending(True)
+                db.session.commit()
+                return redirect(url_for(".libraries"))
+    return render_template(
+        "setup/server.html",
+        server=None,
+        server_types=server_type_choices(),
+        error=error,
+        values=_typed_values() if request.method == "POST" else {},
+    )
+
+
+@setup_bp.post("/server/test")
+@admin_step
+@limiter.limit("30 per minute")
+def test_server():
+    """The "Test connection" button of step 2: the result as a fragment."""
+    data = request.form.to_dict()
+    data["server_url"] = (data.get("server_url") or "").strip()
+    error = _missing_server_fields(data)
+    ok = False
+    if error is None:
+        ok, error = server_form.check_connection(data)
+    return render_template("setup/_connection_result.html", ok=ok, error=error)
+
+
+@setup_bp.route("/libraries", methods=["GET", "POST"])
+@admin_step
+def libraries():
+    """Step 3: the libraries that invitations give by default."""
+    media_server = _first_server()
+    if media_server is None:
+        return redirect(url_for(".server"))
+
+    error = None
+    if request.method == "POST":
+        chosen = set(request.form.getlist("libraries"))
+        rows = Library.query.filter_by(server_id=media_server.id).all()
+        if not chosen & {lib.external_id for lib in rows}:
+            error = _("Choose at least one library.")
+        else:
+            for lib in rows:
+                lib.enabled = lib.external_id in chosen
+            db.session.commit()
+            return redirect(url_for(".invite"))
+    return render_template("setup/libraries.html", server=media_server, error=error)
+
+
+@setup_bp.post("/libraries/scan")
+@admin_step
+def scan_libraries():
+    """Read the libraries of the server, as the server edit form does."""
+    media_server = _first_server()
+    if media_server is None:
+        return "", 404
+    error = None
+    try:
+        items, authoritative = scan_libraries_for_server(media_server)
+    except Exception as exc:
+        # The error text can contain text from the upstream reply, so it goes
+        # to the log only.
+        logging.warning("Library scan failed for server %s: %s", media_server.id, exc)
+        error = _("Library scan failed")
+    else:
+        upsert_scanned_libraries(media_server, items, authoritative=authoritative)
+        db.session.commit()
+    libs = (
+        Library.query.filter_by(server_id=media_server.id).order_by(Library.name).all()
+    )
+    return render_template("setup/_libraries.html", libs=libs, error=error)
+
+
+@setup_bp.route("/invite", methods=["GET", "POST"])
+@admin_step
+@limiter.limit("30 per minute", methods=["POST"])
+def invite():
+    """Step 4: the first invitation, with the link to copy."""
+    media_server = _first_server()
+    if media_server is None:
+        return redirect(url_for(".server"))
+    bundles = WizardBundle.query.order_by(WizardBundle.name).all()
+
+    error = None
+    if request.method == "POST":
+        expires = request.form.get("expires")
+        bundle_id = request.form.get("wizard_bundle_id", "")
+        form = {
+            "server_ids": [str(media_server.id)],
+            "expires": expires if expires in EXPIRY_CHOICES else DEFAULT_EXPIRY,
+            "unlimited": request.form.get("unlimited") == "true",
+            "wizard_bundle_id": bundle_id
+            if bundle_id in {str(b.id) for b in bundles}
+            else None,
+            # The defaults of the create-invite sheet: the server options.
+            "allow_downloads": media_server.allow_downloads,
+            "allow_live_tv": media_server.allow_live_tv,
+        }
+        try:
+            invitation = create_invite(form)
+        except ValueError as exc:
+            error = str(exc)
+        else:
+            return redirect(url_for(".invite", created=invitation.code))
+
+    created = None
+    if code := request.args.get("created"):
+        created = Invitation.query.filter_by(code=code).first()
+    return render_template(
+        "setup/invite.html",
+        server=media_server,
+        bundles=bundles,
+        expiry=request.form.get("expires", DEFAULT_EXPIRY),
+        created=created,
+        link=url_for("public.invite", code=created.code, _external=True)
+        if created
+        else None,
+        error=error,
+    ), (400 if error else 200)
+
+
+@setup_bp.get("/done")
+@admin_step
+def done():
+    """Step 5: what is set up, and what is still to do."""
+    media_server = _first_server()
+    libs = (
+        Library.query.filter_by(server_id=media_server.id).all() if media_server else []
+    )
+    invitation = Invitation.query.order_by(Invitation.created.desc()).first()
+    return render_template(
+        "setup/done.html",
+        server=media_server,
+        library_count=len(libs),
+        enabled_count=sum(1 for lib in libs if lib.enabled),
+        invitation=invitation,
+        link=url_for("public.invite", code=invitation.code, _external=True)
+        if invitation
+        else None,
+    )
+
+
+@setup_bp.post("/finish")
+@admin_step
+def finish():
+    """'Go to dashboard': the wizard is finished."""
+    _set_pending(False)
+    db.session.commit()
     return redirect(url_for("admin.dashboard"))

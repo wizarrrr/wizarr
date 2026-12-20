@@ -1,0 +1,49 @@
+{#- Parts of the pages of the setup wizard (app/blueprints/setup/routes.py).
+    Each page extends public/layout.html with card_width "lg". -#}
+{% from "components/button.html" import link_button %}
+{# The progress: "Step n of 5" and one bar for each step. The names of the
+   steps show from 640 px; on a phone, screen readers read them. #}
+{% macro progress(step, total=5) -%}
+  {% set names = [_("Account"), _("Server"), _("Libraries"), _("Invitation"), _("Done")] %}
+  <div id="setup-progress">
+    <p class="text-meta font-semibold text-fg-muted">{{ _("Step %(num)d of %(total)d", num=step, total=total) }}</p>
+    <ol class="mt-2 grid grid-cols-5 gap-1.5"
+        aria-label="{{ _('Progress') }}">
+      {% for name in names %}
+        <li {% if loop.index == step %}aria-current="step"{% endif %}>
+          <span class="block h-1.5 rounded-full {{ 'bg-accent-fill' if loop.index <= step else 'bg-surface-3' }}"
+                aria-hidden="true"></span>
+          <span class="sr-only sm:not-sr-only sm:mt-1.5 sm:block sm:truncate sm:text-meta {{ 'sm:font-semibold sm:text-fg' if loop.index <= step else 'sm:text-fg-muted' }}">{{ name }}</span>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+{%- endmacro %}
+{# The title and the text of a step. #}
+{% macro step_header(title, text=None) -%}
+  <header class="mt-6">
+    <h1 class="text-title font-bold text-balance text-fg">{{ title }}</h1>
+    {% if text %}<p class="mt-1.5 text-body text-fg-muted">{{ text }}</p>{% endif %}
+  </header>
+{%- endmacro %}
+{# The buttons at the end of a step. later: the URL of "Do this later".
+   caller: the main buttons. On a phone, the main button comes first. #}
+{% macro actions(later=None) -%}
+  <div class="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+    {% if later %}
+      {{ link_button(_("Do this later") , later, "ghost", attrs={"data-setup-later": ""}) }}
+    {% else %}
+      <span class="hidden sm:block"></span>
+    {% endif %}
+    <div class="flex flex-col-reverse gap-3 sm:flex-row">{{ caller() }}</div>
+  </div>
+{%- endmacro %}
+{# The flashed messages, for example "Admin account created". #}
+{% macro flashed() -%}
+  {% from "components/alert.html" import alert %}
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}
+      <div class="mt-5">{{ alert(msg, "success" if cat == "success" else "danger") }}</div>
+    {% endfor %}
+  {% endwith %}
+{%- endmacro %}

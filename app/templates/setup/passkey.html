@@ -1,0 +1,44 @@
+{# Setup wizard, step 1 after the account (/setup/passkey): add a passkey
+   now, or later in the profile. The dialog and the list are the ones of the
+   profile (settings/passkeys/); js/pages/profile.js runs the registration.
+   The server refuses passkeys over plain HTTP (passkeyManager). #}
+{% extends "public/layout.html" %}
+{% from "components/alert.html" import alert %}
+{% from "components/button.html" import button, link_button %}
+{% from "components/icon.html" import icon %}
+{% from "components/modal.html" import modal %}
+{% from "setup/_macros.html" import progress, step_header, actions, flashed %}
+{% set card_width = "lg" %}
+{% set card_id = "setup-wizard" %}
+{% block title %}
+  {{ _("Setup Wizarr") }}
+{% endblock title %}
+{% block card %}
+  {{ progress(1) }}
+  {{ flashed() }}
+  {{ step_header(_("Add a passkey now") , _("With a passkey, you sign in with your fingerprint, your face or the PIN of your device. You can also add one later in your profile.")) }}
+  <div class="mt-6 space-y-4" x-data="passkeyManager">
+    <div x-show="!https" x-cloak>
+      {{ alert(_("To use passkeys, please access this page over HTTPS.") , "warning", title=_("Passkeys require HTTPS connection")) }}
+    </div>
+    <div id="passkey-list"
+         hx-get="{{ url_for('webauthn.list_passkeys_htmx') }}"
+         hx-trigger="load"
+         hx-swap="innerHTML"
+         :inert="!https">
+      <p class="flex items-center gap-2 text-meta text-fg-muted" role="status">
+        <span class="animate-spin">{{ icon("arrow-path") }}</span>
+        {{ _("Loading passkeys...") }}
+      </p>
+    </div>
+    {% call actions() %}
+      {{ button(_("Add Passkey") , "secondary", icon="key", attrs={"id": "setup-add-passkey", "hx-get": url_for('webauthn.show_add_form'), "hx-target": "#passkey-dialog-body", ":disabled": "!https"}) }}
+      {{ link_button(_("Continue") , url_for('setup.server'), "primary", icon_end="arrow-right", attrs={"id": "setup-continue"}) }}
+    {% endcall %}
+  </div>
+  {{ modal("passkey-dialog", _("Add New Passkey") , size="sm") }}
+{% endblock card %}
+{% block page_scripts %}
+  <script type="module"
+          src="{{ url_for('static', filename='js/pages/profile.js', v=app_version) }}"></script>
+{% endblock page_scripts %}

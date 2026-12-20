@@ -1,22 +1,18 @@
-{# First start: the account of the first admin (/setup/). #}
+{# Setup wizard, step 1: the account of the first admin (/setup/). #}
 {% extends "public/layout.html" %}
-{% from "components/alert.html" import alert %}
 {% from "components/button.html" import button %}
 {% from "public/macros.html" import form_field %}
+{% from "setup/_macros.html" import progress, step_header, flashed %}
+{% set card_width = "lg" %}
+{% set card_id = "setup-wizard" %}
 {% block title %}
   {{ _("Setup Wizarr") }}
 {% endblock title %}
 {% block card %}
-  <header class="text-center">
-    <h1 class="text-title font-bold text-balance text-fg">{{ _("Setup Wizarr") }}</h1>
-    <p class="mt-1.5 text-body text-fg-muted">{{ _("Create the account of the first administrator.") }}</p>
-  </header>
+  {{ progress(1) }}
+  {{ step_header(_("Setup Wizarr") , _("Create the account of the first administrator.")) }}
   {# Messages of the form check (validate_on_submit) #}
-  {% with msgs = get_flashed_messages(with_categories=true) %}
-    {% for cat, msg in msgs %}
-      <div class="mt-5">{{ alert(msg, "success" if cat == "success" else "danger") }}</div>
-    {% endfor %}
-  {% endwith %}
+  {{ flashed() }}
   <form method="post"
         action="{{ url_for('setup.onboarding') }}"
         class="mt-6 space-y-4">
@@ -24,6 +20,8 @@
     {{ form_field(form.username, _("Username") , autocomplete="username", attrs={"autocapitalize": "none", "spellcheck": "false"}) }}
     {{ form_field(form.password, _("Password") , type="password", autocomplete="new-password") }}
     {{ form_field(form.confirm, _("Confirm Password") , type="password", autocomplete="new-password") }}
-    {{ button(_("Create an account") , type="submit", class="w-full") }}
+    <div class="flex justify-end pt-4">
+      {{ button(_("Create an account") , type="submit", class="w-full sm:w-auto", icon_end="arrow-right") }}
+    </div>
   </form>
 {% endblock card %}
