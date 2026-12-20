@@ -532,13 +532,6 @@ def show_add_form():
     return render_template("settings/passkeys/passkey_add_form.html")
 
 
-@webauthn_bp.route("/webauthn/close-modal", methods=["GET"])
-@login_required
-def close_modal():
-    """Close modal by returning empty content."""
-    return ""
-
-
 @webauthn_bp.route("/webauthn/register-start", methods=["POST"])
 @login_required
 def register_start_htmx():

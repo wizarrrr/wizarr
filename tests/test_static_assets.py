@@ -293,3 +293,16 @@ def test_settings_page_in_admin_layout_does_not_reload_editor(admin_client):
 
     assert "sortable.min.js" not in body
     assert "in-app-escape.js" not in body
+
+
+def test_pages_load_no_unused_alpine_plugin(client):
+    # No template uses x-collapse, so the collapse plugin is not loaded.
+    body = client.get("/login").get_data(as_text=True)
+
+    assert "alpine-collapse" not in body
+
+
+def test_old_close_modal_route_is_gone(admin_client):
+    # The Flowbite passkey modal used it; the dialogs close with
+    # data-dialog-close now.
+    assert admin_client.get("/webauthn/close-modal").status_code == 404

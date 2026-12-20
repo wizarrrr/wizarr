@@ -286,7 +286,6 @@
     @apply bg-size-[0.75rem] bg-position-[right_0.875rem_center] bg-no-repeat pe-10 rtl:bg-position-[left_0.875rem_center];
     background-image: var(--field-arrow);
   }
-  .field-error,
   .field[aria-invalid='true'] {
     @apply border-danger focus:border-danger focus:ring-danger;
   }
