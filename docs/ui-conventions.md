@@ -39,7 +39,8 @@ Use these classes. They change with dark mode by themselves.
 - Radius: `rounded-control`, `rounded-card`, `rounded-sheet`.
   Shadow: `shadow-card`, `shadow-overlay`, `shadow-bar`.
 - Font: `font-sans` (all text), `font-display` (headings; `h1` to `h6` use
-  it by default).
+  it by default). Use `tabular-nums` for times and counts that must line up
+  (tables have it).
 
 Every text colour has a contrast of 4.5:1 or more on the surfaces above.
 
@@ -57,17 +58,28 @@ Every text colour has a contrast of 4.5:1 or more on the surfaces above.
 - No new `onclick=`, no `classList` colour toggles, no inline style for
   colours.
 
-### Change the font
+### Font
 
-The font is one switch in `style.css`, in the "UI font" comment: the
-`--font-sans` line (and `--font-display` for headings). To self-host a
-Fontsource font:
+The UI font is IBM Plex Sans (SIL Open Font License 1.1), self-hosted from
+`@fontsource-variable/ibm-plex-sans` (weights 100 to 700, normal and italic)
+with `@fontsource/ibm-plex-sans-hebrew` and `@fontsource/ibm-plex-sans-arabic`
+(400, 500, 600, 700) for he and fa. Chinese and emoji use the system fonts.
 
-1. `npm --prefix app/static install @fontsource-variable/<name>`
-2. `@import '@fontsource-variable/<name>/wght.css';` under that comment.
-3. `'<Name> Variable'` first in `--font-sans`.
+- Each `@font-face` has a `unicode-range`: a Latin page loads only the Latin
+  file (45.7 KB), which `base.html` preloads. The Cyrillic, Greek, Hebrew and
+  Arabic files load only for text in these scripts.
+- Use weights 400 to 700 (`font-normal` to `font-bold`): Hebrew and Arabic
+  have only these.
+- The build (`copy-assets.js`) copies each font file that `main.css` loads,
+  and the licences, to `app/static/css/files/`, and adds a content hash to the
+  URLs. Do not commit these files.
 
-The build copies the font files and the licence to `css/files/`.
+To change the font, edit the "UI font" part of `style.css`: the `@import`
+and `@font-face` rules, and `--font-sans` (all text) and `--font-display`
+(headings). Then change the preload file in `base.html` and `PRELOADED_FONT`
+in `tests/test_static_assets.py`. Note: the per-subset CSS files of the static
+Fontsource packages have no `unicode-range`; write those `@font-face` rules
+in `style.css`, as for Hebrew and Arabic.
 
 ## Component macros
 

@@ -13,26 +13,102 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  UI font: change it here, in one place. --font-sans is the font of all text.
-  --font-display is the font of the headings (h1 to h6 and the font-display
-  class); it is the same as --font-sans until it gets its own value.
+  UI font: IBM Plex Sans (SIL Open Font License 1.1, https://github.com/IBM/plex),
+  self-hosted from the npm packages @fontsource-variable/ibm-plex-sans,
+  @fontsource/ibm-plex-sans-hebrew and @fontsource/ibm-plex-sans-arabic.
+  The build (copy-assets.js) copies the font files and their licences to
+  css/files/ and adds a content hash to each URL. base.html preloads the
+  Latin file.
 
-  Now: the system font of each device. For a script that a font does not
-  have (Cyrillic, Greek, Hebrew, Arabic, CJK), the browser takes the letters
-  from the next fonts of the list, then from the system fonts of the page
-  language.
+  Each @font-face has a unicode-range, so the browser loads a file only for
+  the characters on the page: a Latin page loads the Latin file (and the
+  italic or Latin-ext file only for such text). The Cyrillic, Greek, Hebrew
+  and Arabic files load only for text in these scripts. Chinese and emoji
+  use the system fonts at the end of --font-sans.
 
-  To self-host a Fontsource font (npm package):
+  To change the font: --font-sans (all text) and --font-display (headings)
+  below. To self-host another Fontsource font:
   1. npm --prefix app/static install @fontsource-variable/<name>
-  2. Add @import '@fontsource-variable/<name>/wght.css'; on the line below
-     this comment.
-  3. Put '<Name> Variable' first in --font-sans (or in --font-display).
-  The build (copy-assets.js) then copies the font files and the licence to
-  css/files/ and adds a content hash to each URL. A preload link in base.html
-  can use url_for('static', filename='css/files/<file>').
+  2. Import its CSS here, for example
+     @import '@fontsource-variable/<name>/wght.css';
+     or write @font-face rules with url('./files/<file>.woff2') and a
+     unicode-range.
+  3. Put its family first in --font-sans.
 */
+@import '@fontsource-variable/ibm-plex-sans/wght.css';
+@import '@fontsource-variable/ibm-plex-sans/wght-italic.css';
+
+/* The Hebrew and Arabic packages have one CSS file per subset, but these
+   files have no unicode-range: the browser would then load them for each
+   character that Plex Sans does not have (emoji, Chinese). So the rules are
+   here, with the ranges of the packages and woff2 only. */
+@font-face {
+  font-family: 'IBM Plex Sans Hebrew';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('./files/ibm-plex-sans-hebrew-hebrew-400-normal.woff2') format('woff2');
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Hebrew';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('./files/ibm-plex-sans-hebrew-hebrew-500-normal.woff2') format('woff2');
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Hebrew';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('./files/ibm-plex-sans-hebrew-hebrew-600-normal.woff2') format('woff2');
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Hebrew';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('./files/ibm-plex-sans-hebrew-hebrew-700-normal.woff2') format('woff2');
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('./files/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('./files/ibm-plex-sans-arabic-arabic-500-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('./files/ibm-plex-sans-arabic-arabic-600-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('./files/ibm-plex-sans-arabic-arabic-700-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
 @theme {
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-sans: 'IBM Plex Sans Variable', 'IBM Plex Sans Hebrew', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   --font-display: var(--font-sans);
 }
 
@@ -322,7 +398,7 @@
     @apply md:overflow-x-auto md:rounded-card md:bg-surface md:shadow-card;
   }
   .data-table {
-    @apply w-full border-separate border-spacing-0 text-body text-fg;
+    @apply w-full border-separate border-spacing-0 text-body text-fg tabular-nums;
   }
   .data-table th {
     @apply border-b border-line px-4 py-3 text-start text-meta font-semibold text-fg-muted;

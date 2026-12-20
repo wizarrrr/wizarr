@@ -14,6 +14,7 @@ from flask import url_for
 from app.static_assets import IMMUTABLE_MAX_AGE, StaticFileHashes
 
 STATIC_DIR = Path(__file__).resolve().parents[1] / "app" / "static"
+PRELOADED_FONT = "css/files/ibm-plex-sans-latin-wght-normal.woff2"
 
 
 def _expected_hash(relative_path: str) -> str:
@@ -114,6 +115,44 @@ def test_stylesheet_loads_no_file_from_node_modules():
         assert "node_modules" not in filename
         if filename.startswith("./files/"):
             assert version == _expected_hash(f"css/{filename[2:]}")
+
+
+def test_each_font_face_has_a_unicode_range():
+    # Without it, the browser loads the file for each character that the
+    # fonts before it do not have (for example the Arabic file for an emoji).
+    css = (STATIC_DIR / "css" / "main.css").read_text()
+    faces = re.findall(r"@font-face\s*\{[^}]*\}", css)
+
+    assert faces
+    assert all("unicode-range" in face for face in faces)
+    assert f"url(./{PRELOADED_FONT[4:]}?v={_expected_hash(PRELOADED_FONT)})" in css
+    # The SIL Open Font License asks to ship the licence with the fonts.
+    for package in ("ibm-plex-sans", "ibm-plex-sans-hebrew", "ibm-plex-sans-arabic"):
+        assert (STATIC_DIR / "css" / "files" / f"{package}-LICENSE.txt").is_file()
+
+
+def test_font_preload_uses_the_stylesheet_url(app, client):
+    # With another URL, the browser would load the font two times.
+    body = client.get("/login").get_data(as_text=True)
+    preloads = re.findall(r'<link\b[^>]*\brel="preload"[^>]*>', body)
+
+    assert len(preloads) == 1
+    assert f'href="{_versioned_url(app, PRELOADED_FONT)}"' in preloads[0]
+    assert 'as="font"' in preloads[0]
+    assert 'type="font/woff2"' in preloads[0]
+    # Fonts load in CORS mode; without crossorigin the preload is not used.
+    assert re.search(r"\bcrossorigin\b", preloads[0])
+
+
+def test_versioned_font_is_immutable_and_not_compressed(app, client):
+    response = client.get(
+        _versioned_url(app, PRELOADED_FONT), headers={"Accept-Encoding": "gzip"}
+    )
+
+    assert response.status_code == 200
+    assert response.mimetype == "font/woff2"
+    assert response.cache_control.immutable is True
+    assert "Content-Encoding" not in response.headers
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js")
