@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 16:42+0100\n"
+"POT-Creation-Date: 2026-12-20 17:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -954,37 +954,39 @@ msgstr ""
 msgid "Library scan failed"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:290
-#, python-brace-format
-msgid "Successfully cleaned {count} expired user(s)."
-msgstr ""
+#: app/blueprints/settings/routes.py:291
+#, python-format
+msgid "Successfully cleaned %(num)d expired user."
+msgid_plural "Successfully cleaned %(num)d expired users."
+msgstr[0] ""
+msgstr[1] ""
 
-#: app/blueprints/settings/routes.py:296
+#: app/blueprints/settings/routes.py:298
 msgid "No expired users found to clean."
 msgstr ""
 
-#: app/blueprints/settings/routes.py:300
+#: app/blueprints/settings/routes.py:302
 #, python-brace-format
 msgid "Failed to clean expired users: {error}"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:360
+#: app/blueprints/settings/routes.py:362
 msgid "LDAP configuration saved successfully"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:435
+#: app/blueprints/settings/routes.py:437
 msgid "LDAP not configured or disabled"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:445
+#: app/blueprints/settings/routes.py:447
 msgid "No groups found in LDAP"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:505
+#: app/blueprints/settings/routes.py:507
 msgid "LDAP is not configured"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:514
+#: app/blueprints/settings/routes.py:516
 #, python-format
 msgid "Failed to list LDAP users: %(error)s"
 msgstr ""
@@ -1058,96 +1060,98 @@ msgstr ""
 msgid "This bundle has no steps to preview."
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:80
+#: app/blueprints/wizard_admin/routes.py:81
 msgid ""
 "Cannot save the change because it conflicts with other wizard data. "
 "Refresh the page and try again."
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:236
-#, python-brace-format
-msgid "Cleaned up {} orphaned step(s)"
-msgstr ""
+#: app/blueprints/wizard_admin/routes.py:238
+#, python-format
+msgid "Cleaned up %(num)d orphaned step"
+msgid_plural "Cleaned up %(num)d orphaned steps"
+msgstr[0] ""
+msgstr[1] ""
 
-#: app/blueprints/wizard_admin/routes.py:310
+#: app/blueprints/wizard_admin/routes.py:316
 msgid "Step created"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:386
+#: app/blueprints/wizard_admin/routes.py:392
 msgid "Preset step created successfully"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:394
+#: app/blueprints/wizard_admin/routes.py:400
 #, python-brace-format
 msgid "Error creating preset: {}"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:433
+#: app/blueprints/wizard_admin/routes.py:439
 msgid "Step updated"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:471
+#: app/blueprints/wizard_admin/routes.py:477
 msgid "Step deleted"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:551
+#: app/blueprints/wizard_admin/routes.py:557
 msgid "Bundle created"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:581
+#: app/blueprints/wizard_admin/routes.py:587
 msgid "Bundle updated"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:605
+#: app/blueprints/wizard_admin/routes.py:611
 msgid "Bundle deleted"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:749
+#: app/blueprints/wizard_admin/routes.py:755
 msgid "Steps added"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:761
+#: app/blueprints/wizard_admin/routes.py:767
 msgid "Orphaned step removed"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:779
+#: app/blueprints/wizard_admin/routes.py:785
 #, python-brace-format
 msgid "No steps found for server type: {}"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:804
-#: app/blueprints/wizard_admin/routes.py:842
-#: app/blueprints/wizard_admin/routes.py:847
+#: app/blueprints/wizard_admin/routes.py:810
+#: app/blueprints/wizard_admin/routes.py:848
+#: app/blueprints/wizard_admin/routes.py:853
 #, python-brace-format
 msgid "Export failed: {}"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:892
+#: app/blueprints/wizard_admin/routes.py:898
 #, python-brace-format
 msgid "Successfully imported {} items"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:896
+#: app/blueprints/wizard_admin/routes.py:902
 #, python-brace-format
 msgid " and updated {} existing items"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:901
-#: app/blueprints/wizard_admin/routes.py:908
+#: app/blueprints/wizard_admin/routes.py:907
+#: app/blueprints/wizard_admin/routes.py:914
 #, python-brace-format
 msgid "Import failed: {}"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:906
+#: app/blueprints/wizard_admin/routes.py:912
 msgid "Invalid JSON file"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:971 app/services/wizard_reset.py:119
+#: app/blueprints/wizard_admin/routes.py:977 app/services/wizard_reset.py:119
 #, python-brace-format
 msgid "Reset {} steps for {} (deleted {}, imported {})"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:981 app/services/wizard_reset.py:134
+#: app/blueprints/wizard_admin/routes.py:987 app/services/wizard_reset.py:134
 #, python-brace-format
 msgid "Failed to reset steps: {}"
 msgstr ""
