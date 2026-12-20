@@ -11,6 +11,7 @@ from flask import (
     request,
     url_for,
 )
+from flask_babel import gettext as _
 from flask_login import login_required
 from sqlalchemy import delete, select, update
 
@@ -38,11 +39,20 @@ from app.services.media.service import (
     server_type_choices,
     upsert_scanned_libraries,
 )
+from app.utils.urls import http_url
 
 media_servers_bp = Blueprint("media_servers", __name__, url_prefix="/settings/servers")
 
 
 def _check_connection(data: dict):
+    """Check the form, then the connection: (ok, error message).
+
+    The external URL comes first, so a bad form makes no request to the
+    media server. Pages link to it, so only http and https URLs count.
+    """
+    external_url = (data.get("external_url") or "").strip()
+    if external_url and not http_url(external_url):
+        return False, _("External URL must start with http:// or https://")
     if data["server_type"] == "romm":
         username = data.get("server_username", "").strip()
         password = data.get("server_password", "").strip()
@@ -108,7 +118,7 @@ def create_server():
         server.server_type = data["server_type"]
         server.url = data["server_url"]
         server.api_key = data.get("api_key")
-        server.external_url = data.get("external_url")
+        server.external_url = http_url(data.get("external_url"))
         # Universal options (work for all server types)
         server.allow_downloads = bool(data.get("allow_downloads"))
         server.allow_live_tv = bool(data.get("allow_live_tv"))
@@ -215,7 +225,7 @@ def edit_server(server_id):
         server.server_type = data["server_type"]
         server.url = data["server_url"]
         server.api_key = data.get("api_key")
-        server.external_url = data.get("external_url")
+        server.external_url = http_url(data.get("external_url"))
         # Universal options (work for all server types)
         server.allow_downloads = bool(data.get("allow_downloads"))
         server.allow_live_tv = bool(data.get("allow_live_tv"))

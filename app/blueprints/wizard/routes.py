@@ -31,6 +31,7 @@ from app.models import (
 from app.services.invite_code_manager import InviteCodeManager
 from app.services.ombi_client import run_all_importers
 from app.services.wizard_access import public_wizard_guides, wizard_acl_enabled
+from app.utils.urls import http_url
 
 wizard_bp = Blueprint("wizard", __name__, url_prefix="/wizard")
 BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent / "wizard_steps"
@@ -804,10 +805,7 @@ def _done_servers(code: str | None) -> list[dict[str, str | None]]:
         {
             "name": server.name,
             "server_type": server.server_type,
-            "url": server.external_url
-            if server.external_url
-            and server.external_url.lower().startswith(("http://", "https://"))
-            else None,
+            "url": http_url(server.external_url),
         }
         for server in servers
     ]

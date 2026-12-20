@@ -37,12 +37,18 @@
                 hx-swap="outerHTML">{{ badge(_("Checking..."), "neutral") }}</span>
         </div>
         {% if s.external_url %}
+          {# Only an http or https URL is a link (app/utils/urls.py). #}
+          {% set external_link = s.external_url|http_url %}
           <p class="mt-3 truncate text-meta text-fg-muted">
             {{ _("External URL") }}:
-            <a href="{{ s.external_url }}"
-               target="_blank"
-               rel="noopener"
-               class="font-medium text-fg underline underline-offset-2">{{ s.external_url }}</a>
+            {% if external_link %}
+              <a href="{{ external_link }}"
+                 target="_blank"
+                 rel="noopener"
+                 class="font-medium text-fg underline underline-offset-2">{{ external_link }}</a>
+            {% else %}
+              <span class="font-medium text-fg">{{ s.external_url }}</span>
+            {% endif %}
           </p>
         {% endif %}
         <div class="mt-4">

@@ -34,11 +34,13 @@
           <div class="flex min-w-0 flex-1 flex-col gap-3 md:flex-row md:items-center md:gap-4">
             <div class="min-w-0 flex-1">
               <h3 class="truncate text-body font-semibold text-fg">{{ connection.name }}</h3>
-              {% if connection.url %}
-                <a href="{{ connection.url }}"
+              {% if connection.url and connection.url|http_url %}
+                <a href="{{ connection.url|http_url }}"
                    target="_blank"
                    rel="noopener noreferrer"
                    class="block truncate text-meta text-fg-muted underline-offset-4 hover:text-fg hover:underline">{{ connection.url }}</a>
+              {% elif connection.url %}
+                <p class="truncate text-meta text-fg-muted">{{ connection.url }}</p>
               {% else %}
                 <p class="text-meta text-fg-muted">{{ _("Auto-import enabled") }}</p>
               {% endif %}

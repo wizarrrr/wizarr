@@ -7,6 +7,8 @@ from datetime import UTC, datetime
 from flask_babel import format_date
 from markupsafe import Markup, escape
 
+from app.utils.urls import http_url
+
 try:
     from zoneinfo import ZoneInfo
 except (
@@ -267,6 +269,7 @@ def register_filters(app):
     app.jinja_env.filters.setdefault("localized_date", localized_date)
     app.jinja_env.filters.setdefault("nl2br", nl2br)
     app.jinja_env.filters.setdefault("render_jinja", render_jinja)
+    app.jinja_env.filters.setdefault("http_url", http_url)
 
     # Add Python built-in functions to Jinja globals
     app.jinja_env.globals.setdefault("max", max)
