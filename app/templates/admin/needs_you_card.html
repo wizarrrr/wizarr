@@ -44,7 +44,7 @@
       {% for server in needs.offline_servers %}
         {% call item("exclamation-triangle", "danger", server.name, action={"label": _("Servers"), "hash": "#servers", "url": "/settings/servers"}, attrs={"data-needs-you": "server-offline"}) %}
           {{ _("Server is currently unreachable") }}
-          {%- if server.error %}: {{ server.error }}{% endif %}
+          {%- if server.error %}: <bdi>{{ server.error|truncate(100, true) }}</bdi>{% endif %}
         {% endcall %}
       {% endfor %}
       {% if needs.duplicate_admins %}
@@ -56,7 +56,7 @@
             {% for group in needs.duplicate_admins %}
               <li>
                 {% for account in group %}
-                  {{ account.username }} (#{{ account.id }})
+                  <bdi>{{ account.username }}</bdi> (#{{ account.id }})
                   {%- if not loop.last %},{% endif %}
                 {% endfor %}
               </li>
@@ -96,17 +96,22 @@
         {% set names = [] %}
         {% for entry in needs.expiring_users %}
           {% set user = entry.user %}
-          {% if names.append((user.identity.nickname if user.identity and user.identity.nickname else user.username) ~ " (" ~ user.expires|localized_date ~ ")") %}
+          {% if names.append((user.identity.nickname if user.identity and user.identity.nickname else user.username, user.expires|localized_date)) %}
           {% endif %}
         {% endfor %}
         {% call item("clock", "warning", ngettext("%(num)d user expiring within the next week", "%(num)d users expiring within the next week", needs.expiring_users|length), action={"label": _("People"), "hash": "#users", "url": "/users"}, attrs={"data-needs-you": "expiring-users"}) %}
-          {{ names|join(", ") }}
+          {# bdi: a name or a date in another script keeps its own direction
+             in a right-to-left page. #}
+          {% for name, date in names %}
+            <bdi>{{ name }}</bdi> (<bdi>{{ date }}</bdi>)
+            {%- if not loop.last %},{% endif %}
+          {% endfor %}
         {% endcall %}
       {% endif %}
       {% if needs.ending_invites %}
         {% call item("ticket", "warning", ngettext("%(num)d invitation ends soon without use", "%(num)d invitations end soon without use", needs.ending_invites|length), action={"label": _("Invitations"), "hash": "#invites", "url": "/invites"}, attrs={"data-needs-you": "ending-invites"}) %}
           {% for invite in needs.ending_invites %}
-            <span class="font-semibold text-fg">{{ invite.code }}</span> ({{ invite.expires|localized_date }})
+            <bdi class="font-semibold text-fg">{{ invite.code }}</bdi> (<bdi>{{ invite.expires|localized_date }}</bdi>)
             {%- if not loop.last %},{% endif %}
           {% endfor %}
         {% endcall %}
@@ -114,7 +119,7 @@
       {% if needs.expired_invites %}
         {% call item("ticket", "info", ngettext("%(num)d invitation expired this week without use", "%(num)d invitations expired this week without use", needs.expired_invites|length), action={"label": _("Invitations"), "hash": "#invites", "url": "/invites"}, attrs={"data-needs-you": "expired-invites"}) %}
           {% for invite in needs.expired_invites %}
-            <span class="font-semibold text-fg">{{ invite.code }}</span>
+            <bdi class="font-semibold text-fg">{{ invite.code }}</bdi>
             {%- if not loop.last %},{% endif %}
           {% endfor %}
         {% endcall %}

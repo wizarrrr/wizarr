@@ -386,3 +386,29 @@ def test_admin_shell_shows_the_update_notice(admin_client, monkeypatch):
 
     assert 'id="update-notice"' in body
     assert body.index('id="update-notice"') < body.index('id="content"')
+
+
+def test_needs_you_cuts_a_long_server_error(admin_client, session, monkeypatch):
+    health = {
+        1: {"server_name": "Down", "server_type": "plex", "error": "x" * 300},
+    }
+    monkeypatch.setattr(
+        "app.services.media.service.get_cached_server_health", lambda: health
+    )
+
+    body = _needs_you(admin_client)
+
+    # 97 characters and "..." (Jinja truncate).
+    assert "x" * 97 + "..." in body
+    assert "x" * 98 not in body
+
+
+def test_needs_you_isolates_names_and_dates_for_right_to_left(
+    admin_client, session, no_health
+):
+    server = _server(session)
+    _user(session, server, "leaving", days=3)
+
+    body = _needs_you(admin_client)
+
+    assert "<bdi>leaving</bdi> (<bdi>" in body
