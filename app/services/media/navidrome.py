@@ -5,6 +5,7 @@ import logging
 import secrets
 import string
 from typing import TYPE_CHECKING, Any
+from urllib.parse import urlencode
 
 import structlog
 from sqlalchemy import or_
@@ -12,11 +13,17 @@ from sqlalchemy import or_
 from app.extensions import db
 from app.models import Invitation, User
 from app.services.invites import is_invite_valid
-from app.services.media.utils import StandardizedPermissions
+from app.services.media.utils import (
+    StandardizedPermissions,
+    library_name_selected,
+    newest_first,
+)
 
 from .client_base import RestApiMixin, register_media_client
 
 if TYPE_CHECKING:
+    from collections.abc import Collection
+
     from app.services.media.user_details import MediaUserDetails
 
 
@@ -116,6 +123,73 @@ class NavidromeClient(RestApiMixin):
         except Exception as exc:
             logging.warning("Navidrome: failed to fetch libraries – %s", exc)
             return {}
+
+    def get_recent_items(
+        self,
+        library_id: str | None = None,  # noqa: ARG002
+        limit: int = 6,
+        library_names: Collection[str] | None = None,
+    ) -> list[dict[str, str]]:
+        """Get the newest albums from Navidrome for the wizard widget.
+
+        Args:
+            library_id: Unused; libraries are chosen by name.
+            limit: Maximum number of items to return
+            library_names: Optional library (music folder) names to filter
+                by. Case does not matter. ``None`` uses all libraries.
+
+        Returns:
+            list: Dicts with 'title', 'year', 'thumb', 'type' and 'added_at'
+        """
+        if not self.url:
+            return []
+
+        try:
+            if library_names is None:
+                folder_ids: list[str | None] = [None]
+            else:
+                folder_ids = [
+                    folder_id
+                    for folder_id, name in self.libraries().items()
+                    if library_name_selected(name, library_names)
+                ]
+
+            albums: list[dict] = []
+            for folder_id in folder_ids:
+                params = {"type": "newest", "size": str(limit)}
+                if folder_id is not None:
+                    params["musicFolderId"] = folder_id
+                result = self._subsonic_request("getAlbumList2", params)
+                found = (result.get("albumList2") or {}).get("album", [])
+                albums.extend([found] if isinstance(found, dict) else found)
+
+            return newest_first([self._recent_item(a) for a in albums], limit)
+
+        except Exception as e:
+            logging.warning(f"Failed to get recent items from Navidrome: {e}")
+            return []
+
+    def _recent_item(self, album: dict) -> dict[str, str]:
+        """Convert one getAlbumList2 album to a recent item."""
+        title = album.get("name") or "Unknown"
+        if album.get("artist"):
+            title = f"{title} \u2013 {album['artist']}"
+        thumb = ""
+        if album.get("coverArt"):
+            # Subsonic only takes credentials as query parameters. They stay
+            # inside the opaque image proxy token and never reach the browser.
+            params = self._generate_auth_params()
+            params.update({"id": album["coverArt"], "size": "300"})
+            thumb = self.generate_image_proxy_url(
+                f"{self.url}{self.API_PREFIX}/getCoverArt?{urlencode(params)}"
+            )
+        return {
+            "title": title,
+            "year": str(album.get("year") or ""),
+            "thumb": thumb,
+            "type": "album",
+            "added_at": album.get("created") or "",
+        }
 
     def scan_libraries(
         self, url: str | None = None, token: str | None = None
