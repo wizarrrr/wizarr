@@ -8,7 +8,9 @@ second window is a whole tab, there is no way back at all.
 
 from pathlib import Path
 
-PLEX_OAUTH_JS = Path(__file__).resolve().parents[1] / "app/static/js/plex-oauth.js"
+STATIC_JS = Path(__file__).resolve().parents[1] / "app/static/js"
+PLEX_OAUTH_JS = STATIC_JS / "plex-oauth.js"
+PLEX_JOIN_JS = STATIC_JS / "pages/plex-join.js"
 
 
 def test_callback_page(client):
@@ -62,11 +64,16 @@ def test_shared_helpers_expose_the_coordination_api():
 def test_invite_page(client):
     # No code renders the invite page with an error, which is enough to get the
     # Plex sign-in markup without standing up an invitation.
-    html = client.post("/join", data={}).get_data(as_text=True)
+    page = client.post("/join", data={}).get_data(as_text=True)
+    assert "js/pages/plex-join.js" in page
+    assert "js/plex-oauth.js" in page
+    assert 'data-callback-url="/plex/callback"' in page
+    # The sign-in code is in the page module that the page loads.
+    html = PLEX_JOIN_JS.read_text()
 
     # The regression itself: without forwardUrl the user never comes back.
     assert "forwardUrl" in html
-    assert "/plex/callback" in html
+    assert "form.dataset.callbackUrl" in html
 
     # The callback can only finish the sign-in if the pin id was left behind
     # before the browser went to Plex.

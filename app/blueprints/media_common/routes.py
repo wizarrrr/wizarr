@@ -11,7 +11,8 @@ from app.extensions import limiter
 from app.forms.join import JoinForm
 from app.models import Invitation, MediaServer
 from app.services import outbound
-from app.services.invitation_flow.workflows import _get_server_colors
+from app.services.invitation_flow.summary import InviteSummary
+from app.services.invitation_flow.workflows import INVITE_TEMPLATE
 from app.services.invitation_manager import InvitationManager, LibraryScanner
 from app.services.server_name_resolver import resolve_invitation_server_name
 
@@ -22,6 +23,7 @@ def _join_template_context(
     """Build the complete context needed to render the join form."""
     code = form.code.data or request.form.get("code")
     servers = []
+    invitation = None
 
     if code:
         invitation = Invitation.query.filter_by(code=code).first()
@@ -37,15 +39,14 @@ def _join_template_context(
         if server:
             servers = [server]
 
-    colors = _get_server_colors(server_type)
     context = {
+        "join_method": "form",
         "form": form,
+        "code": code,
         "server_type": server_type,
         "server_name": resolve_invitation_server_name(servers),
         "servers": servers,
-        "gradient_start": colors["gradient_start"],
-        "gradient_end": colors["gradient_end"],
-        "shadow_color": colors["shadow_color"],
+        "invite": InviteSummary(invitation, servers) if invitation else None,
         "show_form": bool(error) or bool(form.errors),
     }
     if error:
@@ -117,7 +118,7 @@ def create_media_blueprint(server_type: str, url_prefix: str) -> Blueprint:
             error = "; ".join(errors)
 
         return render_template(
-            "welcome-jellyfin.html",
+            INVITE_TEMPLATE,
             **_join_template_context(server_type, form, error),
         )
 

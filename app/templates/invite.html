@@ -1,0 +1,194 @@
+{# The invite page of every server type (/j/<code>).
+   join_method "form": "Accept Invitation" opens the account form in the
+   same card (js/pages/invite.js).
+   join_method "plex": "Join Server" signs in with Plex
+   (js/pages/plex-join.js). An invite with other servers then goes to the
+   password step (choose-password.html).
+   invite: an InviteSummary (servers, libraries, expiry), when the page
+   knows the invitation. #}
+{% extends "public/layout.html" %}
+{% from "components/alert.html" import alert %}
+{% from "components/button.html" import button, icon_button %}
+{% from "components/form.html" import field %}
+{% from "components/icon.html" import icon %}
+{% from "public/macros.html" import form_field, server_label, server_logo, stepper %}
+{% set card_id = "card-container" %}
+{% set hero = true %}
+{% set invite_footer = true %}
+{% set is_form = join_method|default("form") == "form" %}
+{% set show_form_on_load = true if is_form and (show_form|default(false) or error|default(false) or (form is defined and form.errors)) else false %}
+{% set invite_servers = invite.servers if invite else servers|default([]) %}
+{% set first_server = invite_servers|first if invite_servers else none %}
+{% set first_type = first_server.server_type if first_server else server_type|default("plex" if not is_form else none) %}
+{% block title %}
+  {{ _("Accept Invitation") }}
+{% endblock title %}
+{% block og_title %}
+  {{ server_name|default("Media Server", true) }}
+{% endblock og_title %}
+{% block og_description %}
+  {{ _("You've been invited to join the %(name)s server!", name=server_name|default("Media Server", true)) }}
+{% endblock og_description %}
+{% block card %}
+  <div x-data="disclosure({{ show_form_on_load|tojson }})"
+       @keydown.escape.window="open = false">
+    <div id="page-header">
+      <h1 class="text-center text-title font-bold text-balance text-fg sm:text-display {{ 'sr-only' if show_form_on_load }}"
+          :class="{ 'sr-only': open }">{{ _("You've been invited!") }}</h1>
+      <div x-show="!open" {% if show_form_on_load %}x-cloak{% endif %}>
+        <p class="mx-auto mt-2 max-w-[32ch] text-center text-body text-pretty text-fg-muted">
+          {{ _("Join the ultimate media server experience.") }}
+        </p>
+        {% if server_name %}
+          <section aria-labelledby="invite-details-title"
+                   class="mt-6 rounded-card bg-surface-2 p-4 sm:p-5">
+            <h2 id="invite-details-title" class="text-meta font-medium text-fg-muted">{{ _("To join") }}</h2>
+            {% if invite_servers|length > 1 %}
+              <p class="mt-1 text-subtitle font-bold break-words text-fg">{{ server_name }}</p>
+              <ul class="mt-3 space-y-2">
+                {% for server in invite_servers %}
+                  <li class="flex items-center gap-3">
+                    {{ server_logo(server.server_type) }}
+                    <span class="min-w-0">
+                      <span class="block text-body font-semibold break-words text-fg">{{ server.name }}</span>
+                      <span class="block text-meta text-fg-muted">{{ server_label(server.server_type) }}</span>
+                    </span>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <div class="mt-2 flex items-center gap-3">
+                {{ server_logo(first_type, "md") }}
+                <div class="min-w-0">
+                  <p class="text-subtitle font-bold break-words text-fg">{{ server_name }}</p>
+                  {% if first_server and first_server.name != server_name %}
+                    <p class="text-meta break-words text-fg-muted">{{ first_server.name }}</p>
+                  {% endif %}
+                </div>
+              </div>
+            {% endif %}
+            {% if invite %}
+              {% set libraries = invite.library_names %}
+              <div class="my-4 h-px bg-line"></div>
+              <dl class="space-y-4">
+                {% if libraries %}
+                  <div>
+                    <dt class="flex items-center gap-2 text-meta font-semibold text-fg-muted">
+                      {{ icon('rectangle-stack', 'size-4') }}
+                      {{ _("Libraries") }}
+                    </dt>
+                    <dd class="mt-2.5">
+                      <ul class="flex flex-wrap gap-2">
+                        {% for name in libraries[:12] %}<li class="chip">{{ name }}</li>{% endfor %}
+                        {% if libraries|length > 12 %}
+                          <li class="chip text-fg-muted">{{ ngettext("and %(num)d more", "and %(num)d more", libraries|length - 12) }}</li>
+                        {% endif %}
+                      </ul>
+                    </dd>
+                  </div>
+                {% endif %}
+                <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                  <dt class="flex items-center gap-2 text-meta font-semibold text-fg-muted">
+                    {{ icon('clock', 'size-4') }}
+                    {{ _("Expires") }}
+                  </dt>
+                  <dd class="text-body font-semibold text-fg">
+                    {{ invite.expires|localized_date if invite.expires else _("Never") }}
+                  </dd>
+                </div>
+                {% if invite.duration_days %}
+                  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                    <dt class="text-meta font-semibold text-fg-muted">{{ _("Duration") }}</dt>
+                    <dd class="text-body font-semibold text-fg">
+                      {{ ngettext("%(num)d day", "%(num)d days", invite.duration_days) }}
+                    </dd>
+                  </div>
+                {% endif %}
+              </dl>
+            {% endif %}
+          </section>
+        {% endif %}
+      </div>
+    </div>
+    <div id="welcome-screen"
+         class="motion-safe:animate-rise"
+         x-show="!open"
+         {% if show_form_on_load %}x-cloak{% endif %}>
+      {% if is_form %}
+        {{ button(_("Accept Invitation") , class="mt-6 w-full", icon_end="arrow-right", attrs={"id": "accept-invite-btn", "@click": "open = true"}) }}
+      {% else %}
+        <form id="plex-join-form"
+              class="mt-6 space-y-4"
+              action="{{ url_for('public.join') }}"
+              method="post"
+              data-callback-url="{{ url_for('public.plex_callback') }}"
+              data-msg-blocked="{{ _('Pop-up blocked. Allow pop-ups for this site and try again.') }}"
+              data-msg-cancelled="{{ _('Sign-in cancelled. Hit Join Server to try again.') }}"
+              data-msg-failed="{{ _('Plex sign-in failed. Try again, or contact your server admin.') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% if code_error %}
+            {{ field("code", _("Invitation Code") , id="code", error=code_error, required=True, autocomplete="off", placeholder=_("Enter your code") , attrs={"minlength": 6, "maxlength": 10, "autocapitalize": "characters", "spellcheck": "false"}) }}
+          {% else %}
+            <input type="hidden" name="code" id="code" value="{{ code|default('') }}">
+          {% endif %}
+          <input type="hidden" name="token" id="token" value="">
+          {% if error %}{{ alert(error, "danger") }}{% endif %}
+          <p id="plex-oauth-error"
+             class="text-meta font-medium text-danger"
+             role="alert"
+             hidden></p>
+          {{ button(_("Join Server") , class="w-full", icon_end="arrow-right", attrs={"data-plex-join": ""}) }}
+        </form>
+      {% endif %}
+    </div>
+    {% if is_form %}
+      {# Outside #form-screen: its animation would place the button. #}
+      {{ icon_button(_("Previous") , "arrow-left", class="absolute start-3 top-3", attrs={"id": "back-btn", "x-show": "open", "x-cloak": none if show_form_on_load else "", "@click": "open = false"}) }}
+      <div id="form-screen"
+           class="motion-safe:animate-rise"
+           x-show="open"
+           {% if not show_form_on_load %}x-cloak{% endif %}>
+        {{ stepper("account") }}
+        <header class="mt-6 text-center">
+          <h2 class="text-title font-bold text-balance text-fg">{{ _("Create Account") }}</h2>
+          <p class="mt-1.5 text-body text-fg-muted">{{ _("Set up your magical account") }}</p>
+        </header>
+        {% if server_name %}
+          <div class="mt-5 flex items-center gap-3 rounded-card bg-surface-2 p-3">
+            {{ server_logo(first_type) }}
+            <div class="min-w-0">
+              <p class="text-meta text-fg-muted">{{ _("To join") }}</p>
+              <p class="text-body font-semibold break-words text-fg">{{ server_name }}</p>
+            </div>
+          </div>
+        {% endif %}
+        {% if error %}<div class="mt-5">{{ alert(error, "danger") }}</div>{% endif %}
+        <form id="join-form"
+              class="mt-6 space-y-4"
+              action="{{ url_for('public.process_invitation') }}"
+              method="post"
+              data-loading-label="{{ _('Creating account...') }}">
+          {{ form.hidden_tag() }}
+          {{ form_field(form.username, _("Username") , autocomplete="username", placeholder=_("Enter your username") , attrs={"autocapitalize": "none", "spellcheck": "false"}) }}
+          {{ form_field(form.email, _("Email") , type="email", autocomplete="email", placeholder=_("Enter your email")) }}
+          {{ form_field(form.password, _("Password") , type="password", autocomplete="new-password", placeholder=_("Create a password")) }}
+          {{ form_field(form.confirm_password, _("Confirm Password") , type="password", autocomplete="new-password", placeholder=_("Confirm your password")) }}
+          {{ form_field(form.code, _("Invite Code") , autocomplete="off", placeholder=_("Enter invite code") , attrs={"autocapitalize": "characters", "spellcheck": "false"}) }}
+          {{ button(_("Create Account") , type="submit", class="mt-2 w-full", attrs={"id": "submit-btn"}) }}
+        </form>
+      </div>
+    {% endif %}
+  </div>
+{% endblock card %}
+{% block page_scripts %}
+  {% if is_form %}
+    <script type="module"
+            src="{{ url_for('static', filename='js/pages/invite.js', v=app_version) }}"></script>
+  {% else %}
+    {# bowser: the browser name in the Plex OAuth headers. #}
+    <script src="{{ url_for('static', filename='js/vendor/bowser.min.js', v=app_version) }}"></script>
+    <script src="{{ url_for('static', filename='js/plex-oauth.js', v=app_version) }}"></script>
+    <script type="module"
+            src="{{ url_for('static', filename='js/pages/plex-join.js', v=app_version) }}"></script>
+  {% endif %}
+{% endblock page_scripts %}

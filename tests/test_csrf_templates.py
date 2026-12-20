@@ -98,9 +98,9 @@ def test_the_scan_finds_the_templates(csrf_app):
     # Plain forms, htmx forms, fetch() callers and blueprint templates.
     for expected in (
         "login.html",
-        "user-plex-login.html",
+        "invite.html",
+        "choose-password.html",
         "setup/admin_account.html",
-        "welcome-jellyfin.html",
         "profile.html",
         "components/admin_passkeys.html",
         "activity/settings_tab.html",

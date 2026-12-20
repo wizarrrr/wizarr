@@ -19,6 +19,8 @@ from flask_babel import gettext as _
 from app.extensions import db, limiter
 from app.models import Invitation, MediaServer, Settings, User, invitation_servers
 from app.services import plex_join
+from app.services.invitation_flow.summary import InviteSummary
+from app.services.invitation_flow.workflows import INVITE_TEMPLATE
 from app.services.invites import (
     claim_invitation,
     is_invite_valid,
@@ -165,7 +167,8 @@ def _plex_login_error(code: str, message: str, status: int = 200):
     name_setting = Settings.query.filter_by(key="server_name").first()
     return (
         render_template(
-            "user-plex-login.html",
+            INVITE_TEMPLATE,
+            join_method="plex",
             server_name=name_setting.value if name_setting else None,
             code=code,
             code_error=message,
@@ -238,7 +241,11 @@ def join():
         server_name = resolve_invitation_server_name(servers)
 
         return render_template(
-            "user-plex-login.html", server_name=server_name, code=code, code_error=msg
+            INVITE_TEMPLATE,
+            join_method="plex",
+            server_name=server_name,
+            code=code,
+            code_error=msg,
         )
 
     # Get the appropriate server for this invitation
@@ -349,7 +356,6 @@ def join():
         "komga",
     ):
         from app.forms.join import JoinForm
-        from app.services.invitation_flow.workflows import _get_server_colors
 
         # Get server name for the invitation using the new resolver if available
         try:
@@ -371,15 +377,13 @@ def join():
 
         form = JoinForm()
         form.code.data = code
-        colors = _get_server_colors(server_type)
         return render_template(
-            "welcome-jellyfin.html",
+            INVITE_TEMPLATE,
+            join_method="form",
             code=code,
             server_type=server_type,
             server_name=server_name,
-            gradient_start=colors["gradient_start"],
-            gradient_end=colors["gradient_end"],
-            shadow_color=colors["shadow_color"],
+            invite=InviteSummary(invitation, servers) if invitation else None,
             form=form,
         )
 

@@ -165,7 +165,8 @@ class TestFormBasedWorkflow:
 
             assert result.status == ProcessingStatus.AUTHENTICATION_REQUIRED
             assert result.template_data is not None
-            assert result.template_data["template_name"] == "welcome-jellyfin.html"
+            assert result.template_data["template_name"] == "invite.html"
+            assert result.template_data["join_method"] == "form"
 
     @patch("app.services.invitation_flow.workflows.StrategyFactory")
     def test_process_submission_success(self, mock_strategy_factory, app):
@@ -235,7 +236,8 @@ class TestFormBasedWorkflow:
 
             assert result.status == ProcessingStatus.FAILURE
             assert result.template_data is not None
-            assert result.template_data["template_name"] == "welcome-jellyfin.html"
+            assert result.template_data["template_name"] == "invite.html"
+            assert result.template_data["join_method"] == "form"
             assert result.template_data["form"].username.errors
 
         mock_strategy_factory.create_strategy.assert_not_called()
@@ -268,7 +270,8 @@ class TestMixedWorkflow:
             )
 
         assert result.status == ProcessingStatus.OAUTH_PENDING
-        assert result.template_data["template_name"] == "user-plex-login.html"
+        assert result.template_data["template_name"] == "invite.html"
+        assert result.template_data["join_method"] == "plex"
         assert result.template_data["code"] == "MIXED123"
 
     def test_after_plex_sign_in_it_goes_to_the_password_step(self, app, session):
@@ -365,9 +368,8 @@ class TestEndToEndFlow:
 
             assert display_result.status == ProcessingStatus.AUTHENTICATION_REQUIRED
             assert display_result.template_data is not None
-            assert (
-                display_result.template_data["template_name"] == "welcome-jellyfin.html"
-            )
+            assert display_result.template_data["template_name"] == "invite.html"
+            assert display_result.template_data["join_method"] == "form"
 
             submission_result = manager.process_invitation_submission(
                 {
@@ -394,6 +396,5 @@ class TestEndToEndFlow:
 
             assert display_result.status == ProcessingStatus.OAUTH_PENDING
             assert display_result.template_data is not None
-            assert (
-                display_result.template_data["template_name"] == "user-plex-login.html"
-            )
+            assert display_result.template_data["template_name"] == "invite.html"
+            assert display_result.template_data["join_method"] == "plex"
