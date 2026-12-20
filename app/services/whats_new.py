@@ -19,7 +19,11 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from flask_babel import LazyString
 from flask_babel import lazy_gettext as _l
+
+# A text of an edition: _l() translates it when a page shows it.
+Text = str | LazyString
 
 RELEASES_URL = "https://github.com/wizarrrr/wizarr/releases"
 _RELEASE_VERSION = re.compile(r"v?\d+\.\d+\.\d+")
@@ -35,8 +39,8 @@ class Card:
     """
 
     id: str
-    title: str
-    text: str
+    title: Text
+    text: Text
     visual: str
     url: str
     hash: str | None = None
@@ -46,8 +50,8 @@ class Card:
 @dataclass(frozen=True)
 class Edition:
     id: str
-    title: str
-    intro: str
+    title: Text
+    intro: Text
     cards: tuple[Card, ...]
 
 

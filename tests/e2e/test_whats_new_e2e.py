@@ -7,7 +7,7 @@ the database of the session app, with CSRF on.
 import threading
 
 import pytest
-from playwright.sync_api import Page, expect  # type: ignore
+from playwright.sync_api import Page, expect
 from werkzeug.serving import make_server
 
 from app import create_app

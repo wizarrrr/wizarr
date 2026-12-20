@@ -30,6 +30,12 @@ class CsrfConfig(TestConfig):
     WTF_CSRF_ENABLED = True
 
 
+def _latest() -> whats_new.Edition:
+    edition = whats_new.latest()
+    assert edition is not None
+    return edition
+
+
 def _sign_in(client, account):
     with client.session_transaction() as sess:
         sess["_user_id"] = account.get_id()
@@ -196,7 +202,7 @@ def test_sign_in_without_an_account_does_not_open_it(app):
 def test_only_the_latest_edition_shows_after_several_releases(
     client, existing_admin, session, monkeypatch
 ):
-    current = whats_new.latest()
+    current = _latest()
     editions = (
         whats_new.Edition("2025-old", "Old", "Old intro", current.cards),
         whats_new.Edition("2026-middle", "Middle", "Middle intro", current.cards),
@@ -286,7 +292,7 @@ def test_dialog_content_has_the_cards_and_the_footer(admin_client, monkeypatch):
 
     body = admin_client.get("/whats-new", headers=HTMX).get_data(as_text=True)
 
-    edition = whats_new.latest()
+    edition = _latest()
     assert f'data-edition="{edition.id}"' in body
     assert body.count("data-step") == len(edition.cards)
     assert body.count("Show me") == len(edition.cards)
@@ -321,7 +327,7 @@ def test_pending_content_posts_its_close(client, existing_admin):
 
 
 def test_each_show_me_link_opens_a_page(admin_client, session):
-    for card in whats_new.latest().cards:
+    for card in _latest().cards:
         response = admin_client.get(card.url, headers=HTMX)
         assert response.status_code == 200, card.url
 
