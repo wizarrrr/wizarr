@@ -2,6 +2,7 @@
     /invite/table, and loads again on refreshInviteTable (a new invitation). -#}
 {% extends "admin/_people.html" %}
 {% from "components/button.html" import button %}
+{% from "components/modal.html" import modal %}
 {% block people_tab %}invitations{% endblock people_tab %}
 {% block people_actions %}
   {{ button(_("New Invite"), icon="plus", attrs={"id": "newInviteBtn", "hx-get": "/invite", "hx-target": "#inviteModalContent", "hx-swap": "innerHTML"}) }}
@@ -35,4 +36,6 @@
       </div>
     </div>
   </div>
+  {% call modal("delete-invite-dialog", _("Delete Invitation"), size="sm") %}
+  {% endcall %}
 {% endblock people_body %}
