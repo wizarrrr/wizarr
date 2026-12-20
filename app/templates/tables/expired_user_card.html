@@ -24,7 +24,7 @@
       {% endcall %}
       {% call cell(_("Invite Code"), class="font-mono text-meta") %}{{ user.invitation_code or "—" }}{% endcall %}
       {% call cell(_("Expired"), class="whitespace-nowrap text-fg-muted tabular-nums") %}
-        {{ user.expired_at|local_date("%Y-%m-%d %H:%M") if user.expired_at else _("Unknown") }}
+        {{ user.expired_at|localized_datetime if user.expired_at else _("Unknown") }}
       {% endcall %}
       {% call cell(_("Status")) %}{{ badge(_("Deleted"), "danger") }}{% endcall %}
     {% endcall %}

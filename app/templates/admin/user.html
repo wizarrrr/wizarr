@@ -102,7 +102,7 @@
                     {{ s.media_title }}
                   {% endif %}
                 </p>
-                <p class="text-meta text-fg-muted">{{ s.started_at|local_date("%Y-%m-%d %H:%M") }}</p>
+                <p class="text-meta text-fg-muted">{{ s.started_at|localized_datetime }}</p>
               </li>
             {% endfor %}
           </ul>

@@ -81,7 +81,7 @@
             {% if session.started_at %}
               <time class="whitespace-nowrap tabular-nums"
                     datetime="{{ session.started_at.isoformat() }}{{ 'Z' if not session.started_at.tzinfo }}">
-                {{ session.started_at|local_date("%Y-%m-%d %H:%M") }}
+                {{ session.started_at|localized_datetime }}
               </time>
             {% else %}
               <span class="text-fg-muted">—</span>

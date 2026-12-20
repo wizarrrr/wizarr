@@ -36,8 +36,8 @@
               · {{ _("Limit") }}: {{ job.max_results if job.max_results else _("Unlimited") }}
             </p>
             <p class="text-meta text-fg-muted tabular-nums">
-              {{ _("Started") }}: {{ job.created_at|local_date("%Y-%m-%d %H:%M") }}
-              {% if job.finished_at %}· {{ _("Finished") }}: {{ job.finished_at|local_date("%Y-%m-%d %H:%M") }}{% endif %}
+              {{ _("Started") }}: {{ job.created_at|localized_datetime }}
+              {% if job.finished_at %}· {{ _("Finished") }}: {{ job.finished_at|localized_datetime }}{% endif %}
             </p>
             <p class="text-meta text-fg-muted tabular-nums">
               {{ _("Processed") }}: {{ job.total_processed }} / {{ job.total_fetched }}

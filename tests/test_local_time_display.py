@@ -166,3 +166,61 @@ def test_zone_from_localtime_link_reads_the_symlink(monkeypatch):
 def test_zone_from_localtime_link_ignores_non_zoneinfo_target(monkeypatch):
     monkeypatch.setattr(jinja_filters.os.path, "realpath", lambda _p: "/etc/localtime")
     assert jinja_filters._zone_from_localtime_link() is None
+
+
+@pytest.mark.parametrize(
+    ("lang", "expected"),
+    [("en", "Jan 15, 2025, 8:13\u202fAM"), ("fr", "15 janv. 2025, 08:13")],
+)
+def test_localized_datetime_follows_the_page_language(app, edmonton, lang, expected):
+    from flask_babel import force_locale
+
+    # 15:13 UTC is 08:13 in Edmonton (MST, UTC-7; a past date, so tzdata
+    # rule changes cannot move it).
+    with app.test_request_context("/"), force_locale(lang):
+        assert jinja_filters.localized_datetime(_naive(2025, 1, 15, 15, 13)) == (
+            expected
+        )
+
+
+def test_person_activity_and_expired_users_show_localized_dates(
+    admin_client, session, edmonton
+):
+    from app.models import ActivitySession, ExpiredUser
+
+    server = MediaServer(name="Dates", server_type="jellyfin", url="http://d.local")
+    session.add(server)
+    session.flush()
+    user = User(token="t-date", username="dated", code="None", server_id=server.id)
+    session.add(user)
+    session.flush()
+    session.add(
+        ActivitySession(
+            server_id=server.id,
+            session_id="date-1",
+            user_name="dated",
+            media_title="Film",
+            started_at=_naive(2025, 1, 15, 15, 13),
+            active=False,
+            wizarr_user_id=user.id,
+        )
+    )
+    session.add(
+        ExpiredUser(
+            original_user_id=777,
+            username="gone",
+            expired_at=_naive(2025, 1, 14, 16, 5),
+        )
+    )
+    session.commit()
+    hx = {"HX-Request": "true"}
+
+    person = admin_client.get(f"/user/{user.id}", headers=hx).get_data(as_text=True)
+    expired = admin_client.get("/expired-users/table", headers=hx).get_data(
+        as_text=True
+    )
+
+    assert "2025-01-15 08:13" not in person
+    assert "Jan 15, 2025, 8:13" in person
+    assert "2025-01-14 09:05" not in expired
+    assert "Jan 14, 2025, 9:05" in expired

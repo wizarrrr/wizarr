@@ -28,7 +28,7 @@
   <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
     {{ detail(_("User"), session.display_user_name or session.user_name or _("Unknown")) }}
     {{ detail(_("Device"), session.device_name or session.client_name or _("Unknown Device")) }}
-    {{ detail(_("Started"), session.started_at|local_date("%Y-%m-%d %H:%M") if session.started_at else _("Unknown")) }}
+    {{ detail(_("Started"), session.started_at|localized_datetime if session.started_at else _("Unknown")) }}
     {% if session.display_duration_seconds %}
       {{ detail(_("Duration"), (session.display_duration_seconds / 3600)|format_duration) }}
     {% endif %}
