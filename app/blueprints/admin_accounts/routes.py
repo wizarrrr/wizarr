@@ -35,6 +35,18 @@ def list_admins():
     return render_template("settings/admins.html", admins=admins)
 
 
+def _dialog_form(html: str, dialog_body: str):
+    """The form of a dialog in settings/admins.html.
+
+    The form posts with #tab-body as its target, for the admin list after a
+    save. A form with errors goes back to the dialog body instead.
+    """
+    response = make_response(html)
+    if request.method == "POST" and request.headers.get("HX-Request"):
+        response.headers["HX-Retarget"] = dialog_body
+    return response
+
+
 # ── Create ─────────────────────────────────────────────────────────────
 @admin_accounts_bp.route("/create", methods=["GET", "POST"])
 @login_required
@@ -56,9 +68,9 @@ def create_admin():
             flash(_("Admin created"), "success")
             return redirect(url_for("admin_accounts.list_admins"))
     # GET or POST-with-errors: render modal
-    if request.headers.get("HX-Request"):
-        return render_template("modals/create-admin.html", form=form)
-    return render_template("modals/create-admin.html", form=form)
+    return _dialog_form(
+        render_template("modals/create-admin.html", form=form), "#create-admin-body"
+    )
 
 
 # ── Edit ───────────────────────────────────────────────────────────────
@@ -89,9 +101,10 @@ def edit_admin(admin_id):
                 keep_signed_in()
             flash(_("Admin updated"), "success")
             return redirect(url_for("admin_accounts.list_admins"))
-    if request.headers.get("HX-Request"):
-        return render_template("modals/edit-admin.html", form=form, admin=acc)
-    return render_template("modals/edit-admin.html", form=form, admin=acc)
+    return _dialog_form(
+        render_template("modals/edit-admin.html", form=form, admin=acc),
+        "#edit-admin-body",
+    )
 
 
 # ── Delete ─────────────────────────────────────────────────────────────
