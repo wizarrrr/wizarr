@@ -921,14 +921,14 @@ msgstr ""
 msgid "Wizarr could not create your account on %(servers)s. Try again."
 msgstr ""
 
-#: app/blueprints/settings/routes.py:87 app/blueprints/setup/routes.py:210
+#: app/blueprints/settings/routes.py:87 app/blueprints/setup/routes.py:231
 msgid "Server URL"
 msgstr ""
 
 #: app/blueprints/settings/routes.py:90
 #: app/templates/servers/_server_form.html:54
 #: app/templates/settings/connections/_fields.html:36
-#: app/templates/setup/server.html:74
+#: app/templates/setup/server.html:90
 msgid "API Key"
 msgstr ""
 
@@ -936,7 +936,7 @@ msgstr ""
 msgid "Username/Password"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:93 app/blueprints/setup/routes.py:213
+#: app/blueprints/settings/routes.py:93 app/blueprints/setup/routes.py:234
 #, python-brace-format
 msgid "Missing required fields: {fields}"
 msgstr ""
@@ -948,7 +948,7 @@ msgstr ""
 msgid "Error"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:110 app/blueprints/setup/routes.py:304
+#: app/blueprints/settings/routes.py:110 app/blueprints/setup/routes.py:331
 msgid "Library scan failed"
 msgstr ""
 
@@ -993,25 +993,25 @@ msgstr ""
 msgid "Failed to list LDAP users: %(error)s"
 msgstr ""
 
-#: app/blueprints/setup/routes.py:156
+#: app/blueprints/setup/routes.py:123
 msgid ""
 "This Wizarr instance has no admin account. On the server, run the "
 "recovery tool and choose option 4 to create one."
 msgstr ""
 
-#: app/blueprints/setup/routes.py:179
+#: app/blueprints/setup/routes.py:207
 msgid "Admin account created – welcome!"
 msgstr ""
 
-#: app/blueprints/setup/routes.py:208
+#: app/blueprints/setup/routes.py:229
 #: app/templates/servers/_server_form.html:43
 #: app/templates/settings/wizard/_macros.html:116
 #: app/templates/settings/wizard/_macros.html:135
-#: app/templates/setup/server.html:43
+#: app/templates/setup/server.html:58
 msgid "Server Type"
 msgstr ""
 
-#: app/blueprints/setup/routes.py:281
+#: app/blueprints/setup/routes.py:305
 msgid "Choose at least one library."
 msgstr ""
 
@@ -1265,7 +1265,7 @@ msgid ""
 " it. Enter the address that the server redirects to."
 msgstr ""
 
-#: app/services/server_form.py:46
+#: app/services/server_form.py:58
 msgid "External URL must start with http:// or https://"
 msgstr ""
 
@@ -1547,7 +1547,7 @@ msgstr ""
 
 #: app/templates/choose-password.html:63 app/templates/components/modal.html:53
 #: app/templates/enter-invite-code.html:16 app/templates/setup/invite.html:40
-#: app/templates/setup/passkey.html:36 app/templates/setup/server.html:37
+#: app/templates/setup/passkey.html:35 app/templates/setup/server.html:52
 msgid "Continue"
 msgstr ""
 
@@ -1629,7 +1629,7 @@ msgstr[1] ""
 msgid "Expires"
 msgstr ""
 
-#: app/templates/invite.html:125 app/templates/setup/server.html:67
+#: app/templates/invite.html:125 app/templates/setup/server.html:83
 msgid "Pop-up blocked. Allow pop-ups for this site and try again."
 msgstr ""
 
@@ -2031,16 +2031,16 @@ msgstr ""
 msgid "Delete invite"
 msgstr ""
 
-#: app/templates/admin/needs_you_card.html:40
+#: app/templates/admin/needs_you_card.html:41
 msgid "Needs you"
 msgstr ""
 
-#: app/templates/admin/needs_you_card.html:51
+#: app/templates/admin/needs_you_card.html:52
 #: app/templates/admin/needs_you_card.html:55
 msgid "Finish setup"
 msgstr ""
 
-#: app/templates/admin/needs_you_card.html:52
+#: app/templates/admin/needs_you_card.html:53
 msgid "Connect your media server to invite people."
 msgstr ""
 
@@ -2305,12 +2305,12 @@ msgstr ""
 #: app/templates/modals/invite_content.html:68
 #: app/templates/modals/invite_content.html:72
 #: app/templates/servers/_server_form.html:64
-#: app/templates/setup/server.html:87
+#: app/templates/setup/server.html:103
 msgid "Allow Downloads"
 msgstr ""
 
 #: app/templates/admin/user.html:140 app/templates/servers/_server_form.html:65
-#: app/templates/setup/server.html:89
+#: app/templates/setup/server.html:105
 msgid "Allow Live TV"
 msgstr ""
 
@@ -2513,7 +2513,7 @@ msgstr ""
 #: app/templates/modals/_notification_agent_form.html:17
 #: app/templates/servers/_server_form.html:41
 #: app/templates/settings/wizard/_macros.html:126
-#: app/templates/setup/server.html:84
+#: app/templates/setup/server.html:100
 #: app/templates/tables/expired_user_card.html:13
 #: app/templates/tables/expired_user_card.html:52
 #: app/templates/tables/user_card.html:24
@@ -2599,12 +2599,12 @@ msgid "Add"
 msgstr ""
 
 #: app/templates/modals/connection-form.html:25
-#: app/templates/setup/server.html:100
+#: app/templates/setup/server.html:119
 msgid "Testing connection..."
 msgstr ""
 
 #: app/templates/modals/connection-form.html:29
-#: app/templates/settings/ldap.html:31 app/templates/setup/server.html:97
+#: app/templates/settings/ldap.html:31 app/templates/setup/server.html:116
 msgid "Test Connection"
 msgstr ""
 
@@ -2755,6 +2755,7 @@ msgstr ""
 #: app/templates/modals/invite_content.html:60
 #: app/templates/modals/invite_content.html:70
 #: app/templates/servers/_server_form.html:66
+#: app/templates/setup/server.html:108
 msgid "Allow Mobile Uploads"
 msgstr ""
 
@@ -2848,12 +2849,12 @@ msgstr ""
 
 #: app/templates/modals/invite_content.html:194
 #: app/templates/modals/password-reset-link.html:24
-#: app/templates/setup/done.html:62 app/templates/setup/invite.html:31
+#: app/templates/setup/done.html:58 app/templates/setup/invite.html:31
 msgid "Copy"
 msgstr ""
 
 #: app/templates/modals/invite_content.html:199
-#: app/templates/setup/done.html:65 app/templates/setup/invite.html:36
+#: app/templates/setup/done.html:60 app/templates/setup/invite.html:36
 #: app/templates/tables/invite_card.html:83
 msgid "Link has been copied to clipboard!"
 msgstr ""
@@ -3116,27 +3117,27 @@ msgid "E.g. My Plex"
 msgstr ""
 
 #: app/templates/servers/_server_form.html:51
-#: app/templates/setup/server.html:62
+#: app/templates/setup/server.html:78
 msgid "URL (Internal)"
 msgstr ""
 
 #: app/templates/servers/_server_form.html:52
-#: app/templates/setup/server.html:83
+#: app/templates/setup/server.html:99
 msgid "External URL (Optional)"
 msgstr ""
 
 #: app/templates/servers/_server_form.html:57
-#: app/templates/setup/server.html:79
+#: app/templates/setup/server.html:95
 msgid "RomM Username"
 msgstr ""
 
 #: app/templates/servers/_server_form.html:59
-#: app/templates/setup/server.html:81
+#: app/templates/setup/server.html:97
 msgid "RomM Password"
 msgstr ""
 
 #: app/templates/servers/_server_form.html:67
-#: app/templates/setup/server.html:92
+#: app/templates/setup/server.html:111
 msgid "Hide new users from login screens"
 msgstr ""
 
@@ -3805,7 +3806,7 @@ msgid "Loading passkeys..."
 msgstr ""
 
 #: app/templates/settings/passkeys/passkey_management.html:24
-#: app/templates/setup/passkey.html:35
+#: app/templates/setup/passkey.html:36
 msgid "Add Passkey"
 msgstr ""
 
@@ -4199,7 +4200,7 @@ msgstr ""
 msgid "Step %(num)d of %(total)d"
 msgstr ""
 
-#: app/templates/setup/_macros.html:34
+#: app/templates/setup/_macros.html:38
 msgid "Do this later"
 msgstr ""
 
@@ -4264,11 +4265,11 @@ msgstr ""
 msgid "Create"
 msgstr ""
 
-#: app/templates/setup/done.html:69
+#: app/templates/setup/done.html:64
 msgid "No invitation yet."
 msgstr ""
 
-#: app/templates/setup/done.html:75
+#: app/templates/setup/done.html:70
 msgid "Go to dashboard"
 msgstr ""
 
@@ -4300,7 +4301,7 @@ msgid ""
 "libraries of each invitation later."
 msgstr ""
 
-#: app/templates/setup/libraries.html:38 app/templates/setup/server.html:106
+#: app/templates/setup/libraries.html:38 app/templates/setup/server.html:125
 msgid "Save and continue"
 msgstr ""
 
@@ -4314,55 +4315,55 @@ msgid ""
 "of your device. You can also add one later in your profile."
 msgstr ""
 
-#: app/templates/setup/server.html:18 app/templates/setup/server.html:22
+#: app/templates/setup/server.html:33 app/templates/setup/server.html:37
 msgid "Connect your media server"
 msgstr ""
 
-#: app/templates/setup/server.html:22
+#: app/templates/setup/server.html:37
 msgid "Wizarr makes the accounts of your invited users on this server."
 msgstr ""
 
-#: app/templates/setup/server.html:35
+#: app/templates/setup/server.html:50
 msgid "To add more servers, open Servers on the dashboard."
 msgstr ""
 
-#: app/templates/setup/server.html:62
+#: app/templates/setup/server.html:78
 msgid ""
 "The address that Wizarr uses to reach the server, often on your local "
 "network."
 msgstr ""
 
-#: app/templates/setup/server.html:67
+#: app/templates/setup/server.html:83
 msgid "Sign in with Plex"
 msgstr ""
 
-#: app/templates/setup/server.html:67
+#: app/templates/setup/server.html:83
 msgid "Sign-in cancelled."
 msgstr ""
 
-#: app/templates/setup/server.html:67
+#: app/templates/setup/server.html:83
 msgid "Plex sign-in failed. Try again, or paste the token."
 msgstr ""
 
-#: app/templates/setup/server.html:67
+#: app/templates/setup/server.html:83
 msgid "Signed in. The Plex token is in the field."
 msgstr ""
 
-#: app/templates/setup/server.html:70
+#: app/templates/setup/server.html:86
 msgid "Plex token"
 msgstr ""
 
-#: app/templates/setup/server.html:70
+#: app/templates/setup/server.html:86
 msgid "Sign in with Plex to fill in the token, or paste it."
 msgstr ""
 
-#: app/templates/setup/server.html:83
+#: app/templates/setup/server.html:99
 msgid ""
 "The public address of the server. Invited users open it when they are "
 "done."
 msgstr ""
 
-#: app/templates/setup/server.html:84
+#: app/templates/setup/server.html:100
 msgid "Invited users see this name. Leave it empty to use the server type."
 msgstr ""
 
