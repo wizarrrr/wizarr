@@ -69,26 +69,28 @@ Every text colour has a contrast of 4.5:1 or more on the surfaces above.
 
 ### Font
 
-The UI font is IBM Plex Sans (SIL Open Font License 1.1), self-hosted from
-`@fontsource-variable/ibm-plex-sans` (weights 100 to 700, normal and italic)
-with `@fontsource/ibm-plex-sans-hebrew` and `@fontsource/ibm-plex-sans-arabic`
-(400, 500, 600, 700) for he and fa. Chinese and emoji use the system fonts.
+Apple devices use their system font (SF Pro): `-apple-system` (Safari) and
+`BlinkMacSystemFont` (Chrome) come first in `--font-sans`. The other
+devices use Inter 4 (SIL Open Font License 1.1), self-hosted from
+`@fontsource-variable/inter` (variable: optical size and weight 100 to 900,
+normal and italic). Hebrew, Arabic, Chinese and emoji use the system fonts.
 
-- Each `@font-face` has a `unicode-range`: a Latin page loads only the Latin
-  file (45.7 KB), which `base.html` preloads. The Cyrillic, Greek, Hebrew and
-  Arabic files load only for text in these scripts.
-- Use weights 400 to 700 (`font-normal` to `font-bold`): Hebrew and Arabic
-  have only these.
+- An Apple device loads no font file. Do not preload Inter (or another
+  font) in `base.html`: a preload makes every device load the file.
+  `tests/test_static_assets.py` checks the font order and that no page
+  preloads a font.
+- Each `@font-face` of Inter has a `unicode-range`: on the other devices, a
+  Latin page loads only the Latin file (72.9 KB). The Latin-ext, Cyrillic,
+  Greek, Vietnamese and italic files load only for such text.
 - The build (`copy-assets.js`) copies each font file that `main.css` loads,
-  and the licences, to `app/static/css/files/`, and adds a content hash to the
-  URLs. Do not commit these files.
+  and the licence, to `app/static/css/files/`, and adds a content hash to
+  the URLs. Do not commit these files.
 
 To change the font, edit the "UI font" part of `style.css`: the `@import`
-and `@font-face` rules, and `--font-sans` (all text) and `--font-display`
-(headings). Then change the preload file in `base.html` and `PRELOADED_FONT`
-in `tests/test_static_assets.py`. Note: the per-subset CSS files of the static
-Fontsource packages have no `unicode-range`; write those `@font-face` rules
-in `style.css`, as for Hebrew and Arabic.
+of the Fontsource CSS, and `--font-sans` (all text) and `--font-display`
+(headings). Then change `LATIN_FONT` in `tests/test_static_assets.py`.
+Note: the per-subset CSS files of the static Fontsource packages have no
+`unicode-range`; write those `@font-face` rules in `style.css`.
 
 ## Component macros
 

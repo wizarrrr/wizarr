@@ -57,8 +57,7 @@ assets.forEach(asset => {
 // Docker build removes node_modules) with the licence of its package, which
 // the SIL Open Font License asks us to ship. Then add the content hash of the
 // file as "v", the same value that url_for('static') adds
-// (app/static_assets.py): the browser keeps the font for one year, and a
-// preload link in base.html can use the same URL.
+// (app/static_assets.py): the browser keeps the font for one year.
 // "npm run watch:css" writes main.css again without the hashes; the URLs
 // still work in development.
 function vendorFonts() {

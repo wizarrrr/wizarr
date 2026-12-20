@@ -14,7 +14,7 @@ from flask import url_for
 from app.static_assets import IMMUTABLE_MAX_AGE, StaticFileHashes
 
 STATIC_DIR = Path(__file__).resolve().parents[1] / "app" / "static"
-PRELOADED_FONT = "css/files/ibm-plex-sans-latin-wght-normal.woff2"
+LATIN_FONT = "css/files/inter-latin-opsz-normal.woff2"
 
 
 def _expected_hash(relative_path: str) -> str:
@@ -125,28 +125,31 @@ def test_each_font_face_has_a_unicode_range():
 
     assert faces
     assert all("unicode-range" in face for face in faces)
-    assert f"url(./{PRELOADED_FONT[4:]}?v={_expected_hash(PRELOADED_FONT)})" in css
+    assert f"url(./{LATIN_FONT[4:]}?v={_expected_hash(LATIN_FONT)})" in css
     # The SIL Open Font License asks to ship the licence with the fonts.
-    for package in ("ibm-plex-sans", "ibm-plex-sans-hebrew", "ibm-plex-sans-arabic"):
-        assert (STATIC_DIR / "css" / "files" / f"{package}-LICENSE.txt").is_file()
+    assert (STATIC_DIR / "css" / "files" / "inter-LICENSE.txt").is_file()
 
 
-def test_font_preload_uses_the_stylesheet_url(app, client):
-    # With another URL, the browser would load the font two times.
+def test_apple_devices_use_the_system_font_before_inter():
+    # Apple devices must find their system font first and load no Inter file.
+    css = (STATIC_DIR / "css" / "main.css").read_text()
+    font_sans = re.search(r"--font-sans:([^;}]+)", css).group(1)
+    families = [family.strip().strip("'\"") for family in font_sans.split(",")]
+
+    assert families[:3] == ["-apple-system", "BlinkMacSystemFont", "Inter Variable"]
+
+
+def test_pages_preload_no_font(client):
+    # A font preload makes every device load the file, also an Apple device
+    # that uses its system font.
     body = client.get("/login").get_data(as_text=True)
-    preloads = re.findall(r'<link\b[^>]*\brel="preload"[^>]*>', body)
 
-    assert len(preloads) == 1
-    assert f'href="{_versioned_url(app, PRELOADED_FONT)}"' in preloads[0]
-    assert 'as="font"' in preloads[0]
-    assert 'type="font/woff2"' in preloads[0]
-    # Fonts load in CORS mode; without crossorigin the preload is not used.
-    assert re.search(r"\bcrossorigin\b", preloads[0])
+    assert not re.search(r'<link\b[^>]*\bas="font"', body)
 
 
 def test_versioned_font_is_immutable_and_not_compressed(app, client):
     response = client.get(
-        _versioned_url(app, PRELOADED_FONT), headers={"Accept-Encoding": "gzip"}
+        _versioned_url(app, LATIN_FONT), headers={"Accept-Encoding": "gzip"}
     )
 
     assert response.status_code == 200
