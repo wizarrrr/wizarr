@@ -25,7 +25,11 @@ from markupsafe import Markup
 from app import create_app
 from tests.conftest import TestConfig
 
-MUTATING_HTMX = re.compile(r"\bhx-(post|put|patch|delete)\s*=", re.I)
+# An attribute, or a key of the attrs dict of a component macro
+# ({"hx-post": url}).
+MUTATING_HTMX = re.compile(
+    r"\bhx-(post|put|patch|delete)\s*=|[\"']hx-(post|put|patch|delete)[\"']\s*:", re.I
+)
 MUTATING_JS = re.compile(
     r"htmx\.ajax\(\s*['\"](POST|PUT|PATCH|DELETE)|method:\s*['\"](POST|PUT|PATCH|DELETE)",
     re.I,
@@ -102,7 +106,7 @@ def test_the_scan_finds_the_templates(csrf_app):
         "setup/admin_account.html",
         "welcome-jellyfin.html",
         "profile.html",
-        "components/admin_passkeys.html",
+        "settings/passkeys/admin_passkeys.html",
         "activity/settings_tab.html",
     ):
         assert expected in names

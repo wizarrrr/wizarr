@@ -1,0 +1,38 @@
+{#- The fields of a connection form (modals/connection-form.html and
+    settings/connections/form.html).
+    prefix: makes the field IDs unique ("create", "edit" or "page").
+    type_attrs: attributes for the "Connection Type" select (the form
+    loads the fields of the chosen type again). -#}
+{% from "components/alert.html" import alert %}
+{% from "components/form.html" import checkbox, field, select %}
+{% macro connection_fields(form, prefix, type_attrs={}) -%}
+  {% set seerr = form.connection_type.data == "overseerr" %}
+  {{ select("connection_type", _("Connection Type"), form.connection_type.choices, id=prefix ~ "-connection-type", selected=form.connection_type.data, required=True, help=_("Select the type of connection to configure"), error=form.connection_type.errors|first, attrs=type_attrs) }}
+  {{ field("name", _("Connection Name"), id=prefix ~ "-connection-name", value=form.name.data, required=True, help=_("A friendly name to identify this connection"), error=form.name.errors|first) }}
+  {{ select("media_server_id", _("Media Server"), form.media_server_id.choices, id=prefix ~ "-media-server", selected=form.media_server_id.data, required=True, help=_("Which media server should trigger invitations to this external service"), error=form.media_server_id.errors|first) }}
+  {% if seerr %}
+    {% call alert(tone="info", title=_("Seerr Information")) %}
+      <p>
+        {{ _("Seerr creates an account the first time someone signs in, so by default an invited user has no account there until they visit and log in themselves. Overseerr and Jellyseerr, which merged into Seerr, work the same way.") }}
+      </p>
+      <p class="mt-3 font-semibold">{{ _("To have Wizarr create the account instead:") }}</p>
+      <ol class="mt-1 list-inside list-decimal space-y-1">
+        <li>{{ _("Set the Service URL below") }}</li>
+        <li>{{ _("Turn on account creation below") }}</li>
+        <li>{{ _("In the service, enable Settings → Users → 'Enable New Plex Sign-In'") }}</li>
+      </ol>
+      <p class="mt-2">{{ _("This uses the service's own sign-in route, so there is no API key to configure.") }}</p>
+    {% endcall %}
+    {{ field("url", _("Service URL"), type="url", id=prefix ~ "-service-url", value=form.url.data, placeholder="https://requests.example.com", help=_("Must be https if the service has CSRF protection enabled, which sets its cookies Secure."), error=form.url.errors|first) }}
+    <div>
+      {{ checkbox("provision_plex_users", form.provision_plex_users.label.text, checked=form.provision_plex_users.data, id=prefix ~ "-provision-plex-users", help=form.provision_plex_users.description) }}
+    </div>
+    <div>
+      {{ checkbox("enable_watchlist_sync", form.enable_watchlist_sync.label.text, checked=form.enable_watchlist_sync.data, id=prefix ~ "-enable-watchlist-sync", help=form.enable_watchlist_sync.description) }}
+      {% for error in form.enable_watchlist_sync.errors %}<p class="mt-1.5 ps-8 text-meta font-medium text-danger">{{ error }}</p>{% endfor %}
+    </div>
+  {% else %}
+    {{ field("url", _("Service URL"), type="url", id=prefix ~ "-service-url", value=form.url.data, placeholder="https://service.example.com", help=_("The full URL to your external service instance"), error=form.url.errors|first) }}
+    {{ field("api_key", _("API Key"), type="password", id=prefix ~ "-api-key", value=form.api_key.data, autocomplete="off", help=_("API key from your external service settings"), error=form.api_key.errors|first) }}
+  {% endif %}
+{%- endmacro %}

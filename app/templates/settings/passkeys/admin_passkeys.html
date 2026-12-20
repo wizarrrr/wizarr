@@ -1,0 +1,36 @@
+{#- The body of the "Manage Passkeys" dialog of settings/admins.html: the
+    passkeys of one admin account. "Reset All Passkeys" posts, and the
+    route sends the admin list, which replaces #tab-body. -#}
+{% from "components/button.html" import button %}
+{% from "components/empty_state.html" import empty_state %}
+{% from "components/icon.html" import icon %}
+{% from "components/modal.html" import modal_actions %}
+<p class="mb-4 text-body text-fg-muted">{{ _("Passkeys for {}").format(admin.username) }}</p>
+{% if passkeys %}
+  <ul class="space-y-2">
+    {% for passkey in passkeys %}
+      <li class="flex items-center gap-3 rounded-control bg-surface-2 p-3">
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-3 text-fg-muted">{{ icon("key") }}</span>
+        <div class="min-w-0">
+          <p class="truncate text-body font-semibold text-fg">{{ passkey.name }}</p>
+          <p class="text-meta text-fg-muted">
+            {{ _("Created") }}: {{ passkey.created_at|localized_date }}
+            {% if passkey.last_used_at %}
+              <span aria-hidden="true">·</span>
+              {{ _("Last used") }}: {{ passkey.last_used_at|localized_date }}
+            {% endif %}
+          </p>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+  {% call modal_actions() %}
+    {{ button(_("Close"), "secondary", attrs={"data-dialog-close": ""}) }}
+    {{ button(_("Reset All Passkeys"), "danger", icon="trash", attrs={"hx-post": url_for('admin_accounts.reset_passkeys', admin_id=admin.id), "hx-target": "#tab-body", "hx-swap": "innerHTML", "hx-confirm": _("Are you sure you want to reset ALL passkeys for {}?").format(admin.username) ~ " " ~ _("This action cannot be undone."), "data-confirm-dialog": "", "data-confirm-label": _("Reset All Passkeys")}) }}
+  {% endcall %}
+{% else %}
+  {{ empty_state(_("No passkeys registered for this user."), icon="key") }}
+  {% call modal_actions() %}
+    {{ button(_("Close"), "secondary", attrs={"data-dialog-close": ""}) }}
+  {% endcall %}
+{% endif %}
