@@ -78,7 +78,7 @@ def test_people_tabs_show_the_counts(admin_client, session):
 
 @pytest.mark.parametrize(
     ("url", "hash_"),
-    [("/users", ""), ("/invites", ""), ("/expired-users", "#expired")],
+    [("/users", "#users"), ("/invites", "#invites"), ("/expired-users", "#expired")],
 )
 def test_people_tabs_without_htmx_go_to_the_admin_shell(admin_client, url, hash_):
     response = admin_client.get(url)

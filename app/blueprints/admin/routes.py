@@ -249,7 +249,7 @@ def invite():
 @login_required
 def invites():
     if not request.headers.get("HX-Request"):
-        return redirect(url_for(".dashboard"))
+        return redirect(url_for(".dashboard") + "#invites")
     servers = MediaServer.query.order_by(MediaServer.name).all()
     return render_template(
         "admin/invites.html", servers=servers, counts=_people_counts()
@@ -536,7 +536,7 @@ def delete_invite_modal(invite_id: int):
 @login_required
 def users():
     if not request.headers.get("HX-Request"):
-        return redirect(url_for(".dashboard"))
+        return redirect(url_for(".dashboard") + "#users")
 
     servers = MediaServer.query.order_by(MediaServer.name).all()
     expiring_users = get_expiring_this_week_users()
