@@ -1,0 +1,48 @@
+{# Layout of the pages that a visitor sees without an admin session: the
+   invite, the wizard, the done page and the sign-in pages. One card on the
+   poster wall, mobile first.
+
+   A page sets these variables before its blocks:
+   card_width: "md" (440 px, default) or "lg" (640 px, the wizard)
+   card_id: an ID for the card
+   hero: true for more room above the card on a phone (the invite landing)
+   invite_footer: true for the "Secure invitation" line under the card
+   poster_code: the invite code for the posters (default: the "code"
+   variable of the page)
+   Blocks: card (the content of the card), after_card. #}
+{% extends "base.html" %}
+{% from "public/macros.html" import poster_wall, card_logo %}
+{% from "components/icon.html" import icon %}
+{% block main %}
+  {% set wall_code = poster_code|default(code|default("")) %}
+  <div class="relative isolate min-h-dvh bg-canvas text-fg">
+    {{ poster_wall(url_for('public.cinema_posters', code=wall_code) if wall_code else url_for('public.cinema_posters')) }}
+    <main class="relative flex min-h-dvh flex-col px-4 pb-8 sm:px-6 lg:items-center lg:justify-center lg:py-14 {{ 'pt-40' if hero|default(false) else 'pt-24' }}">
+      <div class="mx-auto w-full {{ 'max-w-[640px]' if card_width|default('md') == 'lg' else 'max-w-[440px]' }}">
+        <section {% if card_id is defined %}id="{{ card_id }}"{% endif %}
+                 class="relative rounded-sheet bg-surface px-5 pt-14 pb-6 shadow-overlay sm:px-8 sm:pb-8">
+          {{ card_logo() }}
+          {% block card %}
+          {% endblock card %}
+        </section>
+        {% block after_card %}
+        {% endblock after_card %}
+        {% if invite_footer|default(false) %}
+          <p id="page-footer"
+             class="mt-5 flex items-center justify-center gap-2 text-center text-meta text-fg-muted">
+            {{ icon('lock-closed', 'size-4 shrink-0') }}
+            {{ _("Secure invitation system powered by Wizarr") }}
+          </p>
+        {% endif %}
+      </div>
+    </main>
+  </div>
+  {% include "public/_inapp_escape.html" %}
+{% endblock main %}
+{% block layout_scripts %}
+  {{ super() }}
+  <script type="module"
+          src="{{ url_for('static', filename='js/pages/public.js', v=app_version) }}"></script>
+  {% block page_scripts %}
+  {% endblock page_scripts %}
+{% endblock layout_scripts %}
