@@ -6,6 +6,7 @@
    card_width: "md" (440 px, default) or "lg" (640 px, the wizard)
    card_id: an ID for the card
    hero: true for more room above the card on a phone (the invite landing)
+   bottom_bar: true for room under the card for a fixed bar on a phone
    invite_footer: true for the "Secure invitation" line under the card
    poster_code: the invite code for the posters (default: the "code"
    variable of the page)
@@ -17,7 +18,7 @@
   {% set wall_code = poster_code|default(code|default("")) %}
   <div class="relative isolate min-h-dvh bg-canvas text-fg">
     {{ poster_wall(url_for('public.cinema_posters', code=wall_code) if wall_code else url_for('public.cinema_posters')) }}
-    <main class="relative flex min-h-dvh flex-col px-4 pb-8 sm:px-6 lg:items-center lg:justify-center lg:py-14 {{ 'pt-40' if hero|default(false) else 'pt-24' }}">
+    <main class="relative flex min-h-dvh flex-col px-4 sm:px-6 lg:items-center lg:justify-center lg:py-14 {{ 'pt-40' if hero|default(false) else 'pt-24' }} {{ 'pb-28 sm:pb-8' if bottom_bar|default(false) else 'pb-8' }}">
       <div class="mx-auto w-full {{ 'max-w-[640px]' if card_width|default('md') == 'lg' else 'max-w-[440px]' }}">
         <section {% if card_id is defined %}id="{{ card_id }}"{% endif %}
                  class="relative rounded-sheet bg-surface px-5 pt-14 pb-6 shadow-overlay sm:px-8 sm:pb-8">
