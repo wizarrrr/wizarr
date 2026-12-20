@@ -4,6 +4,47 @@
  * x-bind="..." for the parts. base.html loads this file before Alpine.
  * Texts come from data-* attributes, so that templates translate them.
  */
+// Copy a text to the clipboard, also on plain HTTP: the Clipboard API needs
+// a secure context, so the fallback copies from a hidden textarea.
+// callback(ok) tells if the copy worked. copyText and the page JS use it.
+window.copyToClipboard = function (text, callback) {
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+            if (callback) callback(true);
+        }).catch((err) => {
+            console.warn('Clipboard API failed, trying fallback:', err);
+            fallbackCopy(text, callback);
+        });
+    } else {
+        fallbackCopy(text, callback);
+    }
+};
+
+function fallbackCopy(text, callback) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    textarea.style.left = '-9999px';
+    document.body.appendChild(textarea);
+    try {
+        textarea.select();
+        textarea.setSelectionRange(0, 99999); // For mobile devices
+        const successful = document.execCommand('copy');
+        if (callback) callback(successful);
+        if (!successful) {
+            console.warn('Fallback copy failed');
+            alert('Please copy this link manually:\n\n' + text);
+        }
+    } catch (err) {
+        console.error('All copy methods failed:', err);
+        if (callback) callback(false);
+        alert('Please copy this link manually:\n\n' + text);
+    } finally {
+        document.body.removeChild(textarea);
+    }
+}
+
 document.addEventListener('alpine:init', function () {
     const Alpine = window.Alpine;
 
