@@ -123,8 +123,10 @@ shows its column name: give each `cell()` its column label.
 {% endcall %}
 ```
 
-- `data-dialog-open="<id>"` opens the dialog. Esc and the close button close
-  it; the native `<dialog>` keeps the focus inside.
+- `data-dialog-open="<id>"` opens the dialog. Esc, the close button and any
+  button with `data-dialog-close` close it (its `value` becomes
+  `returnValue`); the native `<dialog>` keeps the focus inside. Do not use
+  `<form method="dialog">`: some tests expect pages without a form.
 - htmx: load content with `hx-get` and `hx-target="#<id>-body"`. The swap
   opens the dialog. To close it from the server, send the response header
   `HX-Trigger: ui:close-dialog`.

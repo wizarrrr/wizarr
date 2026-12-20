@@ -1,8 +1,9 @@
 {# Modal dialog on the native <dialog> element (docs/ui-conventions.md).
    Open it with a button that has data-dialog-open="<id>", or load content
    into it with htmx: a swap into a closed dialog opens it (js/ui/dialog.js).
-   showModal() keeps the focus in the dialog; Esc and the close button close
-   it. The server closes it with the response header HX-Trigger: ui:close-dialog.
+   showModal() keeps the focus in the dialog; Esc and a button with
+   data-dialog-close close it (no <form method="dialog">: a page with an
+   error must not show a form). The server closes it with the response header HX-Trigger: ui:close-dialog.
    size: "sm", "md" or "lg". light_dismiss: a click on the backdrop closes it. #}
 {% from "components/icon.html" import icon as _icon %}
 {% set _sizes = {"sm": "sm:max-w-md", "md": "sm:max-w-lg", "lg": "sm:max-w-2xl"} %}
@@ -21,11 +22,10 @@
           <p id="{{ id }}-description" class="mt-1 text-body text-fg-muted">{{ description }}</p>
         {% endif %}
       </div>
-      <form method="dialog">
-        <button type="submit"
-                class="btn btn-icon btn-ghost -me-2 -mt-2"
-                aria-label="{{ _('Close') }}">{{ _icon("x-mark") }}</button>
-      </form>
+      <button type="button"
+              class="btn btn-icon btn-ghost -me-2 -mt-2"
+              aria-label="{{ _('Close') }}"
+              data-dialog-close>{{ _icon("x-mark") }}</button>
     </div>
     <div id="{{ id }}-body" class="p-5 sm:p-6">{% if caller is defined %}{{ caller() }}{% endif %}</div>
   </dialog>
@@ -39,15 +39,19 @@
   <dialog id="ui-confirm"
           class="ui-dialog sm:max-w-md"
           aria-labelledby="ui-confirm-message">
-    <form method="dialog" class="p-5 sm:p-6">
+    <div class="p-5 sm:p-6">
       <p id="ui-confirm-message" class="text-heading font-semibold text-fg"></p>
       <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <button type="submit" value="cancel" class="btn btn-secondary">{{ _("Cancel") }}</button>
-        <button type="submit"
+        <button type="button"
+                value="cancel"
+                class="btn btn-secondary"
+                data-dialog-close>{{ _("Cancel") }}</button>
+        <button type="button"
                 value="confirm"
                 class="btn btn-primary"
+                data-dialog-close
                 data-confirm-button>{{ _("Continue") }}</button>
       </div>
-    </form>
+    </div>
   </dialog>
 {%- endmacro %}

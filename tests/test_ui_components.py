@@ -119,3 +119,15 @@ def test_invite_status_badge(app, status, label, tone):
     assert f'data-invite-status="{status}"' in html
     assert label in html
     assert tone in html
+
+
+def test_confirm_dialog_of_each_page_has_no_form(app):
+    # base.html renders it on every page, and some pages must have no form.
+    with app.test_request_context("/"):
+        html = render_template_string(
+            '{% from "components/modal.html" import confirm_dialog %}{{ confirm_dialog() }}'
+        )
+
+    assert 'id="ui-confirm"' in html
+    assert "<form" not in html
+    assert html.count("data-dialog-close") == 2

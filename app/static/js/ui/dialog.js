@@ -2,6 +2,8 @@
  * Native <dialog> helpers for the modal macro (components/modal.html).
  *
  * - A button with data-dialog-open="<id>" opens the dialog with that ID.
+ * - A button with data-dialog-close closes its dialog; the button value
+ *   becomes dialog.returnValue.
  * - An htmx swap into a closed <dialog data-ui-dialog> opens it, so a
  *   button with hx-get and hx-target="#<id>-body" loads and opens a dialog.
  * - The response header "HX-Trigger: ui:close-dialog" closes the open dialogs.
@@ -22,6 +24,11 @@
         const opener = event.target.closest('[data-dialog-open]');
         if (opener) {
             open(document.getElementById(opener.dataset.dialogOpen));
+            return;
+        }
+        const closer = event.target.closest('[data-dialog-close]');
+        if (closer) {
+            closer.closest('dialog')?.close(closer.value || '');
             return;
         }
         // A click on the backdrop has the dialog element as its target.

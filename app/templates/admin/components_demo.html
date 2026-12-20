@@ -116,12 +116,8 @@
       {% call modal(scope ~ "-dialog", "Dialog title", description="A short description of the dialog.") %}
         {{ field("nickname", "Nickname", id=scope ~ "-nickname") }}
         {% call modal_actions() %}
-          <form method="dialog">
-            {{ button("Cancel", "secondary", type="submit") }}
-          </form>
-          <form method="dialog">
-            {{ button("Save", type="submit") }}
-          </form>
+          {{ button("Cancel", "secondary", attrs={"data-dialog-close": ""}) }}
+          {{ button("Save", attrs={"data-dialog-close": "", "value": "save"}) }}
         {% endcall %}
       {% endcall %}
       {{ modal(scope ~ "-htmx-dialog", "Loaded with htmx", size="sm", light_dismiss=True) }}
