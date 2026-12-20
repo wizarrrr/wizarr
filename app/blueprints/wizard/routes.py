@@ -784,12 +784,13 @@ def post_wizard(idx: int = 0):
     return _serve_wizard(server_type, idx, steps, "post")
 
 
-def _open_server_links(code: str | None) -> list[dict[str, str]]:
-    """Give a name and a URL for each server of the invitation with *code*.
+def _done_servers(code: str | None) -> list[dict[str, str | None]]:
+    """Give the name, the type and the URL to open of each invited server.
 
-    Only servers with an external URL get a link: the internal URL often
-    does not work outside the home network. Look up the invitation without
-    the validity check, because a used invitation is no longer valid.
+    Only an external URL is given as "url": the internal URL often does not
+    work outside the home network, and the page must not show it. Only http
+    and https URLs count. Look up the invitation without the validity check,
+    because a used invitation is no longer valid.
     """
     if not code:
         return []
@@ -800,10 +801,15 @@ def _open_server_links(code: str | None) -> list[dict[str, str]]:
         return []
     servers = invitation.servers or ([invitation.server] if invitation.server else [])
     return [
-        {"name": server.name, "url": server.external_url}
+        {
+            "name": server.name,
+            "server_type": server.server_type,
+            "url": server.external_url
+            if server.external_url
+            and server.external_url.lower().startswith(("http://", "https://"))
+            else None,
+        }
         for server in servers
-        if server.external_url
-        and server.external_url.lower().startswith(("http://", "https://"))
     ]
 
 
@@ -811,9 +817,10 @@ def _open_server_links(code: str | None) -> list[dict[str, str]]:
 def complete():
     """Done page after the last wizard step.
 
-    It thanks the invitee and links to each server of the invitation that has
-    an external URL. It also clears the invitation data from the session and
-    sets a cookie with the media server URL for the login page.
+    It shows a tile for each server of the invitation, with a link to the
+    servers that have an external URL and to their apps. It also clears the
+    invitation data from the session and sets a cookie with the media server
+    URL for the login page.
     """
     # A wizard step can request this URL with htmx. Load the done page as a
     # full page; that request does the clean-up.
@@ -836,7 +843,7 @@ def complete():
                 srv = servers[0]  # type: ignore
                 media_server_url = srv.external_url or srv.url
 
-    server_links = _open_server_links(invite_code or session.get("wizard_access"))
+    servers = _done_servers(invite_code or session.get("wizard_access"))
 
     # Clear all invitation-related session data
     InviteCodeManager.clear_invite_data()
@@ -844,7 +851,7 @@ def complete():
     session.pop("wizard_server_order", None)
     session.pop("wizard_bundle_id", None)
 
-    resp = make_response(render_template("wizard/done.html", server_links=server_links))
+    resp = make_response(render_template("wizard/done.html", servers=servers))
 
     # Set a long-lived cookie so the login page can offer a media server link
     if media_server_url:
