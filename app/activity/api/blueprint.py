@@ -508,6 +508,14 @@ def activity_session(session_id):
         return jsonify({"error": _("Failed to get session details")}), 500
 
 
+@activity_bp.route("/session/<int:session_id>/details")
+@login_required
+def activity_session_details(session_id):
+    """Show the details of a session in the dialog of the History tab."""
+    session = db.get_or_404(ActivitySession, session_id)
+    return render_template("activity/_session_details.html", session=session)
+
+
 @activity_bp.route("/export")
 @login_required
 def activity_export():
