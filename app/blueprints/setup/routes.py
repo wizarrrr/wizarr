@@ -16,10 +16,14 @@ wizard is not finished: steps 1 and 2 set it, and "Go to dashboard" on the
 Done step removes it. While it is set, /setup/ opens the first step that is
 not done. Without it, /setup/ opens step 2 while no media server exists, and
 else the dashboard.
+
+Step 1 claims the ``admin_username`` setting with one conditional UPDATE, so
+that only one of two requests at the same time makes the first admin.
 """
 
 import logging
 from functools import wraps
+from typing import cast
 
 from flask import (
     Blueprint,
@@ -33,6 +37,9 @@ from flask import (
 )
 from flask_babel import _
 from flask_login import current_user, login_required
+from sqlalchemy import or_, update
+from sqlalchemy.engine import CursorResult
+from sqlalchemy.exc import IntegrityError
 
 from ...extensions import db, limiter
 from ...forms.setup import AdminAccountForm
@@ -55,50 +62,77 @@ from ..auth.sessions import sign_in
 
 setup_bp = Blueprint("setup", __name__, url_prefix="/setup")
 
-STEP_COUNT = 5
+ADMIN_KEY = "admin_username"
 PENDING_KEY = "setup_pending"
 # The expiry choices of the first invitation (as in the create-invite sheet).
 EXPIRY_CHOICES = ("day", "week", "month", "never")
 DEFAULT_EXPIRY = "week"
 
 
-def _settings_as_dict():
-    """All settings as {key: Settings instance}."""
-    return {s.key: s for s in Settings.query.all()}
+def _setting(key: str) -> Settings | None:
+    return Settings.query.filter_by(key=key).first()
 
 
-def _ensure_keys_exist():
-    """Insert missing rows so later code can rely on them."""
-    default_keys = [
-        "server_type",
-        "admin_username",
-        "server_verified",
-        "server_url",
-        "api_key",
-        "server_name",
-        "libraries",
-        "overseerr_url",
-        "ombi_api_key",
-        "discord_id",
-        "custom_html",
-    ]
-    for key in default_keys:
-        if not Settings.query.filter_by(key=key).first():
-            setting = Settings()
-            setting.key = key
-            setting.value = None
-            db.session.add(setting)
-    db.session.commit()
+def _admin_username() -> str | None:
+    """The name of the first admin. It stays when the accounts are removed."""
+    setting = _setting(ADMIN_KEY)
+    return setting.value if setting else None
+
+
+def _claim_first_admin(username: str) -> bool:
+    """Write *username* as the first admin, if no other request did it first.
+
+    Two visitors can send step 1 at the same time, and both see no admin
+    account. The conditional UPDATE is atomic in the database, so only one
+    request changes the row. The caller adds the account and commits, so the
+    row and the account are saved together.
+    """
+    if _setting(ADMIN_KEY) is None:
+        db.session.add(Settings(key=ADMIN_KEY, value=None))
+        try:
+            db.session.commit()
+        except IntegrityError:
+            # Another request added the row at the same time.
+            db.session.rollback()
+    claim = cast(
+        CursorResult,
+        db.session.execute(
+            update(Settings)
+            .where(Settings.key == ADMIN_KEY)
+            .where(or_(Settings.value.is_(None), Settings.value == ""))
+            .values(value=username)
+            .execution_options(synchronize_session=False)
+        ),
+    )
+    return claim.rowcount == 1
+
+
+def _recovery_page():
+    """Onboarding finished before, and the admin accounts were removed later.
+
+    Only someone with access to the server may add one.
+    """
+    return (
+        render_template(
+            "login.html",
+            error=_(
+                "This Wizarr instance has no admin account. On the server, "
+                "run the recovery tool and choose option 4 to create one."
+            ),
+            has_passkeys=False,
+        ),
+        403,
+    )
 
 
 def _pending() -> bool:
-    setting = Settings.query.filter_by(key=PENDING_KEY).first()
+    setting = _setting(PENDING_KEY)
     return bool(setting and setting.value == "true")
 
 
 def _set_pending(pending: bool) -> None:
     """Mark the wizard as open or finished. The caller commits."""
-    setting = Settings.query.filter_by(key=PENDING_KEY).first()
+    setting = _setting(PENDING_KEY)
     if pending and setting is None:
         db.session.add(Settings(key=PENDING_KEY, value="true"))
     elif pending:
@@ -142,38 +176,25 @@ def admin_step(view):
 @setup_bp.route("/", methods=["GET", "POST"])
 @limiter.limit("10 per minute", methods=["POST"])
 def onboarding():
-    _ensure_keys_exist()
-    s = _settings_as_dict()
-
     # Step 1: the account of the first admin, only while no admin exists.
     if not AdminAccount.query.first():
-        if s["admin_username"].value:
-            # Onboarding finished before, and the admin accounts were removed
-            # later. Only someone with access to the server may add one.
-            return (
-                render_template(
-                    "login.html",
-                    error=_(
-                        "This Wizarr instance has no admin account. On the server, "
-                        "run the recovery tool and choose option 4 to create one."
-                    ),
-                    has_passkeys=False,
-                ),
-                403,
-            )
+        if _admin_username():
+            return _recovery_page()
         form = AdminAccountForm()
         if form.validate_on_submit():
             account = AdminAccount()
             account.username = admin_identity.normalized(form.username.data)
             if form.password.data:
                 account.set_password(form.password.data)
-            db.session.add(account)
 
             # The onboarding check reads this setting. Only AdminAccount keeps
             # the password.
-            s["admin_username"].value = account.username
+            if not _claim_first_admin(account.username):
+                # Another request made the first admin a moment before.
+                db.session.rollback()
+                return _recovery_page()
+            db.session.add(account)
             _set_pending(True)
-
             db.session.commit()
 
             sign_in(account)

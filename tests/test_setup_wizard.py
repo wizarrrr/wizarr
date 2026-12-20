@@ -10,7 +10,9 @@ The tests make no network connections: the connection check, the library
 scan and the user sync are patched, or the URL goes to a local listener.
 """
 
+import contextlib
 import re
+import threading
 from unittest.mock import patch
 
 import pytest
@@ -26,6 +28,7 @@ from app.models import (
     Settings,
     WizardBundle,
 )
+from app.services import admin_identity
 from app.services.media.client_base import CLIENTS
 from tests.conftest import TestConfig
 from tests.test_outbound_requests import (  # noqa: F401 (fixtures)
@@ -222,6 +225,69 @@ def test_admins_removed_after_onboarding_still_get_the_recovery_message(
     assert _location(step) == "/setup/"
     assert response.status_code == 403
     assert AdminAccount.query.count() == 0
+
+
+@pytest.mark.parametrize("settings_rows", [True, False], ids=["rows", "no-rows"])
+def test_two_first_admin_posts_at_the_same_time_make_one_admin(
+    app, session, settings_rows
+):
+    """Both requests see no admin; the conditional UPDATE lets one of them win.
+
+    Without settings rows, both requests also add the admin_username row.
+    """
+    if settings_rows:
+        session.add(Settings(key="admin_username", value=None))
+        session.commit()
+    barrier = threading.Barrier(2, timeout=15)
+    normalized = admin_identity.normalized
+
+    def normalized_after_both_passed_the_check(name):
+        # The route calls this after it found no admin account.
+        with contextlib.suppress(threading.BrokenBarrierError):
+            barrier.wait()
+        return normalized(name)
+
+    responses = {}
+
+    def post(name):
+        response = app.test_client().post(
+            "/setup/", data={**NEW_ADMIN, "username": name}
+        )
+        responses[name] = response.status_code
+
+    with patch.object(
+        admin_identity, "normalized", normalized_after_both_passed_the_check
+    ):
+        threads = [threading.Thread(target=post, args=(n,)) for n in ("alice", "bob")]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(60)
+
+    session.expire_all()
+    admins = [account.username for account in AdminAccount.query.all()]
+    assert len(admins) == 1
+    assert Settings.query.filter_by(key="admin_username").one().value == admins[0]
+    loser = "bob" if admins == ["alice"] else "alice"
+    assert responses == {admins[0]: 302, loser: 403}
+
+
+def test_step_1_page_writes_nothing(client, session):
+    statements = []
+
+    def capture(_conn, _cursor, statement, *_args):
+        if re.match(r"\s*(INSERT|UPDATE|DELETE)", statement, re.IGNORECASE):
+            statements.append(statement)
+
+    event.listen(db.engine, "before_cursor_execute", capture)
+    try:
+        response = client.get("/setup/")
+    finally:
+        event.remove(db.engine, "before_cursor_execute", capture)
+
+    assert response.status_code == 200
+    assert statements == []
+    assert Settings.query.count() == 0
 
 
 # ── Progress from the data, skip and resume ──────────────────────────────
