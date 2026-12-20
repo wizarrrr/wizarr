@@ -164,6 +164,8 @@ def test_error_while_storing_rolls_back_the_whole_sync(session, server):
         "gone": "old-gone",
     }
     assert _tokens(server) == {"keep", "gone"}
+    # Not a successful sync: the throttle must try again.
+    assert client.remote_errors == 1
 
 
 def test_other_servers_are_not_touched(session, server):

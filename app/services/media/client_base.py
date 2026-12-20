@@ -315,8 +315,12 @@ class MediaClient(ABC):
             db.session.commit()
             logging.info("%s: synced %d users to the database", name, len(remote_users))
         except Exception as exc:
-            logging.error("%s: failed to store the synced users: %s", name, exc)
+            logging.error(
+                "%s: failed to store the synced users: %s", name, exc, exc_info=True
+            )
             db.session.rollback()
+            # Not a successful sync: the throttle must try again.
+            self.remote_errors += 1
 
         return self._get_server_users()
 
