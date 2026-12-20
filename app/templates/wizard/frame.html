@@ -1,8 +1,16 @@
-{# templates/wizard/frame.html #}
-{% extends "base.html" %}
+{# The wizard as a full page: the public layout around wizard/steps.html.
+   htmx then swaps only #wizard-content (wizard/_content.html). #}
+{% extends "public/layout.html" %}
+{% set card_width = "lg" %}
+{% set invite_footer = true %}
+{% set bottom_bar = true %}
 {% block title %}
-  Getting Started
+  {{ _("Setup Guide") }}
 {% endblock title %}
-{% block main %}
-  <div class="overflow-x-hidden min-h-screen">{% include "wizard/steps.html" %}</div>
-{% endblock main %}
+{% block card %}
+  {% include "wizard/steps.html" %}
+{% endblock card %}
+{% block page_scripts %}
+  <script type="module"
+          src="{{ url_for('static', filename='js/pages/wizard.js', v=app_version) }}"></script>
+{% endblock page_scripts %}

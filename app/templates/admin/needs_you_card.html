@@ -1,0 +1,144 @@
+{#- The "Needs you" card of Home (GET /needs-you-card). needs comes from
+    app/services/needs_you.py; proxy_headers_notice and insecure_cookie_notice
+    come from the context processors of app/security. With nothing to show,
+    the card is empty. The badge counts the items that show (itemCount): a
+    closed proxy notice does not count, and without items the card hides.
+    The notices are also above each admin section (admin.html), with the IDs
+    duplicate-admins-notice and proxy-headers-notice; here they use
+    data-needs-you. -#}
+{% from "components/badge.html" import badge %}
+{% from "components/icon.html" import icon %}
+{% set proxy_notice = proxy_headers_notice or insecure_cookie_notice %}
+{% set count = needs.count + (1 if proxy_notice else 0) %}
+{% set tones = {"danger": "text-danger", "warning": "text-warning", "info": "text-accent-text"} %}
+{% macro item(icon_name, tone, title, id=None, action=None, attrs={}) -%}
+  <li class="flex flex-wrap items-start gap-x-3 gap-y-2 px-4 py-4 sm:flex-nowrap sm:px-5"
+      data-count-item
+      {% if id %}id="{{ id }}"{% endif %}
+      {{ attrs|xmlattr }}>
+    <span class="mt-0.5 shrink-0 {{ tones[tone] }}">{{ icon(icon_name) }}</span>
+    <div class="min-w-0 flex-1 basis-52">
+      <p class="text-body font-semibold text-fg">{{ title }}</p>
+      <div class="mt-0.5 text-meta text-fg-muted">{{ caller() }}</div>
+    </div>
+    {% if action %}
+      <a href="{{ action.hash }}"
+         class="btn btn-secondary ms-8 shrink-0 sm:ms-0"
+         hx-get="{{ action.url }}"
+         hx-target="#content"
+         hx-swap="innerHTML scroll:#main:top"
+         hx-push-url="{{ action.hash }}">{{ action.label }}</a>
+    {% endif %}
+  </li>
+{%- endmacro %}
+{% if count %}
+  <section class="card overflow-hidden"
+           aria-labelledby="needs-you-title"
+           x-data="itemCount"
+           x-show="count > 0">
+    <header class="flex items-center gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
+      <h2 id="needs-you-title" class="text-heading font-semibold text-fg">{{ _("Needs you") }}</h2>
+      {{ badge(count|string, "warning", dot=False, attrs={"x-text": "count"}) }}
+    </header>
+    <ul class="mt-2 divide-y divide-line">
+      {% for server in needs.offline_servers %}
+        {% call item("exclamation-triangle", "danger", server.name, action={"label": _("Servers"), "hash": "#servers", "url": "/settings/servers"}, attrs={"data-needs-you": "server-offline"}) %}
+          {{ _("Server is currently unreachable") }}
+          {%- if server.error %}: <bdi>{{ server.error|truncate(100, true) }}</bdi>{% endif %}
+        {% endcall %}
+      {% endfor %}
+      {% if needs.duplicate_admins %}
+        {% call item("shield-check", "danger", _("Duplicate admin accounts"), action={"label": _("Admins"), "hash": "#settings", "url": "/settings"}, attrs={"data-needs-you": "duplicate-admins"}) %}
+          <p>
+            {{ _("These admin accounts have the same name or the same LDAP entry. Each line is one person. Delete the accounts that are not in use in Settings > Admins.") }}
+          </p>
+          <ul class="mt-1 list-disc ps-5">
+            {% for group in needs.duplicate_admins %}
+              <li>
+                {% for account in group %}
+                  <bdi>{{ account.username }}</bdi> (#{{ account.id }})
+                  {%- if not loop.last %},{% endif %}
+                {% endfor %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% endcall %}
+      {% endif %}
+      {% if proxy_notice %}
+        {% set proxy_notice_key = "wizarr-proxy-notice-dismissed" ~ ("-https" if insecure_cookie_notice else "") %}
+        <li class="flex items-start gap-3 px-4 py-4 sm:px-5"
+            data-count-item
+            data-needs-you="proxy"
+            x-data="dismissible"
+            data-dismiss-key="{{ proxy_notice_key }}">
+          <span class="mt-0.5 shrink-0 text-danger">{{ icon("lock-closed") }}</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-body font-semibold text-fg">{{ _("Reverse proxy") }}</p>
+            <p class="mt-0.5 text-meta text-fg-muted">
+              {{ _("Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is off. The rate limits then count all visitors together. Set TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr.") }}
+              {% if insecure_cookie_notice %}
+                {{ _("The proxy uses HTTPS, but Wizarr sends the sign-in cookies without the Secure attribute.") }}
+              {% endif %}
+              <a href="https://docs.wizarr.dev/getting-started/reverse-proxy"
+                 target="_blank"
+                 rel="noopener"
+                 class="font-semibold text-fg underline underline-offset-2">{{ _("Read more") }}</a>
+            </p>
+          </div>
+          <button type="button"
+                  class="btn btn-icon btn-ghost -my-2 shrink-0"
+                  aria-label="{{ _('Close') }}"
+                  title="{{ _('Close') }}"
+                  @click="dismiss()">{{ icon("x-mark") }}</button>
+        </li>
+      {% endif %}
+      {% if needs.expiring_users %}
+        {% set names = [] %}
+        {% for entry in needs.expiring_users %}
+          {% set user = entry.user %}
+          {% if names.append((user.identity.nickname if user.identity and user.identity.nickname else user.username, user.expires|localized_date)) %}
+          {% endif %}
+        {% endfor %}
+        {% call item("clock", "warning", ngettext("%(num)d user expiring within the next week", "%(num)d users expiring within the next week", needs.expiring_users|length), action={"label": _("People"), "hash": "#users", "url": "/users"}, attrs={"data-needs-you": "expiring-users"}) %}
+          {# bdi: a name or a date in another script keeps its own direction
+             in a right-to-left page. #}
+          {% for name, date in names %}
+            <bdi>{{ name }}</bdi> (<bdi>{{ date }}</bdi>)
+            {%- if not loop.last %},{% endif %}
+          {% endfor %}
+        {% endcall %}
+      {% endif %}
+      {% if needs.ending_invites %}
+        {% call item("ticket", "warning", ngettext("%(num)d invitation ends soon without use", "%(num)d invitations end soon without use", needs.ending_invites|length), action={"label": _("Invitations"), "hash": "#invites", "url": "/invites"}, attrs={"data-needs-you": "ending-invites"}) %}
+          {% for invite in needs.ending_invites %}
+            <bdi class="font-semibold text-fg">{{ invite.code }}</bdi> (<bdi>{{ invite.expires|localized_date }}</bdi>)
+            {%- if not loop.last %},{% endif %}
+          {% endfor %}
+        {% endcall %}
+      {% endif %}
+      {% if needs.expired_invites %}
+        {% call item("ticket", "info", ngettext("%(num)d invitation expired this week without use", "%(num)d invitations expired this week without use", needs.expired_invites|length), action={"label": _("Invitations"), "hash": "#invites", "url": "/invites"}, attrs={"data-needs-you": "expired-invites"}) %}
+          {% for invite in needs.expired_invites %}
+            <bdi class="font-semibold text-fg">{{ invite.code }}</bdi>
+            {%- if not loop.last %},{% endif %}
+          {% endfor %}
+        {% endcall %}
+      {% endif %}
+      {% if needs.update_available %}
+        <li class="flex flex-wrap items-start gap-x-3 gap-y-2 px-4 py-4 sm:flex-nowrap sm:px-5"
+            data-count-item
+            data-needs-you="update">
+          <span class="mt-0.5 shrink-0 text-accent-text">{{ icon("arrow-up-circle") }}</span>
+          <div class="min-w-0 flex-1 basis-52">
+            <p class="text-body font-semibold text-fg">{{ _("A new update is available!") }}</p>
+            <p class="mt-0.5 text-meta text-fg-muted">{{ _("Update Wizarr to get the new features and fixes.") }}</p>
+          </div>
+          <a href="https://docs.wizarr.dev/getting-started/installation"
+             target="_blank"
+             rel="noopener"
+             class="btn btn-secondary ms-8 shrink-0 sm:ms-0">{{ _("Read more") }}</a>
+        </li>
+      {% endif %}
+    </ul>
+  </section>
+{% endif %}

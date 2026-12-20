@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ html_lang }}" dir="{{ html_dir }}">
   <head>
     <meta charset="utf-8">
     {# request-guard.js sends this token with each htmx and fetch() POST. #}
@@ -8,6 +8,8 @@
     {# url_for('static') adds a content hash as "v" (app/static_assets.py). #}
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/main.css', v=app_version) }}" />
+    {# No font preload: Apple devices use their system font and must load no
+       font file ("UI font" in src/style.css). #}
     {# defer: no inline script calls htmx while the page parses. #}
     <script defer
             src="{{ url_for('static', filename='js/vendor/htmx.min.js', v=app_version) }}"></script>
@@ -20,7 +22,7 @@
     <link rel="manifest"
           href="{{ url_for('static', filename='manifest.json') }}">
     <meta name="viewport"
-          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style"
@@ -74,64 +76,22 @@
         } else {
             document.documentElement.classList.remove('dark');
         }
-
-        // Clipboard utility with fallback support for HTTP contexts
-        function copyToClipboard(text, callback) {
-            // Modern clipboard API (requires HTTPS or localhost)
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(text).then(() => {
-                    if (callback) callback(true);
-                }).catch(err => {
-                    console.warn('Clipboard API failed, trying fallback:', err);
-                    fallbackCopy(text, callback);
-                });
-            } else {
-                // Fallback for HTTP contexts
-                fallbackCopy(text, callback);
-            }
-        }
-
-        function fallbackCopy(text, callback) {
-            // Create a temporary textarea element
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            textarea.style.left = '-9999px';
-            document.body.appendChild(textarea);
-
-            try {
-                // Select and copy the text
-                textarea.select();
-                textarea.setSelectionRange(0, 99999); // For mobile devices
-
-                const successful = document.execCommand('copy');
-                if (callback) callback(successful);
-
-                if (!successful) {
-                    console.warn('Fallback copy failed');
-                    // Last resort: show alert with text to copy manually
-                    alert('Please copy this link manually:\n\n' + text);
-                }
-            } catch (err) {
-                console.error('All copy methods failed:', err);
-                if (callback) callback(false);
-                // Last resort: show alert with text to copy manually
-                alert('Please copy this link manually:\n\n' + text);
-            } finally {
-                document.body.removeChild(textarea);
-            }
-        }
     </script>
   </head>
-  <body class="bg-gray-50 dark:bg-gray-900">
+  {# data-copy-manual: the text of the last-resort copy prompt (js/ui/components.js). #}
+  <body class="bg-canvas"
+        data-copy-manual="{{ _('Please copy this link manually:') }}">
     {% block main %}
     {% endblock main %}
-    <script src="{{ url_for('static', filename='js/vendor/alpine-collapse.min.js', v=app_version) }}"></script>
+    {% from "components/modal.html" import confirm_dialog %}
+    {{ confirm_dialog() }}
+    {# Shared UI behaviour (docs/ui-conventions.md). components.js registers
+       the Alpine components, so it must load before Alpine. #}
+    <script src="{{ url_for('static', filename='js/ui/dialog.js', v=app_version) }}"></script>
+    <script src="{{ url_for('static', filename='js/ui/components.js', v=app_version) }}"></script>
     <script src="{{ url_for('static', filename='js/vendor/alpine.min.js', v=app_version) }}"></script>
-    <script src="{{ url_for('static', filename='js/vendor/flowbite.min.js', v=app_version) }}"></script>
     <script src="{{ url_for('static', filename='js/dark-mode-switch.js', v=app_version) }}"></script>
-    {# The public wizard also uses wizard-steps.js (interaction gating). #}
+    {# The Next-button gating of the public wizard. #}
     <script src="{{ url_for('static', filename='js/wizard-steps.js', v=app_version) }}"></script>
     <script src="{{ url_for('static', filename='js/pwa-registration.js', v=app_version) }}"></script>
     {# The "show password" buttons on the public password forms. #}

@@ -1,0 +1,111 @@
+{# Parts of the public pages: invite, wizard, done, sign-in and error pages
+   (public/layout.html, error/_layout.html). #}
+{% from "components/icon.html" import icon %}
+{% from "components/form.html" import field as _field %}
+{# Product names: not translated. #}
+{% set server_labels = {
+  "plex": "Plex",
+  "jellyfin": "Jellyfin",
+  "emby": "Emby",
+  "audiobookshelf": "Audiobookshelf",
+  "drop": "Drop",
+  "romm": "RomM",
+  "komga": "Komga",
+  "kavita": "Kavita",
+  "navidrome": "Navidrome"
+} %}
+{% set _logos = {"plex": "plex.svg", "jellyfin": "jellyfin.svg", "emby": "emby.svg", "audiobookshelf": "audiobookshelf.svg"} %}
+{# Complete class names, so that Tailwind finds them. #}
+{% set _tints = {"plex": "bg-plex/15", "jellyfin": "bg-jellyfin/15", "emby": "bg-emby/15", "audiobookshelf": "bg-abs/15"} %}
+{% set _tile_sizes = {'sm': ('size-10 rounded-lg', 'size-6'), 'md': ('size-12 rounded-xl', 'size-7')} %}
+{# The download page of the apps of each server type ("Get the app"). #}
+{% set app_urls = {
+  "plex": "https://www.plex.tv/apps-devices/",
+  "jellyfin": "https://jellyfin.org/downloads/clients/",
+  "emby": "https://emby.media/download.html",
+  "audiobookshelf": "https://www.audiobookshelf.org/"
+} %}
+{# The name of a server type, for example "Jellyfin". #}
+{% macro server_label(server_type) -%}
+  {{ server_labels.get(server_type) or (server_type or "")|capitalize }}
+{%- endmacro %}
+{# The logo of a server type on a tile in its colour. Decorative: the text
+   next to it names the server. #}
+{% macro server_logo(server_type, size="sm") -%}
+  {% set tile, logo = _tile_sizes[size] %}
+  <span class="grid {{ tile }} shrink-0 place-items-center {{ _tints.get(server_type, 'bg-surface-3 text-fg-muted') }}">
+    {% if server_type in _logos %}
+      <img src="{{ url_for('static', filename='img/svg-logos/' ~ _logos[server_type]) }}"
+           alt=""
+           class="{{ logo }}">
+    {% else %}
+      {{ icon("server-stack", logo) }}
+    {% endif %}
+  </span>
+{%- endmacro %}
+{# The progress of an invitee: Account, Setup, Done.
+   current: "account", "setup" or "done". #}
+{% macro stepper(current) -%}
+  {% set steps = [("account", _("Account")), ("setup", _("Setup")), ("done", _("Done"))] %}
+  {% set ns = namespace(reached=true) %}
+  <ol class="flex gap-2" aria-label="{{ _('Progress') }}">
+    {% for key, label in steps %}
+      <li class="flex-1" {% if key == current %}aria-current="step"{% endif %}>
+        <span class="block h-1.5 rounded-full {{ 'bg-accent-fill' if ns.reached else 'bg-surface-3' }}"></span>
+        <span class="mt-1.5 block text-meta {{ 'font-semibold text-fg' if ns.reached else 'text-fg-muted' }}">{{ label }}</span>
+      </li>
+      {% if key == current %}
+        {% set ns.reached = false %}
+      {% endif %}
+    {% endfor %}
+  </ol>
+{%- endmacro %}
+{# The Wizarr logo on a tile, half over the top edge of the card. #}
+{% macro card_logo() -%}
+  <div class="absolute inset-x-0 -top-9 mx-auto grid size-[72px] place-items-center rounded-sheet bg-surface shadow-overlay">
+    <img src="{{ url_for('static', filename='wizarr-logo.png') }}"
+         alt="Wizarr"
+         class="size-12">
+  </div>
+{%- endmacro %}
+{# The tilted wall of posters behind the card. A phone shows it as a strip
+   at the top, a desktop behind the whole page. js/pages/public.js puts the
+   posters of /cinema-posters in the tiles; without posters the tiles stay
+   empty. src: the URL of the poster list, or none for empty tiles. #}
+{% macro poster_wall(src=None) -%}
+  <div aria-hidden="true"
+       class="pointer-events-none absolute inset-x-0 top-0 h-[440px] overflow-hidden lg:fixed lg:inset-0 lg:h-auto"
+       {% if src %}data-poster-wall="{{ src }}"{% endif %}>
+    <div class="absolute -inset-x-[12%] -top-[6%] flex origin-[50%_30%] -rotate-8 scale-125 gap-3 sm:gap-4 lg:scale-110 motion-safe:animate-drift">
+      {% for column in range(12) %}
+        <div class="{{ 'flex' if column < 4 else ('hidden sm:flex' if column < 6 else 'hidden lg:flex') }} w-1/4 shrink-0 flex-col gap-3 even:-translate-y-[18%] sm:w-1/6 sm:gap-4 lg:w-1/12">
+          {% for row in range(7) %}
+            <span class="block aspect-[2/3] overflow-hidden rounded-lg bg-surface-3"
+                  data-poster></span>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="absolute inset-0 bg-linear-to-b from-canvas/30 via-canvas/75 to-canvas lg:hidden"></div>
+    <div class="absolute inset-0 hidden bg-canvas/80 lg:block"></div>
+    <div class="absolute inset-0 hidden bg-[radial-gradient(ellipse_at_center,var(--c-canvas)_0%,transparent_65%)] opacity-90 lg:block">
+    </div>
+  </div>
+{%- endmacro %}
+{# A WTForms field with the look of components/form.html field(). #}
+{% macro form_field(field, label, type="text", autocomplete=None, placeholder=None, class="", attrs={}) -%}
+  {% set extra = {} %}
+  {% for key in ("minlength", "maxlength") %}
+    {% set limit = field.render_kw.get(key) if field.render_kw else none %}
+    {% if limit is none %}
+      {% set limit = field.flags[key] %}
+    {% endif %}
+    {% if limit is not none and limit is not false and limit != -1 %}
+      {% set _ = extra.update({key: limit}) %}
+    {% endif %}
+  {% endfor %}
+  {% set _ = extra.update(attrs) %}
+  {{ _field(field.name, label, type=type, id=field.id, value=(none if type == "password" else field.data),
+    error=field.errors|first if field.errors else none,
+    autocomplete=autocomplete, required=field.flags.required, placeholder=placeholder, class=class, attrs=extra) }}
+{%- endmacro %}

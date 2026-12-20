@@ -1,0 +1,57 @@
+{# The end of the invitee journey (/wizard/complete): one tile for each
+   server of the invitation. servers: name, server_type and url (the
+   external URL, or none: the page never shows an internal URL). #}
+{% extends "public/layout.html" %}
+{% from "components/button.html" import link_button %}
+{% from "components/icon.html" import icon %}
+{% from "public/macros.html" import app_urls, server_label, server_logo, stepper %}
+{% set invite_footer = true %}
+{% block title %}
+  {{ _("You're all set") }}
+{% endblock title %}
+{% block card %}
+  <div id="wizard-done">
+    {{ stepper("done") }}
+    <div class="mt-6 text-center">
+      <span class="mx-auto grid size-16 place-items-center rounded-full bg-success-soft text-success">{{ icon('check', 'size-8') }}</span>
+      <h1 class="mt-4 text-title font-bold text-balance text-fg">{{ _("You're all set") }}</h1>
+      <p class="mt-1 text-body text-fg-muted">{{ _("Setup complete! Welcome to your media server.") }}</p>
+    </div>
+    {% if servers %}
+      <ul class="mt-6 space-y-3">
+        {% for server in servers %}
+          {% set apps = app_urls.get(server.server_type) %}
+          <li class="rounded-card bg-surface-2"
+              aria-labelledby="done-server-{{ loop.index }}">
+            <div class="flex items-center gap-3 p-4">
+              {{ server_logo(server.server_type, "md") }}
+              <div class="min-w-0 flex-1">
+                <h2 id="done-server-{{ loop.index }}"
+                    class="text-heading font-bold break-words text-fg">{{ server.name }}</h2>
+                <p class="text-meta text-fg-muted">{{ server_label(server.server_type) }}</p>
+              </div>
+            </div>
+            {% if server.url or apps %}
+              {# One button for each line: side by side, a label (or a longer
+                 translation) wrapped on a 390 px phone. #}
+              <div class="grid gap-2 px-4 pb-4">
+                {% if server.url %}
+                  {{ link_button(_("Open %(server_type)s", server_type=server_label(server.server_type)) , server.url, "primary", attrs={"aria-describedby": "done-server-" ~ loop.index}) }}
+                {% endif %}
+                {% if apps %}
+                  {{ link_button(_("Get the app") , apps, "secondary", icon="arrow-down-tray", attrs={"target": "_blank", "rel": "noopener", "aria-describedby": "done-server-" ~ loop.index}) }}
+                {% endif %}
+              </div>
+            {% endif %}
+            {% if not server.url %}
+              <p class="px-4 pb-4 text-meta text-fg-muted">{{ _("Open the app of your media server and sign in.") }}</p>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mt-6 text-center text-body text-fg-muted">{{ _("Open the app of your media server and sign in.") }}</p>
+    {% endif %}
+    <p class="mt-5 text-center text-meta text-fg-muted">{{ _("You can close this page.") }}</p>
+  </div>
+{% endblock card %}

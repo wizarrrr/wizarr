@@ -1,0 +1,10 @@
+{# Shown when a list has no items. The caller can add actions. #}
+{% from "components/icon.html" import icon as _icon %}
+{% macro empty_state(title, text=None, icon="inbox") -%}
+  <div class="flex flex-col items-center gap-3 px-4 py-10 text-center">
+    <span class="flex size-12 items-center justify-center rounded-full bg-surface-3 text-fg-muted">{{ _icon(icon, "size-6") }}</span>
+    <p class="text-heading font-semibold text-fg">{{ title }}</p>
+    {% if text %}<p class="max-w-sm text-body text-fg-muted">{{ text }}</p>{% endif %}
+    {% if caller is defined %}<div class="mt-2 flex flex-wrap justify-center gap-2">{{ caller() }}</div>{% endif %}
+  </div>
+{%- endmacro %}

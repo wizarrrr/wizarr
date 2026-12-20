@@ -1,0 +1,50 @@
+{# Data tables (docs/ui-conventions.md). From 768 px a table; below, one
+   card per row, and each cell shows its column name (data-label).
+   The roles keep the table semantics when CSS changes the display.
+   {% call table([_("Name"), _("Server"), ""]) %}
+     {% for user in users %}
+       {% call row() %}
+         {{ cell(_("Name"), user.username) }}
+         {% call cell(_("Server")) %}{{ badge(user.server.name) }}{% endcall %}
+       {% endcall %}
+     {% else %}
+       {{ empty_row(3, _("No users")) }}
+     {% endfor %}
+   {% endcall %} #}
+{% from "components/empty_state.html" import empty_state %}
+{% macro table(columns, caption=None, class="", attrs={}) -%}
+  <div class="data-table-wrap {{ class }}">
+    <table class="data-table" role="table" {{ attrs|xmlattr }}>
+      {% if caption %}<caption class="sr-only">{{ caption }}</caption>{% endif %}
+      <thead role="rowgroup">
+        <tr role="row">
+          {% for column in columns %}<th scope="col" role="columnheader">{{ column }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {{ caller() }}
+      </tbody>
+    </table>
+  </div>
+{%- endmacro %}
+{% macro row(attrs={}) -%}
+  <tr role="row" {{ attrs|xmlattr }}>{{ caller() }}</tr>
+{%- endmacro %}
+{# label: the column name, shown on phones. value, or the caller for markup. #}
+{% macro cell(label, value=None, class="", attrs={}) -%}
+  <td role="cell"
+      data-label="{{ label }}"
+      class="{{ class }}"
+      {{ attrs|xmlattr }}>
+    {% if caller is defined %}
+      {{ caller() }}
+    {% else %}
+      {{ value if value is not none }}
+    {% endif %}
+  </td>
+{%- endmacro %}
+{% macro empty_row(colspan, title, text=None) -%}
+  <tr role="row" class="data-table-empty">
+    <td role="cell" colspan="{{ colspan }}">{{ empty_state(title, text) }}</td>
+  </tr>
+{%- endmacro %}

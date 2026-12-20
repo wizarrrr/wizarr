@@ -1,13 +1,35 @@
-{# templates/wizard/_content.html - Content-only partial for HTMX swaps #}
+{# The content of one wizard step with its step count. htmx swaps only this
+   element. The --tw-prose-* variables give the Markdown of the steps the
+   colour tokens, so the text follows the theme. #}
+{% from "components/badge.html" import badge %}
+{% from "public/macros.html" import server_label, server_logo %}
+{% set logo_type = current_server_type|default(none) or (server_type if server_type not in ('combo', 'bundle') else none) %}
 <div id="wizard-content"
-     class="wizard-content animate__animated
-            {% if direction == 'prev' %}
-              animate__fadeInLeft
-            {% elif direction == 'next' %}
-              animate__fadeInRight
-            {% endif %}"
-     style="--animate-duration: 0.2s">
-  <div class="prose prose-slate dark:prose-invert text-gray-800 dark:text-gray-200 max-w-none prose-sm md:prose-base">
+     class="mt-6 motion-safe:animate-rise"
+     data-direction="{{ direction }}">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+    {% if logo_type %}{{ server_logo(logo_type) }}{% endif %}
+    <p class="text-meta text-fg-muted">
+      {% if max_idx > 0 %}{{ _("Step %(num)d of %(total)d", num=idx + 1, total=max_idx + 1) }}{% endif %}
+      {% if step_server_name %}
+        {% if max_idx > 0 %}<span aria-hidden="true">·</span>{% endif %}
+        {{ step_server_name }}
+      {% elif logo_type and max_idx == 0 %}
+        {{ server_label(logo_type) }}
+      {% endif %}
+    </p>
+    {% if phase == "preview" and step_phase in ("pre", "post") %}
+      {# The admin preview shows to which part of the invite each step belongs. #}
+      <span class="ms-auto">
+        {% if step_phase == "pre" %}
+          {{ badge(_("Before Invitation") , "accent") }}
+        {% else %}
+          {{ badge(_("After Invitation") , "success") }}
+        {% endif %}
+      </span>
+    {% endif %}
+  </div>
+  <div class="prose mt-5 max-w-none [--tw-prose-body:var(--c-fg-muted)] [--tw-prose-bold:var(--c-fg)] [--tw-prose-bullets:var(--c-fg-subtle)] [--tw-prose-captions:var(--c-fg-subtle)] [--tw-prose-code:var(--c-fg)] [--tw-prose-counters:var(--c-fg-subtle)] [--tw-prose-headings:var(--c-fg)] [--tw-prose-hr:var(--c-line)] [--tw-prose-lead:var(--c-fg-muted)] [--tw-prose-links:var(--c-accent-text)] [--tw-prose-pre-bg:var(--c-surface-2)] [--tw-prose-pre-code:var(--c-fg)] [--tw-prose-quote-borders:var(--c-line)] [--tw-prose-quotes:var(--c-fg)] [--tw-prose-td-borders:var(--c-line)] [--tw-prose-th-borders:var(--c-line)] prose-headings:font-display [&_.card-widget>div>:first-child]:mt-0 [&_.card-widget>div>:last-child]:mb-0 prose-h1:mb-3 prose-h1:text-title prose-h1:font-bold prose-h2:text-subtitle prose-a:font-semibold">
     {{ body_html|safe }}
   </div>
 </div>

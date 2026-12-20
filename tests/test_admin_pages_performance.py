@@ -117,7 +117,7 @@ def _add_users(server, start, count, *, linked=False):
 
 
 def _card_count(body: str) -> int:
-    return body.count('class="sr-only link-check"')
+    return body.count('class="checkbox link-check"')
 
 
 # ─── /users/table ──────────────────────────────────────────────────────────
@@ -219,7 +219,7 @@ def test_users_table_expiry_sort_is_global_across_pages(app, admin_client, monke
         body = admin_client.get(
             "/users/table", query_string={"order": order, "page": page}
         ).data.decode()
-        return re.findall(r'<h3 class="font-semibold[^"]*">([^<]+)</h3>', body)
+        return re.findall(r"data-person-name>([^<]+)</a>", body)
 
     asc = names(1, "expires_asc") + names(2, "expires_asc") + names(3, "expires_asc")
     assert asc == ["linked", "d2", "d3", "d5", "never"]
@@ -253,11 +253,17 @@ def test_users_page_refreshes_table_from_body_and_lists_expired_once(app, admin_
     body = admin_client.get("/users", headers={"HX-Request": "true"}).data.decode()
     assert 'hx-trigger="load, refreshUserTable from:body"' in body
     assert "#users_page" in body
-    assert "window.wizarrUsersPageListeners" in body
-    # The expired list loads one time, from /expired-users/table.
+    # The page listeners are in js/pages/people.js, not in the page.
+    assert "<script" not in body
+    # The expired list is the "Expired" tab of People. It loads one time,
+    # from /expired-users/table.
     assert "gone_user" not in body
-    assert "Recently Expired Users" not in body
-    assert 'hx-get="/expired-users/table"' in body
+    assert 'hx-get="/expired-users/table"' not in body
+    expired = admin_client.get(
+        "/expired-users", headers={"HX-Request": "true"}
+    ).data.decode()
+    assert "gone_user" not in expired
+    assert 'hx-get="/expired-users/table"' in expired
     # The manual sync button forces a sync.
     assert 'hx-post="/hx/users/sync?force=1"' in body
 
@@ -498,7 +504,7 @@ def test_invite_table_query_count_does_not_grow_with_invites(app, admin_client):
     with count_statements(app) as large:
         response = admin_client.post("/invite/table")
     assert response.status_code == 200
-    assert response.data.decode().count('class="sr-only invite-check"') == 12
+    assert response.data.decode().count("data-invite-id=") == 12
     small, large = _data_statements(small), _data_statements(large)
     assert len(large) == len(small), (small, large)
     # The used flags come only for the invitations on the page.

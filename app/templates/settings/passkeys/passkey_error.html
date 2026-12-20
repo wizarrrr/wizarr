@@ -1,0 +1,10 @@
+{#- An error of the passkey registration, in the "Add New Passkey" dialog
+    (#passkey-dialog-body). Expects: error (str). -#}
+{% from "components/alert.html" import alert %}
+{% from "components/button.html" import button %}
+{% from "components/modal.html" import modal_actions %}
+{{ alert(error, "danger", title=_("Error")) }}
+{% call modal_actions() %}
+  {{ button(_("Close"), "secondary", attrs={"data-dialog-close": ""}) }}
+  {{ button(_("Try again"), attrs={"hx-get": "/webauthn/add-form", "hx-target": "#passkey-dialog-body"}) }}
+{% endcall %}

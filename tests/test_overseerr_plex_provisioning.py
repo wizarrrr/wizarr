@@ -231,13 +231,16 @@ def test_both_connection_forms_offer_the_opt_in(app):
     is a toggle half the users cannot find."""
     from pathlib import Path
 
+    # Both templates render the fields with one macro.
+    fields = Path("app/templates/settings/connections/_fields.html").read_text()
+    assert "provision_plex_users" in fields
+    assert "enable_watchlist_sync" in fields
     for path in (
         "app/templates/modals/connection-form.html",
         "app/templates/settings/connections/form.html",
     ):
         body = Path(path).read_text()
-        assert "provision_plex_users" in body, path
-        assert "enable_watchlist_sync" in body, path
+        assert "connection_fields(form," in body, path
 
 
 # ─── Watchlist syncing ──────────────────────────────────────────────────

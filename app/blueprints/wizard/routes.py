@@ -31,6 +31,7 @@ from app.models import (
 from app.services.invite_code_manager import InviteCodeManager
 from app.services.ombi_client import run_all_importers
 from app.services.wizard_access import public_wizard_guides, wizard_acl_enabled
+from app.utils.urls import http_url
 
 wizard_bp = Blueprint("wizard", __name__, url_prefix="/wizard")
 BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent / "wizard_steps"
@@ -130,6 +131,14 @@ def _get_server_context(server_type: str) -> dict[str, str | None]:
         context["server_type"] = server_type
 
     return context
+
+
+def _step_server_name(server_type: str | None) -> str:
+    """The name of the server of this type, for the line above the step."""
+    if not server_type:
+        return ""
+    context = _get_server_context(server_type)
+    return context["server_name"] if context["server_type"] == server_type else ""
 
 
 def _settings() -> dict[str, str | None]:
@@ -408,24 +417,20 @@ def _serve_wizard(
     elif phase in {"pre", "post"}:
         display_phase = phase
 
-    # Get server-specific color scheme for theming
-    colors = _get_server_colors(server)
-
     response = render_template(
         page,
         body_html=html,
         idx=idx,
         max_idx=len(steps) - 1,
         server_type=server,
+        current_server_type=server,
+        step_server_name=_step_server_name(server),
         direction=direction,
         require_interaction=require_interaction,
         phase=phase,  # NEW: Pass phase to template
         step_phase=display_phase,
         completion_url=completion_url,
         completion_label=completion_label,
-        gradient_start=colors["gradient_start"],
-        gradient_end=colors["gradient_end"],
-        shadow_color=colors["shadow_color"],
     )
 
     # Add custom headers for client-side updates (HTMX requests only)
@@ -472,51 +477,6 @@ def _get_server_type_from_invitation(invitation: Invitation) -> str | None:
 
     # No servers configured - return None to signal error condition
     return None
-
-
-def _get_server_colors(server_type: str | None) -> dict[str, str]:
-    """Get color scheme for a specific server type.
-
-    Args:
-        server_type: Server type string (e.g., 'plex', 'jellyfin', 'emby', 'audiobookshelf')
-
-    Returns:
-        Dictionary containing:
-        - gradient_start: Starting color for gradient
-        - gradient_end: Ending color for gradient
-        - shadow_color: RGBA color for box shadow (with 0.3 alpha)
-
-    Note:
-        Default colors (Plex red) are used for unknown server types and as fallback.
-    """
-    color_schemes = {
-        "plex": {
-            "gradient_start": "#fe4155",
-            "gradient_end": "#fe4155",
-            "shadow_color": "rgba(254, 65, 85, 0.3)",
-        },
-        "jellyfin": {
-            "gradient_start": "#AA5CC3",
-            "gradient_end": "#00A4DC",
-            "shadow_color": "rgba(0, 164, 220, 0.3)",
-        },
-        "audiobookshelf": {
-            "gradient_start": "#DDBC82",
-            "gradient_end": "#8D6229",
-            "shadow_color": "rgba(141, 98, 41, 0.3)",
-        },
-        "emby": {
-            "gradient_start": "#52b64b",
-            "gradient_end": "#52b64b",
-            "shadow_color": "rgba(82, 182, 75, 0.3)",
-        },
-    }
-
-    # Return server-specific colors or default to Plex colors
-    return color_schemes.get(  # type: ignore
-        server_type,
-        color_schemes["plex"],
-    )
 
 
 # ─── routes ─────────────────────────────────────────────────────
@@ -825,16 +785,48 @@ def post_wizard(idx: int = 0):
     return _serve_wizard(server_type, idx, steps, "post")
 
 
+def _done_servers(code: str | None) -> list[dict[str, str | None]]:
+    """Give the name, the type and the URL to open of each invited server.
+
+    Only an external URL is given as "url": the internal URL often does not
+    work outside the home network, and the page must not show it. Only http
+    and https URLs count. Look up the invitation without the validity check,
+    because a used invitation is no longer valid.
+    """
+    if not code:
+        return []
+    invitation = Invitation.query.filter(
+        db.func.lower(Invitation.code) == code.lower()
+    ).first()
+    if invitation is None:
+        return []
+    servers = invitation.servers or ([invitation.server] if invitation.server else [])
+    return [
+        {
+            "name": server.name,
+            "server_type": server.server_type,
+            "url": http_url(server.external_url),
+        }
+        for server in servers
+    ]
+
+
 @wizard_bp.route("/complete")
 def complete():
-    """Completion page shown after user finishes all wizard steps.
+    """Done page after the last wizard step.
 
-    This endpoint provides a dedicated completion experience with:
-    - Success message confirming setup is complete
-    - Clear call-to-action to proceed to the application
-    - Automatic cleanup of all invitation-related session data
-    - Cookie with media server URL for login page redirect
+    It shows a tile for each server of the invitation, with a link to the
+    servers that have an external URL and to their apps. It also clears the
+    invitation data from the session and sets a cookie with the media server
+    URL for the login page.
     """
+    # A wizard step can request this URL with htmx. Load the done page as a
+    # full page; that request does the clean-up.
+    if request.headers.get("HX-Request"):
+        response = make_response("", 204)
+        response.headers["HX-Redirect"] = url_for("wizard.complete")
+        return response
+
     # Grab media server URL before clearing session data
     invite_code = InviteCodeManager.get_invite_code()
     media_server_url = None
@@ -849,17 +841,15 @@ def complete():
                 srv = servers[0]  # type: ignore
                 media_server_url = srv.external_url or srv.url
 
+    servers = _done_servers(invite_code or session.get("wizard_access"))
+
     # Clear all invitation-related session data
     InviteCodeManager.clear_invite_data()
     session.pop("wizard_access", None)
     session.pop("wizard_server_order", None)
     session.pop("wizard_bundle_id", None)
 
-    # Show success message
-    flash(_("Setup complete! Welcome to your media server."), "success")
-
-    # Redirect to home page (which will redirect to admin dashboard)
-    resp = redirect(url_for("public.root"))
+    resp = make_response(render_template("wizard/done.html", servers=servers))
 
     # Set a long-lived cookie so the login page can offer a media server link
     if media_server_url:
@@ -1083,9 +1073,6 @@ def combo(category: str, idx: int = 0):
         # HTMX request - content-only partial
         page = "wizard/_content.html"
 
-    # Get server-specific color scheme for theming (use current_server_type for combo flows)
-    colors = _get_server_colors(current_server_type)
-
     response = render_template(
         page,
         body_html=html,
@@ -1098,11 +1085,9 @@ def combo(category: str, idx: int = 0):
         step_phase=phase,  # Pass step_phase to enable phase badge display
         # Pass current server type for display
         current_server_type=current_server_type,
+        step_server_name=_step_server_name(current_server_type),
         completion_url=completion_url,
         completion_label=completion_label,
-        gradient_start=colors["gradient_start"],
-        gradient_end=colors["gradient_end"],
-        shadow_color=colors["shadow_color"],
     )
 
     # Add custom headers for client-side updates (HTMX requests only)
@@ -1302,24 +1287,20 @@ def bundle_view(idx: int):
         # HTMX request - content-only partial
         page = "wizard/_content.html"
 
-    # Get server-specific color scheme for theming (use current_server_type for bundle flows)
-    colors = _get_server_colors(current_server_type)
-
     response = render_template(
         page,
         body_html=html,
         idx=idx,
         max_idx=len(steps) - 1,
         server_type="bundle",
+        current_server_type=current_server_type,
+        step_server_name=_step_server_name(current_server_type),
         direction=request.values.get("dir", ""),
         require_interaction=require_interaction,
         phase=phase,  # Phase determined by current step's category
         step_phase=phase,
         completion_url=completion_url,
         completion_label=completion_label,
-        gradient_start=colors["gradient_start"],
-        gradient_end=colors["gradient_end"],
-        shadow_color=colors["shadow_color"],
     )
 
     # Add custom headers for client-side updates (HTMX requests only)
@@ -1461,15 +1442,14 @@ def bundle_preview(bundle_id: int, idx: int):
     else:
         page = "wizard/_content.html"
 
-    # Get server-specific color scheme for theming
-    colors = _get_server_colors(current_server_type)
-
     response = render_template(
         page,
         body_html=html,
         idx=idx,
         max_idx=len(steps) - 1,
         server_type="bundle",
+        current_server_type=current_server_type,
+        step_server_name=_step_server_name(current_server_type),
         bundle_id=bundle_id,  # Pass bundle_id for navigation URLs
         direction=request.values.get("dir", ""),
         require_interaction=require_interaction,
@@ -1477,9 +1457,6 @@ def bundle_preview(bundle_id: int, idx: int):
         step_phase=current_phase,
         completion_url=None,
         completion_label=None,
-        gradient_start=colors["gradient_start"],
-        gradient_end=colors["gradient_end"],
-        shadow_color=colors["shadow_color"],
         is_bundle_preview=True,  # Flag to help template generate correct URLs
     )
 
