@@ -1,0 +1,53 @@
+{# Modal dialog on the native <dialog> element (docs/ui-conventions.md).
+   Open it with a button that has data-dialog-open="<id>", or load content
+   into it with htmx: a swap into a closed dialog opens it (js/ui/dialog.js).
+   showModal() keeps the focus in the dialog; Esc and the close button close
+   it. The server closes it with the response header HX-Trigger: ui:close-dialog.
+   size: "sm", "md" or "lg". light_dismiss: a click on the backdrop closes it. #}
+{% from "components/icon.html" import icon as _icon %}
+{% set _sizes = {"sm": "sm:max-w-md", "md": "sm:max-w-lg", "lg": "sm:max-w-2xl"} %}
+{% macro modal(id, title, description=None, size="md", light_dismiss=False, attrs={}) -%}
+  <dialog id="{{ id }}"
+          class="ui-dialog {{ _sizes[size] }}"
+          aria-labelledby="{{ id }}-title"
+          {% if description %}aria-describedby="{{ id }}-description"{% endif %}
+          data-ui-dialog
+          {% if light_dismiss %}data-light-dismiss{% endif %}
+          {{ attrs|xmlattr }}>
+    <div class="flex items-start justify-between gap-4 px-5 pt-5 sm:px-6 sm:pt-6">
+      <div class="min-w-0">
+        <h2 id="{{ id }}-title" class="text-subtitle font-semibold text-fg">{{ title }}</h2>
+        {% if description %}
+          <p id="{{ id }}-description" class="mt-1 text-body text-fg-muted">{{ description }}</p>
+        {% endif %}
+      </div>
+      <form method="dialog">
+        <button type="submit"
+                class="btn btn-icon btn-ghost -me-2 -mt-2"
+                aria-label="{{ _('Close') }}">{{ _icon("x-mark") }}</button>
+      </form>
+    </div>
+    <div id="{{ id }}-body" class="p-5 sm:p-6">{% if caller is defined %}{{ caller() }}{% endif %}</div>
+  </dialog>
+{%- endmacro %}
+{# The buttons at the end of a dialog: stacked on phones, in a row from 640 px. #}
+{% macro modal_actions() -%}
+  <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{{ caller() }}</div>
+{%- endmacro %}
+{# The confirm dialog of the page (base.html). window.uiConfirm() shows it. #}
+{% macro confirm_dialog() -%}
+  <dialog id="ui-confirm"
+          class="ui-dialog sm:max-w-md"
+          aria-labelledby="ui-confirm-message">
+    <form method="dialog" class="p-5 sm:p-6">
+      <p id="ui-confirm-message" class="text-heading font-semibold text-fg"></p>
+      <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button type="submit" value="cancel" class="btn btn-secondary">{{ _("Cancel") }}</button>
+        <button type="submit"
+                value="confirm"
+                class="btn btn-primary"
+                data-confirm-button>{{ _("Continue") }}</button>
+      </div>
+    </form>
+  </dialog>
+{%- endmacro %}

@@ -7,6 +7,8 @@
 @source '../../templates/*.html';
 @source '../node_modules/flowbite/**/*.js';
 @source '../../../wizard_steps/**/*.md';
+@source '../js/ui/*.js';
+@source '../js/pages/*.js';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -133,9 +135,12 @@
 /*
   color-scheme stays unset: with "dark", the default text colour becomes
   white, and today some bg-white elements have no dark: text colour.
+  .light gives the light values to a part of a dark page (the components
+  demo page shows both themes side by side).
 */
 @layer base {
-  :root {
+  :root,
+  .light {
     --c-canvas: #f1f3f6;
     --c-surface: #ffffff;
     --c-surface-2: #f6f7f9;
@@ -272,6 +277,99 @@
 
   .card {
     @apply rounded-card bg-surface shadow-card;
+  }
+
+  /* Checkbox and switch (components/form.html). The label row around them
+     is the 44 px touch target. They replace the Flowbite form styles. */
+  .checkbox,
+  .switch {
+    @apply shrink-0 cursor-pointer appearance-none border-0 bg-none transition-colors outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-50;
+  }
+  .checkbox:focus,
+  .switch:focus {
+    box-shadow: none;
+  }
+  .checkbox {
+    @apply size-5 rounded-md border border-field-line bg-field checked:border-accent-fill checked:bg-accent-fill;
+  }
+  .checkbox:checked {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='white' stroke-width='3'%3e%3cpath stroke-linecap='round' stroke-linejoin='round' d='m5 12.5 4.5 4.5L19 7.5'/%3e%3c/svg%3e");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 0.875rem;
+  }
+  /* The off track uses field-line: 3:1 against the surface. */
+  .switch {
+    @apply relative h-6 w-11 rounded-full bg-field-line checked:bg-accent-fill;
+  }
+  .switch::before {
+    content: '';
+    @apply absolute start-0.5 top-0.5 size-5 rounded-full bg-white shadow-sm transition-transform;
+  }
+  .switch:checked::before {
+    @apply translate-x-5 rtl:-translate-x-5;
+  }
+
+  /* Data tables (components/table.html): a table from 768 px, one card per
+     row below. */
+  .data-table-wrap {
+    @apply md:overflow-x-auto md:rounded-card md:bg-surface md:shadow-card;
+  }
+  .data-table {
+    @apply w-full border-separate border-spacing-0 text-body text-fg;
+  }
+  .data-table th {
+    @apply border-b border-line px-4 py-3 text-start text-meta font-semibold text-fg-muted;
+  }
+  .data-table td {
+    @apply border-b border-line px-4 py-3 align-middle;
+  }
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  @media (width < 48rem) {
+    .data-table thead {
+      @apply sr-only;
+    }
+    .data-table,
+    .data-table tbody,
+    .data-table tr,
+    .data-table td {
+      @apply block;
+    }
+    .data-table tbody tr {
+      @apply mb-2 rounded-card bg-surface p-3 shadow-card;
+    }
+    .data-table td {
+      @apply flex min-h-11 items-center justify-between gap-4 border-0 px-1 py-1 text-end;
+    }
+    .data-table td[data-label]:not([data-label=''])::before {
+      content: attr(data-label);
+      @apply text-start text-meta font-medium text-fg-muted;
+    }
+    .data-table-empty td {
+      @apply block text-center;
+    }
+  }
+
+  /* Dialogs: the native <dialog> of components/modal.html. */
+  .ui-dialog {
+    @apply m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto rounded-sheet border-0 bg-surface p-0 text-fg shadow-overlay;
+  }
+  /* Older browsers do not give the page variables to ::backdrop. */
+  .ui-dialog::backdrop {
+    background-color: var(--c-scrim, rgb(10 12 16 / 0.6));
+    backdrop-filter: blur(4px);
+  }
+}
+
+@layer base {
+  /* Alpine shows these elements when it starts. */
+  [x-cloak] {
+    display: none !important;
+  }
+  html:has(dialog[open]:modal) {
+    overflow: hidden;
   }
 }
 

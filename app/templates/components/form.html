@@ -1,0 +1,146 @@
+{# Forms and form fields (docs/ui-conventions.md).
+   Labels, help and error texts come translated from the caller: _("..."). #}
+{% from "components/icon.html" import icon as _icon %}
+{# Help and error texts under a field, linked with aria-describedby. #}
+{% macro _described_by(field_id, help, error) -%}
+  {{- (field_id ~ "-help") if help -}}
+  {{- " " if help and error -}}
+  {{- (field_id ~ "-error") if error -}}
+{%- endmacro %}
+{% macro _messages(field_id, help, error) -%}
+  {% if help %}<p id="{{ field_id }}-help" class="mt-1.5 text-meta text-fg-muted">{{ help }}</p>{% endif %}
+  {% if error %}<p id="{{ field_id }}-error"
+   class="mt-1.5 text-meta font-medium text-danger">{{ error }}</p>{% endif %}
+{%- endmacro %}
+{% macro _label(field_id, label, required) -%}
+  <label for="{{ field_id }}" class="label">
+    {{ label }}
+    {% if required %}<span class="text-danger" aria-hidden="true">*</span>{% endif %}
+  </label>
+{%- endmacro %}
+{# A form. A POST form gets the csrf_token field (tests/test_csrf_templates.py);
+   htmx requests get the token as a header from request-guard.js. #}
+{% macro form(action, method="post", class="", attrs={}) -%}
+  <form action="{{ action }}"
+        method="{{ method }}"
+        class="{{ class }}"
+        {{ attrs|xmlattr }}>
+    {% if method|lower == "post" %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+    {{ caller() }}
+  </form>
+{%- endmacro %}
+{# A text field: type "text", "email", "password", "number", "url", "search"
+   or "textarea". A password field gets the show/hide button
+   (js/password-toggle.js). #}
+{% macro field(name, label, type="text", value=None, id=None, help=None, error=None, autocomplete=None, required=False, placeholder=None, rows=4, class="", attrs={}) -%}
+  {% set field_id = id or "field-" ~ name %}
+  {% set described_by = _described_by(field_id, help, error) %}
+  <div class="{{ class }}">
+    {{ _label(field_id, label, required) }}
+    {% if type == "textarea" %}
+      <textarea id="{{ field_id }}"
+                name="{{ name }}"
+                rows="{{ rows }}"
+                class="field"
+                {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+                {% if required %}required{% endif %}
+                {% if error %}aria-invalid="true"{% endif %}
+                {% if described_by %}aria-describedby="{{ described_by }}"{% endif %}
+                {{ attrs|xmlattr }}>{{ value if value is not none }}</textarea>
+    {% else %}
+      <div class="relative">
+        <input type="{{ type }}"
+               id="{{ field_id }}"
+               name="{{ name }}"
+               class="field{{ ' pe-12' if type == 'password' }}"
+               {% if value is not none %}value="{{ value }}"{% endif %}
+               {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
+               {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+               {% if required %}required{% endif %}
+               {% if error %}aria-invalid="true"{% endif %}
+               {% if described_by %}aria-describedby="{{ described_by }}"{% endif %}
+               {{ attrs|xmlattr }}>
+        {% if type == "password" %}
+          <button type="button"
+                  class="btn btn-icon btn-ghost absolute inset-y-0.5 end-0.5"
+                  data-password-toggle
+                  aria-controls="{{ field_id }}"
+                  aria-pressed="false"
+                  aria-label="{{ _('Show password') }}">
+            <span data-icon="show">{{ _icon("eye") }}</span>
+            <span data-icon="hide" class="hidden">{{ _icon("eye-slash") }}</span>
+          </button>
+        {% endif %}
+      </div>
+    {% endif %}
+    {{ _messages(field_id, help, error) }}
+  </div>
+{%- endmacro %}
+{# options: a list of (value, text) pairs, or of strings. #}
+{% macro select(name, label, options, selected=None, id=None, help=None, error=None, required=False, class="", attrs={}) -%}
+  {% set field_id = id or "field-" ~ name %}
+  {% set described_by = _described_by(field_id, help, error) %}
+  <div class="{{ class }}">
+    {{ _label(field_id, label, required) }}
+    <select id="{{ field_id }}"
+            name="{{ name }}"
+            class="field"
+            {% if required %}required{% endif %}
+            {% if error %}aria-invalid="true"{% endif %}
+            {% if described_by %}aria-describedby="{{ described_by }}"{% endif %}
+            {{ attrs|xmlattr }}>
+      {% for option in options %}
+        {% set value, text = (option, option) if option is string else option %}
+        <option value="{{ value }}"
+                {% if selected is not none and value|string == selected|string %}selected{% endif %}>
+          {{ text }}
+        </option>
+      {% endfor %}
+    </select>
+    {{ _messages(field_id, help, error) }}
+  </div>
+{%- endmacro %}
+{# A checkbox, or a switch for an on/off setting (role="switch"). The whole
+   row is the touch target (44 px). #}
+{% macro _check(kind, name, label, checked, value, id, help, disabled, class, attrs) -%}
+  {% set field_id = id or "field-" ~ name %}
+  <div class="{{ class }}">
+    <label for="{{ field_id }}"
+           class="flex min-h-11 cursor-pointer items-center gap-3 text-body text-fg {{ 'justify-between' if kind == 'switch' }}">
+      {% if kind == "checkbox" %}
+        <input type="checkbox"
+               id="{{ field_id }}"
+               name="{{ name }}"
+               value="{{ value }}"
+               class="checkbox"
+               {% if checked %}checked{% endif %}
+               {% if disabled %}disabled{% endif %}
+               {% if help %}aria-describedby="{{ field_id }}-help"{% endif %}
+               {{ attrs|xmlattr }}>
+      {% endif %}
+      <span>{{ label }}</span>
+      {% if kind == "switch" %}
+        <input type="checkbox"
+               role="switch"
+               id="{{ field_id }}"
+               name="{{ name }}"
+               value="{{ value }}"
+               class="switch"
+               {% if checked %}checked{% endif %}
+               {% if disabled %}disabled{% endif %}
+               {% if help %}aria-describedby="{{ field_id }}-help"{% endif %}
+               {{ attrs|xmlattr }}>
+      {% endif %}
+    </label>
+    {% if help %}
+      <p id="{{ field_id }}-help"
+         class="text-meta text-fg-muted {{ 'ps-8' if kind == 'checkbox' }}">{{ help }}</p>
+    {% endif %}
+  </div>
+{%- endmacro %}
+{% macro checkbox(name, label, checked=False, value="1", id=None, help=None, disabled=False, class="", attrs={}) -%}
+  {{ _check("checkbox", name, label, checked, value, id, help, disabled, class, attrs) }}
+{%- endmacro %}
+{% macro toggle(name, label, checked=False, value="1", id=None, help=None, disabled=False, class="", attrs={}) -%}
+  {{ _check("switch", name, label, checked, value, id, help, disabled, class, attrs) }}
+{%- endmacro %}
