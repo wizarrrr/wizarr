@@ -220,11 +220,11 @@ translates them. Put `x-cloak` on elements that start hidden.
 The redesign removes both. Do not add new uses. When a page no longer uses
 them, delete its code; the last change removes the dependency.
 
-- Flowbite CSS plugin: `style.css` (`@plugin 'flowbite/plugin'` and
-  `@source '../node_modules/flowbite/**/*.js'`). It styles all native form
-  controls; remove it when the forms use the `form.html` macros.
-- Flowbite JS: loaded in `base.html`; `admin/home.html` re-initialises
-  popovers, but no template has `data-popover-target` now (dead code).
+- Flowbite CSS plugin: `style.css` (`@plugin 'flowbite/plugin'`). It styles
+  all native form controls; remove it when the forms use the `form.html`
+  macros. The admin pages do not need it any more; the invitee pages
+  (login, invite, password and wizard pages) still do.
+- Flowbite JS: removed. No template uses it.
 - animejs: loaded and used only in `welcome-jellyfin.html` (counter, page
   and form animations); the redesign of the invite page replaces it with CSS.
 - Both are in `app/static/package.json` and `app/static/copy-assets.js`.

@@ -11,7 +11,6 @@ const assets = [
     // Safe Vendor assets (to fix the White Screen of Death / WAF node_modules blocks)
     { src: 'node_modules/alpinejs/dist/cdn.min.js', dest: 'js/vendor/alpine.min.js' },
     { src: 'node_modules/@alpinejs/collapse/dist/cdn.min.js', dest: 'js/vendor/alpine-collapse.min.js' },
-    { src: 'node_modules/flowbite/dist/flowbite.min.js', dest: 'js/vendor/flowbite.min.js' },
     { src: 'node_modules/htmx.org/dist/htmx.min.js', dest: 'js/vendor/htmx.min.js' },
     { src: 'node_modules/htmx-ext-preload/dist/preload.min.js', dest: 'js/vendor/htmx-preload.min.js' },
     { src: 'node_modules/animejs/dist/bundles/anime.umd.min.js', dest: 'js/vendor/anime.min.js' },
