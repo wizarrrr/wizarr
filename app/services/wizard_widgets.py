@@ -46,7 +46,7 @@ class WizardWidget:
             return f'\n\n<div class="widget-container">\n{html_content}\n</div>\n\n'
         except Exception:
             # Fail gracefully in wizard context
-            return f'\n\n<div class="text-sm text-gray-500 italic">Widget "{self.name}" temporarily unavailable</div>\n\n'
+            return f'\n\n<div class="text-meta text-fg-muted italic">Widget "{self.name}" temporarily unavailable</div>\n\n'
 
     def get_data(self, _server_type: str, **_kwargs) -> dict[str, Any]:
         """Override this method to provide data for the widget."""
@@ -328,7 +328,7 @@ class ButtonWidget(WizardWidget):
 
         except Exception:
             logging.debug("Cannot render wizard button.", exc_info=True)
-            return '\n\n<div class="text-sm text-gray-500 italic">Button unavailable</div>\n\n'
+            return '\n\n<div class="text-meta text-fg-muted italic">Button unavailable</div>\n\n'
 
 
 # Widget registry

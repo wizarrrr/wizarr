@@ -12,19 +12,10 @@ function attachTinyMDE() {
   const editor = new TinyMDE.Editor({ textarea: textarea });
   textarea.tinyMDEEditor = editor; // Store reference on textarea
 
-  // Style the generated editor to match input fields
+  // markdown_field (settings/wizard/_macros.html) styles the editor with
+  // the field tokens.
   const edRoot = textarea.nextElementSibling; // TinyMDE inserts after textarea
   if (edRoot) {
-    edRoot.classList.add(
-      'bg-gray-50',
-      'border',
-      'border-gray-300',
-      'rounded-lg',
-      'p-2.5',
-      'dark:bg-gray-700',
-      'dark:border-gray-600',
-      'dark:text-white'
-    );
     edRoot._tinyMDEInstance = editor; // Also store on DOM element
   }
 }
