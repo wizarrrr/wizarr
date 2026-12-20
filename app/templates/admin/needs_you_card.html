@@ -7,6 +7,7 @@
     duplicate-admins-notice and proxy-headers-notice; here they use
     data-needs-you. -#}
 {% from "components/badge.html" import badge %}
+{% from "components/button.html" import link_button %}
 {% from "components/icon.html" import icon %}
 {% set proxy_notice = proxy_headers_notice or insecure_cookie_notice %}
 {% set count = needs.count + (1 if proxy_notice else 0) %}
@@ -51,8 +52,7 @@
             <p class="text-body font-semibold text-fg">{{ _("Finish setup") }}</p>
             <p class="mt-0.5 text-meta text-fg-muted">{{ _("Connect your media server to invite people.") }}</p>
           </div>
-          <a href="{{ url_for('setup.onboarding') }}"
-             class="btn btn-primary ms-8 shrink-0 sm:ms-0">{{ _("Finish setup") }}</a>
+          {{ link_button(_("Finish setup"), url_for("setup.onboarding"), "primary", class="ms-8 shrink-0 sm:ms-0") }}
         </li>
       {% endif %}
       {% for server in needs.offline_servers %}

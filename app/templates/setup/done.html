@@ -55,12 +55,7 @@
                data-copy="{{ link }}"
                class="flex flex-wrap items-center gap-x-2">
             <bdi class="break-all">{{ link }}</bdi>
-            <button type="button"
-                    class="btn btn-ghost -my-2 text-accent-text"
-                    @click="copy()">
-              {{ icon('copy', 'size-4') }}
-              <span>{{ _("Copy") }}</span>
-            </button>
+            {{ button(_("Copy") , "ghost", icon="copy", class="-my-2 text-accent-text", attrs={"@click": "copy()"}) }}
             <span role="status" class="text-success">
               <span x-show="copied" x-cloak>{{ _("Link has been copied to clipboard!") }}</span>
             </span>
