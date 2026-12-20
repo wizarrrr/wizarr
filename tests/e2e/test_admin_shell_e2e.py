@@ -188,3 +188,16 @@ def test_phone_drawer_is_modal(signed_in: Page, admin_url):
     expect(menu).to_have_attribute("aria-expanded", "false")
     expect(menu).to_be_focused()
     assert signed_in.evaluate("document.getElementById('main').inert") is False
+
+
+def test_skip_link_keeps_the_url(signed_in: Page, admin_url):
+    # A "#content" hash in the URL would open Home after a reload.
+    signed_in.goto(f"{admin_url}/admin#users")
+    expect(signed_in.locator("#content h1")).to_have_text("People")
+
+    signed_in.keyboard.press("Tab")
+    expect(signed_in.get_by_role("link", name="Skip to content")).to_be_focused()
+    signed_in.keyboard.press("Enter")
+
+    expect(signed_in.locator("#content")).to_be_focused()
+    assert signed_in.evaluate("location.hash") == "#users"

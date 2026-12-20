@@ -32,7 +32,7 @@ function applyDrawer(open) {
     if (open === drawerOpen) return;
     drawerOpen = open;
     const panel = drawer();
-    document.querySelectorAll('#admin-shell > header, #admin-shell > a[href="#content"], #main')
+    document.querySelectorAll('#admin-shell > header, #admin-shell > a[data-skip-link], #main')
         .forEach((element) => { element.inert = open; });
     if (open) {
         panel.setAttribute('role', 'dialog');
@@ -88,6 +88,13 @@ function sectionUrl(hash) {
 // its href is "#", so for href="#users" the browser also went to the hash:
 // two entries for one click. htmx pushes the URL itself (hx-push-url).
 document.addEventListener('click', (event) => {
+    // The skip link moves the focus only: a hash "#content" in the URL
+    // would open Home after a reload.
+    if (event.target.closest?.('a[data-skip-link]')) {
+        event.preventDefault();
+        content()?.focus();
+        return;
+    }
     const link = event.target.closest?.('a[href^="#"][hx-push-url]');
     if (!link || event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -112,10 +119,20 @@ window.addEventListener('hashchange', highlightNav);
 // pressed Enter on a link inside it (a People tab, a name): the focus went
 // to <body>, and a keyboard user started again at the top of the page.
 // Move it to the heading of the new section, also after a link of the
-// phone drawer (*force*).
+// phone drawer (*force*). After the first load of the page the focus stays
+// at the start (the skip link comes first).
+let focusWasInContent = false;
+document.addEventListener('htmx:beforeSwap', (event) => {
+    if (event.detail?.target === content()) {
+        focusWasInContent = content().contains(document.activeElement);
+    }
+});
+
 function focusSection(force = false) {
     const active = document.activeElement;
-    if (!force && active && active !== document.body && document.contains(active)) return;
+    const lost = focusWasInContent && (!active || active === document.body);
+    focusWasInContent = false;
+    if (!force && !lost) return;
     const heading = content().querySelector('h1');
     if (heading && !heading.hasAttribute('tabindex')) {
         heading.setAttribute('tabindex', '-1');

@@ -26,6 +26,7 @@
        x-data="disclosure"
        @keydown.escape.window="close()">
     <a href="#content"
+       data-skip-link
        class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-3 focus:text-fg focus:shadow-overlay">{{ _("Skip to content") }}</a>
     {# Phones: a top bar with the menu button. #}
     <header class="fixed inset-x-0 top-0 z-30 flex h-16 items-center gap-2 bg-surface px-3 shadow-card lg:hidden">
