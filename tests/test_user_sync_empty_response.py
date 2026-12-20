@@ -12,15 +12,10 @@ from unittest.mock import Mock, PropertyMock, patch
 import pytest
 
 from app.models import MediaServer, User
-from app.services.media.audiobookshelf import AudiobookshelfClient
-from app.services.media.drop import DropClient
-from app.services.media.emby import EmbyClient
+from app.services.media.client_base import CLIENTS, MediaClient
 from app.services.media.jellyfin import JellyfinClient
-from app.services.media.kavita import KavitaClient
-from app.services.media.komga import KomgaClient
 from app.services.media.navidrome import NavidromeClient
 from app.services.media.plex import PlexClient
-from app.services.media.romm import RommClient
 
 
 def _make_server(session, server_type):
@@ -79,17 +74,6 @@ def _plex_remote(remote):
         yield
 
 
-def test_empty_remote_list_does_not_delete_local_users(session):
-    """The reported failure: a successful response with zero users wiped the table."""
-    server = _make_server(session, "plex")
-    _seed(session, server, ["a", "b"])
-
-    with _plex_remote({}):
-        _client(PlexClient, server).list_users()
-
-    assert _usernames(server) == {"a", "b"}
-
-
 def test_genuine_removal_still_prunes(session):
     """A non-empty remote set must still drop users that are no longer shared."""
     server = _make_server(session, "plex")
@@ -123,41 +107,71 @@ class _EmptyResp:
         return None
 
 
-@pytest.mark.parametrize(
-    ("cls", "server_type"),
-    [
-        (JellyfinClient, "jellyfin"),
-        (EmbyClient, "emby"),
-        (AudiobookshelfClient, "audiobookshelf"),
-        (KomgaClient, "komga"),
-        (KavitaClient, "kavita"),
-        (RommClient, "romm"),
-        (DropClient, "drop"),
-    ],
-)
-def test_empty_remote_preserves_local_users(session, cls, server_type):
-    """A successful but empty user fetch must not wipe the local rows."""
-    server = _make_server(session, server_type)
-    _seed(session, server, ["alice", "bob"])
-    client = _client(cls, server)
+@contextmanager
+def _empty_http(client):
+    """The server answers every GET with an empty user list."""
     client.get = lambda *args, **kwargs: _EmptyResp()
-
-    client.list_users()
-
-    assert _usernames(server) == {"alice", "bob"}
+    yield
 
 
-def test_empty_remote_preserves_local_users_navidrome(session):
-    """Navidrome fetches over Subsonic rather than .get(), but the guard still applies."""
-    server = _make_server(session, "navidrome")
-    _seed(session, server, ["alice", "bob"])
-    client = _client(NavidromeClient, server)
-
+@contextmanager
+def _empty_navidrome(client):
+    """Navidrome lists users over Subsonic, not with a plain GET."""
     with patch.object(
         NavidromeClient, "_subsonic_request", return_value={"users": {"user": []}}
     ):
+        yield
+
+
+@contextmanager
+def _empty_plex(client):
+    with _plex_remote({}):
+        yield
+
+
+# One entry for each registered server type: how to make its user fetch succeed
+# with no users. The registry test below fails when a backend is registered
+# without an entry, so a new backend cannot skip this file by omission.
+EMPTY_REMOTE = {
+    "plex": _empty_plex,
+    "jellyfin": _empty_http,
+    "emby": _empty_http,
+    "audiobookshelf": _empty_http,
+    "komga": _empty_http,
+    "kavita": _empty_http,
+    "romm": _empty_http,
+    "drop": _empty_http,
+    "navidrome": _empty_navidrome,
+}
+
+
+def test_every_registered_client_has_an_empty_remote_case():
+    assert set(EMPTY_REMOTE) == set(CLIENTS)
+
+
+@pytest.mark.parametrize("server_type", sorted(EMPTY_REMOTE))
+def test_empty_remote_preserves_local_users(session, monkeypatch, server_type):
+    """A successful but empty user fetch must not wipe the local rows."""
+    server = _make_server(session, server_type)
+    _seed(session, server, ["alice", "bob"])
+    client = _client(CLIENTS[server_type], server)
+
+    # Record what the guard decides. The rows also survive when the stubbed
+    # fetch fails before the guard, and then this test would prove nothing.
+    decisions = []
+    real_guard = MediaClient._skip_prune_on_empty_remote
+
+    def recording_guard(self, remote_is_empty, known_users):
+        decision = real_guard(self, remote_is_empty, known_users)
+        decisions.append(decision)
+        return decision
+
+    monkeypatch.setattr(MediaClient, "_skip_prune_on_empty_remote", recording_guard)
+
+    with EMPTY_REMOTE[server_type](client):
         client.list_users()
 
+    assert decisions == [True]
     assert _usernames(server) == {"alice", "bob"}
 
 
