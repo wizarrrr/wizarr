@@ -6,6 +6,9 @@
 @source '../../templates/*.html';
 @source '../../activity/templates/**/*.html';
 @source '../../../wizard_steps/**/*.md';
+/* The HTML of the wizard widgets and presets is in Python strings. */
+@source '../../services/wizard_widgets.py';
+@source '../../services/wizard_presets.py';
 @source '../js/ui/*.js';
 @source '../js/pages/*.js';
 

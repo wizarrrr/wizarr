@@ -195,6 +195,9 @@ translates them. Put `x-cloak` on elements that start hidden.
   adds later, use listeners on `document` or `htmx.onLoad()`.
 - `app/static/js/` is not a Tailwind source, except `js/ui/` and
   `js/pages/`. Prefer `aria-*` and `data-*` states with CSS to class changes.
+- Python files are not Tailwind sources, except the HTML strings of
+  `app/services/wizard_widgets.py` and `wizard_presets.py`. Add an
+  `@source` line in `style.css` before you put classes in other Python code.
 
 ## htmx
 
