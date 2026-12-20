@@ -222,11 +222,15 @@ document.addEventListener('alpine:init', function () {
     // the chosen server type (a select or radios named server_type), so the
     // form shows the fields and options of that type. The Servers dialog
     // (servers/_server_form.html) and the setup wizard (setup/server.html)
-    // use it.
+    // use it. After Back or a reload, the browser restores the chosen radio
+    // after init(): a full page calls readType() again on pageshow.
     Alpine.data('serverForm', function () {
         return {
             type: '',
             init() {
+                this.readType();
+            },
+            readType() {
                 const field = this.$root.querySelector(
                     '[name="server_type"]:checked, select[name="server_type"]'
                 );

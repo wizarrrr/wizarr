@@ -79,7 +79,13 @@ function showTypeName(radio) {
     if (nameField && radio?.checked) nameField.placeholder = radio.dataset.label || '';
 }
 
+function showCheckedTypeName() {
+    showTypeName(form?.querySelector('[name="server_type"]:checked'));
+}
+
 form?.addEventListener('change', (event) => {
     if (event.target.name === 'server_type') showTypeName(event.target);
 });
-showTypeName(form?.querySelector('[name="server_type"]:checked'));
+showCheckedTypeName();
+// After Back or a reload, the browser restores the chosen type later.
+window.addEventListener('pageshow', showCheckedTypeName);

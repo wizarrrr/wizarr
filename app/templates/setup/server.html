@@ -37,7 +37,7 @@
       {{ link_button(_("Continue") , url_for('setup.libraries'), "primary", icon_end="arrow-right") }}
     {% endcall %}
   {% else %}
-    {% call form(url_for('setup.server'), class="mt-6 space-y-6", attrs={"id": "setup-server-form", "x-data": "serverForm"}) %}
+    {% call form(url_for('setup.server'), class="mt-6 space-y-6", attrs={"id": "setup-server-form", "x-data": "serverForm", "@pageshow.window": "readType()"}) %}
       {% if error %}{{ alert(error, "danger") }}{% endif %}
       <fieldset>
         <legend class="label">{{ _("Server Type") }}</legend>

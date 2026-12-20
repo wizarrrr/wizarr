@@ -164,3 +164,28 @@ def test_first_admin_goes_through_the_wizard_to_the_dashboard(
     }
     invitation = Invitation.query.one()
     assert [s.id for s in invitation.servers] == [server.id]
+
+
+def test_step_2_shows_the_fields_of_the_type_after_back(page: Page, setup_url, session):
+    """The browser restores the chosen type after Back, after Alpine started."""
+    page.goto(f"{setup_url}/setup/")
+    page.fill("input[name='username']", "owner")
+    page.fill("input[name='password']", "Passw0rd1234")
+    page.fill("input[name='confirm']", "Passw0rd1234")
+    page.click("button[type='submit']")
+    page.wait_for_url("**/setup/passkey")
+    page.goto(f"{setup_url}/setup/server")
+    page.locator("label:has(input[value='emby'])").click()
+    page.fill("#server_url", "http://192.168.1.5:8096")
+
+    page.click("[data-setup-later]")
+    page.wait_for_url("**/setup/done")
+    page.go_back()
+    page.wait_for_url("**/setup/server")
+
+    expect(page.locator("input[value='emby']")).to_be_checked()
+    expect(page.locator("#server_url")).to_be_visible()
+    expect(page.locator("#server_url")).to_have_value("http://192.168.1.5:8096")
+    expect(page.locator("#api_key")).to_be_visible()
+    expect(page.locator("#server_name")).to_have_attribute("placeholder", "Emby")
+    expect(page.locator("#setup-server-save")).to_be_enabled()
