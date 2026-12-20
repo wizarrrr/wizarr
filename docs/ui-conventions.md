@@ -188,6 +188,14 @@ translates them. Put `x-cloak` on elements that start hidden.
 | Login / profile | `#username`, `#password`, `#password-login`, `#passkey-login`, `#current-password`, `#new-password`, `#confirm-password`, `#password-result` | `tests/e2e/test_auth_flows_csrf_e2e.py`, `tests/test_passkey_2fa.py` |
 | Everywhere | `#request-guard-banner`, the `csrf-token` meta tag | `request-guard.js`, `tests/e2e/test_request_guard_e2e.py` |
 
+- Admin side after the redesign: the shell has no `.mobile-nav-btn`; each
+  `.nav-btn` link has `data-nav-match` (the hashes that make it current)
+  and gets `aria-current="page"`. `#invite-modal`, `#invite-dialog` and
+  `#inviteModalContent` (the create-invite sheet) are in `admin.html`.
+  People is `/users`, `/invites` and `/expired-users` (hashes `#users`,
+  `#invites`, `#expired`); the person page is `/user/<id>` (hash
+  `#user/<id>`). Servers is `/settings/servers` (hash `#servers`);
+  `#create-server-modal` is the body of its dialog.
 - An htmx endpoint returns a fragment, not a page with `base.html`.
 - A GET request never changes data (`tests/test_get_routes_read_only.py`).
 - In an attribute, write a JSON value with `| tojson | forceescape` (see the
