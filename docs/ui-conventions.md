@@ -228,6 +228,16 @@ translates them. Put `x-cloak` on elements that start hidden.
   `#invites`, `#expired`); the person page is `/user/<id>` (hash
   `#user/<id>`). Servers is `/settings/servers` (hash `#servers`);
   `#create-server-modal` is the body of its dialog.
+- Admin navigation links: `href="#hash"`, `hx-get`, `hx-target="#content"`
+  and `hx-push-url="#hash"`. `js/pages/admin-shell.js` cancels the native
+  jump to the hash (one history entry per click), loads the section of the
+  hash on Back and Forward (`data-section-hash` on the loaders of
+  `admin.html`), and moves the focus to the new `<h1>` when the focused
+  link went away. The shell has `hx-history="false"`: htmx keeps no
+  snapshot of admin pages.
+- Do not put `hx-select` (or another inherited `hx-*` attribute) on an
+  element that has htmx buttons or links inside it: they inherit it. Put
+  a reloader on an empty child with `hx-target` (see `#person-page`).
 - An htmx endpoint returns a fragment, not a page with `base.html`.
 - A GET request never changes data (`tests/test_get_routes_read_only.py`).
 - In an attribute, write a JSON value with `| tojson | forceescape` (see the

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 19:56+0100\n"
+"POT-Creation-Date: 2026-12-20 20:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -216,8 +216,8 @@ msgstr ""
 #: app/activity/templates/activity/index.html:10
 #: app/activity/templates/activity/index.html:15
 #: app/activity/templates/activity/index.html:34
-#: app/activity/templates/activity/settings.html:5 app/templates/admin.html:17
-#: app/templates/settings/index.html:20
+#: app/activity/templates/activity/settings.html:5 app/templates/admin.html:18
+#: app/templates/settings/index.html:23
 msgid "Activity"
 msgstr ""
 
@@ -352,8 +352,8 @@ msgid "Raw stream payload"
 msgstr ""
 
 #: app/activity/templates/activity/_session_details.html:65
-#: app/templates/admin.html:69 app/templates/admin.html:229
-#: app/templates/admin.html:230 app/templates/admin/needs_you_card.html:90
+#: app/templates/admin.html:71 app/templates/admin.html:231
+#: app/templates/admin.html:232 app/templates/admin/needs_you_card.html:90
 #: app/templates/admin/needs_you_card.html:91
 #: app/templates/admin/now_playing_cards.html:116
 #: app/templates/components/alert.html:21
@@ -771,23 +771,23 @@ msgstr ""
 msgid "Failed to reset passkeys for {}"
 msgstr ""
 
-#: app/blueprints/api_keys/routes.py:55
+#: app/blueprints/api_keys/routes.py:58
 msgid ""
 "No admin account found. Please set up a proper admin account before "
 "creating API keys."
 msgstr ""
 
-#: app/blueprints/api_keys/routes.py:86
+#: app/blueprints/api_keys/routes.py:89
 msgid "Failed to create API key due to a database error."
 msgstr ""
 
-#: app/blueprints/api_keys/routes.py:96
+#: app/blueprints/api_keys/routes.py:99
 msgid ""
 "API key created successfully. Please copy it now as it won't be shown "
 "again."
 msgstr ""
 
-#: app/blueprints/api_keys/routes.py:138
+#: app/blueprints/api_keys/routes.py:141
 msgid "API key deleted successfully"
 msgstr ""
 
@@ -1414,21 +1414,21 @@ msgstr ""
 msgid "Please correct the highlighted fields."
 msgstr ""
 
-#: app/templates/admin.html:8
+#: app/templates/admin.html:9
 msgid "Admin"
 msgstr ""
 
-#: app/templates/admin.html:14
+#: app/templates/admin.html:15 app/templates/admin.html:263
 msgid "Home"
 msgstr ""
 
-#: app/templates/admin.html:15 app/templates/admin/_people.html:13
+#: app/templates/admin.html:16 app/templates/admin/_people.html:13
 #: app/templates/admin/_people.html:22
 #: app/templates/admin/needs_you_card.html:102 app/templates/admin/user.html:37
 msgid "People"
 msgstr ""
 
-#: app/templates/admin.html:16 app/templates/admin/needs_you_card.html:45
+#: app/templates/admin.html:17 app/templates/admin/needs_you_card.html:45
 #: app/templates/settings/servers.html:12
 #: app/templates/tables/invite_card.html:12
 #: app/templates/tables/invite_card.html:41
@@ -1437,95 +1437,108 @@ msgstr ""
 msgid "Servers"
 msgstr ""
 
-#: app/templates/admin.html:18 app/templates/settings/index.html:8
-#: app/templates/settings/index.html:30 app/templates/settings/index.html:35
+#: app/templates/admin.html:19 app/templates/settings/index.html:8
+#: app/templates/settings/index.html:33 app/templates/settings/index.html:38
 msgid "Settings"
 msgstr ""
 
-#: app/templates/admin.html:29
+#: app/templates/admin.html:31
 msgid "Skip to content"
 msgstr ""
 
-#: app/templates/admin.html:35
+#: app/templates/admin.html:37
 msgid "Menu"
 msgstr ""
 
-#: app/templates/admin.html:46 app/templates/admin.html:47
-#: app/templates/admin.html:78 app/templates/admin/home.html:15
+#: app/templates/admin.html:48 app/templates/admin.html:49
+#: app/templates/admin.html:80 app/templates/admin/home.html:15
 #: app/templates/admin/invites.html:8
 msgid "New Invite"
 msgstr ""
 
-#: app/templates/admin.html:57
+#: app/templates/admin.html:59
 msgid "Main menu"
 msgstr ""
 
-#: app/templates/admin.html:80
+#: app/templates/admin.html:82
 msgid "Sections"
 msgstr ""
 
-#: app/templates/admin.html:106
+#: app/templates/admin.html:108
 msgid "support development"
 msgstr ""
 
-#: app/templates/admin.html:107
+#: app/templates/admin.html:109
 #, python-format
 msgid "If you like Wizarr, please %(support)s."
 msgstr ""
 
-#: app/templates/admin.html:110
+#: app/templates/admin.html:112
 msgid "Thank you"
 msgstr ""
 
-#: app/templates/admin.html:141 app/templates/public/macros.html:49
+#: app/templates/admin.html:143 app/templates/public/macros.html:49
 msgid "Account"
 msgstr ""
 
-#: app/templates/admin.html:156
+#: app/templates/admin.html:158
 msgid "Profile"
 msgstr ""
 
-#: app/templates/admin.html:163 app/templates/logout.html:6
+#: app/templates/admin.html:165 app/templates/logout.html:6
 #: app/templates/logout.html:10 app/templates/logout.html:16
 msgid "Logout"
 msgstr ""
 
-#: app/templates/admin.html:171 app/templates/admin.html:172
+#: app/templates/admin.html:173 app/templates/admin.html:174
 msgid "Dark mode"
 msgstr ""
 
-#: app/templates/admin.html:193 app/templates/admin/needs_you_card.html:51
+#: app/templates/admin.html:195 app/templates/admin/needs_you_card.html:51
 msgid "Duplicate admin accounts"
 msgstr ""
 
-#: app/templates/admin.html:195 app/templates/admin/needs_you_card.html:53
+#: app/templates/admin.html:197 app/templates/admin/needs_you_card.html:53
 msgid ""
 "These admin accounts have the same name or the same LDAP entry. Each line"
 " is one person. Delete the accounts that are not in use in Settings > "
 "Admins."
 msgstr ""
 
-#: app/templates/admin.html:218 app/templates/admin/needs_you_card.html:78
+#: app/templates/admin.html:220 app/templates/admin/needs_you_card.html:78
 msgid ""
 "Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS"
 " is off. The rate limits then count all visitors together. Set "
 "TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
 msgstr ""
 
-#: app/templates/admin.html:220 app/templates/admin/needs_you_card.html:80
+#: app/templates/admin.html:222 app/templates/admin/needs_you_card.html:80
 msgid ""
 "The proxy uses HTTPS, but Wizarr sends the sign-in cookies without the "
 "Secure attribute."
 msgstr ""
 
-#: app/templates/admin.html:225 app/templates/admin.html:243
+#: app/templates/admin.html:227 app/templates/admin.html:245
 #: app/templates/admin/needs_you_card.html:85
-#: app/templates/admin/needs_you_card.html:134
+#: app/templates/admin/needs_you_card.html:139
 msgid "Read more"
 msgstr ""
 
-#: app/templates/admin.html:239 app/templates/admin/needs_you_card.html:128
+#: app/templates/admin.html:241 app/templates/admin/needs_you_card.html:133
 msgid "A new update is available!"
+msgstr ""
+
+#: app/templates/admin.html:258 app/templates/error/404.html:3
+#: app/templates/error/404.html:9
+msgid "Something's missing."
+msgstr ""
+
+#: app/templates/admin.html:258 app/templates/error/404.html:12
+msgid "Sorry, we can't find that page. It doesn't seem to exist!"
+msgstr ""
+
+#: app/templates/base.html:83
+msgid "Please copy this link manually:"
 msgstr ""
 
 #: app/templates/choose-password.html:14 app/templates/choose-password.html:19
@@ -1737,7 +1750,7 @@ msgid "Local Account"
 msgstr ""
 
 #: app/templates/login.html:33 app/templates/settings/admins.html:25
-#: app/templates/settings/index.html:24
+#: app/templates/settings/index.html:27
 msgid "LDAP"
 msgstr ""
 
@@ -1986,8 +1999,8 @@ msgid "Members"
 msgstr ""
 
 #: app/templates/admin/_people.html:8
-#: app/templates/admin/needs_you_card.html:107
-#: app/templates/admin/needs_you_card.html:115
+#: app/templates/admin/needs_you_card.html:112
+#: app/templates/admin/needs_you_card.html:120
 #: app/templates/tables/invite_card.html:12
 msgid "Invitations"
 msgstr ""
@@ -2059,7 +2072,7 @@ msgid "Server is currently unreachable"
 msgstr ""
 
 #: app/templates/admin/needs_you_card.html:51
-#: app/templates/settings/index.html:23
+#: app/templates/settings/index.html:26
 msgid "Admins"
 msgstr ""
 
@@ -2075,21 +2088,21 @@ msgid_plural "%(num)d users expiring within the next week"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/templates/admin/needs_you_card.html:107
+#: app/templates/admin/needs_you_card.html:112
 #, python-format
 msgid "%(num)d invitation ends soon without use"
 msgid_plural "%(num)d invitations end soon without use"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/templates/admin/needs_you_card.html:115
+#: app/templates/admin/needs_you_card.html:120
 #, python-format
 msgid "%(num)d invitation expired this week without use"
 msgid_plural "%(num)d invitations expired this week without use"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/templates/admin/needs_you_card.html:129
+#: app/templates/admin/needs_you_card.html:134
 msgid "Update Wizarr to get the new features and fixes."
 msgstr ""
 
@@ -2467,7 +2480,7 @@ msgstr ""
 msgid "Show password"
 msgstr ""
 
-#: app/templates/error/400.html:10
+#: app/templates/error/400.html:4 app/templates/error/400.html:10
 msgid "Request refused."
 msgstr ""
 
@@ -2475,7 +2488,7 @@ msgstr ""
 msgid "Go back"
 msgstr ""
 
-#: app/templates/error/401.html:9
+#: app/templates/error/401.html:3 app/templates/error/401.html:9
 msgid "Permission denied."
 msgstr ""
 
@@ -2483,19 +2496,11 @@ msgstr ""
 msgid "You are attempting to do something you shouldn't be doing..."
 msgstr ""
 
-#: app/templates/error/404.html:9
-msgid "Something's missing."
-msgstr ""
-
-#: app/templates/error/404.html:12
-msgid "Sorry, we can't find that page. It doesn't seem to exist!"
-msgstr ""
-
-#: app/templates/error/429.html:10
+#: app/templates/error/429.html:4 app/templates/error/429.html:10
 msgid "Slow down."
 msgstr ""
 
-#: app/templates/error/500.html:9
+#: app/templates/error/500.html:3 app/templates/error/500.html:9
 msgid "Internal Server Error."
 msgstr ""
 
@@ -3151,7 +3156,7 @@ msgstr ""
 msgid "Add Administrator"
 msgstr ""
 
-#: app/templates/settings/api_keys.html:8 app/templates/settings/index.html:25
+#: app/templates/settings/api_keys.html:8 app/templates/settings/index.html:28
 msgid "API Keys"
 msgstr ""
 
@@ -3161,7 +3166,7 @@ msgstr ""
 
 #: app/templates/settings/connections.html:10
 #: app/templates/settings/connections/form.html:19
-#: app/templates/settings/index.html:18 app/templates/settings/index.html:19
+#: app/templates/settings/index.html:21 app/templates/settings/index.html:22
 msgid "Connections"
 msgstr ""
 
@@ -3336,32 +3341,32 @@ msgstr ""
 msgid "Save Settings"
 msgstr ""
 
-#: app/templates/settings/index.html:13
+#: app/templates/settings/index.html:16
 msgid "Wizarr"
 msgstr ""
 
-#: app/templates/settings/index.html:14
+#: app/templates/settings/index.html:17
 msgid "General"
 msgstr ""
 
-#: app/templates/settings/index.html:15
+#: app/templates/settings/index.html:18
 #: app/templates/settings/wizard/_sub_nav.html:13
 msgid "Wizard"
 msgstr ""
 
-#: app/templates/settings/index.html:16
+#: app/templates/settings/index.html:19
 msgid "Alerts"
 msgstr ""
 
-#: app/templates/settings/index.html:22
+#: app/templates/settings/index.html:25
 msgid "Access"
 msgstr ""
 
-#: app/templates/settings/index.html:26
+#: app/templates/settings/index.html:29
 msgid "Audit"
 msgstr ""
 
-#: app/templates/settings/index.html:31
+#: app/templates/settings/index.html:34
 msgid "Manage your application settings and preferences"
 msgstr ""
 
