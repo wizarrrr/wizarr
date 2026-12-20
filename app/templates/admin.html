@@ -18,7 +18,10 @@
     ('/settings', '#settings', _('Settings'), 'cog', '#settings'),
   ] %}
   {% set new_invite = {"hx-get": "/invite", "hx-target": "#inviteModalContent", "hx-swap": "innerHTML"} %}
+  {# hx-history="false": htmx keeps no page snapshot of the admin pages in
+     sessionStorage. js/pages/admin-shell.js handles Back and Forward. #}
   <div id="admin-shell"
+       hx-history="false"
        class="flex h-dvh bg-canvas text-fg"
        x-data="disclosure"
        @keydown.escape.window="close()">
@@ -263,12 +266,14 @@
   <div hx-get="/home"
        hx-target="#content"
        hx-swap="innerHTML"
+       data-section-hash="#"
        hx-trigger="load[!{{ sections | list | tojson | forceescape }}.includes(window.location.hash.slice(1)) && !window.location.hash.startsWith('#user/')]"
        hidden></div>
   {% for page, url in sections.items() %}
     <div hx-get="{{ url }}"
          hx-target="#content"
          hx-swap="innerHTML"
+         data-section-hash="#{{ page }}"
          hx-trigger="load[window.location.hash === '#{{ page }}']"
          hidden></div>
   {% endfor %}

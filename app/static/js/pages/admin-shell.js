@@ -1,7 +1,8 @@
 /**
  * The admin shell (admin.html): marks the current section in the sidebar,
- * opens the deep links of the person page (#user/<id>), closes the phone
- * drawer after a navigation and names the state of the theme toggle.
+ * opens the deep links of the person page (#user/<id>), handles Back and
+ * Forward, closes the phone drawer after a navigation and names the state
+ * of the theme toggle.
  */
 const content = () => document.getElementById('content');
 
@@ -37,9 +38,42 @@ function openPersonLink() {
     if (match) htmx.ajax('GET', '/user/' + match[1], { target: '#content', swap: 'innerHTML' });
 }
 
+// The URL of the section of a hash: the loaders of admin.html
+// (data-section-hash), the person page, or Home.
+function sectionUrl(hash) {
+    const person = hash.match(/^#user\/(\d+)$/);
+    if (person) return '/user/' + person[1];
+    const loader = document.querySelector(`[data-section-hash="${CSS.escape(hash || '#')}"]`)
+        || document.querySelector('[data-section-hash="#"]');
+    return loader?.getAttribute('hx-get');
+}
+
+// One click, one history entry. htmx cancels the click of a link only when
+// its href is "#", so for href="#users" the browser also went to the hash:
+// two entries for one click. htmx pushes the URL itself (hx-push-url).
+document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href^="#"][hx-push-url]');
+    if (!link || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+});
+
+// Back and Forward. htmx keeps one page snapshot for each path, and all
+// sections have the path /admin (only the hash changes), so its restore
+// showed the wrong section. Load the section of the hash instead. This
+// module runs before htmx starts (DOMContentLoaded), so this listener comes
+// before the popstate handler of htmx and can stop it.
+window.addEventListener('popstate', (event) => {
+    if (!content()) return;
+    event.stopImmediatePropagation();
+    const url = sectionUrl(window.location.hash);
+    if (url) htmx.ajax('GET', url, { target: '#content', swap: 'innerHTML' });
+    highlightNav();
+});
+
 window.addEventListener('hashchange', highlightNav);
 document.addEventListener('htmx:afterSwap', (event) => {
-    if (event.detail.target !== content()) return;
+    if (event.detail?.target !== content()) return;
     highlightNav();
     closeDrawer();
 });

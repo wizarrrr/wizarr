@@ -121,7 +121,7 @@ function addSwipe() {
 
 if (wrapper) {
     document.body.addEventListener('htmx:afterSwap', (event) => {
-        if (event.detail.target.id === 'wizard-content') {
+        if (event.detail?.target?.id === 'wizard-content') {
             updateFrame(event.detail.xhr);
         }
     });

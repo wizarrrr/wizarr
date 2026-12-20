@@ -38,7 +38,9 @@
     });
 
     document.addEventListener('htmx:afterSwap', function (event) {
-        open(event.detail.target.closest('dialog[data-ui-dialog]'));
+        // A history restore has no target.
+        const target = event.detail && event.detail.target;
+        if (target) open(target.closest('dialog[data-ui-dialog]'));
     });
 
     document.addEventListener('ui:close-dialog', function () {

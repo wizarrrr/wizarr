@@ -36,7 +36,8 @@ function startTimers(root) {
 }
 
 document.addEventListener('htmx:afterSwap', (event) => {
-    if (event.detail.target.id === 'nowPlayingContent') startTimers(event.detail.target);
+    // A history restore has no target.
+    if (event.detail?.target?.id === 'nowPlayingContent') startTimers(event.detail.target);
     else if (!document.getElementById('nowPlayingContent')) {
         timers.forEach(clearInterval);
         timers = [];

@@ -111,3 +111,30 @@ def test_people_tabs_switch_and_keep_their_hash(signed_in: Page, admin_url):
     expect(signed_in.locator("#expired_users_table")).to_contain_text(
         "No expired users found"
     )
+
+
+def test_back_returns_to_the_previous_sections(signed_in: Page, admin_url):
+    # Each sidebar click adds one history entry, and Back shows the section
+    # of the URL hash again, with no page error.
+    errors: list[str] = []
+    signed_in.on("pageerror", lambda error: errors.append(str(error)))
+    signed_in.goto(f"{admin_url}/admin")
+    expect(signed_in.locator("#nowPlayingContent")).to_have_count(1)
+    start = signed_in.evaluate("history.length")
+
+    signed_in.locator(".nav-btn[data-nav-match^='#users']").click()
+    expect(signed_in.locator("#content h1")).to_have_text("People")
+    signed_in.locator(".nav-btn[data-nav-match='#servers']").click()
+    expect(signed_in.locator("#content h1")).to_have_text("Servers")
+    assert signed_in.evaluate("history.length") == start + 2
+
+    signed_in.go_back()
+    expect(signed_in.locator("#content h1")).to_have_text("People")
+    assert signed_in.evaluate("location.hash") == "#users"
+    expect(signed_in.locator(".nav-btn[aria-current='page']")).to_have_text("People")
+
+    signed_in.go_back()
+    expect(signed_in.locator("#nowPlayingContent")).to_have_count(1)
+    assert signed_in.evaluate("location.hash") in ("", "#")
+    expect(signed_in.locator(".nav-btn[aria-current='page']")).to_have_text("Home")
+    assert errors == []

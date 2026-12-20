@@ -33,7 +33,8 @@ window.isLibraryDropdownLoaded = function (id) {
 };
 
 document.addEventListener('htmx:afterSwap', (event) => {
-    const menu = event.detail.target.closest?.('[id^="libMenu"]');
+    // A history restore has no target.
+    const menu = event.detail?.target?.closest?.('[id^="libMenu"]');
     if (menu && event.detail.target.classList.contains('dropdown-content')) {
         menu.dataset.loaded = 'true';
     }
