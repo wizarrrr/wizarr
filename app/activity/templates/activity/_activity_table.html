@@ -6,7 +6,8 @@
 {% from "components/button.html" import icon_button %}
 {% from "components/empty_state.html" import empty_state %}
 {% from "components/table.html" import table, row, cell %}
-{% from "_partials/macros.html" import media_type_label, numbered_pagination, playback_badge, server_chip %}
+{% from "_partials/macros.html" import media_type_label, numbered_pagination, playback_badge %}
+{% from "admin/_macros.html" import server_chip %}
 {% if error %}
   <div class="card">{{ empty_state(_("Unable to load activity data"), error, icon="exclamation-triangle") }}</div>
 {% elif not sessions %}

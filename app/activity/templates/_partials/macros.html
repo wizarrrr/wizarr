@@ -11,37 +11,6 @@
     <span>{{ label or _("Loading...") }}</span>
   </p>
 {%- endmacro %}
-{% set _tiles = {
-  "plex": "bg-plex/15",
-  "jellyfin": "bg-jellyfin/15",
-  "emby": "bg-emby/15",
-  "audiobookshelf": "bg-abs/15",
-  "abs": "bg-abs/15"
-} %}
-{% set _logos = {
-  "plex": "plex.svg",
-  "jellyfin": "jellyfin.svg",
-  "emby": "emby.svg",
-  "audiobookshelf": "audiobookshelf.svg",
-  "abs": "audiobookshelf.svg"
-} %}
-{# A chip with the logo and the name of a server. The logo is decorative. #}
-{% macro server_chip(server_type, name) -%}
-  {% set kind = (server_type or "")|lower %}
-  <span class="chip max-w-full ps-1.5">
-    <span class="grid size-6 shrink-0 place-items-center rounded-md {{ _tiles.get(kind, 'bg-surface-4') }}"
-          aria-hidden="true">
-      {% if kind in _logos %}
-        <img src="{{ url_for('static', filename='img/svg-logos/' ~ _logos[kind]) }}"
-             alt=""
-             class="size-4">
-      {% else %}
-        <span class="text-[0.625rem] font-bold text-fg-muted">{{ kind[:1]|upper or "?" }}</span>
-      {% endif %}
-    </span>
-    <span class="truncate">{{ name }}</span>
-  </span>
-{%- endmacro %}
 {# The name of a media type, for one item ("Movie") or for a group ("Movies"). #}
 {% macro media_type_label(media_type, plural=False) -%}
   {%- set kind = (media_type or "")|lower -%}

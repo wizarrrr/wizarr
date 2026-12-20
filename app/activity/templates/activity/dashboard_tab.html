@@ -4,7 +4,8 @@
 {% from "components/alert.html" import alert %}
 {% from "components/card.html" import card %}
 {% from "components/icon.html" import icon %}
-{% from "_partials/macros.html" import media_type_label, server_chip %}
+{% from "_partials/macros.html" import media_type_label %}
+{% from "admin/_macros.html" import server_chip %}
 {% macro stat_tile(label, value, icon_name) -%}
   <div class="card p-4 sm:p-5">
     <dt class="flex items-start gap-2 text-meta font-medium text-fg-muted">
