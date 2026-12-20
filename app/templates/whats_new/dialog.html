@@ -1,0 +1,99 @@
+{# The content of the "What's new" dialog of admin.html: the cards of the
+   latest edition (app/services/whats_new.py), one at a time.
+   js/pages/whats-new.js: the "whatsNew" steps, and a close of the dialog
+   posts data-edition to data-seen-url. #}
+{% from "components/icon.html" import icon %}
+{% from "whats_new/_visuals.html" import visual %}
+<div x-data="whatsNew"
+     x-bind="root"
+     data-edition="{{ edition.id }}"
+     data-seen-url="{{ url_for('whats_new.seen') }}"
+     {% if pending %}data-pending{% endif %}>
+  {# polite: a screen reader reads the next card after Next. autofocus: the
+     dialog opens with the focus on the cards, not on the close button. #}
+  <div aria-live="polite"
+       tabindex="-1"
+       autofocus
+       class="outline-none"
+       x-bind="slides">
+    {% for card in edition.cards %}
+      {% set title_id = "whats-new-" ~ card.id ~ "-title" %}
+      <section data-step
+               aria-labelledby="{{ title_id }}"
+               x-show="step === {{ loop.index0 }}"
+               {% if not loop.first %}x-cloak{% endif %}
+               class="grid gap-4 motion-safe:animate-rise sm:grid-cols-2 sm:items-center sm:gap-6">
+        <div aria-hidden="true">{{ visual(card.visual) }}</div>
+        <div class="min-w-0">
+          <p class="text-meta text-fg-subtle tabular-nums">
+            {{ _("%(current)d of %(total)d", current=loop.index, total=loop.length) }}
+          </p>
+          <h3 id="{{ title_id }}" class="mt-1 text-heading font-semibold text-fg">{{ card.title }}</h3>
+          <p class="mt-1 text-body text-fg-muted">{{ card.text }}</p>
+          {# "Show me" closes the dialog (data-dialog-close) and loads the page. #}
+          {% set show_me = {
+            "hx-get": card.url,
+            "hx-target": card.target,
+            "hx-swap": "innerHTML scroll:#main:top" if card.hash else "innerHTML",
+            "data-dialog-close": "",
+            "data-whats-new-show": card.target,
+            "aria-describedby": title_id,
+          } %}
+          {% set show_me_class = "mt-2 -ms-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-body font-semibold text-accent-text hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring" %}
+          {% if card.hash %}
+            <a href="{{ card.hash }}"
+               hx-push-url="{{ card.hash }}"
+               class="{{ show_me_class }}"
+               {{ show_me|xmlattr }}>
+              <span>{{ _("Show me") }}</span>
+              {{ icon('arrow-right', 'size-4') }}
+            </a>
+          {% else %}
+            <button type="button" class="{{ show_me_class }}" {{ show_me|xmlattr }}>
+              <span>{{ _("Show me") }}</span>
+              {{ icon('arrow-right', 'size-4') }}
+            </button>
+          {% endif %}
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+  <div class="mt-4 flex items-center justify-between gap-2">
+    <button type="button"
+            class="btn btn-icon btn-ghost disabled:opacity-40"
+            aria-label="{{ _('Previous') }}"
+            title="{{ _('Previous') }}"
+            x-ref="back"
+            x-bind="back">{{ icon("arrow-left") }}</button>
+    <div class="flex items-center">
+      {% for card in edition.cards %}
+        <button type="button"
+                class="group grid h-11 w-6 place-items-center rounded-control focus-visible:outline-2 focus-visible:outline-ring"
+                aria-label="{{ card.title }}"
+                x-bind="dot({{ loop.index0 }})">
+          <span class="h-2 w-2 rounded-full bg-surface-4 transition-[width] group-hover:bg-fg-subtle group-aria-[current=step]:w-5 group-aria-[current=step]:bg-accent"></span>
+        </button>
+      {% endfor %}
+    </div>
+    <button type="button"
+            class="btn btn-icon btn-ghost disabled:opacity-40"
+            aria-label="{{ _('Next') }}"
+            title="{{ _('Next') }}"
+            x-ref="next"
+            x-bind="next">{{ icon("arrow-right") }}</button>
+  </div>
+  <div class="mt-4 flex flex-col-reverse gap-2 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+    <a href="{{ release_notes_url }}"
+       target="_blank"
+       rel="noopener"
+       class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-control px-2 text-meta font-medium text-fg-muted underline-offset-4 hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-ring sm:-ms-2">
+      <span>{{ _("Release notes") }}</span>
+      {{ icon('external', 'size-4') }}
+    </a>
+    <button type="button"
+            class="btn btn-primary"
+            value="done"
+            x-ref="done"
+            data-dialog-close>{{ _("Got it") }}</button>
+  </div>
+</div>

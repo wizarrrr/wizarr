@@ -20,6 +20,7 @@ from .settings.routes import settings_bp
 from .setup.routes import setup_bp
 from .ui_demo.routes import ui_demo_bp
 from .webauthn.routes import webauthn_bp
+from .whats_new.routes import whats_new_bp
 from .wizard.routes import wizard_bp
 from .wizard_admin.routes import wizard_admin_bp
 
@@ -51,4 +52,5 @@ all_blueprints = (
     admin_accounts_bp,
     webauthn_bp,
     ui_demo_bp,
+    whats_new_bp,
 )
