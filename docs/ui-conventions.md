@@ -1,0 +1,225 @@
+# UI conventions
+
+These rules apply to every template that the redesign ("Cinema") touches.
+The stack stays Jinja + htmx + Alpine.js + Tailwind CSS 4. There is no
+single-page app.
+
+To see every component in the light and the dark theme, sign in as an admin
+and open `/admin/_components` (not in the navigation).
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Tokens, component classes, the font | `app/static/src/style.css` |
+| Jinja macros | `app/templates/components/<family>.html` |
+| Alpine components, dialog helper | `app/static/js/ui/components.js`, `app/static/js/ui/dialog.js` |
+| JS of one page | `app/static/js/pages/<page>.js` |
+| Demo page | `app/templates/admin/components_demo.html` |
+
+## Tokens
+
+Use these classes. They change with dark mode by themselves.
+
+- Surfaces: `bg-canvas` (page), `bg-surface` (cards), `bg-surface-2`,
+  `bg-surface-3`, `bg-surface-4` (rows, chips, hover).
+- Text: `text-fg`, `text-fg-muted`, `text-fg-subtle`.
+- Accent (the Wizarr red): `bg-accent` (dots and bars only),
+  `bg-accent-fill` / `hover:bg-accent-fill-hover` (filled buttons),
+  `text-accent-text` (red text), `bg-accent-soft`, `text-on-accent`.
+- Status: `text-success`, `text-warning`, `text-danger`, with
+  `bg-success-soft`, `bg-warning-soft`, `bg-danger-soft`, and the dots
+  `bg-success-dot`, `bg-warning-dot`, `bg-danger`; `bg-danger-fill`.
+- Lines: `border-line` (separators), `border-field-line` (inputs, 3:1),
+  `outline-ring` (focus).
+- Server colours: `bg-plex`, `bg-jellyfin`, `bg-emby`, `bg-abs` (logo
+  tiles, at `/15` for a tint). Not for text.
+- Type: `text-meta` (14 px), `text-body` (16), `text-heading` (18),
+  `text-subtitle` (22), `text-title` (28), `text-display` (40).
+- Radius: `rounded-control`, `rounded-card`, `rounded-sheet`.
+  Shadow: `shadow-card`, `shadow-overlay`, `shadow-bar`.
+- Font: `font-sans` (all text), `font-display` (headings; `h1` to `h6` use
+  it by default).
+
+Every text colour has a contrast of 4.5:1 or more on the surfaces above.
+
+### Do not
+
+- Do not add `dark:` pairs for surfaces, text or borders. Use the tokens.
+- Do not use `accent` or `primary` for text. Use `text-accent-text`.
+- Do not use the old names (`primary`, `primary_hover`, `secondary`,
+  `gray-*` colours) in new markup. They stay until the end of the redesign.
+- Do not name a new token `brand`, `body`, `heading` or `default`, and do not
+  add `--radius-base`: the Flowbite plugin reads these variables.
+- Do not set `color-scheme` yet.
+- Do not build class names from strings (`'bg-' + colour`), in Jinja or in
+  JS. Tailwind finds only complete class names in the source.
+- No new `onclick=`, no `classList` colour toggles, no inline style for
+  colours.
+
+### Change the font
+
+The font is one switch in `style.css`, in the "UI font" comment: the
+`--font-sans` line (and `--font-display` for headings). To self-host a
+Fontsource font:
+
+1. `npm --prefix app/static install @fontsource-variable/<name>`
+2. `@import '@fontsource-variable/<name>/wght.css';` under that comment.
+3. `'<Name> Variable'` first in `--font-sans`.
+
+The build copies the font files and the licence to `css/files/`.
+
+## Component macros
+
+Import the macros that a template uses. Texts come translated from the
+caller. Every macro has `attrs={...}` for other attributes (`hx-*`,
+`data-*`, `x-*`) and most have `class="..."`.
+
+```jinja
+{% from "components/button.html" import button, link_button, icon_button %}
+```
+
+| Macro | Example |
+|---|---|
+| `button(label, variant="primary", type="button", icon=None, disabled=False)` | `{{ button(_("Save"), type="submit") }}` |
+| `link_button(label, href, variant="secondary", icon=None)` | `{{ link_button(_("Open Plex"), url, icon="external") }}` |
+| `icon_button(label, icon, variant="ghost")` | `{{ icon_button(_("Delete"), "trash", "danger") }}` |
+| `icon(name, class="size-5")` | `{{ icon("plus") }}` |
+| `form(action, method="post")` + caller | `{% call form(url_for("auth.login")) %}...{% endcall %}` |
+| `field(name, label, type="text", value=None, help=None, error=None, autocomplete=None, required=False)` | `{{ field("email", _("Email"), type="email", autocomplete="email", error=errors.email) }}` |
+| `select(name, label, options, selected=None)` | `{{ select("server", _("Server"), [(s.id, s.name) for s in servers]) }}` |
+| `checkbox(name, label, checked=False, help=None)` | `{{ checkbox("downloads", _("Allow downloads")) }}` |
+| `toggle(name, label, checked=False, help=None)` | `{{ toggle("live_tv", _("Live TV"), checked=True) }}` |
+| `card(title=None, subtitle=None, level=2)` + caller | `{% call card(_("Server health")) %}...{% endcall %}` |
+| `badge(label, tone="neutral", dot=True)` | `{{ badge(_("Online"), "success") }}` |
+| `invite_status(status)` | `{{ invite_status(invite.status) }}` |
+| `table(columns, caption=None)`, `row()`, `cell(label, value=None)`, `empty_row(colspan, title, text=None)` | see `components/table.html` |
+| `page_header(title, subtitle=None, id=None)` + caller for actions | `{% call page_header(_("Invitations")) %}{{ button(...) }}{% endcall %}` |
+| `empty_state(title, text=None, icon="inbox")` + caller for actions | `{{ empty_state(_("No users yet")) }}` |
+| `alert(message=None, tone="info", title=None, dismissible=False)` | `{{ alert(_("The server does not answer."), "danger") }}` |
+| `modal(id, title, description=None, size="md", light_dismiss=False)` + caller, `modal_actions()` | see below |
+
+Field types: `text`, `email`, `password` (with the show/hide button),
+`number`, `url`, `search`, `textarea`. The field gets `id="field-<name>"`
+unless you give `id=`. Help and error texts are linked with
+`aria-describedby`, and an error sets `aria-invalid="true"`.
+
+Badge tones: `neutral`, `success`, `warning`, `danger`, `accent`.
+Invitation states: active (success), used (neutral), expired (danger),
+unlimited (accent).
+
+Tables are tables from 768 px. On phones, each row is a card, and each cell
+shows its column name: give each `cell()` its column label.
+
+### Dialogs
+
+```jinja
+{{ button(_("Edit"), "secondary", attrs={"data-dialog-open": "edit-user"}) }}
+{% call modal("edit-user", _("Edit user")) %}
+  {% call form(url_for("admin.user_detail", db_id=user.id)) %}
+    {{ field("email", _("Email"), type="email", value=user.email) }}
+    {% call modal_actions() %}{{ button(_("Save"), type="submit") }}{% endcall %}
+  {% endcall %}
+{% endcall %}
+```
+
+- `data-dialog-open="<id>"` opens the dialog. Esc and the close button close
+  it; the native `<dialog>` keeps the focus inside.
+- htmx: load content with `hx-get` and `hx-target="#<id>-body"`. The swap
+  opens the dialog. To close it from the server, send the response header
+  `HX-Trigger: ui:close-dialog`.
+- To ask before an action: `window.uiConfirm(message, label)` gives a
+  `Promise<boolean>`. On an htmx element, add `data-confirm-dialog` to
+  `hx-confirm="..."` to use the same dialog (and `data-confirm-label`).
+
+## Alpine.js
+
+Alpine is the only tool for small UI state (open/close, tabs, toggles,
+copy). Use the named components; do not write objects in `x-data`.
+
+| Component | Use |
+|---|---|
+| `disclosure` / `disclosure(true)` | `x-bind="trigger"` on the button, `x-bind="panel"` (and `x-cloak`) on the panel |
+| `tabs('first')` / `tabs('first', 'tab-body')` | `x-bind="tablist"`, `x-bind="tab('name')"`, `x-bind="tabpanel('name')"`; the second argument is for htmx tabs that load into one element |
+| `copyText` | `data-copy="text"` (or `x-ref="source"`), `@click="copy()"`, `x-show="copied"` in a `role="status"` element |
+| `confirm` | on a plain form or link: `x-data="confirm" data-confirm="..." data-confirm-label="..."` |
+
+Add a new component to `js/ui/components.js` when two pages need it. Give
+texts to components with `data-*` attributes, so that the template
+translates them. Put `x-cloak` on elements that start hidden.
+
+## Page JS
+
+- Page JS goes in `app/static/js/pages/<page>.js`, loaded by the page
+  (`<script type="module" src="...">` in `{% block layout_scripts %}`, with
+  `{{ super() }}`). See `js/pages/components-demo.js`.
+- A template keeps 20 lines of inline script or fewer. Give data with
+  `data-*` attributes or a `<script type="application/json">` tag.
+- A module runs one time for each full page load. For content that htmx
+  adds later, use listeners on `document` or `htmx.onLoad()`.
+- `app/static/js/` is not a Tailwind source, except `js/ui/` and
+  `js/pages/`. Prefer `aria-*` and `data-*` states with CSS to class changes.
+
+## htmx
+
+- Keep every ID, `hx-*` URL and target that tests and JS use. The list:
+
+| Where | IDs / hooks | Used by |
+|---|---|---|
+| Invite page | `#page-header` (with the `<h1>` text "You've been invited!"), `#welcome-screen`, `#form-screen`, `#accept-invite-btn`, `#submit-btn`, `#back-btn`, `#card-container`, `#plex-oauth-error`, field names `username`, `email`, `password`, `confirm_password`, `code` | `tests/e2e/test_invitation_e2e.py`, inline JS, `plex-oauth.js` |
+| Password step | field names `password`, `confirm`, `generate`; POST to `/j/<code>/password` | `tests/test_invite_password_step.py` |
+| Wizard | `#wizard-content`, `#wizard-next-btn-desktop`, `data-final-step`, the step `hx-get` URLs, `.htmx-indicator` | `tests/e2e/test_wizard_require_interaction_e2e.py`, `wizard-steps.js` |
+| Admin shell | `#content`, `.nav-btn`, `.mobile-nav-btn`, `hx-push-url` hashes, the hash loaders | `highlightNav()` in `admin.html`, deep links |
+| Home | `#nowPlayingContent`, `#latestInvitesContainer`, `#serverHealthContainer` (+ their `hx-trigger` polling), `#newInviteBtn`, `#invite-modal` | `home.html` JS, `tests/test_now_playing_errors.py` |
+| Invitations | `#invite-dialog`, `#inviteModalContent`, the `HX-Target` switch in `modals/invite.html`, `/invite/table` filters | `tests/test_invite_table_*.py`, `tests/test_invite_library_*.py` |
+| Users | `#server_filter`, `#search_query`, `#order_sel`, `#users_page`, `refreshUserTable` trigger, `/hx/users/sync` | `users.html`, `tests/test_user_*.py` |
+| Settings | `#tab-body`, every tab `hx-get` URL, `#create-server-modal`, `#step-modal` | `tests/e2e/test_auth_flows_csrf_e2e.py`, settings JS |
+| Login / profile | `#username`, `#password`, `#password-login`, `#passkey-login`, `#current-password`, `#new-password`, `#confirm-password`, `#password-result` | `tests/e2e/test_auth_flows_csrf_e2e.py`, `tests/test_passkey_2fa.py` |
+| Everywhere | `#request-guard-banner`, the `csrf-token` meta tag | `request-guard.js`, `tests/e2e/test_request_guard_e2e.py` |
+
+- An htmx endpoint returns a fragment, not a page with `base.html`.
+- A GET request never changes data (`tests/test_get_routes_read_only.py`).
+- In an attribute, write a JSON value with `| tojson | forceescape` (see the
+  hash loader in `admin.html`).
+
+## CSRF
+
+- A plain POST form needs the `csrf_token` field: use the `form` macro, or
+  `{{ csrf_token() }}` in a hidden input. htmx and `fetch()` requests get the
+  token as a header from `request-guard.js`, which `base.html` loads.
+- Run `tests/test_csrf_templates.py` after each template change.
+
+## Translations
+
+- Wrap every user-facing text in `_()`. For a count, use `ngettext()` with
+  `%(num)d`; never build a plural from strings.
+- Keep the existing msgid when the text still fits, so that the current
+  translations stay.
+- Pass texts to JS in `data-*` attributes, not in JS strings.
+- Dates: use the `localized_date` filter.
+- Layout uses logical properties (`ms-`, `pe-`, `start-`, `text-start`), so
+  RTL languages (he, fa) work. `<html>` has `lang` and `dir`.
+
+## Accessibility and mobile
+
+- Mobile first: write the phone layout, then add `sm:`, `md:`, `lg:`.
+  Check each page at 390 x 844.
+- Touch targets are 44 px or more (`.btn`, pressable `.chip`, the label row
+  of `checkbox` and `toggle`). Inputs have 16 px text.
+- Every interactive element has a visible focus ring (`outline-ring`).
+- An icon-only button has a label (`icon_button` requires one).
+- Colour is never the only signal: a badge has a text, an error has a text.
+
+## Flowbite and animejs
+
+The redesign removes both. Do not add new uses. When a page no longer uses
+them, delete its code; the last change removes the dependency.
+
+- Flowbite CSS plugin: `style.css` (`@plugin 'flowbite/plugin'` and
+  `@source '../node_modules/flowbite/**/*.js'`). It styles all native form
+  controls; remove it when the forms use the `form.html` macros.
+- Flowbite JS: loaded in `base.html`; `admin/home.html` re-initialises
+  popovers, but no template has `data-popover-target` now (dead code).
+- animejs: loaded and used only in `welcome-jellyfin.html` (counter, page
+  and form animations); the redesign of the invite page replaces it with CSS.
+- Both are in `app/static/package.json` and `app/static/copy-assets.js`.
