@@ -1124,9 +1124,10 @@ def process_user_deletion():
     for account_id in selected_accounts:
         delete_user(int(account_id))
 
-    # Trigger user table refresh
+    # No closeModal: it would load the deleted person again (404).
+    # js/pages/person.js closes the dialog and opens People.
     response = Response("")
-    response.headers["HX-Trigger"] = "refreshUserTable,closeModal"
+    response.headers["HX-Trigger"] = "refreshUserTable"
     return response
 
 

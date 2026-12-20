@@ -8,6 +8,7 @@ app, with CSRF on.
 """
 
 import threading
+from urllib.parse import urlparse
 
 import pytest
 from playwright.sync_api import Page, expect  # type: ignore
@@ -70,6 +71,15 @@ def jellyfin_person(session):
     return user
 
 
+@pytest.fixture
+def local_person(session):
+    """A person with one local account: a delete makes no media server call."""
+    user = User(token="t-local", username="lou.local", code="None")
+    session.add(user)
+    session.commit()
+    return user
+
+
 def _open_person(page: Page, admin_url, user):
     page.goto(f"{admin_url}/admin#user/{user.id}")
     expect(page.locator("#person-page h1")).to_have_text(user.username)
@@ -104,3 +114,30 @@ def test_back_link_opens_people(signed_in: Page, admin_url, jellyfin_person):
     expect(signed_in.locator("#content h1")).to_have_text("People")
     expect(signed_in.locator("#person-page")).to_have_count(0)
     assert signed_in.evaluate("location.hash") == "#users"
+
+
+def test_delete_goes_back_to_people(signed_in: Page, admin_url, local_person, session):
+    user_id = local_person.id
+    missing: list[str] = []
+    signed_in.on(
+        "response",
+        lambda response: (
+            response.status == 404 and missing.append(urlparse(response.url).path)
+        ),
+    )
+    _open_person(signed_in, admin_url, local_person)
+
+    signed_in.locator("#person-page").get_by_role(
+        "button", name="Delete", exact=True
+    ).click()
+    dialog = signed_in.locator("#delete-user-dialog")
+    dialog.get_by_label("Local").check()
+    dialog.locator("#delete_submit_btn").click()
+
+    expect(signed_in.locator("#content h1")).to_have_text("People")
+    expect(signed_in.locator("#delete-user-dialog[open]")).to_have_count(0)
+    assert signed_in.evaluate("location.hash") == "#users"
+    signed_in.wait_for_load_state("networkidle")
+    assert f"/user/{user_id}" not in missing
+    session.expire_all()
+    assert session.get(User, user_id) is None

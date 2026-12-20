@@ -6,6 +6,7 @@
 {% from "components/modal.html" import modal_actions %}
 {% from "admin/_macros.html" import avatar, server_logo %}
 <form hx-post="{{ url_for('admin.process_user_deletion') }}"
+      hx-swap="none"
       hx-include="this"
       hx-disabled-elt="find button[type='submit']"
       data-person-delete

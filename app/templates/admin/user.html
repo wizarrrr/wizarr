@@ -1,7 +1,7 @@
 {#- The person page (GET /user/<id>, hash #user/<id>). It joins the old user
     details, edit and nickname modals. The data comes from
     app/services/person_page.py. The page loads again after a save that
-    sends "closeModal" (expiry, notes, e-mail, nickname, delete);
+    sends "closeModal" (expiry, notes, e-mail, nickname);
     js/pages/person.js has the expiry presets and goes back to People after
     a delete. -#}
 {% from "components/badge.html" import badge %}
