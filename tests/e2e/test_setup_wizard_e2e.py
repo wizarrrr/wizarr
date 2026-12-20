@@ -111,6 +111,14 @@ def test_first_admin_goes_through_the_wizard_to_the_dashboard(
     expect(page.locator("#api_key")).to_be_visible()
     expect(page.locator("#api_key_plex")).to_be_hidden()
     expect(page.locator("#server_name")).to_have_attribute("placeholder", "Jellyfin")
+    expect(page.locator("#server_url")).to_have_attribute(
+        "placeholder", "http://192.168.1.10:8096"
+    )
+    page.locator("label:has(input[value='plex'])").click()
+    expect(page.locator("#server_url")).to_have_attribute(
+        "placeholder", "http://192.168.1.10:32400"
+    )
+    page.locator("label:has(input[value='jellyfin'])").click()
     page.fill("#server_url", fake_jellyfin)
     page.fill("#api_key", "jf-key")
     page.fill("#external_url", "https://watch.example.com")

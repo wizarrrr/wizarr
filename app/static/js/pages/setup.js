@@ -7,6 +7,7 @@
  *   Texts come from the data-msg-* attributes of the button.
  * - The name field shows the name of the chosen server type as its
  *   placeholder: an empty name gets that name (data-label of the radios).
+ *   The URL field shows an example address of the type (data-url-example).
  */
 const PIN_TIMEOUT_MS = 5 * 60 * 1000;
 
@@ -15,6 +16,7 @@ const button = document.querySelector('[data-plex-signin]');
 const statusText = document.getElementById('plex-signin-status');
 const tokenField = document.getElementById('api_key_plex');
 const nameField = document.getElementById('server_name');
+const urlField = document.getElementById('server_url');
 
 function showStatus(message) {
     if (statusText) statusText.textContent = message || '';
@@ -76,7 +78,9 @@ async function signInWithPlex() {
 button?.addEventListener('click', signInWithPlex);
 
 function showTypeName(radio) {
-    if (nameField && radio?.checked) nameField.placeholder = radio.dataset.label || '';
+    if (!radio?.checked) return;
+    if (nameField) nameField.placeholder = radio.dataset.label || '';
+    if (urlField) urlField.placeholder = radio.dataset.urlExample || '';
 }
 
 function showCheckedTypeName() {

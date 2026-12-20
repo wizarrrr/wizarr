@@ -1,9 +1,12 @@
 {# Setup wizard, step 2 (/setup/server): connect the first media server.
    The types come from the client registry (server_type_choices). The Alpine
    component serverForm (js/ui/components.js) shows the fields of the chosen
-   type. "Sign in with Plex" (js/pages/setup.js) puts the Plex token in the
-   field. "Test Connection" posts the form to /setup/server/test; the result
-   shows in #connection-result. With a server, the step shows the server. #}
+   type; js/pages/setup.js shows its name and an example URL as placeholders.
+   The URL fields are text fields, as in the Servers dialog: the server
+   checks them. "Sign in with Plex" (js/pages/setup.js) puts the Plex token
+   in the field. "Test Connection" posts the form to /setup/server/test; the
+   result shows in #connection-result. With a server, the step shows the
+   server. #}
 {% extends "public/layout.html" %}
 {% from "components/alert.html" import alert %}
 {% from "components/button.html" import button, link_button %}
@@ -14,6 +17,18 @@
 {% set card_width = "lg" %}
 {% set card_id = "setup-wizard" %}
 {% set typed = values or {} %}
+{# An example of the address of each server type, with its usual port. #}
+{% set url_examples = {
+  "plex": "http://192.168.1.10:32400",
+  "jellyfin": "http://192.168.1.10:8096",
+  "emby": "http://192.168.1.10:8096",
+  "audiobookshelf": "http://192.168.1.10:13378",
+  "romm": "http://192.168.1.10:8080",
+  "komga": "http://192.168.1.10:25600",
+  "kavita": "http://192.168.1.10:5000",
+  "navidrome": "http://192.168.1.10:4533",
+  "drop": "http://192.168.1.10:3000"
+} %}
 {% block title %}
   {{ _("Connect your media server") }}
 {% endblock title %}
@@ -50,6 +65,7 @@
                      class="sr-only"
                      x-model="type"
                      data-label="{{ server_label(value) }}"
+                     data-url-example="{{ url_examples.get(value, 'http://192.168.1.10') }}"
                      {% if typed.server_type == value %}checked{% endif %}
                      required>
               {{ server_logo(value) }}
@@ -59,7 +75,7 @@
         </div>
       </fieldset>
       <div class="space-y-5" x-show="type" x-cloak>
-        {{ field("server_url", _("URL (Internal)") , type="url", value=typed.server_url, id="server_url", required=True, placeholder="http://192.168.1.10:8096", help=_("The address that Wizarr uses to reach the server, often on your local network.") , attrs={"autocapitalize": "none", "spellcheck": "false"}) }}
+        {{ field("server_url", _("URL (Internal)") , value=typed.server_url, id="server_url", required=True, placeholder="http://192.168.1.10", help=_("The address that Wizarr uses to reach the server, often on your local network.") , attrs={"inputmode": "url", "autocapitalize": "none", "spellcheck": "false"}) }}
         <div id="setup-plex-credentials"
              class="space-y-3"
              x-show="type === 'plex'">
@@ -80,7 +96,7 @@
           {# Do not echo the password back into the page. #}
           {{ field("server_password", _("RomM Password") , type="password", id="server_password", autocomplete="new-password", attrs={":disabled": "type !== 'romm'"}) }}
         </div>
-        {{ field("external_url", _("External URL (Optional)") , type="url", value=typed.external_url, id="external_url", placeholder="https://media.example.com", help=_("The public address of the server. Invited users open it when they are done.") , attrs={"autocapitalize": "none", "spellcheck": "false"}) }}
+        {{ field("external_url", _("External URL (Optional)") , value=typed.external_url, id="external_url", placeholder="https://media.example.com", help=_("The public address of the server. Invited users open it when they are done.") , attrs={"inputmode": "url", "autocapitalize": "none", "spellcheck": "false"}) }}
         {{ field("server_name", _("Name") , value=typed.server_name, id="server_name", help=_("Invited users see this name. Leave it empty to use the server type.")) }}
         <div class="divide-y divide-line rounded-card bg-surface-2 px-4"
              x-show="['plex', 'jellyfin', 'emby', 'audiobookshelf', 'komga'].includes(type)">

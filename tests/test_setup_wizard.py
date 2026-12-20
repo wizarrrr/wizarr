@@ -384,6 +384,10 @@ def test_step_2_offers_every_registered_server_type(setup_admin):
     for server_type in CLIENTS:
         assert f'name="server_type"\n                     value="{server_type}"' in page
     assert 'x-data="serverForm"' in page
+    # Text fields, as in the Servers dialog: the server checks the URLs.
+    assert re.search(r'type="text"\s+id="server_url"', page)
+    assert re.search(r'type="text"\s+id="external_url"', page)
+    assert 'data-url-example="http://192.168.1.10:32400"' in page
     assert "data-plex-signin" in page
     assert "js/plex-oauth.js" in page
 
