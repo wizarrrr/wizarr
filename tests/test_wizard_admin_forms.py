@@ -241,19 +241,98 @@ def test_edit_simple_step_category(admin_client, session):
 
 
 def test_create_step_modal_does_not_clip_add_menu(admin_client):
-    """The modal panel must not clip the "Add..." menu (issue #984)."""
+    """No part of the step dialog can clip the "Add..." buttons (issue #984).
+
+    The buttons are in the flow of the form, not in a pop-up menu, and no
+    element of the dialog body hides its overflow.
+    """
     response = admin_client.get(
         "/settings/wizard/create", headers={"HX-Request": "true"}
     )
 
     html = response.get_data(as_text=True)
-    match = re.search(
-        r'<div class="([^"]*sm:max-w-3xl[^"]*)">\s*<div class="([^"]*)">', html
+    group = re.search(r'<div[^>]*role="group"[^>]*>(.*?)</div>', html, re.S)
+    assert group is not None
+    snippets = re.findall(r'data-insert-snippet="([^"]+)"', group.group(1))
+    assert snippets == ["recently_added_media", "collection_media", "button", "card"]
+    assert "overflow-hidden" not in html
+    assert "absolute" not in html
+    assert 'x-show="open"' not in html
+
+
+# ─── Test the Step Dialog and the Lists ───────────────────────────────
+
+
+def test_saved_dialog_form_shows_the_list_and_closes_the_dialog(
+    admin_client, plex_server
+):
+    response = admin_client.post(
+        "/settings/wizard/create",
+        data={
+            "server_type": "plex",
+            "category": "pre_invite",
+            "title": "Dialog Step",
+            "markdown": "# Dialog",
+        },
+        headers={"HX-Request": "true"},
     )
-    assert match is not None
-    panel, inner = match.group(1).split(), match.group(2).split()
-    assert "overflow-hidden" not in panel
-    # Without the clip, the inner block must round its own corners.
-    assert "rounded-lg" in panel
-    assert "rounded-lg" in inner
-    assert 'x-show="open"' in html
+
+    assert response.status_code == 200
+    assert response.headers["HX-Retarget"] == "#tab-body"
+    assert response.headers["HX-Trigger"] == "ui:close-dialog"
+    html = response.get_data(as_text=True)
+    assert '<dialog id="step-modal"' in html
+    assert "Dialog Step" in html
+
+
+def test_dialog_form_with_errors_shows_again_in_the_dialog(admin_client, plex_server):
+    response = admin_client.post(
+        "/settings/wizard/create",
+        data={
+            "server_type": "plex",
+            "category": "invalid_category",
+            "title": "Invalid Category",
+            "markdown": "# Test",
+        },
+        headers={"HX-Request": "true"},
+    )
+
+    assert response.status_code == 200
+    assert "HX-Retarget" not in response.headers
+    html = response.get_data(as_text=True)
+    assert 'hx-target="#step-modal-body"' in html
+    assert re.search(r'id="step-modal-title"\s+hx-swap-oob="innerHTML"', html)
+    assert re.search(r'<select id="field-category"[^>]*aria-invalid="true"', html)
+
+
+def test_steps_list_markup(admin_client, session, plex_server):
+    session.add(
+        WizardStep(
+            server_type="plex",
+            category="pre_invite",
+            position=0,
+            title="Gated",
+            markdown="# Gated",
+            require_interaction=True,
+        )
+    )
+    session.commit()
+
+    response = admin_client.get("/settings/wizard/", headers={"HX-Request": "true"})
+
+    html = response.get_data(as_text=True)
+    # The pill tab of the current page.
+    assert re.search(r'aria-current="page"\s+hx-get="/settings/wizard/"', html)
+    # Each category is a drop target, also when it is empty.
+    for category in ("pre_invite", "post_invite"):
+        assert (
+            f'data-sortable="steps" data-server="plex" data-category="{category}" '
+            'data-reorder-url="/settings/wizard/reorder"'
+        ) in html
+    assert "Requires interaction" in html
+    # Delete asks first, in the confirm dialog.
+    assert re.search(
+        r'hx-confirm="[^"]+"[^>]*data-confirm-dialog[^>]*data-confirm-label="Delete"',
+        html,
+    )
+    assert '<dialog id="step-modal"' in html
