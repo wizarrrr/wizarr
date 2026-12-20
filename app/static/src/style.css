@@ -173,6 +173,79 @@
 }
 
 /*
+  Base components of the makeover. A utility class on the same element
+  overrides a component style (the components layer comes first).
+  Interactive components have a 44 px touch target and a visible focus
+  ring. Fields have 16 px text, so iOS does not zoom in on focus.
+*/
+@layer components {
+  /* Buttons: one size, four variants. */
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 py-2.5 text-center text-body font-semibold transition-colors duration-150 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring;
+  }
+  .btn-icon {
+    @apply size-11 p-0;
+  }
+  .btn-primary {
+    @apply bg-accent-fill text-on-accent hover:bg-accent-fill-hover disabled:bg-surface-3 disabled:text-fg-subtle;
+  }
+  .btn-secondary {
+    @apply bg-surface-3 text-fg hover:bg-surface-4 disabled:bg-surface-3 disabled:text-fg-subtle;
+  }
+  .btn-ghost {
+    @apply text-fg-muted hover:bg-surface-3 hover:text-fg disabled:bg-transparent disabled:text-fg-subtle;
+  }
+  .btn-danger {
+    @apply bg-danger-soft text-danger hover:bg-danger-fill hover:text-white disabled:bg-surface-3 disabled:text-fg-subtle;
+  }
+
+  /* Fields: 48 px tall, a border with 3:1 contrast, an ink focus ring.
+     outline-hidden keeps an outline in forced-colors mode. */
+  .field {
+    @apply block min-h-12 w-full rounded-control border border-field-line bg-field px-3.5 py-3 text-body text-fg outline-hidden transition-shadow placeholder:text-fg-subtle focus:border-ring focus:ring-1 focus:ring-ring;
+  }
+  /* The Flowbite plugin draws the arrow of a select at the end. */
+  select.field:not([size]) {
+    @apply pe-10;
+  }
+  .field-error,
+  .field[aria-invalid='true'] {
+    @apply border-danger focus:border-danger focus:ring-danger;
+  }
+  .label {
+    @apply mb-1.5 block text-meta font-semibold text-fg;
+  }
+
+  /* Chips: pills for facts (server, libraries) and for filters. */
+  .chip {
+    @apply inline-flex min-h-8 items-center gap-1.5 rounded-full bg-surface-3 px-3 text-meta font-medium whitespace-nowrap text-fg;
+  }
+  /* A chip that you can press: touch target, hover and focus ring. A label
+     chip gets the focus ring of its checkbox or radio. */
+  :is(a, button, label).chip {
+    @apply min-h-11 px-4 transition-colors outline-offset-2 hover:bg-surface-4 focus-visible:outline-2 focus-visible:outline-ring has-focus-visible:outline-2 has-focus-visible:outline-ring;
+  }
+  .chip[aria-pressed='true'],
+  .chip[aria-current]:not([aria-current='false']),
+  label.chip:has(:checked) {
+    @apply bg-fg text-canvas hover:bg-fg;
+  }
+
+  /* Badges: status pills. Add a colour pair, for example
+     bg-success-soft text-success, and a .dot. */
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-surface-3 px-2.5 py-0.5 text-meta font-semibold whitespace-nowrap text-fg-muted;
+  }
+  .dot {
+    @apply inline-block size-2 shrink-0 rounded-full bg-fg-subtle;
+  }
+
+  .card {
+    @apply rounded-card bg-surface shadow-card;
+  }
+}
+
+/*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still
   looks the same as it did with Tailwind CSS v3.
