@@ -374,6 +374,15 @@ def test_a_step_page_changes_no_data(setup_admin, session, path):
     assert statements == []
 
 
+def test_the_primary_button_comes_first_in_the_focus_order(setup_admin, session):
+    passkey = setup_admin.get("/setup/passkey").get_data(as_text=True)
+    _server(session)
+    invite = setup_admin.get("/setup/invite").get_data(as_text=True)
+
+    assert passkey.index('id="setup-continue"') < passkey.index("setup-add-passkey")
+    assert invite.index('id="setup-invite-create"') < invite.index("data-setup-later")
+
+
 # ── Step 2: the media server ─────────────────────────────────────────────
 
 

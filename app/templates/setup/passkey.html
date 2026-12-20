@@ -32,8 +32,8 @@
       </p>
     </div>
     {% call actions() %}
-      {{ button(_("Add Passkey") , "secondary", icon="key", attrs={"id": "setup-add-passkey", "hx-get": url_for('webauthn.show_add_form'), "hx-target": "#passkey-dialog-body", ":disabled": "!https"}) }}
       {{ link_button(_("Continue") , url_for('setup.server'), "primary", icon_end="arrow-right", attrs={"id": "setup-continue"}) }}
+      {{ button(_("Add Passkey") , "secondary", icon="key", attrs={"id": "setup-add-passkey", "hx-get": url_for('webauthn.show_add_form'), "hx-target": "#passkey-dialog-body", ":disabled": "!https"}) }}
     {% endcall %}
   </div>
   {{ modal("passkey-dialog", _("Add New Passkey") , size="sm") }}
