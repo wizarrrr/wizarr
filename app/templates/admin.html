@@ -385,4 +385,6 @@
 {# Admin pages load the wizard editor libraries. They do not need the in-app browser escape. #}
 {% block layout_scripts %}
   {% include "partials/editor_assets.html" %}
+  <script type="module"
+          src="{{ url_for('static', filename='js/pages/wizard-admin.js') }}"></script>
 {% endblock layout_scripts %}
