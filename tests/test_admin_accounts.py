@@ -190,7 +190,7 @@ def _duplicates(session):
 def test_dashboard_lists_duplicate_admin_accounts(admin_client, session, admin_user):
     admin, upper, linked = _duplicates(session)
 
-    html = admin_client.get("/admin").get_data(as_text=True)
+    html = admin_client.get("/needs-you-card").get_data(as_text=True)
 
     assert 'id="duplicate-admins-notice"' in html
     for account in (admin, upper, linked):
@@ -199,7 +199,7 @@ def test_dashboard_lists_duplicate_admin_accounts(admin_client, session, admin_u
 
 
 def test_dashboard_has_no_duplicate_notice_without_duplicates(admin_client):
-    html = admin_client.get("/admin").get_data(as_text=True)
+    html = admin_client.get("/needs-you-card").get_data(as_text=True)
 
     assert 'id="duplicate-admins-notice"' not in html
 
