@@ -78,7 +78,9 @@
         }
     </script>
   </head>
-  <body class="bg-canvas">
+  {# data-copy-manual: the text of the last-resort copy prompt (js/ui/components.js). #}
+  <body class="bg-canvas"
+        data-copy-manual="{{ _('Please copy this link manually:') }}">
     {% block main %}
     {% endblock main %}
     {% from "components/modal.html" import confirm_dialog %}

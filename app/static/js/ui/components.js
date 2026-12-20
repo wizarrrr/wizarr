@@ -20,6 +20,11 @@ window.copyToClipboard = function (text, callback) {
     }
 };
 
+// The text of the prompt comes translated from base.html (data-copy-manual).
+function manualCopyText() {
+    return document.body.dataset.copyManual || 'Please copy this link manually:';
+}
+
 function fallbackCopy(text, callback) {
     const textarea = document.createElement('textarea');
     textarea.value = text;
@@ -34,12 +39,12 @@ function fallbackCopy(text, callback) {
         if (callback) callback(successful);
         if (!successful) {
             console.warn('Fallback copy failed');
-            alert('Please copy this link manually:\n\n' + text);
+            alert(manualCopyText() + '\n\n' + text);
         }
     } catch (err) {
         console.error('All copy methods failed:', err);
         if (callback) callback(false);
-        alert('Please copy this link manually:\n\n' + text);
+        alert(manualCopyText() + '\n\n' + text);
     } finally {
         document.body.removeChild(textarea);
     }

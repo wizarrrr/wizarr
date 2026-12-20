@@ -81,3 +81,17 @@ def test_each_error_page_allows_zoom(app, session, code):
     assert viewport is not None
     assert "user-scalable" not in viewport.group(0)
     assert "maximum-scale" not in viewport.group(0)
+
+
+def test_error_page_titles_use_the_translated_heading(client):
+    # The <title> reuses the msgid of the heading, so it is translated too.
+    body = client.get("/no-such-page-at-all").get_data(as_text=True)
+
+    title = body.split("<title>", 1)[1].split("</title>", 1)[0]
+    assert " ".join(title.split()) == "404 - Something's missing."
+
+
+def test_copy_prompt_text_comes_from_the_template(client):
+    body = client.get("/login").get_data(as_text=True)
+
+    assert 'data-copy-manual="Please copy this link manually:"' in body
