@@ -33,10 +33,12 @@
   </section>
   <div id="widgetGrid" class="grid items-start gap-6 lg:grid-cols-2">
     <div id="latestInvitesContainer"
+         class="min-w-0"
          hx-get="/accepted-invites-card"
          hx-trigger="load, every 30s [document.visibilityState === 'visible'], visibilitychange[document.visibilityState === 'visible'] from:document"
          hx-swap="innerHTML">{{ loading(_("Loading…")) }}</div>
     <div id="serverHealthContainer"
+         class="min-w-0"
          hx-get="/server-health-card"
          hx-trigger="load, every 45s [document.visibilityState === 'visible'], visibilitychange[document.visibilityState === 'visible'] from:document"
          hx-swap="innerHTML">{{ loading(_("Loading…")) }}</div>

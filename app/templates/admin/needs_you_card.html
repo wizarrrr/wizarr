@@ -8,17 +8,17 @@
 {% set count = needs.count + (1 if proxy_notice else 0) %}
 {% set tones = {"danger": "text-danger", "warning": "text-warning", "info": "text-accent-text"} %}
 {% macro item(icon_name, tone, title, id=None, action=None, attrs={}) -%}
-  <li class="flex items-start gap-3 px-4 py-4 sm:px-5"
+  <li class="flex flex-wrap items-start gap-x-3 gap-y-2 px-4 py-4 sm:flex-nowrap sm:px-5"
       {% if id %}id="{{ id }}"{% endif %}
       {{ attrs|xmlattr }}>
     <span class="mt-0.5 shrink-0 {{ tones[tone] }}">{{ icon(icon_name) }}</span>
-    <div class="min-w-0 flex-1">
+    <div class="min-w-0 flex-1 basis-52">
       <p class="text-body font-semibold text-fg">{{ title }}</p>
       <div class="mt-0.5 text-meta text-fg-muted">{{ caller() }}</div>
     </div>
     {% if action %}
       <a href="{{ action.hash }}"
-         class="btn btn-secondary shrink-0"
+         class="btn btn-secondary ms-8 shrink-0 sm:ms-0"
          hx-get="{{ action.url }}"
          hx-target="#content"
          hx-swap="innerHTML scroll:#main:top"
@@ -112,17 +112,17 @@
         {% endcall %}
       {% endif %}
       {% if needs.update_available %}
-        <li class="flex items-start gap-3 px-4 py-4 sm:px-5"
+        <li class="flex flex-wrap items-start gap-x-3 gap-y-2 px-4 py-4 sm:flex-nowrap sm:px-5"
             data-needs-you="update">
           <span class="mt-0.5 shrink-0 text-accent-text">{{ icon("arrow-up-circle") }}</span>
-          <div class="min-w-0 flex-1">
+          <div class="min-w-0 flex-1 basis-52">
             <p class="text-body font-semibold text-fg">{{ _("A new update is available!") }}</p>
             <p class="mt-0.5 text-meta text-fg-muted">{{ _("Update Wizarr to get the new features and fixes.") }}</p>
           </div>
           <a href="https://docs.wizarr.dev/getting-started/installation"
              target="_blank"
              rel="noopener"
-             class="btn btn-secondary shrink-0">{{ _("Read more") }}</a>
+             class="btn btn-secondary ms-8 shrink-0 sm:ms-0">{{ _("Read more") }}</a>
         </li>
       {% endif %}
     </ul>
