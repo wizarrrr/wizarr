@@ -5,7 +5,6 @@
 {% from "components/icon.html" import icon %}
 {% from "whats_new/_visuals.html" import visual %}
 <div x-data="whatsNew"
-     x-bind="root"
      data-edition="{{ edition.id }}"
      data-seen-url="{{ url_for('whats_new.seen') }}"
      {% if pending %}data-pending{% endif %}>

@@ -18,6 +18,19 @@ function register() {
         touch: null,
         init() {
             this.count = this.$root.querySelectorAll('[data-step]').length;
+            // The arrow keys listen on the <dialog>: a click on a part that
+            // takes no focus (the title) moves the focus to the dialog.
+            this.dialog = this.$root.closest('dialog');
+            this.onKeydown = (event) => {
+                if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                if (event.key === 'ArrowRight') this.arrow(event, 1);
+                else if (event.key === 'ArrowLeft') this.arrow(event, -1);
+            };
+            this.dialog?.addEventListener('keydown', this.onKeydown);
+        },
+        // The account menu loads the cards again: remove the old listener.
+        destroy() {
+            this.dialog?.removeEventListener('keydown', this.onKeydown);
         },
         go(step) {
             this.step = Math.max(0, Math.min(step, this.count - 1));
@@ -31,14 +44,6 @@ function register() {
         arrow(event, direction) {
             event.preventDefault();
             this.go(this.step + (document.dir === 'rtl' ? -direction : direction));
-        },
-        root: {
-            ['@keydown.right'](event) {
-                this.arrow(event, 1);
-            },
-            ['@keydown.left'](event) {
-                this.arrow(event, -1);
-            },
         },
         slides: {
             ['@touchstart.passive'](event) {
@@ -84,6 +89,7 @@ if (window.Alpine) register();
 else document.addEventListener('alpine:init', register);
 
 const dialog = document.getElementById('whats-new');
+
 let focusSection = false;
 let returnTo = null;
 

@@ -29,9 +29,9 @@ def admin_url(app):
 
 
 @pytest.fixture
-def upgraded(page: Page, admin_url, admin_user, session):
-    """An install from before the upgrade (a server, an admin account with
-    no edition yet), and its admin signs in."""
+def old_install(admin_user, session):
+    """An install from before the upgrade: a server, and an admin account
+    with no edition yet."""
     session.add(
         MediaServer(
             name="Home Server",
@@ -44,10 +44,18 @@ def upgraded(page: Page, admin_url, admin_user, session):
     admin_user.whats_new_seen = None
     session.commit()
 
+
+def _sign_in(page: Page, admin_url):
     page.goto(f"{admin_url}/login")
     page.fill("#username", "testadmin")
     page.fill("#password", "TestPass123")
     page.click("#password-login")
+
+
+@pytest.fixture
+def upgraded(page: Page, admin_url, old_install):
+    """The admin of the old install signs in."""
+    _sign_in(page, admin_url)
     return page
 
 
@@ -108,3 +116,28 @@ def test_escape_dismisses_and_the_account_menu_opens_it_again(upgraded: Page):
     dialog.get_by_role("button", name="Got it").click()
     expect(dialog).to_be_hidden()
     expect(page.locator("#account-menu-button")).to_be_focused()
+
+    # A second open on the same page: one arrow key moves one card.
+    page.locator("#account-menu-button").click()
+    page.get_by_role("button", name="What's new").click()
+    expect(dialog.get_by_role("heading", name="Home and Needs you")).to_be_visible()
+    page.keyboard.press("ArrowRight")
+    expect(dialog.get_by_role("heading", name="People", exact=True)).to_be_visible()
+
+
+def test_arrow_keys_work_after_a_click_on_the_title(upgraded: Page):
+    page = upgraded
+    dialog = page.get_by_role("dialog", name="Welcome to the new Wizarr")
+    expect(dialog).to_be_visible()
+
+    # The title takes no focus: the focus goes to the <dialog>, outside the
+    # cards.
+    page.locator("#whats-new-title").click()
+    assert page.evaluate(
+        "!document.querySelector('[x-data=\"whatsNew\"]').contains(document.activeElement)"
+    )
+    page.keyboard.press("ArrowRight")
+
+    expect(dialog.get_by_role("heading", name="People", exact=True)).to_be_visible()
+    page.keyboard.press("ArrowLeft")
+    expect(dialog.get_by_role("heading", name="Home and Needs you")).to_be_visible()
