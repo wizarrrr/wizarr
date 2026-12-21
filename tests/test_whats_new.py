@@ -8,6 +8,7 @@ another browser.
 
 import hashlib
 import re
+from unittest.mock import patch
 
 import pytest
 from flask_migrate import downgrade, upgrade
@@ -18,6 +19,7 @@ from app.config import BaseConfig
 from app.models import AdminAccount, AdminUser, ApiKey, Invitation
 from app.services import whats_new
 from tests.conftest import TestConfig
+from tests.test_setup_wizard import CHECK, JELLYFIN, NEW_ADMIN, SCAN, USER_SYNC
 
 REVISION = "20261221_admin_whats_new_seen"
 LATEST = whats_new.latest_id()
@@ -182,6 +184,36 @@ def test_new_install_through_setup_does_not_show_it(client, session):
     assert LOADER not in body
     # The account menu still opens it.
     assert 'id="whats-new-button"' in body
+
+
+def test_new_install_through_every_setup_wizard_step_does_not_show_it(client, session):
+    """/setup/, the passkey step, the server, the libraries, the first
+    invitation, Done and "Go to dashboard": then the dashboard, as a new
+    admin with the current edition."""
+    assert client.post("/setup/", data=NEW_ADMIN).status_code == 302
+    account = AdminAccount.query.filter_by(username="owner").one()
+    assert account.whats_new_seen == LATEST
+    assert client.get("/setup/passkey").status_code == 200
+    with patch(CHECK, return_value=(True, "")), patch(USER_SYNC):
+        assert client.post("/setup/server", data=JELLYFIN).status_code == 302
+    with patch(SCAN, return_value=({"movies": "Movies"}, True)):
+        client.post("/setup/libraries/scan")
+    assert (
+        client.post("/setup/libraries", data={"libraries": ["movies"]}).status_code
+        == 302
+    )
+    assert client.post("/setup/invite", data={"expires": "month"}).status_code == 302
+    assert client.get("/setup/done").status_code == 200
+
+    response = client.post("/setup/finish")
+
+    assert response.headers["Location"].endswith("/admin")
+    body = _shell(client)
+    assert LOADER not in body
+    session.refresh(account)
+    assert account.whats_new_seen == LATEST
+    content = client.get("/whats-new", headers=HTMX).get_data(as_text=True)
+    assert "data-pending" not in content
 
 
 def test_the_admins_of_the_test_fixtures_are_new_admins(admin_client, admin_user):
