@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wizarr: invitations and user management for your media server</title>
+<meta name="description" content="Wizarr is self-hosted invitation and user management for Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita, RomM and Drop. Send one link. Wizarr creates the account and guides your guest.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/favicon.ico">
+<script>
+/* Set the theme before the first paint: the stored choice, or the system setting. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('wizarr-landing-theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') {
+    t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<style>
+/* Inter is for devices without a system font from Apple. No preload: an
+   Apple device finds -apple-system first and does not load this file. */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(assets/fonts/inter-latin-opsz-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* Colour tokens of the app (app/static/src/style.css). */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --plex: #e5a00d;
+  --jellyfin: #aa5cc3;
+  --emby: #52b54b;
+  --abs: #cd9d49;
+
+  --bg: #ffffff;
+  --band: #f6f7f9;
+  --card: #ffffff;
+  --inset: #f6f7f9;
+  --tile: #eceef3;
+  --line: rgb(16 19 26 / 0.09);
+  --line-strong: rgb(16 19 26 / 0.16);
+  --fg: #10131a;
+  --fg-muted: #4f586a;
+  --fg-subtle: #5d6678;
+  --accent: #fe4155;
+  --accent-fill: #d92b42;
+  --accent-fill-hover: #c4233a;
+  --accent-text: #c41f37;
+  --accent-soft: #fde8eb;
+  --ring: #10131a;
+  --success: #13733a;
+  --success-soft: #e8f6ee;
+  --warning: #a15c07;
+  --warning-soft: #fdf3e1;
+  --shadow-card: 0 1px 2px rgb(16 19 26 / 0.06), 0 1px 1px rgb(16 19 26 / 0.03);
+  --shadow-frame: 0 40px 80px -32px rgb(16 19 26 / 0.28), 0 2px 6px rgb(16 19 26 / 0.06);
+  --nav-bg: rgb(255 255 255 / 0.86);
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --bg: #0a0c10;
+  --band: #0e1116;
+  --card: #12151b;
+  --inset: #0d1015;
+  --tile: #232833;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --fg: #eef0f4;
+  --fg-muted: #a7afbe;
+  --fg-subtle: #8d96a7;
+  --accent-fill-hover: #e0283f;
+  --accent-text: #ff7a88;
+  --accent-soft: rgb(254 65 85 / 0.14);
+  --ring: #eef0f4;
+  --success: #4ade80;
+  --success-soft: rgb(34 197 94 / 0.14);
+  --warning: #fbbf24;
+  --warning-soft: rgb(245 158 11 / 0.14);
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-frame: 0 40px 80px -24px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --nav-bg: rgb(10 12 16 / 0.82);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.625;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3, p, ul, ol, figure, pre { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+code, pre, kbd { font-family: var(--font-mono); }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 6px; }
+.icon { width: 1.25rem; height: 1.25rem; flex: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 30; padding: 0.5rem 0.875rem; border-radius: 0.5rem; background: var(--fg); color: var(--bg); font-weight: 600; text-decoration: none; }
+.skip:focus { top: 0.75rem; }
+
+:root[data-theme='dark'] .only-light, :root:not([data-theme='dark']) .only-dark { display: none; }
+
+.wrap { width: 100%; max-width: 75rem; margin-inline: auto; padding-inline: 2rem; }
+
+/* Top bar */
+.nav { position: sticky; top: 0; z-index: 20; background: var(--nav-bg); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; gap: 2rem; height: 4rem; }
+.brand { display: inline-flex; align-items: center; gap: 0.625rem; font-weight: 700; font-size: 1.125rem; letter-spacing: -0.01em; text-decoration: none; }
+.brand img { width: 1.75rem; height: 1.75rem; }
+.nav-links { display: flex; gap: 1.75rem; margin-inline-end: auto; }
+.nav-links a, .nav-end a { color: var(--fg-muted); font-size: 0.9375rem; font-weight: 500; text-decoration: none; }
+.nav-links a:hover, .nav-end a:hover { color: var(--fg); }
+.nav-end { display: flex; align-items: center; gap: 1.25rem; }
+.icon-btn { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-inline-end: -0.625rem; border: 0; border-radius: 0.75rem; background: none; color: var(--fg-muted); cursor: pointer; }
+.icon-btn:hover { background: var(--tile); color: var(--fg); }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1.125rem; border: 1px solid transparent; border-radius: 0.75rem; font: inherit; font-size: 0.9375rem; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.btn-primary { background: var(--accent-fill); color: #fff; }
+.btn-primary:hover { background: var(--accent-fill-hover); }
+.btn-quiet { background: var(--card); border-color: var(--line-strong); color: var(--fg); }
+.btn-quiet:hover { background: var(--inset); }
+
+/* Hero */
+.hero { padding: 4.5rem 0 4rem; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 33rem); gap: 4rem; align-items: center; }
+.kicker { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--fg-muted); font-size: 0.875rem; font-weight: 500; }
+.kicker::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); }
+h1 { margin-top: 1.25rem; font-size: 3.5rem; line-height: 1.04; letter-spacing: -0.035em; font-weight: 700; text-wrap: balance; }
+.hero-lead { margin-top: 1.5rem; max-width: 33rem; color: var(--fg-muted); font-size: 1.1875rem; line-height: 1.55; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+
+/* Install card */
+.install { border: 1px solid var(--line-strong); border-radius: 1rem; background: var(--card); box-shadow: var(--shadow-card); overflow: hidden; }
+.install-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.375rem 0.5rem 0.375rem 0.5rem; border-bottom: 1px solid var(--line); }
+.tabs { display: flex; gap: 0.25rem; }
+.tab { min-height: 2.75rem; padding: 0 0.75rem; border: 0; border-radius: 0.625rem; background: none; color: var(--fg-muted); font: inherit; font-size: 0.875rem; font-weight: 600; white-space: nowrap; cursor: pointer; position: relative; }
+.tab:hover { color: var(--fg); }
+.tab[aria-selected='true'] { color: var(--fg); }
+.tab[aria-selected='true']::after { content: ''; position: absolute; inset-inline: 0.75rem; bottom: -0.4375rem; height: 2px; background: var(--accent); }
+.copy { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.25rem; padding: 0 0.75rem; border: 1px solid var(--line-strong); border-radius: 0.625rem; background: var(--card); color: var(--fg); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+.copy:hover { background: var(--inset); }
+.copy .icon { width: 1rem; height: 1rem; }
+.copy[data-done] { color: var(--success); border-color: currentColor; }
+.copy .i-done, .copy[data-done] .i-copy { display: none; }
+.copy[data-done] .i-done { display: block; }
+.install pre { padding: 1.125rem 1.25rem; background: var(--inset); color: var(--fg); font-size: 0.875rem; line-height: 1.6; overflow-x: auto; tab-size: 2; }
+.install pre .k { color: var(--fg-muted); }
+.install pre .c { color: var(--fg-subtle); }
+.install pre .v { color: var(--accent-text); }
+.install-foot { padding: 0.75rem 1.25rem; border-top: 1px solid var(--line); color: var(--fg-muted); font-size: 0.875rem; }
+.install-foot code { color: var(--fg); font-size: 0.8125rem; }
+
+/* The Home screenshot */
+.shot { padding-bottom: 7rem; }
+.frame { border: 1px solid var(--line-strong); border-radius: 1.25rem; background: var(--card); box-shadow: var(--shadow-frame); overflow: hidden; }
+.frame img { width: 100%; height: auto; }
+.shot figcaption { margin-top: 1.25rem; color: var(--fg-subtle); font-size: 0.875rem; text-align: center; }
+
+/* Sections */
+.section { padding: 7rem 0; }
+.band { background: var(--band); border-block: 1px solid var(--line); }
+.eyebrow { color: var(--accent-text); font-size: 0.875rem; font-weight: 600; }
+h2 { margin-top: 0.75rem; font-size: 2.5rem; line-height: 1.1; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance; }
+.lead { margin-top: 1rem; max-width: 38rem; color: var(--fg-muted); font-size: 1.125rem; }
+.head { margin-bottom: 3.5rem; }
+h3 { font-size: 1.0625rem; line-height: 1.4; letter-spacing: -0.01em; font-weight: 650; }
+
+/* How it works */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.step { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); box-shadow: var(--shadow-card); overflow: hidden; }
+.step-media { position: relative; aspect-ratio: 4 / 3; background: var(--tile); border-bottom: 1px solid var(--line); overflow: hidden; }
+.step-media img { position: absolute; max-width: none; height: auto; }
+/* Each crop shows one part of a 1600 x 1000 screenshot. */
+.crop-setup img { width: 210.5%; left: -55.26%; top: -14.04%; }
+.crop-invite img { width: 250%; left: -150%; top: -108.33%; }
+.crop-phone img { width: 76%; left: 12%; top: 9%; border-radius: 1.25rem; box-shadow: var(--shadow-frame); }
+.step-body { padding: 1.5rem 1.5rem 1.75rem; }
+.step-n { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; margin-bottom: 0.875rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); font-size: 0.875rem; font-weight: 700; }
+.step p, .feature p { margin-top: 0.375rem; color: var(--fg-muted); font-size: 0.9375rem; line-height: 1.6; }
+
+/* Features */
+.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-inline-start: 1px solid var(--line); }
+.feature { padding: 1.75rem 1.75rem 2rem; border-bottom: 1px solid var(--line); border-inline-end: 1px solid var(--line); }
+.feature .icon { width: 1.5rem; height: 1.5rem; margin-bottom: 1rem; color: var(--accent-text); }
+.feature code { font-size: 0.8125rem; color: var(--fg); }
+
+/* Servers */
+.servers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.server { display: flex; align-items: center; gap: 0.875rem; padding: 1rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); box-shadow: var(--shadow-card); }
+.server-logo { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: var(--tile); color: var(--fg-muted); }
+.server-logo img { width: 1.625rem; height: 1.625rem; }
+.server-logo .icon { width: 1.5rem; height: 1.5rem; }
+.server strong { display: block; font-size: 1rem; font-weight: 650; line-height: 1.3; }
+.server span.note { display: block; color: var(--fg-muted); font-size: 0.875rem; line-height: 1.35; }
+.t-plex { background: rgb(229 160 13 / 0.15); }
+.t-jellyfin { background: rgb(170 92 195 / 0.15); }
+.t-emby { background: rgb(82 181 75 / 0.15); }
+.t-abs { background: rgb(205 157 73 / 0.15); }
+.server-wide { grid-column: span 4; align-items: flex-start; }
+.server-wide p { margin-top: 0.125rem; color: var(--fg-muted); font-size: 0.9375rem; }
+.tag { display: inline-block; margin-inline-start: 0.5rem; padding: 0.0625rem 0.5rem; border-radius: 999px; background: var(--warning-soft); color: var(--warning); font-size: 0.8125rem; font-weight: 600; vertical-align: 0.0625rem; }
+
+/* FAQ */
+.faq-grid { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: 4rem; }
+.faq-grid .head { margin: 0; }
+.faq { border-top: 1px solid var(--line-strong); }
+.faq details { border-bottom: 1px solid var(--line-strong); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.75rem; padding: 0.75rem 0; font-size: 1.0625rem; font-weight: 600; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary .icon { color: var(--fg-subtle); }
+.faq details[open] summary .icon { transform: rotate(180deg); }
+.faq .answer { padding: 0 2.5rem 1.375rem 0; color: var(--fg-muted); }
+.faq .answer code { color: var(--fg); font-size: 0.875rem; padding: 0.0625rem 0.3125rem; border-radius: 0.375rem; background: var(--tile); }
+.faq .answer a, .official p a, .lead a { color: var(--accent-text); text-underline-offset: 3px; }
+
+/* Sponsors */
+.sponsors { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2rem; }
+.sponsors h2 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+.sponsors p { margin-top: 0.375rem; color: var(--fg-muted); }
+.sponsor-list { display: flex; flex-wrap: wrap; gap: 1rem; }
+.sponsor { display: inline-flex; align-items: center; gap: 0.875rem; min-height: 4.75rem; padding: 0.75rem 1.25rem 0.75rem 0.875rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); box-shadow: var(--shadow-card); font-weight: 650; text-decoration: none; }
+.sponsor:hover { border-color: var(--line-strong); }
+.sponsor img { height: 3.125rem; width: auto; border-radius: 0.5rem; }
+
+/* Footer */
+.foot { padding: 4rem 0 3rem; border-top: 1px solid var(--line); color: var(--fg-muted); font-size: 0.9375rem; }
+.foot-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2rem 4rem; }
+.official { max-width: 30rem; }
+.official .brand { color: var(--fg); }
+.official p { margin-top: 0.875rem; }
+.official strong { color: var(--fg); }
+.foot-links { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; align-content: flex-start; }
+.foot-links a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--fg); font-weight: 500; text-decoration: none; }
+.foot-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.credits { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--fg-subtle); font-size: 0.875rem; line-height: 1.7; }
+.credits p + p { margin-top: 0.5rem; }
+.credits a { color: inherit; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .btn, .copy, .tab, .icon-btn, .sponsor { transition: background-color 0.15s, border-color 0.15s, color 0.15s; }
+  .faq summary .icon { transition: transform 0.15s; }
+}
+
+@media (max-width: 64rem) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .hero-lead { max-width: 38rem; }
+  .steps { grid-template-columns: minmax(0, 1fr); max-width: 32rem; }
+  .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .servers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .server-wide { grid-column: span 2; }
+  .faq-grid { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .nav-links { display: none; }
+  .nav-end { margin-inline-start: auto; }
+}
+@media (max-width: 40rem) {
+  .wrap { padding-inline: 1.25rem; }
+  .hero { padding: 1.75rem 0 2.5rem; }
+  /* The snippet comes before the buttons, so that it is on the first screen. */
+  .hero .wrap { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .hero .wrap > div:first-child { display: contents; }
+  .kicker { display: none; }
+  .install { order: 1; margin-top: 1.5rem; }
+  .hero-actions { order: 2; }
+  h1 { margin-top: 0; font-size: 2.125rem; letter-spacing: -0.03em; }
+  .tab { padding-inline: 0.625rem; }
+  .hero-lead { margin-top: 1rem; font-size: 1.0625rem; }
+  .hero-actions { margin-top: 1.5rem; }
+  .hero-actions .btn { flex: 1 1 auto; }
+  .install pre { padding: 0.875rem 1rem; font-size: 0.8125rem; line-height: 1.5; }
+  .install-foot { padding-inline: 1rem; }
+  .shot { padding-bottom: 4rem; }
+  .frame { border-radius: 0.75rem; }
+  .section { padding: 4.5rem 0; }
+  h2 { font-size: 1.875rem; }
+  .lead { font-size: 1.0625rem; }
+  .head { margin-bottom: 2.5rem; }
+  .features { grid-template-columns: minmax(0, 1fr); }
+  .feature { padding: 1.5rem 1.25rem; }
+  .servers { grid-template-columns: minmax(0, 1fr); }
+  .server-wide { grid-column: auto; }
+  .faq .answer { padding-inline-end: 0; }
+  .sponsor { flex: 1 1 100%; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-ticket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z"/></symbol>
+<symbol id="i-document-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.25 13.5h3.86a2.25 2.25 0 0 1 2.012 1.244l.256.512a2.25 2.25 0 0 0 2.013 1.244h3.218a2.25 2.25 0 0 0 2.013-1.244l.256-.512a2.25 2.25 0 0 1 2.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H6.911a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661Z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/></symbol>
+<symbol id="i-arrow-down-tray" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25Z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></symbol>
+<symbol id="i-chart-bar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.75 13.5 10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.75 17.25v-.228a4.5 4.5 0 0 0-.12-1.03l-2.268-9.64a3.375 3.375 0 0 0-3.285-2.602H7.923a3.375 3.375 0 0 0-3.285 2.602l-2.268 9.64a4.5 4.5 0 0 0-.12 1.03v.228m19.5 0a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3m19.5 0a3 3 0 0 0-3-3H5.25a3 3 0 0 0-3 3m16.5 0h.008v.008h-.008v-.008Zm-3 0h.008v.008h-.008v-.008Z"/></symbol>
+<symbol id="i-server-stack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.25 14.25h13.5m-13.5 0a3 3 0 0 1-3-3m3 3a3 3 0 1 0 0 6h13.5a3 3 0 1 0 0-6m-16.5-3a3 3 0 0 1 3-3h13.5a3 3 0 0 1 3 3m-19.5 0a4.5 4.5 0 0 1 .9-2.7L5.737 5.1a3.375 3.375 0 0 1 2.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 0 1 .9 2.7m0 0a3 3 0 0 1-3 3m0 3h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Zm-3 6h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Z"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 8.25V6a2.25 2.25 0 0 0-2.25-2.25H6A2.25 2.25 0 0 0 3.75 6v8.25A2.25 2.25 0 0 0 6 16.5h2.25m8.25-8.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-7.5A2.25 2.25 0 0 1 8.25 18v-1.5m8.25-8.25h-6a2.25 2.25 0 0 0-2.25 2.25v6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.75 6 6 9-13.5"/></symbol>
+<symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m19.5 8.25-7.5 7.5-7.5-7.5"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456Z"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Wizarr, top of the page">
+      <img src="assets/wizarr-logo.png" alt="" width="28" height="28">Wizarr
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#servers">Servers</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-end">
+      <a href="https://docs.wizarr.dev/getting-started/installation">Docs</a>
+      <a href="https://github.com/wizarrrr/wizarr">GitHub</a>
+      <button class="icon-btn" id="theme" type="button" aria-label="Change to the dark theme">
+        <svg class="icon only-light"><use href="#i-moon"/></svg>
+        <svg class="icon only-dark"><use href="#i-sun"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div>
+        <p class="kicker">Open source and self-hosted</p>
+        <h1>Invite people to your media server with one link.</h1>
+        <p class="hero-lead">Wizarr creates the account on Plex, Jellyfin, Emby and more. Then it shows your guest how to install the apps and request media.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://docs.wizarr.dev/getting-started/installation">Read the docs <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+          <a class="btn btn-quiet" href="https://github.com/wizarrrr/wizarr">View on GitHub</a>
+        </div>
+      </div>
+
+      <div class="install" id="install">
+        <div class="install-head">
+          <div class="tabs" role="tablist" aria-label="Install method">
+            <button class="tab" role="tab" type="button" id="tab-compose" aria-controls="panel-compose" aria-selected="true">Docker Compose</button>
+            <button class="tab" role="tab" type="button" id="tab-cli" aria-controls="panel-cli" aria-selected="false" tabindex="-1">Docker CLI</button>
+          </div>
+          <button class="copy" id="copy" type="button">
+            <svg class="icon i-copy"><use href="#i-copy"/></svg>
+            <svg class="icon i-done"><use href="#i-check"/></svg>
+            <span id="copy-label">Copy</span>
+          </button>
+        </div>
+        <div role="tabpanel" id="panel-compose" aria-labelledby="tab-compose" tabindex="0">
+<pre><code><span class="k">services:</span>
+  <span class="k">wizarr:</span>
+    <span class="k">container_name:</span> wizarr
+    <span class="k">image:</span> <span class="v">ghcr.io/wizarrrr/wizarr</span>
+    <span class="k">ports:</span>
+      - 5690:5690
+    <span class="k">volumes:</span>
+      - /path/to/appdata:/data
+    <span class="k">environment:</span>
+      - TZ=Europe/London</code></pre>
+          <p class="install-foot">Run <code>docker compose up -d</code>, then open <code>http://localhost:5690</code>.</p>
+        </div>
+        <div role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" tabindex="0" hidden>
+<pre><code>docker run -d \
+  --name wizarr \
+  -e TZ=Europe/London \
+  -p 5690:5690 \
+  -v /path/to/appdata:/data \
+  --restart unless-stopped \
+  <span class="v">ghcr.io/wizarrrr/wizarr</span></code></pre>
+          <p class="install-foot">Run the command, then open <code>http://localhost:5690</code>.</p>
+        </div>
+        <span class="sr-only" role="status" id="copy-status"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="shot" aria-label="The Wizarr Home page">
+    <div class="wrap">
+      <figure>
+        <div class="frame">
+          <img class="only-light" src="assets/screens/home-light.webp" width="1600" height="1000" alt="Wizarr Home in the light theme: the 'Needs you' list with an offline server, users whose access ends soon and invitations without use, and Now Playing below it.">
+          <img class="only-dark" src="assets/screens/home-dark.webp" width="1600" height="1000" alt="Wizarr Home in the dark theme: the 'Needs you' list with an offline server, users whose access ends soon and invitations without use, and Now Playing below it.">
+        </div>
+        <figcaption>Home shows what needs you, and what plays now. The demo data is fictional.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section band" id="how">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">How it works</p>
+        <h2>Three steps, from install to a guest who watches.</h2>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <div class="step-media crop-setup">
+            <img class="only-light" src="assets/screens/setup-wizard-light.webp" width="1600" height="1000" loading="lazy" alt="The first-run setup, step 2 of 5: 'Connect your media server', with a tile for each server type.">
+            <img class="only-dark" src="assets/screens/setup-wizard-dark.webp" width="1600" height="1000" loading="lazy" alt="The first-run setup, step 2 of 5: 'Connect your media server', with a tile for each server type.">
+          </div>
+          <div class="step-body">
+            <span class="step-n" aria-hidden="true">1</span>
+            <h3>Connect your server</h3>
+            <p>The first-run setup takes you through four things: your admin account, your media server, its libraries and your first invitation.</p>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step-media crop-invite">
+            <img class="only-light" src="assets/screens/create-invitation-light.webp" width="1600" height="1000" loading="lazy" alt="The create-invitation panel: expiry of 1 week, a wizard bundle, and a live preview that says 'You've been invited!'.">
+            <img class="only-dark" src="assets/screens/create-invitation-dark.webp" width="1600" height="1000" loading="lazy" alt="The create-invitation panel: expiry of 1 week, a wizard bundle, and a live preview that says 'You've been invited!'.">
+          </div>
+          <div class="step-body">
+            <span class="step-n" aria-hidden="true">2</span>
+            <h3>Send a link</h3>
+            <p>Create an invitation for one or more servers. Set when the link expires, how long the access lasts, and which libraries the guest gets.</p>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step-media crop-phone">
+            <img class="only-light" src="assets/screens/wizard-phone-light.webp" width="361" height="780" loading="lazy" alt="A wizard step on a phone: step 2 of 3, 'Download Jellyfin Clients'.">
+            <img class="only-dark" src="assets/screens/wizard-phone-dark.webp" width="361" height="780" loading="lazy" alt="A wizard step on a phone: step 2 of 3, 'Download Jellyfin Clients'.">
+          </div>
+          <div class="step-body">
+            <span class="step-n" aria-hidden="true">3</span>
+            <h3>Your guest is guided</h3>
+            <p>Wizarr creates the account on your server. Then a short wizard shows your guest how to install the apps and request media.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Features</p>
+        <h2>What you get.</h2>
+        <p class="lead">This list comes from the project README.</p>
+      </div>
+      <ul class="features">
+        <li class="feature">
+          <svg class="icon"><use href="#i-ticket"/></svg>
+          <h3>Invitations with limits</h3>
+          <p>One invitation for one or more servers. Set the link expiry, the access duration, the libraries, and single or unlimited use.</p>
+        </li>
+        <li class="feature">
+          <svg class="icon"><use href="#i-document-text"/></svg>
+          <h3>Guest wizard</h3>
+          <p>Steps before and after the invitation, written in Markdown, with bundles, widgets and presets for Discord and Seerr.</p>
+        </li>
+        <li class="feature">
+          <svg class="icon"><use href="#i-inbox"/></svg>
+          <h3>Home with &ldquo;Needs you&rdquo;</h3>
+          <p>One list of offline servers, access that ends soon, invitations without use and available updates.</p>
+        </li>
+        <li class="feature">
+          <svg class="icon"><use href="#i-users"/></svg>
+          <h3>People</h3>
+          <p>Users and invitations together in one list, and one page for each person.</p>
+        </li>
+        <li class="feature">
+          <svg class="icon"><use href="#i-arrow-down-tray"/></svg>
+          <h3>Request systems</h3>
+          <p>Connect Seerr (Overseerr or Jellyseerr), Ombi and Audiobookrequest.</p>
+        </li>
+        <li class="feature">
+          <svg class="icon"><use href="#i-key"/></svg>
+          <h3>Admin sign-in</h3>
+          <p>Password and passkeys, multiple admin accounts, LDAP, Cloudflare Access, or your own auth proxy.</p>
+        </li>
+        <li class="feature">
+          <svg class="icon"><use href="#i-bell"/></svg>
+          <h3>Notifications</h3>
+          <p>Discord, ntfy, Apprise, Telegram and Pushover.</p>
+        </li>
+        <li class="feature">
+          <svg class="icon"><use href="#i-chart-bar"/></svg>
+          <h3>Activity</h3>
+          <p>Now Playing and the watch history of your servers.</p>
+        </li>
+        <li class="feature">
+          <svg class="icon"><use href="#i-bolt"/></svg>
+          <h3>REST API</h3>
+          <p>Automate Wizarr with API keys. Your instance has its OpenAPI documentation at <code>/api/docs/</code>.</p>
+        </li>
+        <li class="feature">
+          <svg class="icon"><use href="#i-sparkles"/></svg>
+          <h3>First-run setup</h3>
+          <p>A setup wizard for the admin account, the media server, the libraries and the first invitation.</p>
+        </li>
+        <li class="feature">
+          <svg class="icon"><use href="#i-moon"/></svg>
+          <h3>Light and dark themes</h3>
+          <p>Both themes are in the app. Use the button at the top of this page to see each one.</p>
+        </li>
+        <li class="feature">
+          <svg class="icon"><use href="#i-link"/></svg>
+          <h3>25 community translations</h3>
+          <p>Volunteers translate Wizarr on Weblate. You can help with your language.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section band" id="servers">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Supported servers</p>
+        <h2>Eight servers with invitations.</h2>
+        <p class="lead">An invitation creates the account on each server that you select. One invitation can include more than one server.</p>
+      </div>
+      <ul class="servers">
+        <li class="server"><span class="server-logo t-plex"><img src="assets/servers/plex.svg" alt="" width="26" height="26"></span><div><strong>Plex</strong><span class="note">Invitations</span></div></li>
+        <li class="server"><span class="server-logo t-jellyfin"><img src="assets/servers/jellyfin.svg" alt="" width="26" height="26"></span><div><strong>Jellyfin</strong><span class="note">Invitations</span></div></li>
+        <li class="server"><span class="server-logo t-emby"><img src="assets/servers/emby.svg" alt="" width="26" height="26"></span><div><strong>Emby</strong><span class="note">Invitations</span></div></li>
+        <li class="server"><span class="server-logo t-abs"><img src="assets/servers/audiobookshelf.svg" alt="" width="26" height="26"></span><div><strong>Audiobookshelf</strong><span class="note">Invitations</span></div></li>
+        <li class="server"><span class="server-logo"><svg class="icon"><use href="#i-server-stack"/></svg></span><div><strong>Komga</strong><span class="note">Invitations</span></div></li>
+        <li class="server"><span class="server-logo"><svg class="icon"><use href="#i-server-stack"/></svg></span><div><strong>Kavita</strong><span class="note">Invitations</span></div></li>
+        <li class="server"><span class="server-logo"><svg class="icon"><use href="#i-server-stack"/></svg></span><div><strong>RomM</strong><span class="note">Invitations</span></div></li>
+        <li class="server"><span class="server-logo"><svg class="icon"><use href="#i-server-stack"/></svg></span><div><strong>Drop</strong><span class="note">Invitations</span></div></li>
+        <li class="server server-wide"><span class="server-logo"><svg class="icon"><use href="#i-server-stack"/></svg></span><div><strong>Navidrome <span class="tag">No invitations yet</span></strong><p>You can connect a Navidrome server, and see Now Playing and the recently-added widget. Invitations are not available yet.</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap faq-grid">
+      <div class="head">
+        <p class="eyebrow">FAQ</p>
+        <h2>Questions before you install.</h2>
+        <p class="lead">For other questions, ask on <a href="https://discord.gg/NYxwcjCK9x">Discord</a>.</p>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>Is it free?<svg class="icon"><use href="#i-chevron-down"/></svg></summary>
+          <p class="answer">Yes. Wizarr is open source, with the MIT License. You host it on your own hardware.</p>
+        </details>
+        <details>
+          <summary>What does it need?<svg class="icon"><use href="#i-chevron-down"/></svg></summary>
+          <p class="answer">Docker, and a media server that Wizarr can reach. Wizarr is one container. It listens on port <code>5690</code> and keeps its SQLite database in the folder that you mount at <code>/data</code>. There is no separate database to install.</p>
+        </details>
+        <details>
+          <summary>How do I update it?<svg class="icon"><use href="#i-chevron-down"/></svg></summary>
+          <p class="answer">Run <code>docker compose pull wizarr</code>, then <code>docker compose up -d</code>. Your data stays in the folder that you mounted.</p>
+        </details>
+        <details>
+          <summary>Does it work on Unraid?<svg class="icon"><use href="#i-chevron-down"/></svg></summary>
+          <p class="answer">Yes. Search for Wizarr in Community Applications. The <a href="https://docs.wizarr.dev/getting-started/installation">installation page</a> gives the steps.</p>
+        </details>
+        <details>
+          <summary>Can I put it behind my own sign-in?<svg class="icon"><use href="#i-chevron-down"/></svg></summary>
+          <p class="answer">Yes. Wizarr supports LDAP and Cloudflare Access. If another auth provider, such as Authelia or Authentik, protects Wizarr, set <code>DISABLE_BUILTIN_AUTH=true</code>.</p>
+        </details>
+        <details>
+          <summary>Can I invite people to Navidrome?<svg class="icon"><use href="#i-chevron-down"/></svg></summary>
+          <p class="answer">Not yet. You can connect a Navidrome server and see its activity, but invitations are not available for Navidrome.</p>
+        </details>
+        <details>
+          <summary>Is it in my language?<svg class="icon"><use href="#i-chevron-down"/></svg></summary>
+          <p class="answer">Wizarr has 25 community translations. To add or correct one, go to <a href="https://hosted.weblate.org/engage/wizarr/">Weblate</a>.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" id="sponsors" style="padding-block: 4.5rem">
+    <div class="wrap sponsors">
+      <div>
+        <h2>Sponsors</h2>
+        <p>Thank you to our sponsors for supporting Wizarr development.</p>
+      </div>
+      <div class="sponsor-list">
+        <a class="sponsor" href="https://elfhosted.com"><img src="assets/sponsors/elfhosted.svg" alt="" width="50" height="50">Elfhosted</a>
+        <a class="sponsor" href="https://www.kwickflix.tv"><img src="assets/sponsors/kwickflix.tv.png" alt="" width="50" height="50">kwickflix.tv</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="official">
+        <a class="brand" href="#top" aria-label="Wizarr, top of the page"><img src="assets/wizarr-logo.png" alt="" width="28" height="28">Wizarr</a>
+        <p><strong>This is the official Wizarr project.</strong> The source code, the releases and the issues are at <a href="https://github.com/wizarrrr/wizarr">github.com/wizarrrr/wizarr</a>.</p>
+        <p>MIT License.</p>
+      </div>
+      <nav class="foot-links" aria-label="Project links">
+        <a href="https://github.com/wizarrrr/wizarr">GitHub</a>
+        <a href="https://docs.wizarr.dev/getting-started/installation">Documentation</a>
+        <a href="https://discord.gg/NYxwcjCK9x">Discord</a>
+        <a href="https://hosted.weblate.org/engage/wizarr/">Translate on Weblate</a>
+      </nav>
+    </div>
+    <div class="credits">
+      <p>Posters in the screenshots: Blender open movies, from Wikimedia Commons, resized.
+        <a href="https://commons.wikimedia.org/wiki/File:Big_buck_bunny_poster_big.jpg">Big Buck Bunny</a> (Blender Foundation, CC BY 3.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Charge-movie_poster.jpg">Charge</a> (Blender Studio, CC BY 4.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Coffee_Run-movie_poster.png">Coffee Run</a> (Hjalti Hjalmarsson, Blender Cloud, CC BY 4.0),
+        <a href="https://commons.wikimedia.org/wiki/File:CosmosLaundromatPoster.jpg">Cosmos Laundromat</a> (Andy Goralczyk and the Blender Foundation, CC BY 4.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_Victor_Poster.jpg">Cosmos Laundromat, Victor poster</a> (Blender Foundation, CC BY 3.0),
+        <a href="https://commons.wikimedia.org/wiki/File:ElephantsDreamPoster.jpg">Elephants Dream</a> (Bassam Kurdali, Andy Goralczyk and the Blender Foundation, CC BY 4.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Sintel_poster.jpg">Sintel</a> (Blender Foundation, CC BY 3.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Spring2019PillarPosterBlender.jpg">Spring</a> (Francesco Siddi, CC BY 4.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Sprite_Fright-movie_poster.jpg">Sprite Fright</a> (Blender Studio, CC BY 4.0),
+        <a href="https://commons.wikimedia.org/wiki/File:The_Daily_Dweebs-movie_poster.png">The Daily Dweebs</a> (Hjalti Hjalmarsson, Blender Cloud, CC BY 4.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Tos-poster.png">Tears of Steel</a> (Blender Foundation, CC BY 3.0).
+        Licences: <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> and <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+      <p>All people and servers in the screenshots are fictional. Plex, Jellyfin, Emby and the other server names belong to their owners. Type: Inter, SIL Open Font License 1.1.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+
+  /* Theme toggle. Without a stored choice, the page follows the system. */
+  var themeBtn = document.getElementById('theme');
+  function label() {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    themeBtn.setAttribute('aria-label', dark ? 'Change to the light theme' : 'Change to the dark theme');
+  }
+  themeBtn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('wizarr-landing-theme', next); } catch (e) {}
+    label();
+  });
+  if (window.matchMedia) {
+    var mq = matchMedia('(prefers-color-scheme: dark)');
+    var follow = function (e) {
+      var stored = null;
+      try { stored = localStorage.getItem('wizarr-landing-theme'); } catch (err) {}
+      if (!stored) { root.setAttribute('data-theme', e.matches ? 'dark' : 'light'); label(); }
+    };
+    if (mq.addEventListener) { mq.addEventListener('change', follow); } else if (mq.addListener) { mq.addListener(follow); }
+  }
+  label();
+
+  /* Install tabs. */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function select(tab, focus) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) { tab.focus(); }
+    reset();
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { select(tab, false); });
+    tab.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        select(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
+      }
+    });
+  });
+
+  /* Copy button: copies the snippet of the open tab. */
+  var copyBtn = document.getElementById('copy');
+  var copyLabel = document.getElementById('copy-label');
+  var copyStatus = document.getElementById('copy-status');
+  var timer = null;
+  function reset() {
+    clearTimeout(timer);
+    copyBtn.removeAttribute('data-done');
+    copyLabel.textContent = 'Copy';
+    copyStatus.textContent = '';
+  }
+  function done(ok) {
+    if (ok) { copyBtn.setAttribute('data-done', ''); }
+    copyLabel.textContent = ok ? 'Copied' : 'Select and copy';
+    copyStatus.textContent = ok ? 'The snippet is in your clipboard.' : 'The copy did not work. Select the text and copy it.';
+    clearTimeout(timer);
+    timer = setTimeout(reset, 2400);
+  }
+  function fallback(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    copyBtn.focus();
+    done(ok);
+  }
+  copyBtn.addEventListener('click', function () {
+    var panel = document.querySelector('[role="tabpanel"]:not([hidden])');
+    var text = panel.querySelector('code').textContent + '\n';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallback(text); });
+    } else {
+      fallback(text);
+    }
+  });
+})();
+</script>
+</body>
+</html>
