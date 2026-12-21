@@ -128,7 +128,7 @@ msgid "Unable to load activity data"
 msgstr "无法加载活动数据"
 
 msgid "No activity found"
-msgstr "未找到活动"
+msgstr "未找到活动记录"
 
 msgid "No media sessions found for the selected period"
 msgstr "所选时段内没有媒体会话"
@@ -170,12 +170,12 @@ msgid "Live"
 msgstr "直播"
 
 msgid "N/A"
-msgstr "无"
+msgstr "不适用"
 
 #, python-format
 msgid "Showing %(start)d to %(end)d of %(num)d session"
 msgid_plural "Showing %(start)d to %(end)d of %(num)d sessions"
-msgstr[0] "显示第 %(start)d 至 %(end)d 条，共 %(num)d 个会话"
+msgstr[0] "显示第 %(start)d 至 %(end)d 项，共 %(num)d 个会话"
 
 msgid "Queued"
 msgstr "排队中"
@@ -273,7 +273,7 @@ msgid "Activity by Day of Week"
 msgstr "按星期的活动"
 
 msgid "Most Streamed Content"
-msgstr "最常播放内容"
+msgstr "最常播放的内容"
 
 #, python-format
 msgid "%(num)d play"
@@ -317,7 +317,7 @@ msgid "All Servers"
 msgstr "所有服务器"
 
 msgid "Search by username..."
-msgstr "按用户名搜索..."
+msgstr "按用户名搜索…"
 
 msgid "Media type"
 msgstr "媒体类型"
@@ -365,16 +365,16 @@ msgid "Refresh activity list"
 msgstr "刷新活动列表"
 
 msgid "Updates ready. Select Refresh to show them."
-msgstr "有可用更新。选择“刷新”以显示。"
+msgstr "有可用更新。请选择“刷新”以显示。"
 
 msgid "Loading activity data..."
-msgstr "正在加载活动数据..."
+msgstr "正在加载活动数据…"
 
 msgid "Session Details"
 msgstr "会话详情"
 
 msgid "Monitor media playback activity and statistics"
-msgstr "监控媒体播放活动和统计数据"
+msgstr "监控媒体播放活动和统计信息"
 
 msgid "Time range"
 msgstr "时间范围"
@@ -412,7 +412,7 @@ msgstr "跟踪播放活动"
 msgid ""
 "Turn this off to stop background server checks and activity history updates. "
 "Existing activity data stays available."
-msgstr "关闭此项将停止后台服务器检查和活动历史更新。现有活动数据仍可访问。"
+msgstr "关闭此项将停止后台服务器检查和活动历史更新。现有活动数据仍可查看。"
 
 msgid "Apply"
 msgstr "应用"
@@ -448,7 +448,7 @@ msgstr ""
 "从 Plex、Jellyfin、Emby 或 AudiobookShelf 获取观看历史，以丰富分析和仪表板"
 
 msgid "Select a server..."
-msgstr "选择服务器..."
+msgstr "选择服务器…"
 
 msgid "Compatible Servers"
 msgstr "兼容的服务器"
@@ -467,13 +467,13 @@ msgstr "留空表示不限制"
 
 msgid ""
 "Default is unlimited – set a number to restrict how many entries are imported"
-msgstr "默认不限制，设置数字可限制导入的条目数量"
+msgstr "默认不限制——设置数字可限制导入的条目数量"
 
 msgid "Import Historical Data"
 msgstr "导入历史数据"
 
 msgid "Importing..."
-msgstr "正在导入..."
+msgstr "正在导入…"
 
 msgid ""
 "No verified Plex, Jellyfin, Emby, or AudiobookShelf servers available. Add "
@@ -489,7 +489,7 @@ msgid "Track queued, running, and recently completed imports"
 msgstr "跟踪排队中、运行中和最近完成的导入"
 
 msgid "Loading recent jobs..."
-msgstr "正在加载最近的任务..."
+msgstr "正在加载最近的任务…"
 
 msgid "Never"
 msgstr "从不"
@@ -578,7 +578,7 @@ msgstr "用户未被授权为管理员"
 msgid ""
 "The directory entry has no username. Check the username attribute in the "
 "LDAP settings."
-msgstr "目录条目没有用户名。请检查 LDAP 设置中的用户名属性。"
+msgstr "目录条目中没有用户名。请检查 LDAP 设置中的 username 属性。"
 
 msgid "Passkey required"
 msgstr "需要通行密钥"
@@ -981,14 +981,14 @@ msgid "Welcome to the new Wizarr"
 msgstr "欢迎使用全新的 Wizarr"
 
 msgid "Wizarr has a new look. Here is what changed."
-msgstr "Wizarr 有了全新外观。以下是变化内容。"
+msgstr "Wizarr 焕然一新。以下是具体变化。"
 
 msgid "Home and Needs you"
 msgstr "首页与待处理事项"
 
 msgid ""
 "Home starts with Needs you, a list of the items that need your attention."
-msgstr "首页以“待处理事项”开始，列出需要你关注的项目。"
+msgstr "首页以“待处理事项”开始，列出需要您关注的项目。"
 
 msgid "People"
 msgstr "用户"
@@ -996,7 +996,8 @@ msgstr "用户"
 msgid ""
 "People shows users and invitations together, and each person has one page "
 "with all their details."
-msgstr "“用户”页面将用户和邀请放在一起，每个人都有一个包含全部详细信息的页面。"
+msgstr ""
+"“用户”页面将用户和邀请合并显示，每位用户都有一个页面，包含其全部详细信息。"
 
 msgid "New invitations"
 msgstr "新建邀请"
@@ -1004,13 +1005,13 @@ msgstr "新建邀请"
 msgid ""
 "Create invitations in a side panel, with a live preview of what your guest "
 "sees."
-msgstr "在侧边面板中创建邀请，并实时预览你的访客将看到的内容。"
+msgstr "在侧边面板中创建邀请，并实时预览您的访客将看到的内容。"
 
 msgid "Servers and Settings"
 msgstr "服务器与设置"
 
 msgid "Servers have their own page, and Settings are now in groups."
-msgstr "服务器拥有独立页面，设置已分组显示。"
+msgstr "服务器现在有独立页面，设置已按组分类。"
 
 msgid "Everything you had still works"
 msgstr "原有功能保持不变"
@@ -1018,7 +1019,7 @@ msgstr "原有功能保持不变"
 msgid ""
 "Your users, invitations and settings did not change, and old links still "
 "open the right page."
-msgstr "你的用户、邀请和设置没有任何变化，旧链接仍会打开正确的页面。"
+msgstr "您的用户、邀请和设置没有任何改变，旧链接仍会打开正确的页面。"
 
 #, python-brace-format
 msgid "No default steps found for server type: {}"
@@ -1062,10 +1063,10 @@ msgstr "支持开发"
 
 #, python-format
 msgid "If you like Wizarr, please %(support)s."
-msgstr "如果你喜欢 Wizarr，请%(support)s。"
+msgstr "如果您喜欢 Wizarr，请%(support)s。"
 
 msgid "Thank you"
-msgstr "感谢你"
+msgstr "谢谢"
 
 msgid "Account"
 msgstr "账户"
@@ -1074,7 +1075,7 @@ msgid "Profile"
 msgstr "个人资料"
 
 msgid "What's new"
-msgstr "更新内容"
+msgstr "最新动态"
 
 msgid "Logout"
 msgstr "注销"
@@ -1089,8 +1090,8 @@ msgid ""
 "These admin accounts have the same name or the same LDAP entry. Each line is "
 "one person. Delete the accounts that are not in use in Settings > Admins."
 msgstr ""
-"这些管理员账户具有相同的名称或相同的 LDAP 条目。每行代表一个人。请在“设置 > "
-"管理员”中删除未使用的账户。"
+"这些管理员账户具有相同的名称或相同的 LDAP 条目。每一行代表一个人。请在“设置 "
+"> 管理员”中删除未使用的账户。"
 
 msgid ""
 "Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
@@ -1127,7 +1128,7 @@ msgstr "完成您的访问权限设置"
 #, python-format
 msgid "This invitation gives you %(num)d server."
 msgid_plural "This invitation gives you %(num)d servers."
-msgstr[0] "此邀请为你提供 %(num)d 个服务器。"
+msgstr[0] "此邀请为您提供 %(num)d 台服务器。"
 
 #, python-format
 msgid "Signed in with Plex as %(username)s"
@@ -1161,7 +1162,7 @@ msgid "Enter Code to Continue"
 msgstr "输入邀请代码以继续"
 
 msgid "Type the code from your invitation."
-msgstr "输入你邀请函中的代码。"
+msgstr "请输入邀请中的代码。"
 
 msgid "Enter your code"
 msgstr "输入您的邀请代码"
@@ -1174,7 +1175,7 @@ msgid ""
 msgstr "此邀请链接已失效。请申请一个新的邀请。"
 
 msgid "Ask the person who invited you for a new invitation."
-msgstr "请让邀请你的人重新发送一个新的邀请。"
+msgstr "请向邀请您的人索取新的邀请。"
 
 msgid "Accept Invitation"
 msgstr "接受邀请"
@@ -1298,7 +1299,7 @@ msgid "Sign in with Passkey"
 msgstr "使用通行密钥登录"
 
 msgid "Do you want to sign out?"
-msgstr "确定要注销吗？"
+msgstr "您要注销吗？"
 
 msgid "Cancel"
 msgstr "取消"
@@ -1438,7 +1439,7 @@ msgid "Invitations"
 msgstr "邀请"
 
 msgid "Everyone who can watch, and the invitations on the way."
-msgstr "所有可以观看的人，以及待处理的邀请。"
+msgstr "所有可以观看的用户，以及待处理的邀请。"
 
 msgid "Latest Accepted Invites"
 msgstr "最新接受的邀请"
@@ -1475,13 +1476,13 @@ msgid "Delete invite"
 msgstr "删除邀请"
 
 msgid "Needs you"
-msgstr "需要你处理"
+msgstr "需要您处理"
 
 msgid "Finish setup"
 msgstr "完成设置"
 
 msgid "Connect your media server to invite people."
-msgstr "连接你的媒体服务器以邀请他人。"
+msgstr "连接您的媒体服务器以邀请他人。"
 
 msgid "Server is currently unreachable"
 msgstr "服务器当前无法访问"
@@ -1500,12 +1501,12 @@ msgstr[0] "%(num)d 位用户将在一周内到期"
 #, python-format
 msgid "%(num)d invitation ends soon without use"
 msgid_plural "%(num)d invitations end soon without use"
-msgstr[0] "%(num)d 个邀请即将结束且未被使用"
+msgstr[0] "%(num)d 个邀请即将结束，且未被使用"
 
 #, python-format
 msgid "%(num)d invitation expired this week without use"
 msgid_plural "%(num)d invitations expired this week without use"
-msgstr[0] "本周有 %(num)d 个邀请已过期且未被使用"
+msgstr[0] "本周有 %(num)d 个邀请已过期，且未被使用"
 
 msgid "Update Wizarr to get the new features and fixes."
 msgstr "更新 Wizarr 以获取新功能和修复。"
@@ -1595,7 +1596,7 @@ msgstr "服务器健康状况"
 #, python-format
 msgid "%(online)d of %(num)d server online"
 msgid_plural "%(online)d of %(num)d servers online"
-msgstr[0] "%(online)d 台服务器在线，共 %(num)d 台"
+msgstr[0] "%(num)d 台服务器中有 %(online)d 台在线"
 
 msgid "Online"
 msgstr "在线"
@@ -1612,7 +1613,7 @@ msgstr "转码播放"
 #, python-format
 msgid "%(num)d server needs attention"
 msgid_plural "%(num)d servers need attention"
-msgstr[0] "%(num)d 个服务器需要关注"
+msgstr[0] "%(num)d 台服务器需要关注"
 
 msgid "No servers configured"
 msgstr "没有配置服务器"
@@ -1652,7 +1653,7 @@ msgid "No activity yet"
 msgstr "暂无活动"
 
 msgid "What this person watches shows here."
-msgstr "此人观看的内容将显示在这里。"
+msgstr "此用户的观看记录会显示在这里。"
 
 msgid "Account Details"
 msgstr "账户详情"
@@ -1761,7 +1762,7 @@ msgid "Link"
 msgstr "链接"
 
 msgid "Link the selected accounts to one person"
-msgstr "将所选账户关联到同一个人"
+msgstr "将所选账户关联到同一人"
 
 msgid "Unlink"
 msgstr "解除链接"
@@ -1893,7 +1894,7 @@ msgid "API Key Name"
 msgstr "API 密钥名称"
 
 msgid "Enter a descriptive name for this API key"
-msgstr "请为此 API 密钥输入一个描述性名称"
+msgstr "为此 API 密钥输入一个描述性名称"
 
 msgid "Enter a descriptive name to help you identify this API key later."
 msgstr "输入一个描述性的名称，以便您以后能更容易识别这个 API 密钥。"
@@ -2071,10 +2072,10 @@ msgid "Generate Reset Link"
 msgstr "生成重置链接"
 
 msgid "New Wizard Bundle"
-msgstr "新建 Wizard 组合包"
+msgstr "新建向导组合包"
 
 msgid "Edit Wizard Bundle"
-msgstr "编辑 Wizard 组合包"
+msgstr "编辑向导组合包"
 
 msgid "Import Wizard Steps"
 msgstr "导入向导步骤"
@@ -2120,7 +2121,7 @@ msgid "Add a new wizard step"
 msgstr "添加新的向导步骤"
 
 msgid "Edit Wizard Step"
-msgstr "编辑 Wizard 步骤"
+msgstr "编辑向导步骤"
 
 msgid "Created"
 msgstr "创建时间"
@@ -2136,7 +2137,7 @@ msgstr "删除API密钥"
 
 msgid ""
 "Are you sure you want to delete this API key? This action cannot be undone."
-msgstr "确定要删除此 API 密钥吗？此操作无法撤销。"
+msgstr "您确定要删除此 API 密钥吗？此操作无法撤销。"
 
 msgid "No API keys"
 msgstr "没有API密钥"
@@ -2196,7 +2197,7 @@ msgstr "为获得最佳效果，请在默认浏览器中打开此页面。"
 msgid ""
 "Tap the Safari icon or the Share button at the bottom of the screen, then "
 "select \"Open in Safari\"."
-msgstr "点按屏幕底部的 Safari 图标或“分享”按钮，然后选择“在 Safari 中打开”。"
+msgstr "点击屏幕底部的 Safari 图标或“分享”按钮，然后选择“在 Safari 中打开”。"
 
 msgid "Open in browser"
 msgstr "在浏览器中打开"
@@ -2254,7 +2255,7 @@ msgstr "编辑管理员"
 
 #, python-format
 msgid "Are you sure you want to delete %(name)s?"
-msgstr "确定要删除 %(name)s 吗？"
+msgstr "您确定要删除 %(name)s 吗？"
 
 msgid "No administrators yet."
 msgstr "目前还没有管理员。"
@@ -2319,13 +2320,13 @@ msgid "Delete User"
 msgstr "删除用户"
 
 msgid "Disable User (if supported)"
-msgstr "禁用用户（如果支持）"
+msgstr "禁用用户（如支持）"
 
 msgid "First server (default)"
-msgstr "第一个服务器（默认）"
+msgstr "首个服务器（默认）"
 
 msgid "The server the invite is for"
-msgstr "此邀请所针对的服务器"
+msgstr "此邀请所对应的服务器"
 
 msgid "Display"
 msgstr "显示设置"
@@ -2353,7 +2354,7 @@ msgid "Manage user access and permissions"
 msgstr "管理用户访问权限和许可"
 
 msgid "Protect Wizard Access"
-msgstr "保护 Wizard 访问"
+msgstr "保护向导访问"
 
 msgid "Control access to the wizard setup process"
 msgstr "控制对向导设置过程的访问权限"
@@ -2586,7 +2587,7 @@ msgstr "编辑代理"
 #, python-format
 msgid "%(num)d server"
 msgid_plural "%(num)d servers"
-msgstr[0] "%(num)d 个服务器"
+msgstr[0] "%(num)d 台服务器"
 
 msgid "Verified"
 msgstr "已验证"
@@ -2604,7 +2605,7 @@ msgstr "外部链接地址"
 msgid ""
 "Delete the server %(name)s? Its users, libraries and activity are deleted "
 "too."
-msgstr "确定要删除服务器 %(name)s 吗？其用户、媒体库和活动记录也将一并删除。"
+msgstr "确定要删除服务器 %(name)s 吗？其用户、媒体库和活动记录也将被一并删除。"
 
 msgid "Connection Type"
 msgstr "连接类型"
@@ -2813,7 +2814,7 @@ msgstr "需要用户交互"
 
 msgid ""
 "Block the user continuing, until they click a button or link in this step."
-msgstr "在用户点击此步骤中的按钮或链接之前，阻止其继续。"
+msgstr "在此步骤中点击按钮或链接之前，阻止用户继续。"
 
 msgid "Description"
 msgstr "描述"
@@ -2843,7 +2844,7 @@ msgid "or drag and drop"
 msgstr "或拖放文件"
 
 msgid "Replace Existing"
-msgstr "替换现有内容"
+msgstr "替换现有项"
 
 msgid "Default Steps"
 msgstr "默认步骤"
@@ -3023,7 +3024,7 @@ msgid "Step %(num)d of %(total)d"
 msgstr "第 %(num)d 步，共 %(total)d 步"
 
 msgid "Do this later"
-msgstr "稍后再设置"
+msgstr "稍后再说"
 
 msgid "Setup Wizarr"
 msgstr "设置Wizarr"
@@ -3041,7 +3042,7 @@ msgid "Setup is almost done"
 msgstr "设置即将完成"
 
 msgid "You can change all of this later on the dashboard."
-msgstr "你可以之后在仪表盘中更改所有这些设置。"
+msgstr "您可以稍后在仪表盘中更改所有这些设置。"
 
 msgid "Admin account"
 msgstr "管理员账户"
@@ -3053,7 +3054,7 @@ msgid "Connect"
 msgstr "连接"
 
 msgid "No server yet. Invitations need a media server."
-msgstr "尚未添加服务器。邀请需要媒体服务器。"
+msgstr "尚无服务器。邀请需要媒体服务器。"
 
 msgid "Choose"
 msgstr "选择"
@@ -3070,7 +3071,7 @@ msgid "Create"
 msgstr "创建"
 
 msgid "No invitation yet."
-msgstr "尚未创建邀请。"
+msgstr "尚无邀请。"
 
 msgid "Go to dashboard"
 msgstr "前往仪表盘"
@@ -3078,24 +3079,24 @@ msgstr "前往仪表盘"
 msgid ""
 "Send this link to the person you invite. You can make more invitations on "
 "the dashboard."
-msgstr "将此链接发送给你要邀请的人。你可以在仪表盘中创建更多邀请。"
+msgstr "将此链接发送给您邀请的人。您可以在仪表盘中创建更多邀请。"
 
 msgid "First invitation"
-msgstr "第一个邀请"
+msgstr "首次邀请"
 
 msgid "Make a link to invite people to your server."
-msgstr "创建一个邀请链接，邀请他人加入你的服务器。"
+msgstr "创建一个链接，邀请他人加入您的服务器。"
 
 msgid "After this time, nobody can use the link."
 msgstr "到期后，任何人都无法使用此链接。"
 
 msgid "Off: one person can use the link. On: any number of people can use it."
-msgstr "关闭：一人可使用此链接。开启：不限人数使用。"
+msgstr "关闭：一人可使用此链接。开启：任意人数均可使用。"
 
 msgid ""
 "Choose the libraries that new invitations give. You can change the libraries "
 "of each invitation later."
-msgstr "选择新邀请所授予的媒体库。你之后可以更改每个邀请的媒体库。"
+msgstr "选择新邀请授予的媒体库。您稍后可以更改每个邀请的媒体库。"
 
 msgid "Save and continue"
 msgstr "保存并继续"
@@ -3107,11 +3108,11 @@ msgid ""
 "With a passkey, you sign in with your fingerprint, your face or the PIN of "
 "your device. You can also add one later in your profile."
 msgstr ""
-"使用通行密钥，你可以通过指纹、面容或设备 PIN 码登录。你也可以稍后在个人资料中"
-"添加。"
+"使用通行密钥，您可以通过指纹、面部识别或设备 PIN 码登录。您也可以稍后在个人资"
+"料中添加。"
 
 msgid "Connect your media server"
-msgstr "连接你的媒体服务器"
+msgstr "连接您的媒体服务器"
 
 msgid "Wizarr makes the accounts of your invited users on this server."
 msgstr "Wizarr 将在此服务器上为受邀用户创建账户。"
@@ -3122,13 +3123,13 @@ msgstr "如需添加更多服务器，请在仪表盘中打开“服务器”。
 msgid ""
 "The address that Wizarr uses to reach the server, often on your local "
 "network."
-msgstr "Wizarr 用于访问服务器的地址，通常位于你的本地网络中。"
+msgstr "Wizarr 用于访问服务器的地址，通常位于您的本地网络中。"
 
 msgid "Sign in with Plex"
 msgstr "使用 Plex 登录"
 
 msgid "Sign-in cancelled."
-msgstr "已取消登录。"
+msgstr "登录已取消。"
 
 msgid "Plex sign-in failed. Try again, or paste the token."
 msgstr "Plex 登录失败。请重试，或粘贴令牌。"
@@ -3144,7 +3145,7 @@ msgstr "使用 Plex 登录以填入令牌，或直接粘贴令牌。"
 
 msgid ""
 "The public address of the server. Invited users open it when they are done."
-msgstr "服务器的公开地址。受邀用户完成操作后将通过此地址访问。"
+msgstr "服务器的公开地址。受邀用户完成设置后将通过此地址访问。"
 
 msgid "Invited users see this name. Leave it empty to use the server type."
 msgstr "受邀用户会看到此名称。留空则使用服务器类型。"
@@ -3169,7 +3170,7 @@ msgid "No expired users found"
 msgstr "未找到已到期用户"
 
 msgid "Users deleted due to expiry will appear here for historical tracking"
-msgstr "因到期而被删除的用户将显示在此处，以便查看历史记录"
+msgstr "因到期而删除的用户将显示在此处，以便历史记录追踪"
 
 #, python-format
 msgid "%(num)d expired user in total"
@@ -3177,7 +3178,7 @@ msgid_plural "%(num)d expired users in total"
 msgstr[0] "共 %(num)d 位已到期用户"
 
 msgid "Users are automatically deleted when their access expires"
-msgstr "用户的访问权限到期后将自动删除"
+msgstr "用户的访问权限到期后将被自动删除"
 
 #, python-format
 msgid "Error loading expiring users: %(error)s"
@@ -3222,10 +3223,10 @@ msgid "There are currently no users."
 msgstr "当前没有用户。"
 
 msgid "Show me"
-msgstr "查看"
+msgstr "让我看看"
 
 msgid "Release notes"
-msgstr "更新说明"
+msgstr "发行说明"
 
 msgid "Got it"
 msgstr "知道了"
@@ -3250,10 +3251,10 @@ msgid "Get the app"
 msgstr "获取应用"
 
 msgid "Open the app of your media server and sign in."
-msgstr "打开媒体服务器的应用并登录。"
+msgstr "打开您媒体服务器的应用并登录。"
 
 msgid "You can close this page."
-msgstr "你可以关闭此页面。"
+msgstr "您可以关闭此页面。"
 
 msgid "Setup Guide"
 msgstr "设置指南"
