@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 20:28+0100\n"
+"POT-Creation-Date: 2026-12-21 14:17+0100\n"
 "PO-Revision-Date: 2026-10-28 09:40+0000\n"
 "Last-Translator: Growlgrowl <growl@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/wizarr/wizarr-"
@@ -130,13 +130,13 @@ msgid "An internal error has occurred."
 msgstr "Unbekannter Fehler aufgetreten."
 
 msgid "Unable to load activity data"
-msgstr ""
+msgstr "Aktivitätsdaten konnten nicht geladen werden"
 
 msgid "No activity found"
-msgstr ""
+msgstr "Keine Aktivität gefunden"
 
 msgid "No media sessions found for the selected period"
-msgstr ""
+msgstr "Für den ausgewählten Zeitraum wurden keine Medien-Sitzungen gefunden"
 
 msgid "User"
 msgstr "Nutzer"
@@ -145,19 +145,19 @@ msgid "Server"
 msgstr "Server"
 
 msgid "Media"
-msgstr ""
+msgstr "Medien"
 
 msgid "Playback"
-msgstr ""
+msgstr "Wiedergabe"
 
 msgid "Device"
-msgstr ""
+msgstr "Gerät"
 
 msgid "Duration"
 msgstr "Dauer"
 
 msgid "Started"
-msgstr ""
+msgstr "Gestartet"
 
 msgid "Activity"
 msgstr "Aktivität"
@@ -166,46 +166,46 @@ msgid "Unknown"
 msgstr "Unbekannt"
 
 msgid "View session details"
-msgstr ""
+msgstr "Sitzungsdetails anzeigen"
 
 msgid "Unknown Device"
-msgstr ""
+msgstr "Unbekanntes Gerät"
 
 msgid "Live"
-msgstr ""
+msgstr "Live"
 
 msgid "N/A"
-msgstr ""
+msgstr "k. A."
 
 #, python-format
 msgid "Showing %(start)d to %(end)d of %(num)d session"
 msgid_plural "Showing %(start)d to %(end)d of %(num)d sessions"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Zeige %(start)d bis %(end)d von %(num)d Sitzung"
+msgstr[1] "Zeige %(start)d bis %(end)d von %(num)d Sitzungen"
 
 msgid "Queued"
-msgstr ""
+msgstr "In Warteschlange"
 
 msgid "Running"
-msgstr ""
+msgstr "Läuft"
 
 msgid "Completed"
-msgstr ""
+msgstr "Abgeschlossen"
 
 msgid "Failed"
-msgstr ""
+msgstr "Fehlgeschlagen"
 
 msgid "Unknown Server"
-msgstr ""
+msgstr "Unbekannter Server"
 
 msgid "Range"
-msgstr ""
+msgstr "Zeitraum"
 
 #, python-format
 msgid "%(num)d day"
 msgid_plural "%(num)d days"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(num)d Tag"
+msgstr[1] "%(num)d Tage"
 
 msgid "Limit"
 msgstr "Limite"
@@ -214,288 +214,302 @@ msgid "Unlimited"
 msgstr "Unbegrenzt"
 
 msgid "Finished"
-msgstr ""
+msgstr "Beendet"
 
 msgid "Processed"
-msgstr ""
+msgstr "Verarbeitet"
 
 msgid "Stored"
-msgstr ""
+msgstr "Gespeichert"
 
 msgid "Remove this import job?"
-msgstr ""
+msgstr "Diesen Importauftrag entfernen?"
 
 msgid "Remove job"
-msgstr ""
+msgstr "Auftrag entfernen"
 
 msgid "Import progress"
-msgstr ""
+msgstr "Importfortschritt"
 
 msgid "Import in progress…"
-msgstr ""
+msgstr "Import läuft…"
 
 msgid "No historical import jobs yet."
-msgstr ""
+msgstr "Noch keine historischen Importaufträge."
 
 msgid "Video"
 msgstr "Video"
 
 msgid "Audio"
-msgstr ""
+msgstr "Audio"
 
 msgid "Resolution"
-msgstr ""
+msgstr "Auflösung"
 
 msgid "Container"
-msgstr ""
+msgstr "Container"
 
 msgid "Raw stream payload"
-msgstr ""
+msgstr "Rohe Stream-Daten"
 
 msgid "Close"
 msgstr "Schließen"
 
 msgid "Total Sessions"
-msgstr ""
+msgstr "Sitzungen gesamt"
 
 msgid "Active Users"
-msgstr ""
+msgstr "Aktive Benutzer"
 
 msgid "Total Stream Time"
-msgstr ""
+msgstr "Gesamte Streamingzeit"
 
 msgid "Avg Session Length"
-msgstr ""
+msgstr "Ø Sitzungsdauer"
 
 msgid "Activity Over Time"
-msgstr ""
+msgstr "Aktivität im Zeitverlauf"
 
 msgid "Media Type Distribution"
-msgstr ""
+msgstr "Verteilung der Medientypen"
 
 msgid "Streaming Time Distribution (24h)"
-msgstr ""
+msgstr "Streamingzeit-Verteilung (24 Std.)"
 
 msgid "Activity by Day of Week"
-msgstr ""
+msgstr "Aktivität nach Wochentag"
 
 msgid "Most Streamed Content"
-msgstr ""
+msgstr "Meistgestreamte Inhalte"
 
 #, python-format
 msgid "%(num)d play"
 msgid_plural "%(num)d plays"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(num)d Wiedergabe"
+msgstr[1] "%(num)d Wiedergaben"
 
 msgid "No content data available"
-msgstr ""
+msgstr "Keine Inhaltsdaten verfügbar"
 
 msgid "Most Active Users"
-msgstr ""
+msgstr "Aktivste Benutzer"
 
 #, python-format
 msgid "%(num)d session"
 msgid_plural "%(num)d sessions"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(num)d Sitzung"
+msgstr[1] "%(num)d Sitzungen"
 
 #, python-format
 msgid "%(duration)s streamed"
-msgstr ""
+msgstr "%(duration)s gestreamt"
 
 msgid "No user data available"
-msgstr ""
+msgstr "Keine Benutzerdaten verfügbar"
 
 msgid "Server Activity"
-msgstr ""
+msgstr "Serveraktivität"
 
 msgid "Sessions"
-msgstr ""
+msgstr "Sitzungen"
 
 msgid "Users"
 msgstr "Benutzer"
 
 msgid "Stream Time"
-msgstr ""
+msgstr "Streamingzeit"
 
 msgid "No server data available"
-msgstr ""
+msgstr "Keine Serverdaten verfügbar"
 
 msgid "All Servers"
-msgstr ""
+msgstr "Alle Server"
 
 msgid "Search by username..."
-msgstr ""
+msgstr "Nach Benutzername suchen..."
 
 msgid "Media type"
-msgstr ""
+msgstr "Medientyp"
 
 msgid "All Media Types"
-msgstr ""
+msgstr "Alle Medientypen"
 
 msgid "Movies"
 msgstr "Filme"
 
 msgid "TV Episodes"
-msgstr ""
+msgstr "TV-Episoden"
 
 msgid "Music"
 msgstr "Musik"
 
 msgid "Audiobooks"
-msgstr ""
+msgstr "Hörbücher"
 
 msgid "Sort by"
-msgstr ""
+msgstr "Sortieren nach"
 
 msgid "Start Time · Newest first"
-msgstr ""
+msgstr "Startzeit · Neueste zuerst"
 
 msgid "Start Time · Oldest first"
-msgstr ""
+msgstr "Startzeit · Älteste zuerst"
 
 msgid "User · A → Z"
-msgstr ""
+msgstr "Benutzer · A → Z"
 
 msgid "User · Z → A"
-msgstr ""
+msgstr "Benutzer · Z → A"
 
 msgid "Playback · Transcoding first"
-msgstr ""
+msgstr "Wiedergabe · Transkodierung zuerst"
 
 msgid "Playback · Direct play first"
-msgstr ""
+msgstr "Wiedergabe · Direktwiedergabe zuerst"
 
 msgid "Refresh"
-msgstr ""
+msgstr "Aktualisieren"
 
 msgid "Refresh activity list"
-msgstr ""
+msgstr "Aktivitätsliste aktualisieren"
 
 msgid "Updates ready. Select Refresh to show them."
-msgstr ""
+msgstr "Aktualisierungen verfügbar. Wähle Aktualisieren, um sie anzuzeigen."
 
 msgid "Loading activity data..."
-msgstr ""
+msgstr "Aktivitätsdaten werden geladen..."
 
 msgid "Session Details"
-msgstr ""
+msgstr "Sitzungsdetails"
 
 msgid "Monitor media playback activity and statistics"
-msgstr ""
+msgstr "Medienwiedergabe-Aktivität und Statistiken überwachen"
 
 msgid "Time range"
-msgstr ""
+msgstr "Zeitraum"
 
 msgid "Last 24 hours"
-msgstr ""
+msgstr "Letzte 24 Stunden"
 
 msgid "Last 7 days"
-msgstr ""
+msgstr "Letzte 7 Tage"
 
 msgid "Last 30 days"
-msgstr ""
+msgstr "Letzte 30 Tage"
 
 msgid "Last year"
-msgstr ""
+msgstr "Letztes Jahr"
 
 msgid "All time"
-msgstr ""
+msgstr "Gesamter Zeitraum"
 
 msgid "Dashboard"
 msgstr "Dashboard"
 
 msgid "History"
-msgstr ""
+msgstr "Verlauf"
 
 msgid "Activity Tracking"
-msgstr ""
+msgstr "Aktivitätsverfolgung"
 
 msgid "Control background playback tracking for all media servers"
-msgstr ""
+msgstr "Hintergrund-Wiedergabeverfolgung für alle Medienserver steuern"
 
 msgid "Track playback activity"
-msgstr ""
+msgstr "Wiedergabeaktivität verfolgen"
 
 msgid ""
 "Turn this off to stop background server checks and activity history updates. "
 "Existing activity data stays available."
 msgstr ""
+"Deaktiviere dies, um die Hintergrundprüfungen der Server und die "
+"Aktualisierung des Aktivitätsverlaufs zu stoppen. Vorhandene Aktivitätsdaten "
+"bleiben verfügbar."
 
 msgid "Apply"
-msgstr ""
+msgstr "Übernehmen"
 
 msgid "Data Management"
-msgstr ""
+msgstr "Datenverwaltung"
 
 msgid ""
 "Cleanup live telemetry and import historical sessions from connected servers"
 msgstr ""
+"Live-Telemetriedaten bereinigen und historische Sitzungen von verbundenen "
+"Servern importieren"
 
 msgid "Live Activity Data"
-msgstr ""
+msgstr "Live-Aktivitätsdaten"
 
 msgid "Remove all current monitoring records."
-msgstr ""
+msgstr "Alle aktuellen Überwachungseinträge entfernen."
 
 msgid ""
 "Are you sure you want to delete all activity monitoring data? This action "
 "cannot be undone."
 msgstr ""
+"Bist du sicher, dass du alle Aktivitätsüberwachungsdaten löschen möchtest? "
+"Diese Aktion kann nicht rückgängig gemacht werden."
 
 msgid "Delete Live Data"
-msgstr ""
+msgstr "Live-Daten löschen"
 
 msgid "Historical Data Import"
-msgstr ""
+msgstr "Import historischer Daten"
 
 msgid ""
 "Fetch watched history from Plex, Jellyfin, Emby, or AudiobookShelf to enrich "
 "analytics and dashboards"
 msgstr ""
+"Wiedergabeverlauf von Plex, Jellyfin, Emby oder AudiobookShelf abrufen, um "
+"Analysen und Dashboards zu erweitern"
 
 msgid "Select a server..."
-msgstr ""
+msgstr "Server auswählen..."
 
 msgid "Compatible Servers"
-msgstr ""
+msgstr "Kompatible Server"
 
 msgid "Import Range (days)"
-msgstr ""
+msgstr "Importzeitraum (Tage)"
 
 msgid "Choose how many days of history to fetch (1–365)"
-msgstr ""
+msgstr "Wähle, wie viele Tage Verlauf abgerufen werden sollen (1–365)"
 
 msgid "Result Limit (optional)"
-msgstr ""
+msgstr "Ergebnislimit (optional)"
 
 msgid "Leave empty for unlimited"
-msgstr ""
+msgstr "Leer lassen für unbegrenzt"
 
 msgid ""
 "Default is unlimited – set a number to restrict how many entries are imported"
 msgstr ""
+"Standardmäßig unbegrenzt – lege eine Zahl fest, um die Anzahl der "
+"importierten Einträge zu begrenzen"
 
 msgid "Import Historical Data"
-msgstr ""
+msgstr "Historische Daten importieren"
 
 msgid "Importing..."
-msgstr ""
+msgstr "Importiere..."
 
 msgid ""
 "No verified Plex, Jellyfin, Emby, or AudiobookShelf servers available. Add "
 "and verify a server to enable historical imports."
 msgstr ""
+"Keine verifizierten Plex-, Jellyfin-, Emby- oder AudiobookShelf-Server "
+"verfügbar. Füge einen Server hinzu und verifiziere ihn, um historische "
+"Importe zu aktivieren."
 
 msgid "Import Jobs"
-msgstr ""
+msgstr "Importaufträge"
 
 msgid "Track queued, running, and recently completed imports"
-msgstr ""
+msgstr "Wartende, laufende und kürzlich abgeschlossene Importe verfolgen"
 
 msgid "Loading recent jobs..."
-msgstr ""
+msgstr "Neueste Aufträge werden geladen..."
 
 msgid "Never"
 msgstr "Niemals"
@@ -532,12 +546,14 @@ msgid "Admin updated"
 msgstr "Admin aktualisiert"
 
 msgid "You cannot delete the last admin account."
-msgstr ""
+msgstr "Du kannst das letzte Admin-Konto nicht löschen."
 
 msgid ""
 "Other data, such as API keys, still belongs to this admin account. Remove it "
 "first, then delete the account."
 msgstr ""
+"Andere Daten, etwa API-Schlüssel, gehören noch zu diesem Admin-Konto. "
+"Entferne sie zuerst und lösche dann das Konto."
 
 #, python-brace-format
 msgid "All passkeys for {} have been reset"
@@ -577,6 +593,8 @@ msgid ""
 "LDAP admin sign-in needs an admin group. Set the Admin Group DN in the LDAP "
 "settings."
 msgstr ""
+"Die Admin-Anmeldung über LDAP benötigt eine Admin-Gruppe. Lege die Admin-"
+"Gruppen-DN in den LDAP-Einstellungen fest."
 
 msgid "Invalid LDAP credentials"
 msgstr "Ungültige LDAP-Anmeldedaten"
@@ -591,9 +609,11 @@ msgid ""
 "The directory entry has no username. Check the username attribute in the "
 "LDAP settings."
 msgstr ""
+"Der Verzeichniseintrag hat keinen Benutzernamen. Prüfe das Benutzernamen-"
+"Attribut in den LDAP-Einstellungen."
 
 msgid "Passkey required"
-msgstr ""
+msgstr "Passkey erforderlich"
 
 msgid "Login successful"
 msgstr "Anmeldung erfolgreich"
@@ -643,9 +663,6 @@ msgstr ""
 msgid "Invalid form data: %(errors)s"
 msgstr "Ungültige Formulardaten: %(errors)s"
 
-msgid "External URL must start with http:// or https://"
-msgstr ""
-
 msgid ""
 "There was an issue setting up your access. Please contact your server admin."
 msgstr ""
@@ -653,25 +670,27 @@ msgstr ""
 "sich an Ihren Serveradministrator."
 
 msgid "This invitation has already been used."
-msgstr ""
+msgstr "Diese Einladung wurde bereits verwendet."
 
 msgid "This invitation is being used right now. Try again later."
-msgstr ""
+msgstr "Diese Einladung wird gerade verwendet. Versuche es später erneut."
 
 msgid ""
 "Your Plex username is already used by another account on this server. Ask "
 "the server admin for help."
 msgstr ""
+"Dein Plex-Benutzername wird bereits von einem anderen Konto auf diesem "
+"Server verwendet. Bitte den Server-Admin um Hilfe."
 
 msgid "Your account could not be created. Contact the server administrator."
 msgstr ""
+"Dein Konto konnte nicht erstellt werden. Kontaktiere den Server-"
+"Administrator."
 
 #, python-format
 msgid "Wizarr could not create your account on %(servers)s. Try again."
 msgstr ""
-
-msgid "Settings saved successfully!"
-msgstr "Einstellungen erfolgreich gespeichert!"
+"Wizarr konnte dein Konto auf %(servers)s nicht erstellen. Versuche es erneut."
 
 msgid "Server URL"
 msgstr "Server URL"
@@ -692,11 +711,14 @@ msgstr "Fehler"
 msgid "Library scan failed"
 msgstr "Bibliotheksscan fehlgeschlagen"
 
+msgid "Settings saved successfully!"
+msgstr "Einstellungen erfolgreich gespeichert!"
+
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
 msgid_plural "Successfully cleaned %(num)d expired users."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(num)d abgelaufenen Benutzer erfolgreich bereinigt."
+msgstr[1] "%(num)d abgelaufene Benutzer erfolgreich bereinigt."
 
 msgid "No expired users found to clean."
 msgstr "Keine abgelaufenen Benutzer zum Bereinigen gefunden."
@@ -725,9 +747,17 @@ msgid ""
 "This Wizarr instance has no admin account. On the server, run the recovery "
 "tool and choose option 4 to create one."
 msgstr ""
+"Diese Wizarr-Instanz hat kein Admin-Konto. Führe auf dem Server das "
+"Wiederherstellungstool aus und wähle Option 4, um eines zu erstellen."
 
 msgid "Admin account created – welcome!"
 msgstr "Administratorkonto erstellt – herzlich willkommen!"
+
+msgid "Server Type"
+msgstr "Servertyp"
+
+msgid "Choose at least one library."
+msgstr "Wähle mindestens eine Bibliothek aus."
 
 msgid ""
 "Your invitation has expired or is no longer valid. Please request a new "
@@ -794,8 +824,8 @@ msgstr ""
 #, python-format
 msgid "Cleaned up %(num)d orphaned step"
 msgid_plural "Cleaned up %(num)d orphaned steps"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(num)d verwaisten Schritt bereinigt"
+msgstr[1] "%(num)d verwaiste Schritte bereinigt"
 
 msgid "Step created"
 msgstr "Schritt erstellt"
@@ -893,75 +923,53 @@ msgid ""
 "example %(example)s."
 msgstr ""
 "Dieser LDAP-Filter ist ungültig. Geben Sie einen vollständigen Filter in "
-"Klammern ein, zum Beispiel %(Beispiel)."
+"Klammern ein, zum Beispiel %(example)s."
 
 msgid "User Sync Filter"
-msgstr ""
+msgstr "Benutzer-Synchronisationsfilter"
 
 msgid "Choose an admin group to allow admin login via LDAP."
 msgstr ""
-
-msgid "Server Type"
-msgstr "Servertyp"
-
-msgid "Server Name"
-msgstr "Servername"
-
-msgid "RomM Username"
-msgstr "RomM-Benutzername"
-
-msgid "RomM Password"
-msgstr "RomM-Passwort"
-
-msgid "Libraries"
-msgstr "Bibliotheken"
-
-msgid "Allow Downloads"
-msgstr "Downloads zulassen"
-
-msgid "Allow Live TV"
-msgstr "Live-TV zulassen"
-
-msgid "Seerr/Ombi URL"
-msgstr "Seerr/Ombi URL"
-
-msgid "Ombi API Key"
-msgstr "Ombi-API-Schlüssel"
-
-msgid "Discord ID"
-msgstr "Discord-ID"
-
-msgid "External URL"
-msgstr "Externe URL"
+"Wähle eine Admin-Gruppe aus, um die Admin-Anmeldung über LDAP zu erlauben."
 
 msgid ""
 "This page is out of date or your session expired. Reload the page and try "
 "again."
 msgstr ""
+"Diese Seite ist veraltet oder deine Sitzung ist abgelaufen. Lade die Seite "
+"neu und versuche es erneut."
 
 #, python-format
 msgid "Too many attempts. Wait %(seconds)s seconds and try again."
-msgstr ""
+msgstr "Zu viele Versuche. Warte %(seconds)s Sekunden und versuche es erneut."
 
 msgid ""
 "Wizarr does not connect to link-local or cloud metadata addresses "
 "(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
 "address or the host name of the server."
 msgstr ""
+"Wizarr verbindet sich nicht mit Link-Local- oder Cloud-Metadaten-Adressen "
+"(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Verwende die LAN-"
+"Adresse oder den Hostnamen des Servers."
 
 msgid "The URL is not valid."
-msgstr ""
+msgstr "Die URL ist ungültig."
 
 msgid "The URL must start with http:// or https://."
-msgstr ""
+msgstr "Die URL muss mit http:// oder https:// beginnen."
 
 msgid "The URL must include a host name or an IP address."
-msgstr ""
+msgstr "Die URL muss einen Hostnamen oder eine IP-Adresse enthalten."
 
 msgid ""
 "The server redirected to a different host or port. Wizarr does not follow "
 "it. Enter the address that the server redirects to."
 msgstr ""
+"Der Server hat auf einen anderen Host oder Port umgeleitet. Wizarr folgt "
+"dieser Umleitung nicht. Gib die Adresse ein, auf die der Server umleitet."
+
+msgid "External URL must start with http:// or https://"
+msgstr "Die externe URL muss mit http:// oder https:// beginnen"
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
@@ -1042,24 +1050,76 @@ msgstr "Drop API nicht gefunden. Überprüfen Sie die Server URL."
 msgid "Drop"
 msgstr "Drop"
 
+msgid "Welcome to the new Wizarr"
+msgstr "Willkommen beim neuen Wizarr"
+
+msgid "Wizarr has a new look. Here is what changed."
+msgstr ""
+"Wizarr hat ein neues Erscheinungsbild. Hier ist, was sich geändert hat."
+
+msgid "Home and Needs you"
+msgstr "Startseite und Benötigt deine Aufmerksamkeit"
+
+msgid ""
+"Home starts with Needs you, a list of the items that need your attention."
+msgstr ""
+"Die Startseite beginnt mit „Benötigt deine Aufmerksamkeit“, einer Liste der "
+"Einträge, die deine Aufmerksamkeit brauchen."
+
+msgid "People"
+msgstr "Personen"
+
+msgid ""
+"People shows users and invitations together, and each person has one page "
+"with all their details."
+msgstr ""
+"Unter „Personen“ siehst du Benutzer und Einladungen gemeinsam, und jede "
+"Person hat eine eigene Seite mit allen Details."
+
+msgid "New invitations"
+msgstr "Neue Einladungen"
+
+msgid ""
+"Create invitations in a side panel, with a live preview of what your guest "
+"sees."
+msgstr ""
+"Erstelle Einladungen in einem Seitenpanel mit einer Live-Vorschau, was dein "
+"Gast sieht."
+
+msgid "Servers and Settings"
+msgstr "Server und Einstellungen"
+
+msgid "Servers have their own page, and Settings are now in groups."
+msgstr ""
+"Server haben jetzt eine eigene Seite, und die Einstellungen sind in Gruppen "
+"eingeteilt."
+
+msgid "Everything you had still works"
+msgstr "Alles, was du hattest, funktioniert weiterhin"
+
+msgid ""
+"Your users, invitations and settings did not change, and old links still "
+"open the right page."
+msgstr ""
+"Deine Benutzer, Einladungen und Einstellungen haben sich nicht verändert, "
+"und alte Links öffnen weiterhin die richtige Seite."
+
 #, python-brace-format
 msgid "No default steps found for server type: {}"
 msgstr "Für diesen Servertyp wurden keine Standardschritte gefunden: {}"
 
 msgid "This username is already taken. Choose another username."
 msgstr ""
+"Dieser Benutzername ist bereits vergeben. Wähle einen anderen Benutzernamen."
 
 msgid "Please correct the highlighted fields."
-msgstr ""
+msgstr "Bitte korrigiere die markierten Felder."
 
 msgid "Admin"
 msgstr "Admin"
 
 msgid "Home"
 msgstr "Startseite"
-
-msgid "People"
-msgstr ""
 
 msgid "Servers"
 msgstr "Servers"
@@ -1068,66 +1128,77 @@ msgid "Settings"
 msgstr "Einstellungen"
 
 msgid "Skip to content"
-msgstr ""
+msgstr "Zum Inhalt springen"
 
 msgid "Menu"
-msgstr ""
+msgstr "Menü"
 
 msgid "New Invite"
 msgstr "Neue Einladung"
 
 msgid "Main menu"
-msgstr ""
+msgstr "Hauptmenü"
 
 msgid "Sections"
-msgstr ""
+msgstr "Bereiche"
 
 msgid "support development"
-msgstr ""
+msgstr "Entwicklung unterstützen"
 
 #, python-format
 msgid "If you like Wizarr, please %(support)s."
-msgstr ""
+msgstr "Wenn dir Wizarr gefällt, unterstütze bitte %(support)s."
 
 msgid "Thank you"
-msgstr ""
+msgstr "Danke"
 
 msgid "Account"
-msgstr ""
+msgstr "Konto"
 
 msgid "Profile"
 msgstr "Profil"
+
+msgid "What's new"
+msgstr "Neuigkeiten"
 
 msgid "Logout"
 msgstr "Abmelden"
 
 msgid "Dark mode"
-msgstr ""
+msgstr "Dunkelmodus"
 
 msgid "Duplicate admin accounts"
-msgstr ""
+msgstr "Doppelte Admin-Konten"
 
 msgid ""
 "These admin accounts have the same name or the same LDAP entry. Each line is "
 "one person. Delete the accounts that are not in use in Settings > Admins."
 msgstr ""
+"Diese Admin-Konten haben denselben Namen oder denselben LDAP-Eintrag. Jede "
+"Zeile ist eine Person. Lösche die Konten, die nicht verwendet werden, unter "
+"Einstellungen > Admins."
 
 msgid ""
 "Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
 "off. The rate limits then count all visitors together. Set "
 "TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
 msgstr ""
+"Wizarr empfängt Anfragen über einen Reverse Proxy, aber TRUST_PROXY_HEADERS "
+"ist deaktiviert. Die Ratenbegrenzungen zählen dann alle Besucher zusammen. "
+"Setze TRUST_PROXY_HEADERS=true, wenn nur der Proxy Wizarr erreichen kann."
 
 msgid ""
 "The proxy uses HTTPS, but Wizarr sends the sign-in cookies without the "
 "Secure attribute."
 msgstr ""
+"Der Proxy verwendet HTTPS, aber Wizarr sendet die Anmelde-Cookies ohne das "
+"Secure-Attribut."
 
 msgid "Read more"
-msgstr ""
+msgstr "Mehr erfahren"
 
 msgid "A new update is available!"
-msgstr ""
+msgstr "Ein neues Update ist verfügbar!"
 
 msgid "Something's missing."
 msgstr "Etwas fehlt."
@@ -1138,7 +1209,7 @@ msgstr ""
 "existieren!"
 
 msgid "Please copy this link manually:"
-msgstr ""
+msgstr "Bitte kopiere diesen Link manuell:"
 
 msgid "Complete your access"
 msgstr "Vervollständige deinen Zugang"
@@ -1146,12 +1217,12 @@ msgstr "Vervollständige deinen Zugang"
 #, python-format
 msgid "This invitation gives you %(num)d server."
 msgid_plural "This invitation gives you %(num)d servers."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Diese Einladung gibt dir %(num)d Server."
+msgstr[1] "Diese Einladung gibt dir %(num)d Server."
 
 #, python-format
 msgid "Signed in with Plex as %(username)s"
-msgstr ""
+msgstr "Mit Plex als %(username)s angemeldet"
 
 msgid "Done"
 msgstr "Erledigt"
@@ -1181,7 +1252,7 @@ msgid "Enter Code to Continue"
 msgstr "Gib den Code ein, um fortzufahren"
 
 msgid "Type the code from your invitation."
-msgstr ""
+msgstr "Gib den Code aus deiner Einladung ein."
 
 msgid "Enter your code"
 msgstr "Code eingeben"
@@ -1196,7 +1267,7 @@ msgstr ""
 "Einladung an."
 
 msgid "Ask the person who invited you for a new invitation."
-msgstr ""
+msgstr "Bitte die Person, die dich eingeladen hat, um eine neue Einladung."
 
 msgid "Accept Invitation"
 msgstr "Einladung annehmen"
@@ -1214,11 +1285,14 @@ msgstr "Dein Tor zur ultimativen Medienwelt."
 msgid "To join"
 msgstr "Willkommen bei"
 
+msgid "Libraries"
+msgstr "Bibliotheken"
+
 #, python-format
 msgid "and %(num)d more"
 msgid_plural "and %(num)d more"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "und %(num)d weitere"
+msgstr[1] "und %(num)d weitere"
 
 msgid "Expires"
 msgstr "Verfällt"
@@ -1327,7 +1401,7 @@ msgid "Sign in with Passkey"
 msgstr "Mit Passkey anmelden"
 
 msgid "Do you want to sign out?"
-msgstr ""
+msgstr "Möchtest du dich abmelden?"
 
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -1447,7 +1521,7 @@ msgstr ""
 "erneut anzumelden."
 
 msgid "Finishing up with Plex. This only takes a moment."
-msgstr ""
+msgstr "Wir schließen die Plex-Anmeldung ab. Das dauert nur einen Moment."
 
 msgid "Back to your invitation"
 msgstr "Zurück zu Ihrer Einladung"
@@ -1468,13 +1542,13 @@ msgid "Change Password"
 msgstr "Passwort ändern"
 
 msgid "Members"
-msgstr ""
+msgstr "Mitglieder"
 
 msgid "Invitations"
 msgstr "Einladungen"
 
 msgid "Everyone who can watch, and the invitations on the way."
-msgstr ""
+msgstr "Alle, die zuschauen können, und die Einladungen, die unterwegs sind."
 
 msgid "Latest Accepted Invites"
 msgstr "Neuste akzeptierte Einladungen"
@@ -1484,7 +1558,7 @@ msgstr "Kürzlich beigetreten"
 
 #, python-format
 msgid "Showing %(start)d-%(end)d of %(total)d"
-msgstr ""
+msgstr "Zeige %(start)d-%(end)d von %(total)d"
 
 msgid "Prev"
 msgstr "Vorh"
@@ -1499,7 +1573,7 @@ msgid "Accepted invitations will appear here"
 msgstr "Angenommene Einladungen werden hier angezeigt"
 
 msgid "Loading expired users history..."
-msgstr ""
+msgstr "Verlauf abgelaufener Benutzer wird geladen ..."
 
 msgid "Now Playing"
 msgstr "Aktuelle Wiedergabe"
@@ -1511,7 +1585,13 @@ msgid "Delete invite"
 msgstr "Einladung löschen"
 
 msgid "Needs you"
-msgstr ""
+msgstr "Braucht deine Aufmerksamkeit"
+
+msgid "Finish setup"
+msgstr "Einrichtung abschließen"
+
+msgid "Connect your media server to invite people."
+msgstr "Verbinde deinen Medienserver, um Personen einzuladen."
 
 msgid "Server is currently unreachable"
 msgstr "Der Server ist derzeit nicht erreichbar"
@@ -1520,28 +1600,30 @@ msgid "Admins"
 msgstr "Admins"
 
 msgid "Reverse proxy"
-msgstr ""
+msgstr "Reverse Proxy"
 
 #, python-format
 msgid "%(num)d user expiring within the next week"
 msgid_plural "%(num)d users expiring within the next week"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(num)d Benutzer läuft in der nächsten Woche ab"
+msgstr[1] "%(num)d Benutzer laufen in der nächsten Woche ab"
 
 #, python-format
 msgid "%(num)d invitation ends soon without use"
 msgid_plural "%(num)d invitations end soon without use"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(num)d Einladung endet bald ungenutzt"
+msgstr[1] "%(num)d Einladungen enden bald ungenutzt"
 
 #, python-format
 msgid "%(num)d invitation expired this week without use"
 msgid_plural "%(num)d invitations expired this week without use"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(num)d Einladung ist diese Woche ungenutzt abgelaufen"
+msgstr[1] "%(num)d Einladungen sind diese Woche ungenutzt abgelaufen"
 
 msgid "Update Wizarr to get the new features and fixes."
 msgstr ""
+"Aktualisiere Wizarr, um die neuen Funktionen und Fehlerbehebungen zu "
+"erhalten."
 
 msgid "Unable to load now playing"
 msgstr "Aktuelle Wiedergabe kann nicht geladen werden"
@@ -1556,71 +1638,71 @@ msgid "No active media sessions found across your servers"
 msgstr "Keine aktiven Mediensitzungen auf deinen Servern gefunden"
 
 msgid "Transcode"
-msgstr ""
+msgstr "Transkodierung"
 
 msgid "Direct Play"
-msgstr ""
+msgstr "Direktwiedergabe"
 
 msgid "Direct Stream"
-msgstr ""
+msgstr "Direkter Stream"
 
 msgid "Details"
-msgstr ""
+msgstr "Details"
 
 msgid "Playing"
-msgstr ""
+msgstr "Wird abgespielt"
 
 msgid "Paused"
-msgstr ""
+msgstr "Pausiert"
 
 msgid "Progress"
-msgstr ""
+msgstr "Fortschritt"
 
 msgid "Title"
-msgstr ""
+msgstr "Titel"
 
 msgid "Client"
-msgstr ""
+msgstr "Client"
 
 msgid "State"
-msgstr ""
+msgstr "Status"
 
 msgid "Audio Codec"
-msgstr ""
+msgstr "Audio-Codec"
 
 msgid "Bitrate"
-msgstr ""
+msgstr "Bitrate"
 
 msgid "Format"
-msgstr ""
+msgstr "Format"
 
 msgid "File Size"
-msgstr ""
+msgstr "Dateigröße"
 
 msgid "Files"
-msgstr ""
+msgstr "Dateien"
 
 #, python-format
 msgid "%(current)d of %(total)d"
-msgstr ""
+msgstr "%(current)d von %(total)d"
 
 msgid "Current File"
-msgstr ""
+msgstr "Aktuelle Datei"
 
 msgid "Video Codec"
-msgstr ""
+msgstr "Video-Codec"
 
 msgid "Stream Type"
-msgstr ""
+msgstr "Streamtyp"
 
 msgid "Transcoding Speed"
-msgstr ""
+msgstr "Transkodierungsgeschwindigkeit"
 
 msgid "Session ID"
-msgstr ""
+msgstr "Sitzungs-ID"
 
 msgid "Position"
-msgstr ""
+msgstr "Position"
 
 msgid "Server Health"
 msgstr "Serverzustand"
@@ -1628,8 +1710,8 @@ msgstr "Serverzustand"
 #, python-format
 msgid "%(online)d of %(num)d server online"
 msgid_plural "%(online)d of %(num)d servers online"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(online)d von %(num)d Server online"
+msgstr[1] "%(online)d von %(num)d Servern online"
 
 msgid "Online"
 msgstr "Online"
@@ -1646,14 +1728,17 @@ msgstr "Transkodierung"
 #, python-format
 msgid "%(num)d server needs attention"
 msgid_plural "%(num)d servers need attention"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(num)d Server braucht Aufmerksamkeit"
+msgstr[1] "%(num)d Server brauchen Aufmerksamkeit"
 
 msgid "No servers configured"
 msgstr "Keine Server konfiguriert"
 
 msgid "Add media servers to monitor their health"
 msgstr "Medien-Server hinzufügen, um ihren Zustand zu überwachen"
+
+msgid "Add a server"
+msgstr "Einen Server hinzufügen"
 
 msgid "Failed to load server health"
 msgstr "Fehler beim Laden des Serverstatus"
@@ -1662,7 +1747,7 @@ msgid "Unknown error occurred"
 msgstr "Unbekannter Fehler aufgetreten"
 
 msgid "Expiring soon"
-msgstr ""
+msgstr "Läuft bald ab"
 
 msgid "Disabled"
 msgstr "Deaktiviert"
@@ -1672,25 +1757,31 @@ msgstr "Spitznamen bearbeiten"
 
 #, python-format
 msgid "Watching %(title)s"
-msgstr ""
+msgstr "Schaut %(title)s"
 
 msgid "Reset password"
 msgstr "Passwort zurücksetzen"
 
 msgid "Recent activity"
-msgstr ""
+msgstr "Letzte Aktivität"
 
 msgid "No activity yet"
-msgstr ""
+msgstr "Noch keine Aktivität"
 
 msgid "What this person watches shows here."
-msgstr ""
+msgstr "Hier wird angezeigt, was diese Person schaut."
 
 msgid "Account Details"
 msgstr "Konto Details"
 
 msgid "Local"
 msgstr "Lokal"
+
+msgid "Allow Downloads"
+msgstr "Downloads zulassen"
+
+msgid "Allow Live TV"
+msgstr "Live-TV zulassen"
 
 msgid "Allow Camera Upload"
 msgstr "Kamera-Upload zulassen"
@@ -1716,9 +1807,8 @@ msgstr ""
 "Wizarr speichert diese Adresse für die Jellyfin-, Emby- und lokalen Konten "
 "dieses Benutzers. Wizarr übermittelt sie nicht an den Medienserver."
 
-#, fuzzy
 msgid "Expiry Management"
-msgstr "Verfallsdatenverwaltung"
+msgstr "Ablaufverwaltung"
 
 msgid "1 week"
 msgstr "1 Woche"
@@ -1742,7 +1832,7 @@ msgid "Update Notes"
 msgstr "Notizen aktualisieren"
 
 msgid "Invitation"
-msgstr ""
+msgstr "Einladung"
 
 msgid "Joined"
 msgstr "Beigetreten"
@@ -1763,34 +1853,34 @@ msgid "Sync users from media servers"
 msgstr "Benutzer von Medienservern synchronisieren"
 
 msgid "Search users..."
-msgstr ""
+msgstr "Benutzer suchen ..."
 
 msgid "Name (A-Z)"
-msgstr ""
+msgstr "Name (A-Z)"
 
 msgid "Name (Z-A)"
-msgstr ""
+msgstr "Name (Z-A)"
 
 msgid "Invited (oldest first)"
-msgstr ""
+msgstr "Eingeladen (älteste zuerst)"
 
 msgid "Invited (newest first)"
-msgstr ""
+msgstr "Eingeladen (neueste zuerst)"
 
 msgid "Expires (soonest first)"
-msgstr ""
+msgstr "Läuft ab (früheste zuerst)"
 
 msgid "Expires (latest first)"
-msgstr ""
+msgstr "Läuft ab (späteste zuerst)"
 
 msgid "Selected"
-msgstr ""
+msgstr "Ausgewählt"
 
 msgid "Link"
 msgstr "Verlinken"
 
 msgid "Link the selected accounts to one person"
-msgstr ""
+msgstr "Die ausgewählten Konten einer Person zuordnen"
 
 msgid "Unlink"
 msgstr "Entlinken"
@@ -1798,24 +1888,26 @@ msgstr "Entlinken"
 msgid ""
 "Delete the selected users from their media servers? This cannot be undone."
 msgstr ""
+"Die ausgewählten Benutzer von ihren Medienservern löschen? Dies kann nicht "
+"rückgängig gemacht werden."
 
 msgid "Plex API request limit reached. Please try again later."
-msgstr ""
+msgstr "Plex-API-Limit erreicht. Bitte versuche es später erneut."
 
 msgid "An error occurred. Please try again later."
-msgstr ""
+msgstr "Ein Fehler ist aufgetreten. Bitte versuche es später erneut."
 
 msgid "Used"
 msgstr "Verwendet"
 
 msgid "Show password"
-msgstr ""
+msgstr "Passwort anzeigen"
 
 msgid "Request refused."
-msgstr ""
+msgstr "Anfrage abgelehnt."
 
 msgid "Go back"
-msgstr ""
+msgstr "Zurück"
 
 msgid "Permission denied."
 msgstr "Zugriff verweigert."
@@ -1824,7 +1916,7 @@ msgid "You are attempting to do something you shouldn't be doing..."
 msgstr "Du versuchst etwas zu tun, was du nicht tun solltest..."
 
 msgid "Slow down."
-msgstr ""
+msgstr "Bitte langsamer."
 
 msgid "Internal Server Error."
 msgstr "Interner Serverfehler."
@@ -1836,20 +1928,19 @@ msgid "Name"
 msgstr "Name"
 
 msgid "e.g. My Agent"
-msgstr ""
+msgstr "z.B. Mein Agent"
 
 msgid "Notification Service"
 msgstr "Benachrichtigungsdienst"
 
 msgid "Choose a service"
-msgstr ""
+msgstr "Wähle einen Dienst"
 
 msgid "User Key"
 msgstr "Benutzer Schlüssel"
 
-#, fuzzy
 msgid "API Token"
-msgstr "API Token"
+msgstr "API-Token"
 
 msgid "Channel ID"
 msgstr "Kanal-ID"
@@ -1925,7 +2016,7 @@ msgid "API Key Name"
 msgstr "API-Schlüssel Name"
 
 msgid "Enter a descriptive name for this API key"
-msgstr ""
+msgstr "Gib einen aussagekräftigen Namen für diesen API-Schlüssel ein"
 
 msgid "Enter a descriptive name to help you identify this API key later."
 msgstr ""
@@ -1954,7 +2045,7 @@ msgid "Nickname"
 msgstr "Nickname"
 
 msgid "Wizarr shows this name instead of the user name."
-msgstr ""
+msgstr "Wizarr zeigt diesen Namen anstelle des Benutzernamens an."
 
 msgid "Test & Save Changes"
 msgstr "Testen & Änderungen speichern"
@@ -1966,16 +2057,16 @@ msgid "1 day"
 msgstr "1 Tag"
 
 msgid "Expires in 1 day"
-msgstr ""
+msgstr "Läuft in 1 Tag ab"
 
 msgid "Expires in 1 week"
-msgstr ""
+msgstr "Läuft in 1 Woche ab"
 
 msgid "Expires in 1 month"
-msgstr ""
+msgstr "Läuft in 1 Monat ab"
 
 msgid "Never expires"
-msgstr ""
+msgstr "Läuft nie ab"
 
 msgid "Create Invitation"
 msgstr "Einladung erstellen"
@@ -2011,7 +2102,7 @@ msgid "Select Libraries"
 msgstr "Bibliotheken auswählen"
 
 msgid "Add a media server first."
-msgstr ""
+msgstr "Füge zuerst einen Medienserver hinzu."
 
 msgid "Please select at least one server for the invitation."
 msgstr "Bitte wähle mindestens einen Server für die Einladung aus."
@@ -2110,10 +2201,10 @@ msgid "Generate Reset Link"
 msgstr "Link zum Zurücksetzen generieren"
 
 msgid "New Wizard Bundle"
-msgstr ""
+msgstr "Neues Wizard-Bündel"
 
 msgid "Edit Wizard Bundle"
-msgstr ""
+msgstr "Wizard-Bündel bearbeiten"
 
 msgid "Import Wizard Steps"
 msgstr "Wizard Schritte importieren"
@@ -2157,16 +2248,16 @@ msgid "Create Step"
 msgstr "Schritt erstellen"
 
 msgid "New Step"
-msgstr ""
+msgstr "Neuer Schritt"
 
 msgid "Edit Step"
-msgstr ""
+msgstr "Schritt bearbeiten"
 
 msgid "Add a new wizard step"
 msgstr "Einen neuen Wizard-Schritt hinzufügen"
 
 msgid "Edit Wizard Step"
-msgstr ""
+msgstr "Wizard-Schritt bearbeiten"
 
 msgid "Created"
 msgstr "Erstellt"
@@ -2175,7 +2266,7 @@ msgid "Last used"
 msgstr "Zuletzt genutzt"
 
 msgid "Never used"
-msgstr ""
+msgstr "Nie verwendet"
 
 msgid "Delete API Key"
 msgstr "API-Schlüssel löschen"
@@ -2183,6 +2274,8 @@ msgstr "API-Schlüssel löschen"
 msgid ""
 "Are you sure you want to delete this API key? This action cannot be undone."
 msgstr ""
+"Bist du sicher, dass du diesen API-Schlüssel löschen möchtest? Diese Aktion "
+"kann nicht rückgängig gemacht werden."
 
 msgid "No API keys"
 msgstr "Keine API-Schlüssel"
@@ -2235,54 +2328,62 @@ msgid "Exclude ratings"
 msgstr "Bewertungen ausschließen"
 
 msgid "This page is open in an in-app browser"
-msgstr ""
+msgstr "Diese Seite wird in einem In-App-Browser geöffnet"
 
 msgid "For the best result, open this page in your default browser."
-msgstr ""
+msgstr "Für das beste Ergebnis öffne diese Seite in deinem Standardbrowser."
 
 msgid ""
 "Tap the Safari icon or the Share button at the bottom of the screen, then "
 "select \"Open in Safari\"."
 msgstr ""
+"Tippe unten auf dem Bildschirm auf das Safari-Symbol oder die Schaltfläche "
+"„Teilen“ und wähle dann „In Safari öffnen“."
 
 msgid "Open in browser"
-msgstr ""
+msgstr "Im Browser öffnen"
 
 msgid "Secure invitation system powered by Wizarr"
 msgstr "Sicheres Einladungssystem dank Wizarr"
 
 msgid "Setup"
-msgstr ""
+msgstr "Einrichtung"
 
 msgid "Connected"
-msgstr ""
+msgstr "Verbunden"
 
 msgid "Connection Error"
-msgstr ""
+msgstr "Verbindungsfehler"
 
 msgid "E.g. My Plex"
-msgstr ""
+msgstr "z.B. Mein Plex"
 
 msgid "URL (Internal)"
-msgstr ""
+msgstr "URL (intern)"
 
 msgid "External URL (Optional)"
-msgstr ""
+msgstr "Externe URL (optional)"
+
+msgid "RomM Username"
+msgstr "RomM-Benutzername"
+
+msgid "RomM Password"
+msgstr "RomM-Passwort"
 
 msgid "Hide new users from login screens"
 msgstr "Neue Benutzer auf Anmeldeseiten ausblenden"
 
 msgid "Scan Libraries"
-msgstr ""
+msgstr "Bibliotheken scannen"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Wird gescannt ..."
 
 msgid "Administrators"
 msgstr "Administratoren"
 
 msgid "Manage administrator accounts"
-msgstr ""
+msgstr "Administratorkonten verwalten"
 
 msgid "Add Admin"
 msgstr "Admin hinzufügen"
@@ -2295,7 +2396,7 @@ msgstr "Administrator bearbeiten"
 
 #, python-format
 msgid "Are you sure you want to delete %(name)s?"
-msgstr ""
+msgstr "Bist du sicher, dass du %(name)s löschen möchtest?"
 
 msgid "No administrators yet."
 msgstr "Noch keine Administratoren."
@@ -2360,16 +2461,16 @@ msgid "Edit Connection"
 msgstr "Verbindung bearbeiten"
 
 msgid "Delete User"
-msgstr ""
+msgstr "Benutzer löschen"
 
 msgid "Disable User (if supported)"
-msgstr ""
+msgstr "Benutzer deaktivieren (falls unterstützt)"
 
 msgid "First server (default)"
-msgstr ""
+msgstr "Erster Server (Standard)"
 
 msgid "The server the invite is for"
-msgstr ""
+msgstr "Der Server, für den die Einladung gilt"
 
 msgid "Display"
 msgstr "Anzeige"
@@ -2378,19 +2479,18 @@ msgid "Configure how your application appears to users"
 msgstr "Konfiguriere, wie deine Anwendung für die Benutzer angezeigt wird"
 
 msgid "Display Name"
-msgstr ""
+msgstr "Anzeigename"
 
 msgid "Join Page Posters"
-msgstr ""
+msgstr "Poster der Beitrittsseite"
 
-#, fuzzy
 msgid ""
 "Which server's posters fill the background of the public join page. 'The "
 "server the invite is for' shows nothing without a valid invite."
 msgstr ""
-"Die Poster welches Server füllen den Hintergrund der öffentlichen "
-"Beitrittsseite aus. „Der Server, für den die Einladung gilt“ zeigt ohne "
-"gültige Einladung nichts an."
+"Welcher Server seine Poster im Hintergrund der öffentlichen Beitrittsseite "
+"zeigt. „Der Server, für den die Einladung gilt“ zeigt ohne gültige Einladung "
+"nichts an."
 
 msgid "Access Control"
 msgstr "Zugangskontrolle"
@@ -2399,7 +2499,7 @@ msgid "Manage user access and permissions"
 msgstr "Benutzerzugriff und Berechtigungen verwalten"
 
 msgid "Protect Wizard Access"
-msgstr ""
+msgstr "Wizard-Zugriff schützen"
 
 msgid "Control access to the wizard setup process"
 msgstr "Wizard-Schritte-Prozess sperren oder öffentlich setzen"
@@ -2412,7 +2512,7 @@ msgstr ""
 "Konfigurieren Sie, wie Benutzer verwaltet werden, wenn Einladungen ablaufen"
 
 msgid "Expiry Action"
-msgstr ""
+msgstr "Aktion bei Ablauf"
 
 msgid "Choose what happens to users when their invitation expires"
 msgstr ""
@@ -2468,7 +2568,7 @@ msgid "Alerts"
 msgstr "Benachrichtigung"
 
 msgid "Access"
-msgstr ""
+msgstr "Zugriff"
 
 msgid "Audit"
 msgstr "Prüfe"
@@ -2498,7 +2598,7 @@ msgid "LDAP server connection"
 msgstr "Verbindung zum LDAP-Server"
 
 msgid "LDAP Server URL"
-msgstr ""
+msgstr "LDAP-Server-URL"
 
 msgid "e.g., ldap://server:3890 or ldaps://server:6360"
 msgstr "z.B., ldap://server:3890 oder ldaps://server:6360"
@@ -2510,10 +2610,10 @@ msgid "Verify Cert"
 msgstr "Zertifikat prüfen"
 
 msgid "Service Account DN"
-msgstr ""
+msgstr "DN des Dienstkontos"
 
 msgid "Service Account Password"
-msgstr ""
+msgstr "Passwort des Dienstkontos"
 
 msgid "Encrypted before storage"
 msgstr "Vor der Speicherung verschlüsselt"
@@ -2525,7 +2625,7 @@ msgid "Where to find users and groups"
 msgstr "Wo man Benutzer und Gruppen findet"
 
 msgid "User Base DN"
-msgstr ""
+msgstr "Benutzer-Basis-DN"
 
 msgid ""
 "Optional. User sync imports only the users that match this filter and the "
@@ -2536,7 +2636,7 @@ msgstr ""
 "der Anmeldung wird dieser Filter nicht verwendet."
 
 msgid "Group Base DN"
-msgstr ""
+msgstr "Gruppen-Basis-DN"
 
 msgid "Optional - only needed for admin group restriction"
 msgstr ""
@@ -2561,22 +2661,22 @@ msgstr ""
 "wenn Sie einen anderen LDAP-Server verwenden."
 
 msgid "User Search Filter"
-msgstr ""
+msgstr "Benutzer-Suchfilter"
 
 msgid "Username Attribute"
-msgstr ""
+msgstr "Benutzername-Attribut"
 
 msgid "Email Attribute"
-msgstr ""
+msgstr "E-Mail-Attribut"
 
 msgid "User Object Class"
-msgstr ""
+msgstr "Benutzer-Objektklasse"
 
 msgid "Group Object Class"
-msgstr ""
+msgstr "Gruppen-Objektklasse"
 
 msgid "Group Member Attribute"
-msgstr ""
+msgstr "Gruppenmitglied-Attribut"
 
 msgid "Manage all users - both LDAP and local authentication"
 msgstr ""
@@ -2605,12 +2705,14 @@ msgid "Enable admin login using LDAP credentials"
 msgstr "Aktiviere Administrator-Anmeldung mit LDAP-Anmeldedaten"
 
 msgid "Admin Group DN"
-msgstr ""
+msgstr "DN der Administratorgruppe"
 
 msgid ""
 "Required for admin login via LDAP: only members of this LDAP group can sign "
 "in as admins"
 msgstr ""
+"Erforderlich für die Admin-Anmeldung über LDAP: Nur Mitglieder dieser LDAP-"
+"Gruppe können sich als Admins anmelden"
 
 msgid "Notification Agents"
 msgstr "Benachrichtigungsdienste"
@@ -2650,8 +2752,8 @@ msgstr "Agent bearbeiten"
 #, python-format
 msgid "%(num)d server"
 msgid_plural "%(num)d servers"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(num)d Server"
+msgstr[1] "%(num)d Server"
 
 msgid "Verified"
 msgstr "Verifiziert"
@@ -2662,14 +2764,19 @@ msgstr "Unverifiziert"
 msgid "Checking..."
 msgstr "Prüfen..."
 
+msgid "External URL"
+msgstr "Externe URL"
+
 #, python-format
 msgid ""
 "Delete the server %(name)s? Its users, libraries and activity are deleted "
 "too."
 msgstr ""
+"Server %(name)s löschen? Seine Benutzer, Bibliotheken und Aktivitäten werden "
+"ebenfalls gelöscht."
 
 msgid "Connection Type"
-msgstr ""
+msgstr "Verbindungstyp"
 
 msgid "Select the type of connection to configure"
 msgstr "Wähle den Typ der Verbindung aus, die du einrichten willst"
@@ -2722,7 +2829,7 @@ msgstr ""
 "Schlüssel konfiguriert werden muss."
 
 msgid "Service URL"
-msgstr ""
+msgstr "Dienst-URL"
 
 msgid ""
 "Must be https if the service has CSRF protection enabled, which sets its "
@@ -2772,7 +2879,7 @@ msgid "Create Passkey"
 msgstr "Passkey erstellen"
 
 msgid "Try again"
-msgstr ""
+msgstr "Erneut versuchen"
 
 msgid "Added"
 msgstr "Hinzugefügt"
@@ -2808,7 +2915,7 @@ msgid "Add New Passkey"
 msgstr "Neuen Passkey hinzufügen"
 
 msgid "WebAuthn not supported in this browser"
-msgstr ""
+msgstr "WebAuthn wird in diesem Browser nicht unterstützt"
 
 msgid "Failed to register passkey"
 msgstr "Passkey konnte nicht registriert werden"
@@ -2825,10 +2932,10 @@ msgstr ""
 "abzuschließen"
 
 msgid "Drag to reorder"
-msgstr ""
+msgstr "Zum Sortieren ziehen"
 
 msgid "Requires interaction"
-msgstr ""
+msgstr "Erfordert Interaktion"
 
 msgid "Edit step"
 msgstr "Schritt bearbeiten"
@@ -2840,7 +2947,7 @@ msgid "Are you sure you want to delete this step?"
 msgstr "Bist du sicher, dass du diesen Schritt löschen willst?"
 
 msgid "Markdown"
-msgstr ""
+msgstr "Markdown"
 
 msgid "Add..."
 msgstr "Hinzufügen..."
@@ -2852,7 +2959,7 @@ msgid "Show recent content"
 msgstr "Neueste Inhalte anzeigen"
 
 msgid "Collection Media"
-msgstr ""
+msgstr "Sammlungsmedien"
 
 msgid "Show media from a Plex collection"
 msgstr "Medien aus einer Plex-Sammlung anzeigen"
@@ -2860,9 +2967,8 @@ msgstr "Medien aus einer Plex-Sammlung anzeigen"
 msgid "Button"
 msgstr "Schaltfläche"
 
-#, fuzzy
 msgid "Add a clickable link button"
-msgstr "Eine anklickbare Schaltfläche hinzufügen"
+msgstr "Eine anklickbare Link-Schaltfläche hinzufügen"
 
 msgid "Card"
 msgstr "Karte"
@@ -2877,24 +2983,26 @@ msgid "After Invite Acceptance"
 msgstr "Nach der Annahme der Einladung"
 
 msgid "Category"
-msgstr ""
+msgstr "Kategorie"
 
 msgid "Choose when this step should be shown to users"
 msgstr ""
 "Legen Sie fest, wann dieser Schritt den Benutzern angezeigt werden soll"
 
 msgid "Require User Interaction"
-msgstr ""
+msgstr "Benutzerinteraktion erforderlich"
 
 msgid ""
 "Block the user continuing, until they click a button or link in this step."
 msgstr ""
+"Verhindert, dass der Benutzer fortfährt, bis er in diesem Schritt auf eine "
+"Schaltfläche oder einen Link klickt."
 
 msgid "Description"
-msgstr ""
+msgstr "Beschreibung"
 
 msgid "Preset"
-msgstr ""
+msgstr "Voreinstellung"
 
 msgid "Discord Server ID"
 msgstr "Discord Server ID"
@@ -2902,11 +3010,14 @@ msgstr "Discord Server ID"
 msgid "Your Discord server ID"
 msgstr "Deine Discord-Server-ID"
 
+msgid "Seerr/Ombi URL"
+msgstr "Seerr/Ombi URL"
+
 msgid "URL to your Seerr/Ombi instance"
 msgstr "URL zu Ihrer Seerr/Ombi-Instanz"
 
 msgid "JSON File"
-msgstr ""
+msgstr "JSON-Datei"
 
 msgid "Click to upload"
 msgstr "Zum Hochladen klicken"
@@ -2915,7 +3026,7 @@ msgid "or drag and drop"
 msgstr "oder ziehen und ablegen"
 
 msgid "Replace Existing"
-msgstr ""
+msgstr "Vorhandene ersetzen"
 
 msgid "Default Steps"
 msgstr "Standard-Schritte"
@@ -2933,7 +3044,7 @@ msgid "Create Bundle"
 msgstr "Bündel erstellen"
 
 msgid "Create Wizard Bundle"
-msgstr ""
+msgstr "Wizard-Bündel erstellen"
 
 msgid "Steps shown to users before they accept the invitation"
 msgstr ""
@@ -2959,7 +3070,7 @@ msgstr ""
 "Reihenfolge bei."
 
 msgid "Add Step"
-msgstr ""
+msgstr "Schritt hinzufügen"
 
 msgid "Preview Wizard"
 msgstr "Wizard Vorschau"
@@ -2969,10 +3080,10 @@ msgid "Export %(bundle_name)s Bundle"
 msgstr "Exportiere %(bundle_name)s Bündel"
 
 msgid "Edit bundle"
-msgstr ""
+msgstr "Bündel bearbeiten"
 
 msgid "Delete bundle"
-msgstr ""
+msgstr "Bündel löschen"
 
 msgid "Are you sure you want to delete this bundle?"
 msgstr "Bist du sicher, dass du dieses Bündel löschen willst?"
@@ -2997,7 +3108,7 @@ msgid "Are you sure you want to remove this orphaned step?"
 msgstr "Bist du sicher, dass du diesen verwaisten Schritt löschen willst?"
 
 msgid "Remove"
-msgstr ""
+msgstr "Entfernen"
 
 msgid "No bundles found."
 msgstr "Keine Bündel gefunden."
@@ -3006,7 +3117,7 @@ msgid "Wizard Steps"
 msgstr "Wizard Schritte"
 
 msgid "Create Wizard Step"
-msgstr ""
+msgstr "Wizard-Schritt erstellen"
 
 msgid "Import Wizard Configuration"
 msgstr "Wizard-Konfiguration importieren"
@@ -3100,7 +3211,7 @@ msgstr ""
 "importiert."
 
 msgid "Reset"
-msgstr ""
+msgstr "Zurücksetzen"
 
 msgid "No wizard steps found"
 msgstr "Keine Wizard Schritte gefunden"
@@ -3108,60 +3219,196 @@ msgstr "Keine Wizard Schritte gefunden"
 msgid "Get started by creating your first wizard step"
 msgstr "Beginne damit, deinen ersten Wizard Schritt zu erstellen"
 
+#, python-format
+msgid "Step %(num)d of %(total)d"
+msgstr "Schritt %(num)d von %(total)d"
+
+msgid "Do this later"
+msgstr "Später erledigen"
+
 msgid "Setup Wizarr"
 msgstr "Wizarr einrichten"
 
 msgid "Create the account of the first administrator."
-msgstr ""
+msgstr "Erstelle das Konto des ersten Administrators."
 
 msgid "Create an account"
 msgstr "Ein Konto erstellen"
 
-#, fuzzy
+msgid "Wizarr is ready"
+msgstr "Wizarr ist bereit"
+
+msgid "Setup is almost done"
+msgstr "Die Einrichtung ist fast abgeschlossen"
+
+msgid "You can change all of this later on the dashboard."
+msgstr "Du kannst all das später im Dashboard ändern."
+
+msgid "Admin account"
+msgstr "Admin-Konto"
+
+msgid "Media server"
+msgstr "Medienserver"
+
+msgid "Connect"
+msgstr "Verbinden"
+
+msgid "No server yet. Invitations need a media server."
+msgstr "Noch kein Server. Einladungen benötigen einen Medienserver."
+
+msgid "Choose"
+msgstr "Auswählen"
+
+#, python-format
+msgid "%(num)d library in new invitations"
+msgid_plural "%(num)d libraries in new invitations"
+msgstr[0] "%(num)d Bibliothek in neuen Einladungen"
+msgstr[1] "%(num)d Bibliotheken in neuen Einladungen"
+
+msgid "New invitations give all libraries of the server."
+msgstr "Neue Einladungen gewähren Zugriff auf alle Bibliotheken des Servers."
+
+msgid "Create"
+msgstr "Erstellen"
+
+msgid "No invitation yet."
+msgstr "Noch keine Einladung."
+
+msgid "Go to dashboard"
+msgstr "Zum Dashboard"
+
+msgid ""
+"Send this link to the person you invite. You can make more invitations on "
+"the dashboard."
+msgstr ""
+"Sende diesen Link an die Person, die du einlädst. Weitere Einladungen kannst "
+"du im Dashboard erstellen."
+
+msgid "First invitation"
+msgstr "Erste Einladung"
+
+msgid "Make a link to invite people to your server."
+msgstr "Erstelle einen Link, um Personen zu deinem Server einzuladen."
+
+msgid "After this time, nobody can use the link."
+msgstr "Nach dieser Zeit kann niemand den Link mehr verwenden."
+
+msgid "Off: one person can use the link. On: any number of people can use it."
+msgstr ""
+"Aus: Eine Person kann den Link verwenden. An: Beliebig viele Personen können "
+"ihn verwenden."
+
+msgid ""
+"Choose the libraries that new invitations give. You can change the libraries "
+"of each invitation later."
+msgstr ""
+"Wähle die Bibliotheken, die neue Einladungen gewähren. Die Bibliotheken "
+"jeder Einladung kannst du später ändern."
+
+msgid "Save and continue"
+msgstr "Speichern und weiter"
+
+msgid "Add a passkey now"
+msgstr "Jetzt einen Passkey hinzufügen"
+
+msgid ""
+"With a passkey, you sign in with your fingerprint, your face or the PIN of "
+"your device. You can also add one later in your profile."
+msgstr ""
+"Mit einem Passkey meldest du dich mit deinem Fingerabdruck, deinem Gesicht "
+"oder der PIN deines Geräts an. Du kannst auch später einen in deinem Profil "
+"hinzufügen."
+
+msgid "Connect your media server"
+msgstr "Verbinde deinen Medienserver"
+
+msgid "Wizarr makes the accounts of your invited users on this server."
+msgstr ""
+"Wizarr erstellt auf diesem Server die Konten deiner eingeladenen Benutzer."
+
+msgid "To add more servers, open Servers on the dashboard."
+msgstr "Um weitere Server hinzuzufügen, öffne im Dashboard Server."
+
+msgid ""
+"The address that Wizarr uses to reach the server, often on your local "
+"network."
+msgstr ""
+"Die Adresse, über die Wizarr den Server erreicht, oft im lokalen Netzwerk."
+
+msgid "Sign in with Plex"
+msgstr "Mit Plex anmelden"
+
+msgid "Sign-in cancelled."
+msgstr "Anmeldung abgebrochen."
+
+msgid "Plex sign-in failed. Try again, or paste the token."
+msgstr ""
+"Plex-Anmeldung fehlgeschlagen. Versuche es erneut oder füge den Token ein."
+
+msgid "Signed in. The Plex token is in the field."
+msgstr "Angemeldet. Der Plex-Token steht im Feld."
+
+msgid "Plex token"
+msgstr "Plex-Token"
+
+msgid "Sign in with Plex to fill in the token, or paste it."
+msgstr "Melde dich mit Plex an, um den Token auszufüllen, oder füge ihn ein."
+
+msgid ""
+"The public address of the server. Invited users open it when they are done."
+msgstr ""
+"Die öffentliche Adresse des Servers. Eingeladene Benutzer öffnen sie, wenn "
+"sie fertig sind."
+
+msgid "Invited users see this name. Leave it empty to use the server type."
+msgstr ""
+"Eingeladene Benutzer sehen diesen Namen. Lass das Feld leer, um den "
+"Servertyp zu verwenden."
+
 msgid "Pagination"
-msgstr "Paginierung"
+msgstr "Seitennavigation"
 
 msgid "Unknown User"
-msgstr ""
+msgstr "Unbekannter Benutzer"
 
 msgid "Deleted"
-msgstr ""
+msgstr "Gelöscht"
 
 msgid "Show more"
 msgstr "Zeige mehr"
 
 #, python-format
 msgid "Error loading expired users: %(error)s"
-msgstr ""
+msgstr "Fehler beim Laden abgelaufener Benutzer: %(error)s"
 
 msgid "No expired users found"
-msgstr ""
+msgstr "Keine abgelaufenen Benutzer gefunden"
 
 msgid "Users deleted due to expiry will appear here for historical tracking"
 msgstr ""
+"Durch Ablauf gelöschte Benutzer erscheinen hier zur späteren Nachverfolgung"
 
 #, python-format
 msgid "%(num)d expired user in total"
 msgid_plural "%(num)d expired users in total"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(num)d abgelaufener Benutzer insgesamt"
+msgstr[1] "%(num)d abgelaufene Benutzer insgesamt"
 
 msgid "Users are automatically deleted when their access expires"
-msgstr ""
+msgstr "Benutzer werden automatisch gelöscht, wenn ihr Zugang abläuft"
 
 #, python-format
 msgid "Error loading expiring users: %(error)s"
-msgstr ""
+msgstr "Fehler beim Laden ablaufender Benutzer: %(error)s"
 
 msgid "No users expiring this week"
-msgstr ""
+msgstr "Diese Woche läuft kein Benutzer ab"
 
 msgid "Used by"
 msgstr "Verwendet von"
 
-#, fuzzy
 msgid "Bundle"
-msgstr "Paket"
+msgstr "Bündel"
 
 msgid "Default"
 msgstr "Standard"
@@ -3177,14 +3424,14 @@ msgstr "Derzeit gibt es keine Einladungen."
 
 #, python-format
 msgid "Select %(name)s"
-msgstr ""
+msgstr "%(name)s auswählen"
 
 msgid "Home User"
 msgstr "Home Benutzer"
 
 #, python-format
 msgid "Open %(name)s"
-msgstr ""
+msgstr "%(name)s öffnen"
 
 msgid "View details"
 msgstr "Details anzeigen"
@@ -3192,9 +3439,14 @@ msgstr "Details anzeigen"
 msgid "There are currently no users."
 msgstr "Derzeit sind keine Benutzer vorhanden."
 
-#, python-format
-msgid "Step %(num)d of %(total)d"
-msgstr ""
+msgid "Show me"
+msgstr "Zeig mir"
+
+msgid "Release notes"
+msgstr "Versionshinweise"
+
+msgid "Got it"
+msgstr "Verstanden"
 
 msgid "Before Invitation"
 msgstr "Vor der Einladung"
@@ -3203,33 +3455,33 @@ msgid "After Invitation"
 msgstr "Nach der Einladung"
 
 msgid "You're all set"
-msgstr ""
+msgstr "Alles bereit"
 
 msgid "Setup complete! Welcome to your media server."
 msgstr "Einrichtung fertig! Willkommen auf deinem Medienserver."
 
 #, python-format
 msgid "Open %(server_type)s"
-msgstr ""
+msgstr "%(server_type)s öffnen"
 
 msgid "Get the app"
-msgstr ""
+msgstr "App herunterladen"
 
 msgid "Open the app of your media server and sign in."
-msgstr ""
+msgstr "Öffne die App deines Medienservers und melde dich an."
 
 msgid "You can close this page."
-msgstr ""
+msgstr "Du kannst diese Seite schließen."
 
 msgid "Setup Guide"
 msgstr "Einrichtungsanleitung"
 
 msgid "Select your server to open its setup guide."
-msgstr ""
+msgstr "Wähle deinen Server, um seine Einrichtungsanleitung zu öffnen."
 
 #, python-format
 msgid "Open the setup guide for %(name)s"
-msgstr ""
+msgstr "Einrichtungsanleitung für %(name)s öffnen"
 
 msgid ""
 "This page is for invited users. Open the link from your invitation to start."
@@ -3245,7 +3497,7 @@ msgstr ""
 "Serveradministrator um Hilfe."
 
 msgid "Finish"
-msgstr ""
+msgstr "Fertigstellen"
 
 msgid "Click the link in this step to be able to continue"
 msgstr "Klicke auf den Link in diesem Schritt, um weitermachen zu können"
@@ -3438,7 +3690,6 @@ msgstr "Originalqualität erzwingen"
 msgid "Settings → Playback → set"
 msgstr "Einstellungen → Wiedergabe → einstellen"
 
-#, fuzzy
 msgid "to"
 msgstr "bis"
 
@@ -3475,16 +3726,14 @@ msgstr ""
 "Tolle Neuigkeiten – ihr habt jetzt über Jellyfin Zugriff auf unsere "
 "**Medienbibliothek**!"
 
-#, fuzzy
 msgid ""
 "Jellyfin is a free, open-source media server that lets people share their "
 "film and TV libraries with friends and family. If you're here, it means "
 "you've been invited to join ours — welcome!"
 msgstr ""
-"Jellyfin ist ein kostenloser Open-Source-Medienserver, mit dem Nutzer ihre "
-"Film- und Fernsehsammlungen mit Freunden und Familie teilen können. Wenn du "
-"hier bist, bedeutet das, dass du eingeladen wurdest, unsererem beizutreten – "
-"herzlich willkommen!"
+"Jellyfin ist ein kostenloser Open-Source-Medienserver, mit dem Menschen ihre "
+"Film- und Fernsehbibliotheken mit Freunden und Familie teilen können. Wenn "
+"du hier bist, wurdest du eingeladen, unserem beizutreten – willkommen!"
 
 msgid "Download Jellyfin Clients"
 msgstr "Jellyfin-Clients herunterladen"
@@ -3526,9 +3775,8 @@ msgstr ""
 "Lies Comics, Manga und Bücher direkt in deinem Browser oder in der mobilen "
 "App."
 
-#, fuzzy
 msgid "How do I read stuff?"
-msgstr "Wie lese ich Dinge?"
+msgstr "Wie lese ich Inhalte?"
 
 msgid ""
 "Open Kavita in your browser, sign in with your new account, and start "
@@ -3685,9 +3933,8 @@ msgstr ""
 "Komga ist mit vielen beliebten Comic-Readern kompatibel – installiere die "
 "Apps auf deinen Lieblingsgeräten:"
 
-#, fuzzy
 msgid "iOS (Panels, Chunky) & Android (Mihon/Tachiyomi, Komga Client)"
-msgstr "iOS (Panel, Großformat) & Android (Mihon/Tachiyomi, Komga-Client)"
+msgstr "iOS (Panels, Chunky) & Android (Mihon/Tachiyomi, Komga-Client)"
 
 msgid "Windows (CDisplayEx, YACReader), macOS & Linux (YACReader)"
 msgstr "Windows (CDisplayEx, YACReader), macOS & Linux (YACReader)"
@@ -3704,7 +3951,6 @@ msgstr "Sofort in Ihrem Browser lesen unter"
 msgid "E-Readers"
 msgstr "E-Readers"
 
-#, fuzzy
 msgid "KOReader and other OPDS-compatible readers"
 msgstr "KOReader und andere OPDS-kompatible Lesegeräte"
 
@@ -3728,9 +3974,8 @@ msgstr "Leseerlebnis"
 msgid "Webtoon Mode"
 msgstr "Webtoon-Modus"
 
-#, fuzzy
 msgid "Perfect for manga and webtoons with continuous scrolling"
-msgstr "Ideal für Manga und Webtoons mit endlosem Bildlauf"
+msgstr "Ideal für Manga und Webtoons mit fortlaufendem Scrollen"
 
 msgid "Page-by-Page"
 msgstr "Seite für Seite"
@@ -3738,9 +3983,8 @@ msgstr "Seite für Seite"
 msgid "Traditional comic book reading experience"
 msgstr "Klassisches Leseerlebnis beim Comic"
 
-#, fuzzy
 msgid "Zoom & Pan"
-msgstr "Zoomen und Schwenken"
+msgstr "Zoomen & Schwenken"
 
 msgid "Get detailed views of artwork"
 msgstr "Detaillierte Ansichten der Kunstwerke anzeigen"
@@ -3763,15 +4007,12 @@ msgstr "Comics nach Serien sortiert durchsuchen"
 msgid "Custom Collections"
 msgstr "Personalisierte Kollektionen"
 
-#, fuzzy
 msgid "Curated collections by themes and genres"
-msgstr "Nach Themen und Genres zusammengestellte Sammlungen"
+msgstr "Kuratierte Sammlungen nach Themen und Genres"
 
-#, fuzzy
 msgid "Smart Tags"
 msgstr "Smart Tags"
 
-#, fuzzy
 msgid "Filter by genres, authors, publishers, and more"
 msgstr "Nach Genres, Autoren, Verlagen und mehr filtern"
 
@@ -3799,13 +4040,11 @@ msgstr "Leselisten"
 msgid "Create and manage custom reading lists"
 msgstr "Benutzerdefinierte Leselisten erstellen und verwalten"
 
-#, fuzzy
 msgid "On Deck"
 msgstr "Als Nächstes"
 
-#, fuzzy
 msgid "See your next suggested reads"
-msgstr "Hier findest du deine nächsten Leseempfehlungen"
+msgstr "Sieh dir deine nächsten vorgeschlagenen Lektüren an"
 
 msgid ""
 "Komga offers a great reading experience, but here's how to make it even "
@@ -3837,9 +4076,8 @@ msgstr "Vollbildmodus verwenden"
 msgid "Press F11 in browser for distraction-free reading"
 msgstr "Drücken Sie im Browser die Taste F11, fürablenkungsfreies Lesen"
 
-#, fuzzy
 msgid "Download for offline"
-msgstr "für offline herunterladen"
+msgstr "Für offline herunterladen"
 
 msgid "Download comics to mobile apps for reading without internet"
 msgstr ""
@@ -3862,14 +4100,13 @@ msgstr ""
 "Tolle Neuigkeiten – du hast jetzt über Plex Zugriff auf unsere "
 "**Medienbibliothek**!"
 
-#, fuzzy
 msgid ""
 "Plex lets people share their film and TV libraries with friends and family. "
 "If you're here, it means you've been invited to join ours — welcome!"
 msgstr ""
-"Mit Plex können Nutzer ihre Film- und Fernsehsammlungen mit Freunden und "
-"Familie teilen. Wenn Sie hier sind, bedeutet das, dass Sie eingeladen "
-"wurden, unsererem beizutreten – herzlich willkommen!"
+"Mit Plex können Menschen ihre Film- und Fernsehbibliotheken mit Freunden und "
+"Familie teilen. Wenn du hier bist, wurdest du eingeladen, unserem "
+"beizutreten – willkommen!"
 
 msgid "Download Plex Clients"
 msgstr "Plex-Clients herunterladen"
@@ -3900,9 +4137,8 @@ msgstr ""
 msgid "Disable trailers & extras"
 msgstr "Trailer und Extras deaktivieren"
 
-#, fuzzy
 msgid "Settings → Experience → untick"
-msgstr "Einstellungen → Benutzererfahrung → Häkchen entfernen"
+msgstr "Einstellungen → Erlebnis → Häkchen entfernen"
 
 msgid "Show cinematic trailers"
 msgstr "Filmtrailer anzeigen"
@@ -3916,12 +4152,20 @@ msgstr "Wechlse zu Plex"
 msgid "Welcome to RomM"
 msgstr "Willkommen bei RomM"
 
-#, fuzzy
 msgid "Great news! You now have access to our game collection."
 msgstr "Tolle Neuigkeiten! Du hast jetzt Zugriff auf unsere Spielesammlung."
 
 msgid "Open RomM"
 msgstr "RomM öffnen"
+
+#~ msgid "Server Name"
+#~ msgstr "Servername"
+
+#~ msgid "Ombi API Key"
+#~ msgstr "Ombi-API-Schlüssel"
+
+#~ msgid "Discord ID"
+#~ msgstr "Discord-ID"
 
 #, python-brace-format
 #~ msgid "Successfully cleaned {count} expired user(s)."
@@ -4244,9 +4488,6 @@ msgstr "RomM öffnen"
 
 #~ msgid "Import steps or bundles from JSON file"
 #~ msgstr "Schritte oder Bündel aus JSON-Datei importieren"
-
-#~ msgid "Create"
-#~ msgstr "Erstellen"
 
 #, fuzzy
 #~ msgid "Add Step to Bundle"

@@ -1,0 +1,110 @@
+"""The form of a new media server: its check and the new MediaServer.
+
+The "Add Server" dialog of Servers (media_servers blueprint) and the
+"Connect your media server" step of the setup wizard (setup blueprint) send
+the same fields: server_name, server_type, server_url, external_url,
+api_key (server_username and server_password for RomM) and the option
+switches. Both use these functions, so a server from the wizard is the same
+as a server from the dialog.
+"""
+
+import base64
+import logging
+from collections.abc import Mapping
+
+from flask_babel import gettext as _
+
+from app.extensions import db
+from app.models import Library, MediaServer
+from app.services.media.service import (
+    check_server_connection,
+    invalidate_server_caches,
+    list_users_for_server,
+)
+from app.utils.urls import http_url
+
+
+def typed_values(form: Mapping[str, str]) -> dict[str, str]:
+    """The values of *form* that the admin typed, without the password.
+
+    A server form that renders again after a failed connection test shows
+    these values, so that the admin does not have to type them again.
+    """
+    values = dict(form.items())
+    values.pop("server_password", None)
+    return values
+
+
+def add_romm_token(data: dict) -> None:
+    """For RomM, put the token of server_username and server_password in api_key."""
+    if data.get("server_type") != "romm":
+        return
+    username = (data.get("server_username") or "").strip()
+    password = (data.get("server_password") or "").strip()
+    if username and password:
+        data["api_key"] = base64.b64encode(f"{username}:{password}".encode()).decode()
+
+
+def check_connection(data: dict) -> tuple[bool, str]:
+    """Check the form, then the connection: (ok, error message).
+
+    The external URL comes first, so a bad form makes no request to the
+    media server. Pages link to it, so only http and https URLs count. The
+    connection check refuses the URLs that the outbound guard refuses
+    (app/services/outbound.py).
+    """
+    external_url = (data.get("external_url") or "").strip()
+    if external_url and not http_url(external_url):
+        return False, _("External URL must start with http:// or https://")
+    add_romm_token(data)
+    return check_server_connection(
+        data["server_type"], data["server_url"], data.get("api_key") or ""
+    )
+
+
+def create_server(data: dict, libraries: list[str] | None = None) -> MediaServer:
+    """Add the server of a form that check_connection() accepted.
+
+    *libraries* are the external IDs of the libraries that the admin chose.
+    After the commit, the caches of the server ID are cleared and the users
+    of the server are synced.
+    """
+    server = MediaServer()
+    server.name = data["server_name"]
+    server.server_type = data["server_type"]
+    server.url = data["server_url"]
+    server.api_key = data.get("api_key")
+    server.external_url = http_url(data.get("external_url"))
+    # Universal options (work for all server types)
+    server.allow_downloads = bool(data.get("allow_downloads"))
+    server.allow_live_tv = bool(data.get("allow_live_tv"))
+    server.allow_mobile_uploads = bool(data.get("allow_mobile_uploads"))
+    server.hide_users_from_login = bool(data.get("hide_users_from_login"))
+    server.verified = True
+    db.session.add(server)
+    db.session.commit()
+
+    if libraries:
+        for fid in libraries:
+            lib = Library.query.filter_by(external_id=fid, server_id=server.id).first()
+            if lib:
+                lib.enabled = True
+            else:
+                lib = Library()
+                lib.external_id = fid
+                lib.name = fid
+                lib.server_id = server.id
+                lib.enabled = True
+                db.session.add(lib)
+        db.session.commit()
+
+    # A new server can reuse the id of a deleted one. Forget any state that
+    # is kept for that id.
+    invalidate_server_caches(server.id)
+
+    # Sync the users of the new server. A failure does not stop the creation.
+    try:
+        list_users_for_server(server)
+    except Exception as exc:
+        logging.error("Failed to sync users for new server %s: %s", server.name, exc)
+    return server

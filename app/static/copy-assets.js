@@ -42,7 +42,15 @@ assets.forEach(asset => {
     }
 
     try {
-        fs.copyFileSync(srcPath, destPath);
+        if (destPath.endsWith('.js')) {
+            // Some packages end with a sourceMappingURL comment, but the .map
+            // file is not copied. The comment only makes the browser request
+            // a map that does not exist.
+            const code = fs.readFileSync(srcPath, 'utf8');
+            fs.writeFileSync(destPath, code.replace(/\n?\/\/# sourceMappingURL=\S+\s*$/, '\n'));
+        } else {
+            fs.copyFileSync(srcPath, destPath);
+        }
         console.log(`✓ Copied ${asset.src} -> ${asset.dest}`);
     } catch (err) {
         console.error(`❌ Failed to copy ${asset.src}:`, err);

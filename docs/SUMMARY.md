@@ -5,6 +5,7 @@
 ## Getting-Started
 
 * [Installation](getting-started/installation.md)
+* [First Start](getting-started/first-start.md)
 * [Reverse Proxy](getting-started/reverse-proxy.md)
 
 ## Using Wizarr

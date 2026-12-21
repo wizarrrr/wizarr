@@ -635,7 +635,13 @@ def _create_remaining_accounts(
     failed = []
     created = 0
     for srv in servers:
-        if srv.server_type not in ("jellyfin", "emby", "audiobookshelf", "romm"):
+        if srv.server_type not in (
+            "jellyfin",
+            "emby",
+            "audiobookshelf",
+            "kavita",
+            "romm",
+        ):
             continue  # unknown server type
 
         # Check again just before the account is created: on an unlimited
@@ -651,10 +657,33 @@ def _create_remaining_accounts(
                 permissions = _apply_safe_media_user_policy(
                     client, uid, invitation, srv
                 )
+            elif srv.server_type == "audiobookshelf":
+                allow_downloads = permissions["allow_downloads"]
+                uid = client.create_user(
+                    username, pw, email=email, allow_downloads=allow_downloads
+                )
+                client.apply_invite_libraries(uid, invitation, allow_downloads)
+            elif srv.server_type == "kavita":
+                # Same library selection and Download role as a Kavita-only
+                # invite (KavitaClient._do_join): unset means downloads allowed
+                library_ids = [
+                    lib.external_id
+                    for lib in (invitation.libraries or [])
+                    if lib.server_id == srv.id
+                ]
+                allow_downloads = getattr(invitation, "allow_downloads", True)
+                if allow_downloads is None:
+                    allow_downloads = True
+                permissions["allow_downloads"] = allow_downloads
+                uid = client.create_user(
+                    username,
+                    pw,
+                    email=email or "",
+                    library_ids=library_ids,
+                    allow_downloads=allow_downloads,
+                )
             else:
                 uid = client.create_user(username, pw, email=email)
-
-            # set library permissions (simplified: full access)
 
             # Calculate server-specific expiry for this user
             user_expires = calculate_user_expiry(invitation, srv.id)

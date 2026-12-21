@@ -1,7 +1,7 @@
 """The items of the "Needs you" card on the admin Home page.
 
-Each item is something that the admin must look at: a server that fails its
-connection check, users whose access ends soon, invitations that end soon
+Each item is something that the admin must look at: the setup wizard while
+no media server exists, a server that fails its connection check, users whose access ends soon, invitations that end soon
 without use, duplicate admin accounts and an available update. The data
 comes from what the app already knows (the cached server health, the
 database and the update manifest). The proxy notice comes from the context
@@ -14,7 +14,7 @@ import datetime
 import os
 from dataclasses import dataclass, field
 
-from app.models import Invitation
+from app.models import Invitation, MediaServer
 from app.services import admin_identity
 from app.services.expiry import get_expiring_this_week_users
 from app.services.update_check import check_update_available
@@ -27,6 +27,7 @@ INVITES_EXPIRED_WINDOW = datetime.timedelta(days=7)
 
 @dataclass
 class NeedsYou:
+    finish_setup: bool = False
     offline_servers: list[dict] = field(default_factory=list)
     expiring_users: list[dict] = field(default_factory=list)
     ending_invites: list[Invitation] = field(default_factory=list)
@@ -37,7 +38,8 @@ class NeedsYou:
     @property
     def count(self) -> int:
         return (
-            len(self.offline_servers)
+            self.finish_setup
+            + len(self.offline_servers)
             + bool(self.expiring_users)
             + bool(self.ending_invites)
             + bool(self.expired_invites)
@@ -98,6 +100,7 @@ def collect() -> NeedsYou:
     except Exception:
         offline = []
     return NeedsYou(
+        finish_setup=MediaServer.query.first() is None,
         offline_servers=offline,
         expiring_users=get_expiring_this_week_users(),
         ending_invites=ending,

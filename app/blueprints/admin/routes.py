@@ -16,12 +16,12 @@ from flask import (
     url_for,
 )
 from flask_babel import _
-from flask_login import login_required
+from flask_login import current_user, login_required
 from markupsafe import escape
 from sqlalchemy.orm.attributes import set_committed_value
 
 from app.extensions import db, limiter
-from app.jinja_filters import local_to_utc
+from app.jinja_filters import local_date, local_to_utc
 from app.models import (
     ExpiredUser,
     Invitation,
@@ -34,7 +34,7 @@ from app.models import (
     invitation_servers,
     invitation_users,
 )
-from app.services import admin_identity
+from app.services import admin_identity, whats_new
 from app.services.expiry import get_expiring_this_week_users
 from app.services.identity_linking import link_user_accounts, primary_account
 from app.services.invites import create_invite
@@ -81,6 +81,8 @@ def dashboard():
         manifest_last_fetch=get_manifest_last_fetch(),
         update_available=check_update_available(version),
         duplicate_admins=admin_identity.duplicate_groups(),
+        whats_new=whats_new.latest(),
+        whats_new_pending=whats_new.pending_for(current_user) is not None,
     )
 
 
@@ -724,7 +726,15 @@ def user_detail(db_id: int):
         # Update expiry only if present in form
         if "expires" in request.form:
             raw_expires = request.form.get("expires")
-            if raw_expires:
+            if (
+                raw_expires
+                and user.expires
+                and raw_expires == local_date(user.expires, "%Y-%m-%dT%H:%M")
+            ):
+                # Unchanged: the input has no UTC offset, so converting it back
+                # could pick the wrong hour during the DST fall-back overlap.
+                pass
+            elif raw_expires:
                 # The datetime-local input is rendered in local time, so read
                 # it back as local time and store UTC.
                 user.expires = local_to_utc(

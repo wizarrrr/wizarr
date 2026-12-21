@@ -9,6 +9,10 @@
 //
 // State lives in localStorage rather than sessionStorage because the two
 // contexts are separate tabs and sessionStorage is per-tab.
+//
+// plexOAuthHeaders(), plexOAuthPin() and plexOAuthUrl() start a sign-in. The invite page
+// (js/pages/plex-join.js) and the setup wizard (js/pages/setup.js) use them.
+// They need js/vendor/bowser.min.js for the browser name.
 
 const WIZARR_PLEX_OAUTH_KEY = "wizarr.plexOAuth";
 
@@ -82,4 +86,53 @@ async function plexOAuthPollToken(state) {
         throw new Error(resp.errors[0].message || "Plex rejected the sign-in.");
     }
     return (resp && resp.authToken) || null;
+}
+
+// nanoid package, for generating client-identifier in plexHeaders
+const plexOAuthNanoid = (t = 21) => crypto.getRandomValues(new Uint8Array(t)).reduce(((t, e) => t += (e &= 63) < 36 ? e.toString(36) : e < 62 ? (e - 26).toString(36).toUpperCase() : e > 62 ? "-" : "_"), "");
+
+// The headers of the requests to plex.tv, with a new client identifier.
+function plexOAuthHeaders() {
+    const browser = window.bowser.getParser(window.navigator.userAgent);
+    return {
+        Accept: 'application/json',
+        'X-Plex-Product': 'Wizarr',
+        'X-Plex-Version': 'Plex OAuth',
+        'X-Plex-Client-Identifier': plexOAuthNanoid(),
+        'X-Plex-Model': 'Plex OAuth',
+        'X-Plex-Platform': browser.getBrowserName(),
+        'X-Plex-Platform-Version': browser.getBrowserVersion(),
+        'X-Plex-Device': browser.getOSName(),
+        'X-Plex-Device-Name': `${browser.getBrowserName()} (Wizarr)`,
+        'X-Plex-Device-Screen-Resolution': `${window.screen.width}x${window.screen.height}`,
+    };
+}
+
+// Ask plex.tv for a new PIN. Resolves to the PIN ({id, code});
+// plexOAuthPollToken() gives its token after the sign-in.
+async function plexOAuthPin(headers) {
+    return fetch("https://plex.tv/api/v2/pins?strong=true", {
+        method: "POST",
+        headers: headers
+    }).then(r => r.json());
+}
+
+// The URL of the Plex sign-in page for *pin*. Plex sends the browser to
+// *forwardUrl* when the user is done (optional).
+function plexOAuthUrl(pin, headers, forwardUrl) {
+    const params = new URLSearchParams({
+        clientID: headers['X-Plex-Client-Identifier'],
+        'context[device][product]': headers['X-Plex-Product'],
+        'context[device][version]': headers['X-Plex-Version'],
+        'context[device][platform]': headers['X-Plex-Platform'],
+        'context[device][platformVersion]': headers['X-Plex-Platform-Version'],
+        'context[device][device]': headers['X-Plex-Device'],
+        'context[device][deviceName]': headers['X-Plex-Device-Name'],
+        'context[device][model]': headers['X-Plex-Model'],
+        'context[device][screenResolution]': headers['X-Plex-Device-Screen-Resolution'],
+        'context[device][layout]': 'desktop',
+        code: pin.code,
+    });
+    if (forwardUrl) params.set('forwardUrl', forwardUrl);
+    return `https://app.plex.tv/auth/#!?${params}`;
 }
