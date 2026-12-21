@@ -359,10 +359,6 @@ class PlexClient(MediaClient):
 
     # ─── Helper Methods ────────────────────────────────────────────────────────
 
-    def _get_server_users(self) -> list[User]:
-        """Get all users for this server from database."""
-        return db.session.query(User).filter(User.server_id == self.server_id).all()
-
     def _extract_plex_permissions(self, plex_user) -> dict[str, bool]:
         """Extract all permissions from a Plex user object."""
         return {
@@ -1281,67 +1277,43 @@ class PlexClient(MediaClient):
         finally:
             _remove_from_cached_plex_users(getattr(self, "token", None), plex_user)
 
-    def list_users(self) -> list[User]:
-        """Sync users from Plex to database with all permissions and library access."""
-        # Do all remote calls before the first database write. SQLite keeps
-        # its write lock from the first write until the commit, so a slow
-        # plex.tv call between them would block all other writers.
+    # Plex users are matched on the e-mail. The token column has no Plex id.
+    _user_key = "email"
+
+    def _fetch_remote_users(self) -> dict[str, Any]:
+        """Return the plex.tv users that have access to this server, by e-mail."""
         try:
             admin_users = self.admin.users()
-        except (ConnectionError, Exception) as e:
-            logging.error(f"Failed to connect to Plex admin API: {e}")
-            self.remote_errors += 1
+        except Exception as e:
             self._forget_admin_on_error(e)
-            return self._get_server_users()
+            raise
         _store_plex_users(getattr(self, "token", None), admin_users)
 
-        machine_id = self.server.machineIdentifier
-        plex_users_by_email = self._filter_users_for_server(admin_users, machine_id)
-        library_access = (
-            self._get_library_access_by_user(machine_id)
-            if plex_users_by_email
-            else None
+        return self._filter_users_for_server(admin_users, self.server.machineIdentifier)
+
+    def _new_user_row(self, remote_user: Any) -> User:
+        return User(
+            username=getattr(remote_user, "title", "Unknown"),
+            token="None",  # noqa: S106  # Placeholder string, not actual password
+            code="None",
         )
 
-        known_users = self._get_server_users()
-        if self._skip_prune_on_empty_remote(not plex_users_by_email, known_users):
-            return known_users
+    def _user_sync_context(
+        self, remote_users: dict[str, Any]
+    ) -> dict[Any, tuple[bool, list[str]]] | None:
+        """Get the library access of all users with one plex.tv call."""
+        if not remote_users:
+            return None
+        return self._get_library_access_by_user(self.server.machineIdentifier)
 
-        # Remove users no longer in Plex, add new users
-        users_to_sync = []
-        for db_user in known_users:
-            if db_user.email not in plex_users_by_email:
-                db.session.delete(db_user)
-            else:
-                users_to_sync.append(db_user)
-
-        known_emails = {db_user.email for db_user in known_users}
-        for email, plex_user in plex_users_by_email.items():
-            if email not in known_emails:
-                new_user = User(
-                    email=email,
-                    username=getattr(plex_user, "title", "Unknown"),
-                    token="None",  # noqa: S106  # Placeholder string, not actual password
-                    code="None",
-                    server_id=self.server_id,
-                )
-                db.session.add(new_user)
-                users_to_sync.append(new_user)
-
+    def _apply_remote_user(
+        self,
+        user: User,
+        remote_user: Any,
+        context: dict[Any, tuple[bool, list[str]]] | None,
+    ) -> None:
         # Sync all permissions and library access (no network calls here)
-        for user in users_to_sync:
-            self._sync_user_permissions(
-                user, plex_users_by_email[user.email], library_access
-            )
-
-        try:
-            db.session.commit()
-            logging.info(f"Synced {len(plex_users_by_email)} Plex users to database")
-        except Exception as e:
-            logging.error(f"Failed to sync Plex user metadata: {e}")
-            db.session.rollback()
-
-        return self._get_server_users()
+        self._sync_user_permissions(user, remote_user, context)
 
     def _get_user_identifier_for_details(self, user: User) -> str | int | None:
         """Plex uses database ID for get_user_details."""

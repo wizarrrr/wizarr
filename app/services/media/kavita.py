@@ -1,7 +1,7 @@
 import hashlib
 import logging
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlparse
 
 import structlog
@@ -629,83 +629,42 @@ class KavitaClient(RestApiMixin):
             structlog.get_logger().error(f"Failed to disable Kavita user: {e}")
             return False
 
-    def list_users(self) -> list[User]:
-        """Sync users from Kavita into the local DB and return the list of User records."""
-        try:
-            response = self.get("/api/Users")
+    def _fetch_remote_users(self) -> dict[str, dict]:
+        """Return the Kavita users by id."""
+        response = self.get("/api/Users")
 
-            # Kavita sometimes returns empty body when JWT is expired
-            if not response.text or not response.text.strip():
-                logging.warning(
-                    "Kavita /api/User returned an empty response – skipping user sync"
-                )
-                return []
+        # Kavita sometimes returns empty body when JWT is expired
+        if not response.text or not response.text.strip():
+            raise ValueError("Kavita /api/Users returned an empty response")
 
-            try:
-                kavita_users = response.json()
-            except Exception as json_exc:
-                logging.error(f"Failed to decode Kavita users JSON: {json_exc}")
-                return []
+        kavita_users = response.json()
+        if not isinstance(kavita_users, list):
+            raise ValueError("Kavita /api/Users did not return a list")
 
-            if not isinstance(kavita_users, list):
-                logging.warning(
-                    "Unexpected response format from Kavita /api/User – expected list"
-                )
-                return []
+        return {str(u["id"]): u for u in kavita_users}
 
-            users_dict = {str(u["id"]): u for u in kavita_users}
-            server_id = getattr(self, "server_id", None)
+    def _new_user_row(self, remote_user: dict) -> User:
+        return User(
+            username=remote_user.get("username")
+            or remote_user.get("userName", "kavita-user"),
+            email=remote_user.get("email", "empty"),
+            code="empty",
+        )
 
-            known_users = User.query.filter(User.server_id == server_id).all()
-            if self._skip_prune_on_empty_remote(not users_dict, known_users):
-                return known_users
-
-            # Use the rows that are already loaded, not one query for each
-            # remote user. The match is for this server only, so a user with
-            # the same id on another server does not block this one.
-            users: list[User] = []
-            for dbu in known_users:
-                if dbu.token in users_dict:
-                    users.append(dbu)
-                else:
-                    # Delete local users that no longer exist upstream
-                    db.session.delete(dbu)
-
-            known_tokens = {user.token for user in users}
-            for token, kavita_user in users_dict.items():
-                if token not in known_tokens:
-                    new = User(
-                        token=token,
-                        username=kavita_user.get("username")
-                        or kavita_user.get("userName", "kavita-user"),
-                        email=kavita_user.get("email", "empty"),
-                        code="empty",
-                        server_id=server_id,
-                    )
-                    db.session.add(new)
-                    users.append(new)
-
-            for user in users:
-                permissions = StandardizedPermissions.for_basic_server(
-                    server_type="kavita",
-                    is_admin=False,
-                    allow_downloads=True,
-                )
-                user.allow_downloads = permissions.allow_downloads
-                user.allow_live_tv = permissions.allow_live_tv
-                user.is_admin = permissions.is_admin
-
-            try:
-                db.session.commit()
-            except Exception as e:
-                logging.error("Kavita: failed to update user metadata – %s", e)
-                db.session.rollback()
-                return []
-
-            return users
-        except Exception as e:
-            logging.error(f"Failed to sync Kavita users: {e}")
-            return []
+    def _apply_remote_user(
+        self,
+        user: User,
+        remote_user: dict,  # noqa: ARG002
+        context: Any,  # noqa: ARG002
+    ) -> None:
+        permissions = StandardizedPermissions.for_basic_server(
+            server_type="kavita",
+            is_admin=False,
+            allow_downloads=True,
+        )
+        user.allow_downloads = permissions.allow_downloads
+        user.allow_live_tv = permissions.allow_live_tv
+        user.is_admin = permissions.is_admin
 
     # --- helpers -----------------------------------------------------
 

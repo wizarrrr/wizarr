@@ -398,10 +398,6 @@ class JellyfinClient(RestApiMixin):
             structlog.get_logger().error(f"Failed to disable Jellyfin user: {e}")
             return False
 
-    def _get_server_users(self) -> list[User]:
-        """Get all users for this server from database."""
-        return User.query.filter(User.server_id == self.server_id).all()
-
     def _extract_jellyfin_permissions(self, jf_user: dict) -> dict[str, bool]:
         """Extract all permissions from a Jellyfin user object."""
         policy = jf_user.get("Policy", {}) or {}
@@ -473,64 +469,25 @@ class JellyfinClient(RestApiMixin):
         )
         user.set_accessible_libraries(library_names if not has_full_access else None)
 
-    def list_users(self) -> list[User]:
-        """Sync users from Jellyfin to database with all permissions and library access."""
-        if not self.server_id:
-            return []
+    def _fetch_remote_users(self) -> dict[str, dict]:
+        """Return the Jellyfin users by id."""
+        return {u["Id"]: u for u in self.get("/Users").json()}
 
-        # The remote call comes first, before any DB write, so the SQLite
-        # write lock is not held while we wait for the server.
-        try:
-            raw_users = self.get("/Users").json()
-        except Exception as exc:
-            logging.warning("Jellyfin: failed to list users – %s", exc)
-            return self._get_server_users()
+    def _new_user_row(self, remote_user: dict) -> User:
+        return User(
+            username=remote_user.get("Name", "jf-user"),
+            email="empty",
+            code="empty",
+        )
 
-        jf_users_by_id = {u["Id"]: u for u in raw_users}
-
-        known_users = self._get_server_users()
-        if self._skip_prune_on_empty_remote(not jf_users_by_id, known_users):
-            return known_users
-
+    def _user_sync_context(self, remote_users: dict[str, dict]) -> dict[str, str]:  # noqa: ARG002
         # Read the library rows one time for all users.
-        library_names_by_id = self._library_names_by_external_id()
+        return self._library_names_by_external_id()
 
-        # Remove users no longer in Jellyfin, add new users. Use the rows that
-        # are already loaded, not one query for each remote user.
-        synced_users: list[User] = []
-        for db_user in known_users:
-            if db_user.token in jf_users_by_id:
-                synced_users.append(db_user)
-            else:
-                db.session.delete(db_user)
-
-        known_tokens = {user.token for user in synced_users}
-        for jf_id, jf_user in jf_users_by_id.items():
-            if jf_id not in known_tokens:
-                new_user = User(
-                    token=jf_id,
-                    username=jf_user.get("Name", "jf-user"),
-                    email="empty",
-                    code="empty",
-                    server_id=self.server_id,
-                )
-                db.session.add(new_user)
-                synced_users.append(new_user)
-
-        # Sync all permissions and library access
-        for user in synced_users:
-            self._sync_user_permissions(
-                user, jf_users_by_id[user.token], library_names_by_id
-            )
-
-        try:
-            db.session.commit()
-            logging.info(f"Synced {len(jf_users_by_id)} Jellyfin users to database")
-        except Exception as e:
-            logging.error(f"Failed to sync Jellyfin user metadata: {e}")
-            db.session.rollback()
-
-        return self._get_server_users()
+    def _apply_remote_user(
+        self, user: User, remote_user: dict, context: dict[str, str]
+    ) -> None:
+        self._sync_user_permissions(user, remote_user, context)
 
     def _password_for_db(self, password: str) -> str:
         return password

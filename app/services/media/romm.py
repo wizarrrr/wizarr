@@ -121,8 +121,8 @@ class RommClient(RestApiMixin):
     # Wizarr API – users (read-only)
     # ------------------------------------------------------------------
 
-    def list_users(self) -> list[User]:
-        """Sync RomM users into local DB (read-only).
+    def _fetch_remote_users(self) -> dict[str, Any]:
+        """Return the RomM users by id.
 
         Requires the supplied API token to belong to a RomM *admin* user as
         `/api/users` is admin-only.
@@ -130,85 +130,52 @@ class RommClient(RestApiMixin):
         # RomM supports pagination via ?skip= & take= parameters.  We fetch in
         # chunks of *take*=100 until the returned set is smaller than the
         # requested size, indicating we've reached the end.
-
         remote_users: list[dict[str, Any]] = []
         skip, take = 0, 100
-        try:
-            while True:
-                r = self.get(
-                    f"{self.API_PREFIX}/users", params={"skip": skip, "take": take}
+        while True:
+            r = self.get(
+                f"{self.API_PREFIX}/users", params={"skip": skip, "take": take}
+            )
+            batch = r.json()
+            # Some RomM versions wrap the list in {"items": [...]} – handle both.
+            if isinstance(batch, dict) and "items" in batch:
+                batch = batch["items"]
+
+            if not isinstance(batch, list):
+                # Not a list: fail the fetch, so the stored users are kept.
+                raise ValueError(
+                    f"RomM: unexpected /users payload at skip={skip}: {batch!r:.200}"
                 )
-                batch: list[dict[str, Any]] = r.json()
-                # Some RomM versions wrap the list in {"items": [...]} – handle both.
-                if isinstance(batch, dict) and "items" in batch:
-                    batch = batch["items"]  # type: ignore
 
-                if not isinstance(batch, list):
-                    logging.warning("ROMM: unexpected /users payload: %s", batch)
-                    break
+            remote_users.extend(batch)
 
-                remote_users.extend(batch)
+            if len(batch) < take:
+                break  # reached final page
+            skip += take
 
-                if len(batch) < take:
-                    break  # reached final page
-                skip += take
-        except Exception as exc:
-            logging.warning("ROMM: failed to list users – %s", exc, exc_info=True)
-            return []
+        return {str(u.get("id") or u["username"]): u for u in remote_users}
 
-        remote_by_id = {str(u.get("id") or u["username"]): u for u in remote_users}
+    def _new_user_row(self, remote_user: dict[str, Any]) -> User:
+        return User(
+            username=remote_user.get("username", "romm-user"),
+            email=remote_user.get("email", ""),
+            code="romm",  # placeholder – no invite code
+            # No password: User has no password column.
+        )
 
-        server_id = getattr(self, "server_id", None)
-        known_users = User.query.filter(User.server_id == server_id).all()
-        if self._skip_prune_on_empty_remote(not remote_by_id, known_users):
-            return known_users
+    def _apply_remote_user(
+        self,
+        user: User,
+        remote_user: dict[str, Any],
+        context: Any,  # noqa: ARG002
+    ) -> None:
+        user.username = remote_user.get("username", user.username)
+        user.email = remote_user.get("email", user.email)
 
-        # Use the rows that are already loaded, not one query for each remote
-        # user. The first local row with a token is the match.
-        users: list[User] = []
-        rows_by_token: dict[str, User] = {}
-        for local in known_users:
-            if local.token in remote_by_id:
-                users.append(local)
-                rows_by_token.setdefault(local.token, local)
-            else:
-                # Remove local users that no longer exist upstream
-                db.session.delete(local)
-
-        # Upsert basic user rows so Wizarr UI has something to show
-        for romm_id, ru in remote_by_id.items():
-            db_row = rows_by_token.get(romm_id)
-            if db_row is None:
-                db_row = User(
-                    token=romm_id,
-                    username=ru.get("username", "romm-user"),
-                    email=ru.get("email", ""),
-                    code="romm",  # placeholder – no invite code
-                    # No password: User has no password column. The old
-                    # placeholder made this constructor raise TypeError.
-                    server_id=server_id,
-                )
-                db.session.add(db_row)
-                users.append(db_row)
-            else:
-                db_row.username = ru.get("username", db_row.username)
-                db_row.email = ru.get("email", db_row.email)
-
-        # Add default policy attributes (RomM doesn't have specific download/live TV policies)
-        for user in users:
-            # Update standardized User model columns
-            user.allow_downloads = True  # Default for gaming apps
-            user.allow_live_tv = False  # RomM doesn't have Live TV
-            user.is_admin = False  # Would need API call to determine
-
-        # Single commit for all metadata updates
-        try:
-            db.session.commit()
-        except Exception as e:
-            logging.error("RomM: failed to update user metadata – %s", e)
-            db.session.rollback()
-            return []
-        return users
+        # RomM doesn't have specific download/live TV policies
+        user.allow_downloads = True  # Default for gaming apps
+        user.allow_live_tv = False  # RomM doesn't have Live TV
+        user.is_admin = False  # Would need API call to determine
 
     # ------------------------------------------------------------------
     # Un-implemented mutating operations
