@@ -1,0 +1,19 @@
+# Response headers for Cloudflare Pages. Pages reads this file and does not serve it.
+#
+# All the files of the page come from this site, so the policy allows no other
+# host and no inline script or style. The page makes no fetch: connect-src is
+# there because Lighthouse reads robots.txt from the page.
+#
+# Each file in /assets/media/ has a hash of its content in its name, so a
+# browser can keep it for one year. When you change such a file, give it a new
+# name and change the name in index.html and site.css. The other files (HTML,
+# site.css, site.js, theme.js) keep the default of Pages: the browser asks each
+# time if the file changed.
+
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/assets/media/*
+  Cache-Control: public, max-age=31536000, immutable
