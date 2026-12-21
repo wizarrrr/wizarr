@@ -184,6 +184,12 @@ def test_new_install_through_setup_does_not_show_it(client, session):
     assert 'id="whats-new-button"' in body
 
 
+def test_the_admins_of_the_test_fixtures_are_new_admins(admin_client, admin_user):
+    """As on a new install: the dialog does not open in the other tests."""
+    assert admin_user.whats_new_seen == LATEST
+    assert LOADER not in _shell(admin_client)
+
+
 def test_a_new_admin_account_starts_at_the_latest_edition(session):
     account = AdminAccount(username="added-later")
     session.add(account)

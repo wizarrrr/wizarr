@@ -150,7 +150,12 @@ def test_does_not_open_on_top_of_another_dialog(
     held = []
     page.route("**/whats-new", lambda route: held.append(route))
     posts = []
-    page.on("request", lambda r: r.url.endswith("/whats-new/seen") and posts.append(r))
+
+    def record_seen(request):
+        if request.url.endswith("/whats-new/seen"):
+            posts.append(request)
+
+    page.on("request", record_seen)
     _sign_in(page, admin_url)
     for _ in range(100):
         if held:
@@ -188,3 +193,36 @@ def test_does_not_open_on_top_of_another_dialog(
     page.unroute("**/whats-new")
     page.reload()
     expect(page.get_by_role("dialog", name="Welcome to the new Wizarr")).to_be_visible()
+
+
+def test_waits_for_a_click_that_started_before_it_opened(
+    page: Page, admin_url, old_install
+):
+    held = []
+    page.route("**/whats-new", lambda route: held.append(route))
+    _sign_in(page, admin_url)
+    for _ in range(100):
+        if held:
+            break
+        page.wait_for_timeout(50)
+    assert held, "the shell did not load the cards"
+
+    # The admin presses the mouse on People. The cards arrive before the
+    # mouse goes up.
+    box = page.locator(".nav-btn[data-nav-match^='#users']").bounding_box()
+    assert box
+    page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    page.mouse.down()
+    with page.expect_response("**/whats-new"):
+        held[0].continue_()
+    page.wait_for_function(
+        "!document.getElementById('whats-new-loader').classList.contains('htmx-request')"
+    )
+    expect(page.locator("#whats-new")).not_to_have_attribute("open", "")
+    page.unroute("**/whats-new")
+    page.mouse.up()
+
+    # The click reached People, then the dialog opens.
+    expect(page.locator("#content h1")).to_have_text("People")
+    dialog = page.get_by_role("dialog", name="Welcome to the new Wizarr")
+    expect(dialog).to_be_visible()

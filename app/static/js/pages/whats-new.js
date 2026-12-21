@@ -90,23 +90,74 @@ else document.addEventListener('alpine:init', register);
 
 const dialog = document.getElementById('whats-new');
 
-// The loader of admin.html opens the dialog by itself only when no other
-// dialog is open (the create-invite sheet, a confirm), also when one opened
-// during the request. Else nothing opens and nothing is recorded: the next
-// full page load tries again.
-// htmx fires beforeSwap on the target: requestConfig.elt is the loader.
-function waitForTheNextPage(event) {
-    return event.detail?.requestConfig?.elt?.id === 'whats-new-loader'
-        && document.querySelector('dialog[open]:not(#whats-new)') !== null;
+// The loader of admin.html opens the dialog by itself only:
+// - when no other dialog is open (the create-invite sheet, a confirm), also
+//   when one opened during the request. Else nothing opens and nothing is
+//   recorded: the next full page load tries again.
+// - when no pointer and no key is down. A click or a key press that started
+//   before the dialog opened would end on the dialog, and the page would not
+//   get it. The loader waits until they are up, then loads the cards again.
+const RETRY_DELAY = 600; // a dialog that the click opens comes first
+const MAX_RETRIES = 5;
+const pressed = new Set();
+let waiting = false;
+let retries = 0;
+let retryTimer = null;
+
+function fromLoader(event) {
+    return event.detail?.requestConfig?.elt?.id === 'whats-new-loader';
 }
 
-document.addEventListener('htmx:beforeRequest', (event) => {
-    if (waitForTheNextPage(event)) event.preventDefault();
+function otherDialogOpen() {
+    return document.querySelector('dialog[open]:not(#whats-new)') !== null;
+}
+
+function retryWhenReleased() {
+    clearTimeout(retryTimer);
+    if (!waiting || pressed.size) return;
+    retryTimer = setTimeout(() => {
+        if (pressed.size) return;
+        waiting = false;
+        if (retries++ < MAX_RETRIES) htmx.trigger('#whats-new-loader', 'whats-new:retry');
+    }, RETRY_DELAY);
+}
+
+function press(key) {
+    pressed.add(key);
+    clearTimeout(retryTimer);
+}
+
+function release(key) {
+    pressed.delete(key);
+    retryWhenReleased();
+}
+
+document.addEventListener('pointerdown', (event) => press(`pointer-${event.pointerId}`), true);
+document.addEventListener('pointerup', (event) => release(`pointer-${event.pointerId}`), true);
+document.addEventListener('pointercancel', (event) => release(`pointer-${event.pointerId}`), true);
+document.addEventListener('keydown', (event) => press(`key-${event.code}`), true);
+document.addEventListener('keyup', (event) => release(`key-${event.code}`), true);
+// A key that goes up in another window sends no keyup here.
+window.addEventListener('blur', () => {
+    pressed.clear();
+    retryWhenReleased();
 });
 
-document.addEventListener('htmx:beforeSwap', (event) => {
-    if (waitForTheNextPage(event)) event.detail.shouldSwap = false;
+document.addEventListener('htmx:beforeRequest', (event) => {
+    if (fromLoader(event) && otherDialogOpen()) event.preventDefault();
 });
+
+// htmx fires beforeSwap on the target: requestConfig.elt is the loader.
+document.addEventListener('htmx:beforeSwap', (event) => {
+    if (!fromLoader(event)) return;
+    if (otherDialogOpen()) {
+        event.detail.shouldSwap = false;
+    } else if (pressed.size) {
+        event.detail.shouldSwap = false;
+        waiting = true;
+    }
+});
+
 let focusSection = false;
 let returnTo = null;
 

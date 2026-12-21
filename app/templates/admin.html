@@ -282,7 +282,8 @@
   {# "What's new" (app/services/whats_new.py). The cards load into
      #whats-new-body, which opens the dialog: after the shell, on the first
      admin page that the admin opens after an upgrade (not on top of another
-     dialog, js/pages/whats-new.js), and from the account menu. #}
+     dialog, not in the middle of a click: js/pages/whats-new.js), and from
+     the account menu. #}
   {% if whats_new %}
     {{ modal("whats-new", whats_new.title, whats_new.intro, size="lg") }}
     {% if whats_new_pending %}
@@ -290,7 +291,7 @@
            hx-get="{{ url_for('whats_new.dialog') }}"
            hx-target="#whats-new-body"
            hx-swap="innerHTML"
-           hx-trigger="load delay:400ms"
+           hx-trigger="load delay:400ms, whats-new:retry"
            hidden></div>
     {% endif %}
   {% endif %}
