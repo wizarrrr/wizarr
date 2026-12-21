@@ -35,6 +35,9 @@ _JWT_TOKEN_CACHE = {}
 # AgeRating.Unknown, which hides every series that has an age rating.
 NO_AGE_RESTRICTION = {"ageRating": -1, "includeUnknowns": True}
 
+# The Kavita roles that let a user download files.
+DOWNLOAD_ROLES = frozenset({"Download", "Admin"})
+
 
 @register_media_client("kavita")
 class KavitaClient(RestApiMixin):
@@ -654,17 +657,18 @@ class KavitaClient(RestApiMixin):
     def _apply_remote_user(
         self,
         user: User,
-        remote_user: dict,  # noqa: ARG002
+        remote_user: dict,
         context: Any,  # noqa: ARG002
     ) -> None:
-        permissions = StandardizedPermissions.for_basic_server(
-            server_type="kavita",
-            is_admin=False,
-            allow_downloads=True,
-        )
-        user.allow_downloads = permissions.allow_downloads
-        user.allow_live_tv = permissions.allow_live_tv
-        user.is_admin = permissions.is_admin
+        # Kavita has no per-user download flag: its download policy accepts
+        # the Download role or the Admin role. The invite path gives the
+        # Download role only when the invite allows downloads. A payload
+        # without a role list keeps the stored value.
+        roles = remote_user.get("roles")
+        if isinstance(roles, list):
+            user.allow_downloads = not DOWNLOAD_ROLES.isdisjoint(roles)
+        user.allow_live_tv = False
+        user.is_admin = False
 
     # --- helpers -----------------------------------------------------
 

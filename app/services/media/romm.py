@@ -46,6 +46,11 @@ needs:
 
 # Simple e-mail validation (same pattern as other clients)
 
+# User sync: the page size, and the most pages that one sync reads from a
+# server that pages its users.
+USER_PAGE_SIZE = 100
+USER_PAGE_CAP = 1000
+
 
 @register_media_client("romm")
 class RommClient(RestApiMixin):
@@ -127,32 +132,64 @@ class RommClient(RestApiMixin):
         Requires the supplied API token to belong to a RomM *admin* user as
         `/api/users` is admin-only.
         """
-        # RomM supports pagination via ?skip= & take= parameters.  We fetch in
-        # chunks of *take*=100 until the returned set is smaller than the
-        # requested size, indicating we've reached the end.
-        remote_users: list[dict[str, Any]] = []
-        skip, take = 0, 100
-        while True:
-            r = self.get(
-                f"{self.API_PREFIX}/users", params={"skip": skip, "take": take}
-            )
-            batch = r.json()
-            # Some RomM versions wrap the list in {"items": [...]} – handle both.
-            if isinstance(batch, dict) and "items" in batch:
-                batch = batch["items"]
+        # RomM returns all users as one list. The endpoint has no paging
+        # parameters (RomM 3.0.0 to 5.5.2), so one request is the full list.
+        path = f"{self.API_PREFIX}/users"
+        payload = self.get(path).json()
+        if isinstance(payload, list):
+            return self._users_by_id(payload)
 
-            if not isinstance(batch, list):
-                # Not a list: fail the fetch, so the stored users are kept.
+        # Not a list. The paged RomM endpoints answer with
+        # {"items", "total", "limit", "offset"}: read that form too, in case
+        # a later RomM pages its users. Each check below raises, because
+        # list_users deletes the stored users that are not in the result.
+        users: dict[str, Any] = {}
+        offset, asked, pages = 0, None, 1
+        while True:
+            items = payload.get("items") if isinstance(payload, dict) else None
+            total = payload.get("total") if isinstance(payload, dict) else None
+            if (
+                not isinstance(items, list)
+                or not isinstance(total, int)
+                or isinstance(total, bool)
+            ):
                 raise ValueError(
-                    f"RomM: unexpected /users payload at skip={skip}: {batch!r:.200}"
+                    f"RomM: unexpected /users payload at offset={offset}: "
+                    f"{payload!r:.200}"
+                )
+            if asked is not None and len(items) > asked:
+                raise ValueError(
+                    f"RomM: /users returned {len(items)} users at offset={offset}, "
+                    f"more than the {asked} asked for"
                 )
 
-            remote_users.extend(batch)
+            page = self._users_by_id(items)
+            if not users.keys().isdisjoint(page):
+                raise ValueError(
+                    f"RomM: /users repeated users at offset={offset}; "
+                    "the server ignores the paging parameters"
+                )
+            users.update(page)
+            offset += len(items)
 
-            if len(batch) < take:
-                break  # reached final page
-            skip += take
+            if len(users) >= total:
+                return users
+            if not items:
+                raise ValueError(
+                    f"RomM: /users ended after {len(users)} of {total} users"
+                )
+            if pages >= USER_PAGE_CAP:
+                raise ValueError(
+                    f"RomM: /users has more than {USER_PAGE_CAP} pages "
+                    f"({len(users)} of {total} users read)"
+                )
 
+            pages += 1
+            asked = USER_PAGE_SIZE
+            payload = self.get(path, params={"offset": offset, "limit": asked}).json()
+
+    @staticmethod
+    def _users_by_id(remote_users: list[dict[str, Any]]) -> dict[str, Any]:
         return {str(u.get("id") or u["username"]): u for u in remote_users}
 
     def _new_user_row(self, remote_user: dict[str, Any]) -> User:
