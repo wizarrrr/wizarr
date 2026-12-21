@@ -49,14 +49,14 @@ msgid "Failed to export activity data"
 msgstr "Не удалось экспортировать данные активности"
 
 msgid "enabled"
-msgstr ""
+msgstr "включено"
 
 msgid "disabled"
-msgstr ""
+msgstr "отключено"
 
 #, python-brace-format
 msgid "Activity tracking is {state}. The change can take up to 15 seconds."
-msgstr ""
+msgstr "Отслеживание активности {state}. Изменение может занять до 15 секунд."
 
 msgid "Monitoring restarted"
 msgstr "Мониторинг перезапущен"
@@ -129,34 +129,34 @@ msgid "An internal error has occurred."
 msgstr "Произошла внутренняя ошибка."
 
 msgid "Unable to load activity data"
-msgstr ""
+msgstr "Не удалось загрузить данные об активности"
 
 msgid "No activity found"
-msgstr ""
+msgstr "Активность не найдена"
 
 msgid "No media sessions found for the selected period"
-msgstr ""
+msgstr "За выбранный период сеансов воспроизведения не найдено"
 
 msgid "User"
-msgstr ""
+msgstr "Пользователь"
 
 msgid "Server"
 msgstr "Сервер"
 
 msgid "Media"
-msgstr ""
+msgstr "Медиа"
 
 msgid "Playback"
-msgstr ""
+msgstr "Воспроизведение"
 
 msgid "Device"
-msgstr ""
+msgstr "Устройство"
 
 msgid "Duration"
 msgstr "Длительность"
 
 msgid "Started"
-msgstr ""
+msgstr "Начало"
 
 msgid "Activity"
 msgstr "Активность"
@@ -165,48 +165,48 @@ msgid "Unknown"
 msgstr "Неизвестно"
 
 msgid "View session details"
-msgstr ""
+msgstr "Посмотреть сведения о сеансе"
 
 msgid "Unknown Device"
-msgstr ""
+msgstr "Неизвестное устройство"
 
 msgid "Live"
-msgstr ""
+msgstr "В эфире"
 
 msgid "N/A"
-msgstr ""
+msgstr "Н/Д"
 
 #, python-format
 msgid "Showing %(start)d to %(end)d of %(num)d session"
 msgid_plural "Showing %(start)d to %(end)d of %(num)d sessions"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Показаны с %(start)d по %(end)d из %(num)d сеанса"
+msgstr[1] "Показаны с %(start)d по %(end)d из %(num)d сеансов"
+msgstr[2] "Показаны с %(start)d по %(end)d из %(num)d сеансов"
 
 msgid "Queued"
-msgstr ""
+msgstr "В очереди"
 
 msgid "Running"
-msgstr ""
+msgstr "Выполняется"
 
 msgid "Completed"
-msgstr ""
+msgstr "Завершено"
 
 msgid "Failed"
-msgstr ""
+msgstr "Ошибка"
 
 msgid "Unknown Server"
-msgstr ""
+msgstr "Неизвестный сервер"
 
 msgid "Range"
-msgstr ""
+msgstr "Период"
 
 #, python-format
 msgid "%(num)d day"
 msgid_plural "%(num)d days"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%(num)d день"
+msgstr[1] "%(num)d дня"
+msgstr[2] "%(num)d дней"
 
 msgid "Limit"
 msgstr "Не ограничено"
@@ -215,290 +215,304 @@ msgid "Unlimited"
 msgstr "Не ограничено"
 
 msgid "Finished"
-msgstr ""
+msgstr "Завершено"
 
 msgid "Processed"
-msgstr ""
+msgstr "Обработано"
 
 msgid "Stored"
-msgstr ""
+msgstr "Сохранено"
 
 msgid "Remove this import job?"
-msgstr ""
+msgstr "Удалить это задание импорта?"
 
 msgid "Remove job"
-msgstr ""
+msgstr "Удалить задание"
 
 msgid "Import progress"
-msgstr ""
+msgstr "Ход импорта"
 
 msgid "Import in progress…"
-msgstr ""
+msgstr "Импорт выполняется…"
 
 msgid "No historical import jobs yet."
-msgstr ""
+msgstr "Заданий исторического импорта пока нет."
 
 msgid "Video"
-msgstr ""
+msgstr "Видео"
 
 msgid "Audio"
-msgstr ""
+msgstr "Аудио"
 
 msgid "Resolution"
-msgstr ""
+msgstr "Разрешение"
 
 msgid "Container"
-msgstr ""
+msgstr "Контейнер"
 
 msgid "Raw stream payload"
-msgstr ""
+msgstr "Необработанные данные потока"
 
 msgid "Close"
 msgstr "Закрыть"
 
 msgid "Total Sessions"
-msgstr ""
+msgstr "Всего сеансов"
 
 msgid "Active Users"
-msgstr ""
+msgstr "Активные пользователи"
 
 msgid "Total Stream Time"
-msgstr ""
+msgstr "Общее время потоковой передачи"
 
 msgid "Avg Session Length"
-msgstr ""
+msgstr "Средняя длительность сеанса"
 
 msgid "Activity Over Time"
-msgstr ""
+msgstr "Активность во времени"
 
 msgid "Media Type Distribution"
-msgstr ""
+msgstr "Распределение по типам медиа"
 
 msgid "Streaming Time Distribution (24h)"
-msgstr ""
+msgstr "Распределение времени потоковой передачи (24 ч)"
 
 msgid "Activity by Day of Week"
-msgstr ""
+msgstr "Активность по дням недели"
 
 msgid "Most Streamed Content"
-msgstr ""
+msgstr "Самый просматриваемый контент"
 
 #, python-format
 msgid "%(num)d play"
 msgid_plural "%(num)d plays"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%(num)d воспроизведение"
+msgstr[1] "%(num)d воспроизведения"
+msgstr[2] "%(num)d воспроизведений"
 
 msgid "No content data available"
-msgstr ""
+msgstr "Данные о контенте недоступны"
 
 msgid "Most Active Users"
-msgstr ""
+msgstr "Самые активные пользователи"
 
 #, python-format
 msgid "%(num)d session"
 msgid_plural "%(num)d sessions"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%(num)d сеанс"
+msgstr[1] "%(num)d сеанса"
+msgstr[2] "%(num)d сеансов"
 
 #, python-format
 msgid "%(duration)s streamed"
-msgstr ""
+msgstr "%(duration)s передано"
 
 msgid "No user data available"
-msgstr ""
+msgstr "Данные о пользователях недоступны"
 
 msgid "Server Activity"
-msgstr ""
+msgstr "Активность сервера"
 
 msgid "Sessions"
-msgstr ""
+msgstr "Сеансы"
 
 msgid "Users"
 msgstr "Пользователи"
 
 msgid "Stream Time"
-msgstr ""
+msgstr "Время потоковой передачи"
 
 msgid "No server data available"
-msgstr ""
+msgstr "Данные о серверах недоступны"
 
 msgid "All Servers"
-msgstr ""
+msgstr "Все серверы"
 
 msgid "Search by username..."
-msgstr ""
+msgstr "Поиск по имени пользователя..."
 
 msgid "Media type"
-msgstr ""
+msgstr "Тип медиа"
 
 msgid "All Media Types"
-msgstr ""
+msgstr "Все типы медиа"
 
 msgid "Movies"
-msgstr ""
+msgstr "Фильмы"
 
 msgid "TV Episodes"
-msgstr ""
+msgstr "Серии сериалов"
 
 msgid "Music"
-msgstr ""
+msgstr "Музыка"
 
 msgid "Audiobooks"
-msgstr ""
+msgstr "Аудиокниги"
 
 msgid "Sort by"
-msgstr ""
+msgstr "Сортировка"
 
 msgid "Start Time · Newest first"
-msgstr ""
+msgstr "По времени начала · Сначала новые"
 
 msgid "Start Time · Oldest first"
-msgstr ""
+msgstr "По времени начала · Сначала старые"
 
 msgid "User · A → Z"
-msgstr ""
+msgstr "Пользователь · А → Я"
 
 msgid "User · Z → A"
-msgstr ""
+msgstr "Пользователь · Я → А"
 
 msgid "Playback · Transcoding first"
-msgstr ""
+msgstr "Воспроизведение · Сначала транскодирование"
 
 msgid "Playback · Direct play first"
-msgstr ""
+msgstr "Воспроизведение · Сначала прямое воспроизведение"
 
 msgid "Refresh"
-msgstr ""
+msgstr "Обновить"
 
 msgid "Refresh activity list"
-msgstr ""
+msgstr "Обновить список активности"
 
 msgid "Updates ready. Select Refresh to show them."
-msgstr ""
+msgstr "Обновления готовы. Нажмите «Обновить», чтобы их увидеть."
 
 msgid "Loading activity data..."
-msgstr ""
+msgstr "Загрузка данных об активности..."
 
 msgid "Session Details"
-msgstr ""
+msgstr "Сведения о сеансе"
 
 msgid "Monitor media playback activity and statistics"
-msgstr ""
+msgstr "Отслеживайте активность воспроизведения медиа и статистику"
 
 msgid "Time range"
-msgstr ""
+msgstr "Период времени"
 
 msgid "Last 24 hours"
-msgstr ""
+msgstr "Последние 24 часа"
 
 msgid "Last 7 days"
-msgstr ""
+msgstr "Последние 7 дней"
 
 msgid "Last 30 days"
-msgstr ""
+msgstr "Последние 30 дней"
 
 msgid "Last year"
-msgstr ""
+msgstr "Последний год"
 
 msgid "All time"
-msgstr ""
+msgstr "За всё время"
 
 msgid "Dashboard"
 msgstr "Панель управления"
 
 msgid "History"
-msgstr ""
+msgstr "История"
 
 msgid "Activity Tracking"
-msgstr ""
+msgstr "Отслеживание активности"
 
 msgid "Control background playback tracking for all media servers"
 msgstr ""
+"Управление фоновым отслеживанием воспроизведения для всех медиасерверов"
 
 msgid "Track playback activity"
-msgstr ""
+msgstr "Отслеживать активность воспроизведения"
 
 msgid ""
 "Turn this off to stop background server checks and activity history updates. "
 "Existing activity data stays available."
 msgstr ""
+"Отключите, чтобы остановить фоновые проверки серверов и обновление истории "
+"активности. Существующие данные об активности останутся доступными."
 
 msgid "Apply"
-msgstr ""
+msgstr "Применить"
 
 msgid "Data Management"
-msgstr ""
+msgstr "Управление данными"
 
 msgid ""
 "Cleanup live telemetry and import historical sessions from connected servers"
 msgstr ""
+"Очистка данных телеметрии в реальном времени и импорт исторических сеансов с "
+"подключённых серверов"
 
 msgid "Live Activity Data"
-msgstr ""
+msgstr "Данные активности в реальном времени"
 
 msgid "Remove all current monitoring records."
-msgstr ""
+msgstr "Удалить все текущие записи мониторинга."
 
 msgid ""
 "Are you sure you want to delete all activity monitoring data? This action "
 "cannot be undone."
 msgstr ""
+"Вы уверены, что хотите удалить все данные мониторинга активности? Это "
+"действие нельзя отменить."
 
 msgid "Delete Live Data"
-msgstr ""
+msgstr "Удалить данные в реальном времени"
 
 msgid "Historical Data Import"
-msgstr ""
+msgstr "Импорт исторических данных"
 
 msgid ""
 "Fetch watched history from Plex, Jellyfin, Emby, or AudiobookShelf to enrich "
 "analytics and dashboards"
 msgstr ""
+"Загрузите историю просмотров из Plex, Jellyfin, Emby или Audiobookshelf для "
+"расширения аналитики и панелей"
 
 msgid "Select a server..."
-msgstr ""
+msgstr "Выберите сервер..."
 
 msgid "Compatible Servers"
-msgstr ""
+msgstr "Совместимые серверы"
 
 msgid "Import Range (days)"
-msgstr ""
+msgstr "Период импорта (дни)"
 
 msgid "Choose how many days of history to fetch (1–365)"
-msgstr ""
+msgstr "Выберите, за сколько дней загрузить историю (1–365)"
 
 msgid "Result Limit (optional)"
-msgstr ""
+msgstr "Лимит записей (необязательно)"
 
 msgid "Leave empty for unlimited"
-msgstr ""
+msgstr "Оставьте пустым для отсутствия ограничений"
 
 msgid ""
 "Default is unlimited – set a number to restrict how many entries are imported"
 msgstr ""
+"По умолчанию без ограничений — укажите число, чтобы ограничить количество "
+"импортируемых записей"
 
 msgid "Import Historical Data"
-msgstr ""
+msgstr "Импортировать исторические данные"
 
 msgid "Importing..."
-msgstr ""
+msgstr "Импорт..."
 
 msgid ""
 "No verified Plex, Jellyfin, Emby, or AudiobookShelf servers available. Add "
 "and verify a server to enable historical imports."
 msgstr ""
+"Нет проверенных серверов Plex, Jellyfin, Emby или Audiobookshelf. Добавьте и "
+"проверьте сервер, чтобы включить импорт исторических данных."
 
 msgid "Import Jobs"
-msgstr ""
+msgstr "Задания импорта"
 
 msgid "Track queued, running, and recently completed imports"
 msgstr ""
+"Отслеживайте задания в очереди, выполняющиеся и недавно завершённые импорты"
 
 msgid "Loading recent jobs..."
-msgstr ""
+msgstr "Загрузка последних заданий..."
 
 msgid "Never"
 msgstr "Никогда"
@@ -525,7 +539,7 @@ msgid "soon"
 msgstr "скоро"
 
 msgid "Enter a valid email address, or leave the field empty."
-msgstr ""
+msgstr "Введите корректный адрес электронной почты или оставьте поле пустым."
 
 msgid "Admin created"
 msgstr "Администратор создан"
@@ -534,12 +548,14 @@ msgid "Admin updated"
 msgstr "Администратор обновлен"
 
 msgid "You cannot delete the last admin account."
-msgstr ""
+msgstr "Нельзя удалить последнюю учётную запись администратора."
 
 msgid ""
 "Other data, such as API keys, still belongs to this admin account. Remove it "
 "first, then delete the account."
 msgstr ""
+"Другие данные, например API-ключи, всё ещё принадлежат этой учётной записи "
+"администратора. Сначала удалите их, затем удалите учётную запись."
 
 #, python-brace-format
 msgid "All passkeys for {} have been reset"
@@ -553,10 +569,11 @@ msgid ""
 "No admin account found. Please set up a proper admin account before creating "
 "API keys."
 msgstr ""
+"Учётная запись администратора не найдена. Настройте корректную учётную "
+"запись администратора перед созданием API-ключей."
 
-#, fuzzy
 msgid "Failed to create API key due to a database error."
-msgstr "Не удалось сбросить шаги: {}"
+msgstr "Не удалось создать API-ключ из-за ошибки базы данных."
 
 msgid ""
 "API key created successfully. Please copy it now as it won't be shown again."
@@ -567,46 +584,47 @@ msgstr ""
 msgid "API key deleted successfully"
 msgstr "API-ключ успешно удален"
 
-#, fuzzy
 msgid "LDAP authentication is not enabled"
-msgstr "Ошибка аутентификации"
+msgstr "Аутентификация LDAP не включена"
 
-#, fuzzy
 msgid "LDAP admin authentication is not allowed"
-msgstr "Ошибка аутентификации"
+msgstr "Вход администратора через LDAP не разрешён"
 
 msgid ""
 "LDAP admin sign-in needs an admin group. Set the Admin Group DN in the LDAP "
 "settings."
 msgstr ""
+"Для входа администратора через LDAP нужна группа администраторов. Укажите "
+"Admin Group DN в настройках LDAP."
 
 msgid "Invalid LDAP credentials"
-msgstr ""
+msgstr "Неверные учётные данные LDAP"
 
 msgid "User DN not found in LDAP response"
-msgstr ""
+msgstr "DN пользователя не найден в ответе LDAP"
 
 msgid "User is not authorized as an administrator"
-msgstr ""
+msgstr "Пользователь не авторизован как администратор"
 
 msgid ""
 "The directory entry has no username. Check the username attribute in the "
 "LDAP settings."
 msgstr ""
+"В записи каталога нет имени пользователя. Проверьте атрибут имени "
+"пользователя в настройках LDAP."
 
 msgid "Passkey required"
-msgstr ""
+msgstr "Требуется ключ доступа"
 
-#, fuzzy
 msgid "Login successful"
-msgstr "Проверка подключения успешна!"
+msgstr "Вход выполнен успешно"
 
-#, fuzzy
 msgid "LDAP authentication failed"
-msgstr "Ошибка аутентификации"
+msgstr "Ошибка аутентификации LDAP"
 
 msgid "Sign in through Cloudflare Access to reach the admin pages."
 msgstr ""
+"Войдите через Cloudflare Access, чтобы открыть страницы администратора."
 
 msgid "Invalid username or password"
 msgstr "Неверное имя пользователя или пароль"
@@ -646,24 +664,29 @@ msgstr "Неверные данные формы: %(errors)s"
 msgid ""
 "There was an issue setting up your access. Please contact your server admin."
 msgstr ""
+"Возникла проблема при настройке вашего доступа. Обратитесь к администратору "
+"сервера."
 
 msgid "This invitation has already been used."
-msgstr ""
+msgstr "Это приглашение уже использовано."
 
 msgid "This invitation is being used right now. Try again later."
-msgstr ""
+msgstr "Это приглашение сейчас используется. Повторите попытку позже."
 
 msgid ""
 "Your Plex username is already used by another account on this server. Ask "
 "the server admin for help."
 msgstr ""
+"Ваше имя пользователя Plex уже используется другой учётной записью на этом "
+"сервере. Обратитесь за помощью к администратору сервера."
 
 msgid "Your account could not be created. Contact the server administrator."
 msgstr ""
+"Не удалось создать вашу учётную запись. Обратитесь к администратору сервера."
 
 #, python-format
 msgid "Wizarr could not create your account on %(servers)s. Try again."
-msgstr ""
+msgstr "Wizarr не смог создать ваш аккаунт на %(servers)s. Попробуйте еще раз."
 
 msgid "Server URL"
 msgstr "URL сервера"
@@ -690,40 +713,39 @@ msgstr "Настройки успешно сохранены!"
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
 msgid_plural "Successfully cleaned %(num)d expired users."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Успешно очищен %(num)d просроченный пользователь."
+msgstr[1] "Успешно очищено %(num)d просроченных пользователя."
+msgstr[2] "Успешно очищено %(num)d просроченных пользователей."
 
-#, fuzzy
 msgid "No expired users found to clean."
-msgstr "Шаги мастера не найдены"
+msgstr "Просроченные пользователи для очистки не найдены."
 
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Failed to clean expired users: {error}"
-msgstr "Не удалось сбросить шаги: {}"
+msgstr "Не удалось очистить просроченных пользователей: {error}"
 
-#, fuzzy
 msgid "LDAP configuration saved successfully"
-msgstr "Подключение успешно обновлено!"
+msgstr "Конфигурация LDAP успешно сохранена"
 
 msgid "LDAP not configured or disabled"
-msgstr ""
+msgstr "LDAP не настроен или отключен"
 
 msgid "No groups found in LDAP"
-msgstr ""
+msgstr "Группы в LDAP не найдены"
 
-#, fuzzy
 msgid "LDAP is not configured"
-msgstr "шагов настроено"
+msgstr "LDAP не настроен"
 
-#, fuzzy, python-format
+#, python-format
 msgid "Failed to list LDAP users: %(error)s"
-msgstr "Не удалось сбросить шаги: {}"
+msgstr "Не удалось получить список пользователей LDAP: %(error)s"
 
 msgid ""
 "This Wizarr instance has no admin account. On the server, run the recovery "
 "tool and choose option 4 to create one."
 msgstr ""
+"У этого экземпляра Wizarr нет учетной записи администратора. На сервере "
+"запустите инструмент восстановления и выберите пункт 4, чтобы создать её."
 
 msgid "Admin account created – welcome!"
 msgstr "Аккаунт администратора создан – добро пожаловать!"
@@ -732,7 +754,7 @@ msgid "Server Type"
 msgstr "Тип сервера"
 
 msgid "Choose at least one library."
-msgstr ""
+msgstr "Выберите хотя бы одну библиотеку."
 
 msgid ""
 "Your invitation has expired or is no longer valid. Please request a new "
@@ -784,19 +806,21 @@ msgid "Unable to load wizard steps. Please try again."
 msgstr "Не удалось загрузить шаги мастера. Пожалуйста, попробуйте снова."
 
 msgid "This bundle has no steps to preview."
-msgstr ""
+msgstr "В этом пакете нет шагов для предпросмотра."
 
 msgid ""
 "Cannot save the change because it conflicts with other wizard data. Refresh "
 "the page and try again."
 msgstr ""
+"Не удалось сохранить изменение, так как оно конфликтует с другими данными "
+"мастера. Обновите страницу и попробуйте снова."
 
 #, python-format
 msgid "Cleaned up %(num)d orphaned step"
 msgid_plural "Cleaned up %(num)d orphaned steps"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Очищен %(num)d осиротевший шаг"
+msgstr[1] "Очищено %(num)d осиротевших шага"
+msgstr[2] "Очищено %(num)d осиротевших шагов"
 
 msgid "Step created"
 msgstr "Шаг создан"
@@ -893,44 +917,56 @@ msgid ""
 "This LDAP filter is not valid. Enter one complete filter in parentheses, for "
 "example %(example)s."
 msgstr ""
+"Этот фильтр LDAP недействителен. Введите один полный фильтр в скобках, "
+"например %(example)s."
 
 msgid "User Sync Filter"
-msgstr ""
+msgstr "Фильтр синхронизации пользователей"
 
 msgid "Choose an admin group to allow admin login via LDAP."
 msgstr ""
+"Выберите группу администраторов, чтобы разрешить вход администраторов через "
+"LDAP."
 
 msgid ""
 "This page is out of date or your session expired. Reload the page and try "
 "again."
 msgstr ""
+"Эта страница устарела или ваш сеанс истек. Перезагрузите страницу и "
+"попробуйте снова."
 
 #, python-format
 msgid "Too many attempts. Wait %(seconds)s seconds and try again."
 msgstr ""
+"Слишком много попыток. Подождите %(seconds)s секунд и попробуйте снова."
 
 msgid ""
 "Wizarr does not connect to link-local or cloud metadata addresses "
 "(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
 "address or the host name of the server."
 msgstr ""
+"Wizarr не подключается к локальным (link-local) адресам и адресам метаданных "
+"облачных провайдеров (169.254.x.x, fe80::/10, fd00:ec2::254, "
+"100.100.100.200). Используйте адрес в локальной сети или имя хоста сервера."
 
 msgid "The URL is not valid."
-msgstr ""
+msgstr "URL недействителен."
 
 msgid "The URL must start with http:// or https://."
-msgstr ""
+msgstr "URL должен начинаться с http:// или https://."
 
 msgid "The URL must include a host name or an IP address."
-msgstr ""
+msgstr "URL должен содержать имя хоста или IP-адрес."
 
 msgid ""
 "The server redirected to a different host or port. Wizarr does not follow "
 "it. Enter the address that the server redirects to."
 msgstr ""
+"Сервер перенаправил на другой хост или порт. Wizarr не следует за "
+"перенаправлением. Введите адрес, на который перенаправляет сервер."
 
 msgid "External URL must start with http:// or https://"
-msgstr ""
+msgstr "Внешний URL должен начинаться с http:// или https://"
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
@@ -994,7 +1030,7 @@ msgid "Navidrome"
 msgstr "Navidrome"
 
 msgid "Invalid API token, or the token does not have the 'user:read' ACL."
-msgstr ""
+msgstr "Недействительный API-токен или у токена нет разрешения 'user:read'."
 
 msgid "Could not connect to Drop server."
 msgstr "Не удалось подключиться к серверу Drop."
@@ -1009,57 +1045,65 @@ msgid "Drop"
 msgstr "Drop"
 
 msgid "Welcome to the new Wizarr"
-msgstr ""
+msgstr "Добро пожаловать в новый Wizarr"
 
 msgid "Wizarr has a new look. Here is what changed."
-msgstr ""
+msgstr "Wizarr получил новый вид. Вот что изменилось."
 
 msgid "Home and Needs you"
-msgstr ""
+msgstr "Главная и Требует вашего внимания"
 
 msgid ""
 "Home starts with Needs you, a list of the items that need your attention."
 msgstr ""
+"На главной странице есть раздел «Требует вашего внимания» со списком "
+"элементов, которым нужно ваше внимание."
 
 msgid "People"
-msgstr ""
+msgstr "Люди"
 
 msgid ""
 "People shows users and invitations together, and each person has one page "
 "with all their details."
 msgstr ""
+"В разделе «Люди» пользователи и приглашения показаны вместе, а у каждого "
+"человека есть одна страница со всеми его данными."
 
 msgid "New invitations"
-msgstr ""
+msgstr "Новые приглашения"
 
 msgid ""
 "Create invitations in a side panel, with a live preview of what your guest "
 "sees."
 msgstr ""
+"Создавайте приглашения на боковой панели с предпросмотром того, что увидит "
+"ваш гость."
 
 msgid "Servers and Settings"
-msgstr ""
+msgstr "Серверы и Настройки"
 
 msgid "Servers have their own page, and Settings are now in groups."
-msgstr ""
+msgstr "У серверов теперь есть своя страница, а настройки разделены на группы."
 
 msgid "Everything you had still works"
-msgstr ""
+msgstr "Всё, что было, по-прежнему работает"
 
 msgid ""
 "Your users, invitations and settings did not change, and old links still "
 "open the right page."
 msgstr ""
+"Ваши пользователи, приглашения и настройки не изменились, а старые ссылки по-"
+"прежнему открывают нужную страницу."
 
 #, python-brace-format
 msgid "No default steps found for server type: {}"
 msgstr "Не найдено шагов по умолчанию для типа сервера: {}"
 
 msgid "This username is already taken. Choose another username."
-msgstr ""
+msgstr "Это имя пользователя уже занято. Выберите другое имя пользователя."
 
 msgid "Please correct the highlighted fields."
-msgstr ""
+msgstr "Исправьте выделенные поля."
 
 msgid "Admin"
 msgstr "Администратор"
@@ -1074,69 +1118,78 @@ msgid "Settings"
 msgstr "Настройки"
 
 msgid "Skip to content"
-msgstr ""
+msgstr "Перейти к содержимому"
 
 msgid "Menu"
-msgstr ""
+msgstr "Меню"
 
 msgid "New Invite"
 msgstr "Новое приглашение"
 
 msgid "Main menu"
-msgstr ""
+msgstr "Главное меню"
 
 msgid "Sections"
-msgstr ""
+msgstr "Разделы"
 
 msgid "support development"
-msgstr ""
+msgstr "поддержать разработку"
 
 #, python-format
 msgid "If you like Wizarr, please %(support)s."
-msgstr ""
+msgstr "Если вам нравится Wizarr, пожалуйста, %(support)s."
 
 msgid "Thank you"
-msgstr ""
+msgstr "Спасибо"
 
 msgid "Account"
-msgstr ""
+msgstr "Аккаунт"
 
 msgid "Profile"
 msgstr "Профиль"
 
 msgid "What's new"
-msgstr ""
+msgstr "Что нового"
 
 msgid "Logout"
 msgstr "Выход"
 
 msgid "Dark mode"
-msgstr ""
+msgstr "Темная тема"
 
 msgid "Duplicate admin accounts"
-msgstr ""
+msgstr "Дублирующиеся учетные записи администраторов"
 
 msgid ""
 "These admin accounts have the same name or the same LDAP entry. Each line is "
 "one person. Delete the accounts that are not in use in Settings > Admins."
 msgstr ""
+"Эти учетные записи администраторов имеют одинаковое имя или одну и ту же "
+"запись LDAP. Каждая строка — один человек. Удалите учетные записи, которые "
+"не используются, в Настройки > Администраторы."
 
 msgid ""
 "Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
 "off. The rate limits then count all visitors together. Set "
 "TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
 msgstr ""
+"Wizarr получает запросы через обратный прокси, но TRUST_PROXY_HEADERS "
+"выключен. Тогда ограничения частоты запросов считают всех посетителей "
+"вместе. Установите TRUST_PROXY_HEADERS=true, если к Wizarr может обращаться "
+"только прокси."
 
 msgid ""
 "The proxy uses HTTPS, but Wizarr sends the sign-in cookies without the "
 "Secure attribute."
 msgstr ""
+"Прокси использует HTTPS, но Wizarr отправляет cookie входа без атрибута "
+"Secure."
 
 msgid "Read more"
-msgstr ""
+msgstr "Подробнее"
 
 msgid "A new update is available!"
-msgstr ""
+msgstr "Доступно новое обновление!"
 
 msgid "Something's missing."
 msgstr "Чего-то не хватает."
@@ -1145,7 +1198,7 @@ msgid "Sorry, we can't find that page. It doesn't seem to exist!"
 msgstr "К сожалению, мы не можем найти эту страницу. Видимо, ее не существует!"
 
 msgid "Please copy this link manually:"
-msgstr ""
+msgstr "Скопируйте эту ссылку вручную:"
 
 msgid "Complete your access"
 msgstr "Завершите настройку доступа"
@@ -1153,13 +1206,13 @@ msgstr "Завершите настройку доступа"
 #, python-format
 msgid "This invitation gives you %(num)d server."
 msgid_plural "This invitation gives you %(num)d servers."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Это приглашение дает вам %(num)d сервер."
+msgstr[1] "Это приглашение дает вам %(num)d сервера."
+msgstr[2] "Это приглашение дает вам %(num)d серверов."
 
 #, python-format
 msgid "Signed in with Plex as %(username)s"
-msgstr ""
+msgstr "Вход выполнен через Plex как %(username)s"
 
 msgid "Done"
 msgstr "Готово"
@@ -1189,7 +1242,7 @@ msgid "Enter Code to Continue"
 msgstr "Введите код для продолжения"
 
 msgid "Type the code from your invitation."
-msgstr ""
+msgstr "Введите код из вашего приглашения."
 
 msgid "Enter your code"
 msgstr "Введите ваш код"
@@ -1204,7 +1257,7 @@ msgstr ""
 "приглашение."
 
 msgid "Ask the person who invited you for a new invitation."
-msgstr ""
+msgstr "Попросите того, кто вас пригласил, отправить новое приглашение."
 
 msgid "Accept Invitation"
 msgstr "Принять приглашение"
@@ -1228,21 +1281,26 @@ msgstr "Библиотеки"
 #, python-format
 msgid "and %(num)d more"
 msgid_plural "and %(num)d more"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "и еще %(num)d"
+msgstr[1] "и еще %(num)d"
+msgstr[2] "и еще %(num)d"
 
 msgid "Expires"
 msgstr "Срок действия"
 
 msgid "Pop-up blocked. Allow pop-ups for this site and try again."
 msgstr ""
+"Всплывающее окно заблокировано. Разрешите всплывающие окна для этого сайта и "
+"попробуйте снова."
 
 msgid "Sign-in cancelled. Hit Join Server to try again."
 msgstr ""
+"Вход отменен. Нажмите «Присоединиться к серверу», чтобы попробовать снова."
 
 msgid "Plex sign-in failed. Try again, or contact your server admin."
 msgstr ""
+"Не удалось войти в Plex. Попробуйте снова или свяжитесь с администратором "
+"сервера."
 
 msgid "Join Server"
 msgstr "Присоединиться к серверу"
@@ -1281,11 +1339,10 @@ msgid "Two-Factor Authentication"
 msgstr "Двухфакторная аутентификация"
 
 msgid "This is the administrator login page."
-msgstr ""
+msgstr "Это страница входа для администраторов."
 
-#, fuzzy
 msgid "Go to your media server instead"
-msgstr "ID вашего сервера Discord"
+msgstr "Перейти к медиасерверу"
 
 msgid "Please authenticate with your passkey to complete login."
 msgstr ""
@@ -1296,16 +1353,14 @@ msgstr ""
 msgid "Welcome back, {}!"
 msgstr "С возвращением, {}!"
 
-#, fuzzy
 msgid "Authentication Method"
-msgstr "Ошибка аутентификации"
+msgstr "Способ аутентификации"
 
-#, fuzzy
 msgid "Local Account"
-msgstr "Создать аккаунт"
+msgstr "Локальная учетная запись"
 
 msgid "LDAP"
-msgstr ""
+msgstr "LDAP"
 
 msgid "Remember me"
 msgstr "Запомнить меня"
@@ -1337,130 +1392,126 @@ msgid "Sign in with Passkey"
 msgstr "Войти с помощью ключа доступа"
 
 msgid "Do you want to sign out?"
-msgstr ""
+msgstr "Вы хотите выйти?"
 
 msgid "Cancel"
 msgstr "Отменить"
 
-#, fuzzy
 msgid "Password Reset Error"
-msgstr "Пароль"
+msgstr "Ошибка сброса пароля"
 
 msgid "This password reset link is invalid."
-msgstr ""
+msgstr "Эта ссылка для сброса пароля недействительна."
 
 msgid "This password reset link has already been used."
-msgstr ""
+msgstr "Эта ссылка для сброса пароля уже использована."
 
 msgid "This password reset link has expired."
-msgstr ""
+msgstr "Срок действия этой ссылки для сброса пароля истек."
 
 msgid "This password reset link is malformed."
-msgstr ""
+msgstr "Эта ссылка для сброса пароля имеет неверный формат."
 
 msgid "This password reset link is no longer valid."
-msgstr ""
+msgstr "Эта ссылка для сброса пароля больше не действительна."
 
 msgid ""
 "Please contact your server administrator to request a new password reset "
 "link."
 msgstr ""
+"Обратитесь к администратору сервера, чтобы запросить новую ссылку для сброса "
+"пароля."
 
 msgid "Code:"
-msgstr ""
+msgstr "Код:"
 
 msgid "Common reasons for this error:"
-msgstr ""
+msgstr "Распространенные причины этой ошибки:"
 
 msgid "The link has already been used"
-msgstr ""
+msgstr "Ссылка уже использована"
 
 msgid "The link has expired (24 hour limit)"
-msgstr ""
+msgstr "Срок действия ссылки истек (ограничение 24 часа)"
 
 msgid "The link was not copied correctly"
-msgstr ""
+msgstr "Ссылка скопирована некорректно"
 
-#, fuzzy
 msgid "Reset Your Password"
-msgstr "Пароль"
+msgstr "Сброс пароля"
 
-#, fuzzy
 msgid "Choose a new password"
-msgstr "Пароль"
+msgstr "Выберите новый пароль"
 
-#, fuzzy
 msgid "For user:"
-msgstr "Домашний пользователь"
+msgstr "Для пользователя:"
 
 msgid "This link expires on"
-msgstr ""
+msgstr "Срок действия этой ссылки истекает"
 
 msgid "Enter new password (8-128 characters)"
-msgstr ""
+msgstr "Введите новый пароль (от 8 до 128 символов)"
 
 msgid "Between 8 and 128 characters"
-msgstr ""
+msgstr "От 8 до 128 символов"
 
-#, fuzzy
 msgid "Confirm new password"
-msgstr "Пароль"
+msgstr "Подтвердите новый пароль"
 
 msgid "Match the confirmation"
-msgstr ""
+msgstr "Совпадает с подтверждением"
 
-#, fuzzy
 msgid "Reset Password"
-msgstr "Пароль"
+msgstr "Сбросить пароль"
 
 msgid "Password Reset Successful!"
-msgstr ""
+msgstr "Пароль успешно сброшен!"
 
-#, fuzzy
 msgid "The password for"
-msgstr "Пароль"
+msgstr "Пароль для"
 
 msgid "has been successfully reset."
-msgstr ""
+msgstr "успешно сброшен."
 
 msgid "You can now use your new password to log in to your media server."
 msgstr ""
+"Теперь вы можете использовать новый пароль для входа на ваш медиасервер."
 
 msgid "Log in to your media server with your username and new password."
-msgstr ""
+msgstr "Войдите на ваш медиасервер, используя имя пользователя и новый пароль."
 
 msgid "What's next?"
-msgstr ""
+msgstr "Что дальше?"
 
 msgid "Signing you in"
-msgstr ""
+msgstr "Выполняется вход"
 
 msgid "Nothing to finish"
-msgstr ""
+msgstr "Нечего завершать"
 
 msgid "Open your invitation link again to sign in with Plex."
-msgstr ""
+msgstr "Откройте ссылку-приглашение снова, чтобы войти через Plex."
 
 msgid "All set"
-msgstr ""
+msgstr "Все готово"
 
 msgid "Taking you to the next step..."
-msgstr ""
+msgstr "Переходим к следующему шагу..."
 
 msgid "Sign-in failed"
-msgstr ""
+msgstr "Ошибка входа"
 
 msgid "That took too long"
-msgstr ""
+msgstr "Слишком долго"
 
 msgid "We did not hear back from Plex. Please try signing in again."
-msgstr ""
+msgstr "Plex не ответил. Попробуйте войти снова."
 
 msgid "Finishing up with Plex. This only takes a moment."
-msgstr ""
+msgstr "Завершаем вход через Plex. Это займет всего мгновение."
 
 msgid "Back to your invitation"
-msgstr ""
+msgstr "Назад к приглашению"
 
 msgid "Administrator"
 msgstr "Администратор"
@@ -1478,13 +1529,13 @@ msgid "Change Password"
 msgstr "Изменить пароль"
 
 msgid "Members"
-msgstr ""
+msgstr "Участники"
 
 msgid "Invitations"
 msgstr "Приглашения"
 
 msgid "Everyone who can watch, and the invitations on the way."
-msgstr ""
+msgstr "Все, кто может смотреть, и приглашения в пути."
 
 msgid "Latest Accepted Invites"
 msgstr "Последние принятые приглашения"
@@ -1494,7 +1545,7 @@ msgstr "Недавно присоединились"
 
 #, python-format
 msgid "Showing %(start)d-%(end)d of %(total)d"
-msgstr ""
+msgstr "Показано %(start)d-%(end)d из %(total)d"
 
 msgid "Prev"
 msgstr "Назад"
@@ -1509,7 +1560,7 @@ msgid "Accepted invitations will appear here"
 msgstr "Принятые приглашения появятся здесь"
 
 msgid "Loading expired users history..."
-msgstr ""
+msgstr "Загрузка истории просроченных пользователей..."
 
 msgid "Now Playing"
 msgstr "Сейчас воспроизводится"
@@ -1521,13 +1572,13 @@ msgid "Delete invite"
 msgstr "Удалить приглашение"
 
 msgid "Needs you"
-msgstr ""
+msgstr "Требует вашего внимания"
 
 msgid "Finish setup"
-msgstr ""
+msgstr "Завершить настройку"
 
 msgid "Connect your media server to invite people."
-msgstr ""
+msgstr "Подключите медиасервер, чтобы приглашать людей."
 
 msgid "Server is currently unreachable"
 msgstr "Сервер в настоящее время недоступен"
@@ -1536,31 +1587,31 @@ msgid "Admins"
 msgstr "Администраторы"
 
 msgid "Reverse proxy"
-msgstr ""
+msgstr "Обратный прокси"
 
 #, python-format
 msgid "%(num)d user expiring within the next week"
 msgid_plural "%(num)d users expiring within the next week"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%(num)d пользователь истекает в течение следующей недели"
+msgstr[1] "%(num)d пользователя истекают в течение следующей недели"
+msgstr[2] "%(num)d пользователей истекают в течение следующей недели"
 
 #, python-format
 msgid "%(num)d invitation ends soon without use"
 msgid_plural "%(num)d invitations end soon without use"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%(num)d приглашение скоро истекает без использования"
+msgstr[1] "%(num)d приглашения скоро истекают без использования"
+msgstr[2] "%(num)d приглашений скоро истекают без использования"
 
 #, python-format
 msgid "%(num)d invitation expired this week without use"
 msgid_plural "%(num)d invitations expired this week without use"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%(num)d приглашение истекло на этой неделе без использования"
+msgstr[1] "%(num)d приглашения истекли на этой неделе без использования"
+msgstr[2] "%(num)d приглашений истекли на этой неделе без использования"
 
 msgid "Update Wizarr to get the new features and fixes."
-msgstr ""
+msgstr "Обновите Wizarr, чтобы получить новые функции и исправления."
 
 msgid "Unable to load now playing"
 msgstr "Не удалось загрузить текущее воспроизведение"
@@ -1568,7 +1619,6 @@ msgstr "Не удалось загрузить текущее воспроизв
 msgid "There was an error connecting to your media servers"
 msgstr "Произошла ошибка при подключении к вашим медиа-серверам"
 
-#, fuzzy
 msgid "No one is streaming"
 msgstr "Никто не смотрит"
 
@@ -1576,71 +1626,71 @@ msgid "No active media sessions found across your servers"
 msgstr "Не найдено активных медиа-сеансов на ваших серверах"
 
 msgid "Transcode"
-msgstr ""
+msgstr "Транскодирование"
 
 msgid "Direct Play"
-msgstr ""
+msgstr "Прямое воспроизведение"
 
 msgid "Direct Stream"
-msgstr ""
+msgstr "Прямая трансляция"
 
 msgid "Details"
-msgstr ""
+msgstr "Подробности"
 
 msgid "Playing"
-msgstr ""
+msgstr "Воспроизводится"
 
 msgid "Paused"
-msgstr ""
+msgstr "Пауза"
 
 msgid "Progress"
-msgstr ""
+msgstr "Прогресс"
 
 msgid "Title"
-msgstr ""
+msgstr "Название"
 
 msgid "Client"
-msgstr ""
+msgstr "Клиент"
 
 msgid "State"
-msgstr ""
+msgstr "Состояние"
 
 msgid "Audio Codec"
-msgstr ""
+msgstr "Аудиокодек"
 
 msgid "Bitrate"
-msgstr ""
+msgstr "Битрейт"
 
 msgid "Format"
-msgstr ""
+msgstr "Формат"
 
 msgid "File Size"
-msgstr ""
+msgstr "Размер файла"
 
 msgid "Files"
-msgstr ""
+msgstr "Файлы"
 
 #, python-format
 msgid "%(current)d of %(total)d"
-msgstr ""
+msgstr "%(current)d из %(total)d"
 
 msgid "Current File"
-msgstr ""
+msgstr "Текущий файл"
 
 msgid "Video Codec"
-msgstr ""
+msgstr "Видеокодек"
 
 msgid "Stream Type"
-msgstr ""
+msgstr "Тип потока"
 
 msgid "Transcoding Speed"
-msgstr ""
+msgstr "Скорость транскодирования"
 
 msgid "Session ID"
-msgstr ""
+msgstr "ID сеанса"
 
 msgid "Position"
-msgstr ""
+msgstr "Позиция"
 
 msgid "Server Health"
 msgstr "Состояние сервера"
@@ -1648,9 +1698,9 @@ msgstr "Состояние сервера"
 #, python-format
 msgid "%(online)d of %(num)d server online"
 msgid_plural "%(online)d of %(num)d servers online"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%(online)d из %(num)d сервера онлайн"
+msgstr[1] "%(online)d из %(num)d серверов онлайн"
+msgstr[2] "%(online)d из %(num)d серверов онлайн"
 
 msgid "Online"
 msgstr "Онлайн"
@@ -1667,9 +1717,9 @@ msgstr "Транскодирование"
 #, python-format
 msgid "%(num)d server needs attention"
 msgid_plural "%(num)d servers need attention"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%(num)d серверу требуется внимание"
+msgstr[1] "%(num)d серверам требуется внимание"
+msgstr[2] "%(num)d серверам требуется внимание"
 
 msgid "No servers configured"
 msgstr "Серверы не настроены"
@@ -1678,7 +1728,7 @@ msgid "Add media servers to monitor their health"
 msgstr "Добавьте медиа-серверы для мониторинга их состояния"
 
 msgid "Add a server"
-msgstr ""
+msgstr "Добавить сервер"
 
 msgid "Failed to load server health"
 msgstr "Не удалось загрузить состояние сервера"
@@ -1687,7 +1737,7 @@ msgid "Unknown error occurred"
 msgstr "Произошла неизвестная ошибка"
 
 msgid "Expiring soon"
-msgstr ""
+msgstr "Скоро истекает"
 
 msgid "Disabled"
 msgstr "Отключено"
@@ -1697,20 +1747,19 @@ msgstr "Редактировать никнейм"
 
 #, python-format
 msgid "Watching %(title)s"
-msgstr ""
+msgstr "Смотрит %(title)s"
 
-#, fuzzy
 msgid "Reset password"
-msgstr "Пароль"
+msgstr "Сбросить пароль"
 
 msgid "Recent activity"
-msgstr ""
+msgstr "Недавняя активность"
 
 msgid "No activity yet"
-msgstr ""
+msgstr "Пока нет активности"
 
 msgid "What this person watches shows here."
-msgstr ""
+msgstr "Здесь отображается то, что смотрит этот пользователь."
 
 msgid "Account Details"
 msgstr "Детали аккаунта"
@@ -1745,6 +1794,8 @@ msgid ""
 "Wizarr keeps this address for the Jellyfin, Emby and local accounts of this "
 "user. Wizarr does not send it to the media server."
 msgstr ""
+"Wizarr сохраняет этот адрес для учетных записей Jellyfin, Emby и локальных "
+"учетных записей этого пользователя. Wizarr не отправляет его на медиасервер."
 
 msgid "Expiry Management"
 msgstr "Управление сроком действия"
@@ -1771,7 +1822,7 @@ msgid "Update Notes"
 msgstr "Обновить заметки"
 
 msgid "Invitation"
-msgstr ""
+msgstr "Приглашение"
 
 msgid "Joined"
 msgstr "Присоединился"
@@ -1786,40 +1837,40 @@ msgid "Remove user"
 msgstr "Удалить пользователя"
 
 msgid "Sync"
-msgstr ""
+msgstr "Синхронизация"
 
 msgid "Sync users from media servers"
-msgstr ""
+msgstr "Синхронизировать пользователей с медиасерверов"
 
 msgid "Search users..."
-msgstr ""
+msgstr "Поиск пользователей..."
 
 msgid "Name (A-Z)"
-msgstr ""
+msgstr "Имя (А-Я)"
 
 msgid "Name (Z-A)"
-msgstr ""
+msgstr "Имя (Я-А)"
 
 msgid "Invited (oldest first)"
-msgstr ""
+msgstr "Приглашены (сначала старые)"
 
 msgid "Invited (newest first)"
-msgstr ""
+msgstr "Приглашены (сначала новые)"
 
 msgid "Expires (soonest first)"
-msgstr ""
+msgstr "Срок истекает (сначала ближайшие)"
 
 msgid "Expires (latest first)"
-msgstr ""
+msgstr "Срок истекает (сначала дальние)"
 
 msgid "Selected"
-msgstr ""
+msgstr "Выбрано"
 
 msgid "Link"
 msgstr "Связать"
 
 msgid "Link the selected accounts to one person"
-msgstr ""
+msgstr "Связать выбранные учетные записи с одним человеком"
 
 msgid "Unlink"
 msgstr "Отвязать"
@@ -1827,24 +1878,26 @@ msgstr "Отвязать"
 msgid ""
 "Delete the selected users from their media servers? This cannot be undone."
 msgstr ""
+"Удалить выбранных пользователей с их медиасерверов? Это действие нельзя "
+"отменить."
 
 msgid "Plex API request limit reached. Please try again later."
-msgstr ""
+msgstr "Достигнут лимит запросов к API Plex. Повторите попытку позже."
 
 msgid "An error occurred. Please try again later."
-msgstr ""
+msgstr "Произошла ошибка. Повторите попытку позже."
 
 msgid "Used"
 msgstr "Использовано"
 
 msgid "Show password"
-msgstr ""
+msgstr "Показать пароль"
 
 msgid "Request refused."
-msgstr ""
+msgstr "Запрос отклонен."
 
 msgid "Go back"
-msgstr ""
+msgstr "Назад"
 
 msgid "Permission denied."
 msgstr "Доступ запрещен."
@@ -1853,7 +1906,7 @@ msgid "You are attempting to do something you shouldn't be doing..."
 msgstr "Вы пытаетесь сделать то, чего вам делать не стоит..."
 
 msgid "Slow down."
-msgstr ""
+msgstr "Слишком many запросов. Немного подождите."
 
 msgid "Internal Server Error."
 msgstr "Внутренняя ошибка сервера."
@@ -1865,30 +1918,28 @@ msgid "Name"
 msgstr "Имя"
 
 msgid "e.g. My Agent"
-msgstr ""
+msgstr "Например, Мой агент"
 
 msgid "Notification Service"
 msgstr "Сервис уведомлений"
 
 msgid "Choose a service"
-msgstr ""
+msgstr "Выберите сервис"
 
 msgid "User Key"
-msgstr ""
+msgstr "Пользовательский ключ"
 
 msgid "API Token"
-msgstr ""
+msgstr "API-токен"
 
 msgid "Channel ID"
 msgstr "ID канала"
 
-#, fuzzy
 msgid "Bot Token"
-msgstr "Кнопка"
+msgstr "Токен бота"
 
-#, fuzzy
 msgid "Chat ID"
-msgstr "ID канала"
+msgstr "ID чата"
 
 msgid "Username (optional)"
 msgstr "Имя пользователя (опционально)"
@@ -1948,15 +1999,14 @@ msgstr "Название:"
 msgid "Copy to clipboard"
 msgstr "Копировать в буфер обмена"
 
-#, fuzzy
 msgid "Copied!"
-msgstr "Присоединиться"
+msgstr "Скопировано!"
 
 msgid "API Key Name"
 msgstr "Название API ключа"
 
 msgid "Enter a descriptive name for this API key"
-msgstr ""
+msgstr "Введите описательное название для этого API-ключа"
 
 msgid "Enter a descriptive name to help you identify this API key later."
 msgstr "Введите понятное название для идентификации этого API ключа в будущем."
@@ -1983,7 +2033,7 @@ msgid "Nickname"
 msgstr "Псевдоним"
 
 msgid "Wizarr shows this name instead of the user name."
-msgstr ""
+msgstr "Wizarr показывает это имя вместо имени пользователя."
 
 msgid "Test & Save Changes"
 msgstr "Проверить и сохранить изменения"
@@ -1995,16 +2045,16 @@ msgid "1 day"
 msgstr "1 день"
 
 msgid "Expires in 1 day"
-msgstr ""
+msgstr "Срок действия: 1 день"
 
 msgid "Expires in 1 week"
-msgstr ""
+msgstr "Срок действия: 1 неделя"
 
 msgid "Expires in 1 month"
-msgstr ""
+msgstr "Срок действия: 1 месяц"
 
 msgid "Never expires"
-msgstr ""
+msgstr "Без срока действия"
 
 msgid "Create Invitation"
 msgstr "Создать приглашение"
@@ -2040,7 +2090,7 @@ msgid "Select Libraries"
 msgstr "Выбрать библиотеки"
 
 msgid "Add a media server first."
-msgstr ""
+msgstr "Сначала добавьте медиасервер."
 
 msgid "Please select at least one server for the invitation."
 msgstr "Пожалуйста, выберите хотя бы один сервер для приглашения."
@@ -2079,12 +2129,12 @@ msgstr ""
 "При активации приглашенные пользователи будут удалены с сервера Plex через "
 "указанное количество дней. (1-999)"
 
-#, fuzzy
 msgid "Create LDAP User"
-msgstr "Создать API ключ"
+msgstr "Создать пользователя LDAP"
 
 msgid "Automatically create an LDAP user when this invitation is accepted"
 msgstr ""
+"Автоматически создавать пользователя LDAP при принятии этого приглашения"
 
 msgid "Successfully generated an Invitation!"
 msgstr "Приглашение успешно создано!"
@@ -2101,52 +2151,52 @@ msgstr "Ссылка скопирована в буфер обмена!"
 msgid "Create Another"
 msgstr "Создать еще одно"
 
-#, fuzzy
 msgid "Password reset link for"
-msgstr "Пароль"
+msgstr "Ссылка для сброса пароля для"
 
-#, fuzzy
 msgid "Link expires:"
-msgstr "Срок действия"
+msgstr "Срок действия ссылки:"
 
 msgid "Reset Link (Click to copy)"
-msgstr ""
+msgstr "Ссылка для сброса (нажмите, чтобы скопировать)"
 
 msgid ""
 "Send this link to the user. They can use it once to reset their password."
 msgstr ""
+"Отправьте эту ссылку пользователю. Он может использовать её один раз для "
+"сброса пароля."
 
 msgid "Reset Code"
-msgstr ""
+msgstr "Код сброса"
 
-#, fuzzy
 msgid "Security Notes:"
-msgstr "Пользователи"
+msgstr "Замечания по безопасности:"
 
 msgid "This link can only be used once"
-msgstr ""
+msgstr "Эту ссылку можно использовать только один раз"
 
 msgid "It expires in 24 hours"
-msgstr ""
+msgstr "Срок действия истекает через 24 часа"
 
 msgid "Send it securely (email, message, etc.)"
 msgstr ""
+"Отправляйте её безопасным способом (электронная почта, сообщение и т. д.)"
 
 msgid "Generate a secure password reset link for"
-msgstr ""
+msgstr "Создать безопасную ссылку для сброса пароля для"
 
 msgid "The link will be valid for 24 hours and can only be used once."
 msgstr ""
+"Ссылка будет действительна 24 часа и может быть использована только один раз."
 
-#, fuzzy
 msgid "Generate Reset Link"
-msgstr "Настройки сервера"
+msgstr "Создать ссылку для сброса"
 
 msgid "New Wizard Bundle"
-msgstr ""
+msgstr "Новый пакет мастера"
 
 msgid "Edit Wizard Bundle"
-msgstr ""
+msgstr "Редактировать пакет мастера"
 
 msgid "Import Wizard Steps"
 msgstr "Импорт шагов мастера"
@@ -2188,16 +2238,16 @@ msgid "Create Step"
 msgstr "Создать шаг"
 
 msgid "New Step"
-msgstr ""
+msgstr "Новый шаг"
 
 msgid "Edit Step"
-msgstr ""
+msgstr "Редактировать шаг"
 
 msgid "Add a new wizard step"
 msgstr "Добавить новый шаг мастера"
 
 msgid "Edit Wizard Step"
-msgstr ""
+msgstr "Редактировать шаг мастера"
 
 msgid "Created"
 msgstr "Создано"
@@ -2206,7 +2256,7 @@ msgid "Last used"
 msgstr "Последнее использование"
 
 msgid "Never used"
-msgstr ""
+msgstr "Не использовался"
 
 msgid "Delete API Key"
 msgstr "Удалить API ключ"
@@ -2214,6 +2264,7 @@ msgstr "Удалить API ключ"
 msgid ""
 "Are you sure you want to delete this API key? This action cannot be undone."
 msgstr ""
+"Вы уверены, что хотите удалить этот API-ключ? Это действие нельзя отменить."
 
 msgid "No API keys"
 msgstr "Нет API ключей"
@@ -2222,80 +2273,86 @@ msgid "Get started by creating a new API key."
 msgstr "Начните с создания нового API ключа."
 
 msgid "Content Restrictions"
-msgstr ""
+msgstr "Ограничения контента"
 
 msgid ""
 "Plex hides content from the invited user with these filters. Separate values "
 "with commas. Leave a field empty for no filter. Requires Plex Pass."
 msgstr ""
+"Plex скрывает контент от приглашенного пользователя с помощью этих фильтров. "
+"Разделяйте значения запятыми. Оставьте поле пустым, чтобы не применять "
+"фильтр. Требуется Plex Pass."
 
 msgid "E.g. G, PG, PG-13"
-msgstr ""
+msgstr "Например: G, PG, PG-13"
 
 msgid "E.g. R, NC-17"
-msgstr ""
+msgstr "Например: R, NC-17"
 
 msgid "TV Shows"
-msgstr ""
+msgstr "Сериалы"
 
 msgid "E.g. TV-Y, TV-G"
-msgstr ""
+msgstr "Например: TV-Y, TV-G"
 
 msgid "E.g. TV-MA"
-msgstr ""
+msgstr "Например: TV-MA"
 
 msgid "Exclude labels"
-msgstr ""
+msgstr "Исключить метки"
 
 msgid "E.g. private"
-msgstr ""
+msgstr "Например: private"
 
 msgid "Allow only labels"
-msgstr ""
+msgstr "Разрешить только метки"
 
 msgid "E.g. kids"
-msgstr ""
+msgstr "Например: kids"
 
 msgid "Allow only ratings"
-msgstr ""
+msgstr "Разрешить только рейтинги"
 
 msgid "Exclude ratings"
-msgstr ""
+msgstr "Исключить рейтинги"
 
 msgid "This page is open in an in-app browser"
-msgstr ""
+msgstr "Эта страница открыта во встроенном браузере"
 
 msgid "For the best result, open this page in your default browser."
 msgstr ""
+"Для наилучшего результата откройте эту страницу в браузере по умолчанию."
 
 msgid ""
 "Tap the Safari icon or the Share button at the bottom of the screen, then "
 "select \"Open in Safari\"."
 msgstr ""
+"Нажмите значок Safari или кнопку «Поделиться» внизу экрана, затем выберите "
+"«Открыть в Safari»."
 
 msgid "Open in browser"
-msgstr ""
+msgstr "Открыть в браузере"
 
 msgid "Secure invitation system powered by Wizarr"
 msgstr "Безопасная система приглашений на базе Wizarr"
 
 msgid "Setup"
-msgstr ""
+msgstr "Настройка"
 
 msgid "Connected"
-msgstr ""
+msgstr "Подключено"
 
 msgid "Connection Error"
-msgstr ""
+msgstr "Ошибка подключения"
 
 msgid "E.g. My Plex"
-msgstr ""
+msgstr "Например: Мой Plex"
 
 msgid "URL (Internal)"
-msgstr ""
+msgstr "URL (внутренний)"
 
 msgid "External URL (Optional)"
-msgstr ""
+msgstr "Внешний URL (необязательно)"
 
 msgid "RomM Username"
 msgstr "Имя пользователя RomM"
@@ -2304,19 +2361,19 @@ msgid "RomM Password"
 msgstr "Пароль RomM"
 
 msgid "Hide new users from login screens"
-msgstr ""
+msgstr "Скрывать новых пользователей на экранах входа"
 
 msgid "Scan Libraries"
-msgstr ""
+msgstr "Сканировать библиотеки"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Сканирование..."
 
 msgid "Administrators"
 msgstr "Администраторы"
 
 msgid "Manage administrator accounts"
-msgstr ""
+msgstr "Управление учетными записями администраторов"
 
 msgid "Add Admin"
 msgstr "Добавить администратора"
@@ -2329,7 +2386,7 @@ msgstr "Редактировать администратора"
 
 #, python-format
 msgid "Are you sure you want to delete %(name)s?"
-msgstr ""
+msgstr "Вы уверены, что хотите удалить %(name)s?"
 
 msgid "No administrators yet."
 msgstr "Администраторов пока нет."
@@ -2355,10 +2412,10 @@ msgid "Add Connection"
 msgstr "Добавить подключение"
 
 msgid "Seerr"
-msgstr ""
+msgstr "Seerr"
 
 msgid "Seerr (Info)"
-msgstr ""
+msgstr "Seerr (информация)"
 
 msgid "Ombi"
 msgstr "Ombi"
@@ -2395,16 +2452,16 @@ msgid "Edit Connection"
 msgstr "Редактировать подключение"
 
 msgid "Delete User"
-msgstr ""
+msgstr "Удалить пользователя"
 
 msgid "Disable User (if supported)"
-msgstr ""
+msgstr "Отключить пользователя (если поддерживается)"
 
 msgid "First server (default)"
-msgstr ""
+msgstr "Первый сервер (по умолчанию)"
 
 msgid "The server the invite is for"
-msgstr ""
+msgstr "Сервер, для которого предназначено приглашение"
 
 msgid "Display"
 msgstr "Отображение"
@@ -2413,15 +2470,18 @@ msgid "Configure how your application appears to users"
 msgstr "Настройте внешний вид приложения для пользователей"
 
 msgid "Display Name"
-msgstr ""
+msgstr "Отображаемое имя"
 
 msgid "Join Page Posters"
-msgstr ""
+msgstr "Постеры на странице присоединения"
 
 msgid ""
 "Which server's posters fill the background of the public join page. 'The "
 "server the invite is for' shows nothing without a valid invite."
 msgstr ""
+"Постеры какого сервера заполняют фон публичной страницы присоединения. "
+"«Сервер, для которого предназначено приглашение» ничего не показывает без "
+"действительного приглашения."
 
 msgid "Access Control"
 msgstr "Контроль доступа"
@@ -2430,7 +2490,7 @@ msgid "Manage user access and permissions"
 msgstr "Управление доступом и разрешениями пользователей"
 
 msgid "Protect Wizard Access"
-msgstr ""
+msgstr "Защитить доступ к мастеру"
 
 msgid "Control access to the wizard setup process"
 msgstr "Контроль доступа к процессу настройки мастера"
@@ -2443,7 +2503,7 @@ msgstr ""
 "Настройте управление пользователями при истечении срока действия приглашений"
 
 msgid "Expiry Action"
-msgstr ""
+msgstr "Действие при истечении срока"
 
 msgid "Choose what happens to users when their invitation expires"
 msgstr ""
@@ -2466,18 +2526,20 @@ msgstr ""
 "Если выбрано 'Отключить пользователя', но сервер не поддерживает это, "
 "пользователь будет удален."
 
-#, fuzzy
 msgid "Clean Expired Users"
-msgstr "Срок действия не установлен"
+msgstr "Очистить просроченных пользователей"
 
 msgid "Immediately process all expired users based on the expiry action above"
 msgstr ""
+"Немедленно обработать всех просроченных пользователей согласно действию при "
+"истечении срока выше"
 
-#, fuzzy
 msgid ""
 "Are you sure you want to clean all expired users? This action cannot be "
 "undone."
-msgstr "Вы уверены, что хотите удалить этот набор?"
+msgstr ""
+"Вы уверены, что хотите очистить всех просроченных пользователей? Это "
+"действие нельзя отменить."
 
 msgid "Version"
 msgstr "Версия"
@@ -2498,7 +2560,7 @@ msgid "Alerts"
 msgstr "Оповещения"
 
 msgid "Access"
-msgstr ""
+msgstr "Доступ"
 
 msgid "Audit"
 msgstr "Аудит"
@@ -2506,140 +2568,141 @@ msgstr "Аудит"
 msgid "Manage your application settings and preferences"
 msgstr "Управление настройками и предпочтениями приложения"
 
-#, fuzzy
 msgid "LDAP Settings"
-msgstr "Сохранить настройки"
+msgstr "Настройки LDAP"
 
 msgid "Configure LDAP for user authentication and management"
-msgstr ""
+msgstr "Настройте LDAP для аутентификации и управления пользователями"
 
-#, fuzzy
 msgid "Experimental"
-msgstr "Элементы"
+msgstr "Экспериментально"
 
 msgid "Enable LDAP"
-msgstr ""
+msgstr "Включить LDAP"
 
 msgid "Turn on LDAP integration"
-msgstr ""
+msgstr "Включить интеграцию с LDAP"
 
-#, fuzzy
 msgid "Connection"
-msgstr "Подключения"
+msgstr "Подключение"
 
-#, fuzzy
 msgid "LDAP server connection"
-msgstr "Обновить подключение"
+msgstr "Подключение к серверу LDAP"
 
 msgid "LDAP Server URL"
-msgstr ""
+msgstr "URL сервера LDAP"
 
 msgid "e.g., ldap://server:3890 or ldaps://server:6360"
-msgstr ""
+msgstr "например, ldap://server:3890 или ldaps://server:6360"
 
-#, fuzzy
 msgid "Use TLS"
-msgstr "Детали пользователя"
+msgstr "Использовать TLS"
 
-#, fuzzy
 msgid "Verify Cert"
-msgstr "Проверен"
+msgstr "Проверить сертификат"
 
 msgid "Service Account DN"
-msgstr ""
+msgstr "DN учетной записи службы"
 
 msgid "Service Account Password"
-msgstr ""
+msgstr "Пароль учетной записи службы"
 
 msgid "Encrypted before storage"
-msgstr ""
+msgstr "Шифруется перед сохранением"
 
-#, fuzzy
 msgid "User & Group Settings"
-msgstr "Сохранить настройки"
+msgstr "Настройки пользователей и групп"
 
 msgid "Where to find users and groups"
-msgstr ""
+msgstr "Где найти пользователей и группы"
 
 msgid "User Base DN"
-msgstr ""
+msgstr "Базовый DN пользователей"
 
 msgid ""
 "Optional. User sync imports only the users that match this filter and the "
 "user object class. Login does not use this filter."
 msgstr ""
+"Необязательно. Синхронизация пользователей импортирует только пользователей, "
+"соответствующих этому фильтру и классу объектов пользователя. Вход не "
+"использует этот фильтр."
 
 msgid "Group Base DN"
-msgstr ""
+msgstr "Базовый DN групп"
 
 msgid "Optional - only needed for admin group restriction"
-msgstr ""
+msgstr "Необязательно — нужно только для ограничения административной группы"
 
 msgid "Sync Groups"
-msgstr ""
+msgstr "Синхронизировать группы"
 
 msgid "Sync LDAP groups to populate admin group selection"
 msgstr ""
+"Синхронизируйте группы LDAP, чтобы заполнить выбор административной группы"
 
-#, fuzzy
 msgid "Advanced Settings"
-msgstr "Сохранить настройки"
+msgstr "Дополнительные настройки"
 
 msgid ""
 "Defaults are optimized for LLDAP. Only change if using a different LDAP "
 "server."
 msgstr ""
+"Значения по умолчанию оптимизированы для LLDAP. Изменяйте их, только если "
+"используется другой сервер LDAP."
 
 msgid "User Search Filter"
-msgstr ""
+msgstr "Фильтр поиска пользователей"
 
 msgid "Username Attribute"
-msgstr ""
+msgstr "Атрибут имени пользователя"
 
 msgid "Email Attribute"
-msgstr ""
+msgstr "Атрибут электронной почты"
 
 msgid "User Object Class"
-msgstr ""
+msgstr "Класс объектов пользователя"
 
 msgid "Group Object Class"
-msgstr ""
+msgstr "Класс объектов группы"
 
 msgid "Group Member Attribute"
-msgstr ""
+msgstr "Атрибут участника группы"
 
-#, fuzzy
 msgid "Manage all users - both LDAP and local authentication"
-msgstr "Управляйте вашими ключами доступа для аутентификации без пароля."
+msgstr ""
+"Управление всеми пользователями — как LDAP, так и локальной аутентификацией"
 
 msgid ""
 "Users can authenticate via LDAP or locally. Sync automatically imports new "
 "users from LDAP."
 msgstr ""
+"Пользователи могут проходить аутентификацию через LDAP или локально. "
+"Синхронизация автоматически импортирует новых пользователей из LDAP."
 
 msgid "Sync from LDAP"
-msgstr ""
+msgstr "Синхронизировать из LDAP"
 
-#, fuzzy
 msgid "Admin Authentication"
-msgstr "Нет ожидающей двухфакторной аутентификации"
+msgstr "Аутентификация администраторов"
 
 msgid "Allow administrators to log in using LDAP"
-msgstr ""
+msgstr "Разрешить администраторам входить с помощью LDAP"
 
 msgid "Allow Admin Login via LDAP"
-msgstr ""
+msgstr "Разрешить вход администраторов через LDAP"
 
 msgid "Enable admin login using LDAP credentials"
-msgstr ""
+msgstr "Включить вход администраторов с учетными данными LDAP"
 
 msgid "Admin Group DN"
-msgstr ""
+msgstr "DN административной группы"
 
 msgid ""
 "Required for admin login via LDAP: only members of this LDAP group can sign "
 "in as admins"
 msgstr ""
+"Обязательно для входа администраторов через LDAP: войти как администратор "
+"могут только участники этой группы LDAP"
 
 msgid "Notification Agents"
 msgstr "Менеджеры уведомлений"
@@ -2677,9 +2740,9 @@ msgstr "Редактировать агент"
 #, python-format
 msgid "%(num)d server"
 msgid_plural "%(num)d servers"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%(num)d сервер"
+msgstr[1] "%(num)d сервера"
+msgstr[2] "%(num)d серверов"
 
 msgid "Verified"
 msgstr "Проверен"
@@ -2698,9 +2761,11 @@ msgid ""
 "Delete the server %(name)s? Its users, libraries and activity are deleted "
 "too."
 msgstr ""
+"Удалить сервер %(name)s? Его пользователи, библиотеки и активность также "
+"будут удалены."
 
 msgid "Connection Type"
-msgstr ""
+msgstr "Тип подключения"
 
 msgid "Select the type of connection to configure"
 msgstr "Выберите тип подключения для настройки"
@@ -2719,38 +2784,47 @@ msgstr ""
 "Какой медиа сервер должен инициировать приглашения к этому внешнему сервису"
 
 msgid "Seerr Information"
-msgstr ""
+msgstr "Информация о Seerr"
 
 msgid ""
 "Seerr creates an account the first time someone signs in, so by default an "
 "invited user has no account there until they visit and log in themselves. "
 "Overseerr and Jellyseerr, which merged into Seerr, work the same way."
 msgstr ""
+"Seerr создает учетную запись при первом входе пользователя, поэтому по "
+"умолчанию у приглашенного пользователя там нет учетной записи, пока он сам "
+"не зайдет и не войдет. Overseerr и Jellyseerr, которые объединились в Seerr, "
+"работают так же."
 
 msgid "To have Wizarr create the account instead:"
-msgstr ""
+msgstr "Чтобы Wizarr создавал учетную запись вместо этого:"
 
 msgid "Set the Service URL below"
-msgstr ""
+msgstr "Укажите URL сервиса ниже"
 
 msgid "Turn on account creation below"
-msgstr ""
+msgstr "Включите создание учетных записей ниже"
 
 msgid "In the service, enable Settings → Users → 'Enable New Plex Sign-In'"
 msgstr ""
+"В сервисе включите Настройки → Пользователи → «Enable New Plex Sign-In»"
 
 msgid ""
 "This uses the service's own sign-in route, so there is no API key to "
 "configure."
 msgstr ""
+"Используется собственный маршрут входа сервиса, поэтому API-ключ настраивать "
+"не нужно."
 
 msgid "Service URL"
-msgstr ""
+msgstr "URL сервиса"
 
 msgid ""
 "Must be https if the service has CSRF protection enabled, which sets its "
 "cookies Secure."
 msgstr ""
+"Должен быть https, если в сервисе включена защита CSRF, которая делает его "
+"cookie Secure."
 
 msgid "The full URL to your external service instance"
 msgstr "Полный URL вашего экземпляра внешнего сервиса"
@@ -2793,7 +2867,7 @@ msgid "Create Passkey"
 msgstr "Создать ключ доступа"
 
 msgid "Try again"
-msgstr ""
+msgstr "Попробовать снова"
 
 msgid "Added"
 msgstr "Добавлено"
@@ -2831,7 +2905,7 @@ msgid "Add New Passkey"
 msgstr "Добавить новый ключ доступа"
 
 msgid "WebAuthn not supported in this browser"
-msgstr ""
+msgstr "WebAuthn не поддерживается в этом браузере"
 
 msgid "Failed to register passkey"
 msgstr "Не удалось зарегистрировать ключ доступа"
@@ -2847,10 +2921,10 @@ msgstr ""
 "Пожалуйста, следуйте подсказкам вашего устройства для завершения настройки"
 
 msgid "Drag to reorder"
-msgstr ""
+msgstr "Перетащите для изменения порядка"
 
 msgid "Requires interaction"
-msgstr ""
+msgstr "Требует взаимодействия"
 
 msgid "Edit step"
 msgstr "Редактировать шаг"
@@ -2862,7 +2936,7 @@ msgid "Are you sure you want to delete this step?"
 msgstr "Вы уверены, что хотите удалить этот шаг?"
 
 msgid "Markdown"
-msgstr ""
+msgstr "Markdown"
 
 msgid "Add..."
 msgstr "Добавить..."
@@ -2874,10 +2948,10 @@ msgid "Show recent content"
 msgstr "Показать недавний контент"
 
 msgid "Collection Media"
-msgstr ""
+msgstr "Медиа из коллекции"
 
 msgid "Show media from a Plex collection"
-msgstr ""
+msgstr "Показать медиа из коллекции Plex"
 
 msgid "Button"
 msgstr "Кнопка"
@@ -2898,38 +2972,40 @@ msgid "After Invite Acceptance"
 msgstr "После принятия приглашения"
 
 msgid "Category"
-msgstr ""
+msgstr "Категория"
 
 msgid "Choose when this step should be shown to users"
 msgstr "Выберите, когда этот шаг должен быть показан пользователям"
 
 msgid "Require User Interaction"
-msgstr ""
+msgstr "Требовать взаимодействия пользователя"
 
 msgid ""
 "Block the user continuing, until they click a button or link in this step."
 msgstr ""
+"Не позволять пользователю продолжить, пока он не нажмет кнопку или ссылку на "
+"этом шаге."
 
 msgid "Description"
-msgstr ""
+msgstr "Описание"
 
 msgid "Preset"
-msgstr ""
+msgstr "Пресет"
 
 msgid "Discord Server ID"
-msgstr ""
+msgstr "ID сервера Discord"
 
 msgid "Your Discord server ID"
 msgstr "ID вашего сервера Discord"
 
 msgid "Seerr/Ombi URL"
-msgstr ""
+msgstr "URL Seerr/Ombi"
 
 msgid "URL to your Seerr/Ombi instance"
-msgstr ""
+msgstr "URL вашего экземпляра Seerr/Ombi"
 
 msgid "JSON File"
-msgstr ""
+msgstr "JSON-файл"
 
 msgid "Click to upload"
 msgstr "Нажмите для загрузки"
@@ -2938,7 +3014,7 @@ msgid "or drag and drop"
 msgstr "или перетащите файл"
 
 msgid "Replace Existing"
-msgstr ""
+msgstr "Заменить существующие"
 
 msgid "Default Steps"
 msgstr "Шаги по умолчанию"
@@ -2956,7 +3032,7 @@ msgid "Create Bundle"
 msgstr "Создать набор"
 
 msgid "Create Wizard Bundle"
-msgstr ""
+msgstr "Создать пакет мастера"
 
 msgid "Steps shown to users before they accept the invitation"
 msgstr "Шаги, показываемые пользователям перед принятием приглашения"
@@ -2977,7 +3053,7 @@ msgid "Steps that use custom categories keep their order here."
 msgstr "Шаги с пользовательскими категориями сохраняют свой порядок здесь."
 
 msgid "Add Step"
-msgstr ""
+msgstr "Добавить шаг"
 
 msgid "Preview Wizard"
 msgstr "Предпросмотр мастера"
@@ -2987,10 +3063,10 @@ msgid "Export %(bundle_name)s Bundle"
 msgstr "Экспорт набора %(bundle_name)s"
 
 msgid "Edit bundle"
-msgstr ""
+msgstr "Редактировать пакет"
 
 msgid "Delete bundle"
-msgstr ""
+msgstr "Удалить пакет"
 
 msgid "Are you sure you want to delete this bundle?"
 msgstr "Вы уверены, что хотите удалить этот набор?"
@@ -3015,7 +3091,7 @@ msgid "Are you sure you want to remove this orphaned step?"
 msgstr "Вы уверены, что хотите удалить этот осиротевший шаг?"
 
 msgid "Remove"
-msgstr ""
+msgstr "Удалить"
 
 msgid "No bundles found."
 msgstr "Наборы не найдены."
@@ -3024,7 +3100,7 @@ msgid "Wizard Steps"
 msgstr "Шаги мастера"
 
 msgid "Create Wizard Step"
-msgstr ""
+msgstr "Создать шаг мастера"
 
 msgid "Import Wizard Configuration"
 msgstr "Импорт конфигурации мастера"
@@ -3114,7 +3190,7 @@ msgstr ""
 "стандартные."
 
 msgid "Reset"
-msgstr ""
+msgstr "Сбросить"
 
 msgid "No wizard steps found"
 msgstr "Шаги мастера не найдены"
@@ -3124,173 +3200,190 @@ msgstr "Начните с создания первого шага мастер�
 
 #, python-format
 msgid "Step %(num)d of %(total)d"
-msgstr ""
+msgstr "Шаг %(num)d из %(total)d"
 
 msgid "Do this later"
-msgstr ""
+msgstr "Сделать позже"
 
 msgid "Setup Wizarr"
 msgstr "Настроить Wizarr"
 
 msgid "Create the account of the first administrator."
-msgstr ""
+msgstr "Создайте учетную запись первого администратора."
 
 msgid "Create an account"
 msgstr "Создать аккаунт"
 
 msgid "Wizarr is ready"
-msgstr ""
+msgstr "Wizarr готов"
 
 msgid "Setup is almost done"
-msgstr ""
+msgstr "Настройка почти завершена"
 
 msgid "You can change all of this later on the dashboard."
-msgstr ""
+msgstr "Все это можно изменить позже на панели управления."
 
 msgid "Admin account"
-msgstr ""
+msgstr "Учетная запись администратора"
 
 msgid "Media server"
-msgstr ""
+msgstr "Медиасервер"
 
 msgid "Connect"
-msgstr ""
+msgstr "Подключить"
 
 msgid "No server yet. Invitations need a media server."
-msgstr ""
+msgstr "Сервера пока нет. Для приглашений нужен медиасервер."
 
 msgid "Choose"
-msgstr ""
+msgstr "Выбрать"
 
 #, python-format
 msgid "%(num)d library in new invitations"
 msgid_plural "%(num)d libraries in new invitations"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%(num)d библиотека в новых приглашениях"
+msgstr[1] "%(num)d библиотеки в новых приглашениях"
+msgstr[2] "%(num)d библиотек в новых приглашениях"
 
 msgid "New invitations give all libraries of the server."
-msgstr ""
+msgstr "Новые приглашения дают доступ ко всем библиотекам сервера."
 
 msgid "Create"
 msgstr "Создать"
 
 msgid "No invitation yet."
-msgstr ""
+msgstr "Приглашений пока нет."
 
 msgid "Go to dashboard"
-msgstr ""
+msgstr "Перейти на панель управления"
 
 msgid ""
 "Send this link to the person you invite. You can make more invitations on "
 "the dashboard."
 msgstr ""
+"Отправьте эту ссылку приглашенному человеку. Вы можете создать другие "
+"приглашения на панели управления."
 
 msgid "First invitation"
-msgstr ""
+msgstr "Первое приглашение"
 
 msgid "Make a link to invite people to your server."
-msgstr ""
+msgstr "Создайте ссылку, чтобы пригласить людей на ваш сервер."
 
 msgid "After this time, nobody can use the link."
-msgstr ""
+msgstr "После этого времени никто не сможет использовать ссылку."
 
 msgid "Off: one person can use the link. On: any number of people can use it."
 msgstr ""
+"Выключено: ссылкой может воспользоваться один человек. Включено: ею может "
+"воспользоваться любое количество людей."
 
 msgid ""
 "Choose the libraries that new invitations give. You can change the libraries "
 "of each invitation later."
 msgstr ""
+"Выберите библиотеки, которые будут выдаваться новыми приглашениями. "
+"Библиотеки каждого приглашения можно изменить позже."
 
 msgid "Save and continue"
-msgstr ""
+msgstr "Сохранить и продолжить"
 
 msgid "Add a passkey now"
-msgstr ""
+msgstr "Добавить ключ доступа сейчас"
 
 msgid ""
 "With a passkey, you sign in with your fingerprint, your face or the PIN of "
 "your device. You can also add one later in your profile."
 msgstr ""
+"С ключом доступа вы входите по отпечатку пальца, лицу или PIN-коду "
+"устройства. Добавить его можно позже в профиле."
 
 msgid "Connect your media server"
-msgstr ""
+msgstr "Подключите ваш медиасервер"
 
 msgid "Wizarr makes the accounts of your invited users on this server."
 msgstr ""
+"Wizarr создает учетные записи приглашенных пользователей на этом сервере."
 
 msgid "To add more servers, open Servers on the dashboard."
 msgstr ""
+"Чтобы добавить серверы, откройте раздел «Серверы» на панели управления."
 
 msgid ""
 "The address that Wizarr uses to reach the server, often on your local "
 "network."
 msgstr ""
+"Адрес, по которому Wizarr обращается к серверу, часто в вашей локальной сети."
 
 msgid "Sign in with Plex"
-msgstr ""
+msgstr "Войти через Plex"
 
 msgid "Sign-in cancelled."
-msgstr ""
+msgstr "Вход отменен."
 
 msgid "Plex sign-in failed. Try again, or paste the token."
-msgstr ""
+msgstr "Не удалось войти в Plex. Попробуйте снова или вставьте токен."
 
 msgid "Signed in. The Plex token is in the field."
-msgstr ""
+msgstr "Вход выполнен. Токен Plex указан в поле."
 
 msgid "Plex token"
-msgstr ""
+msgstr "Токен Plex"
 
 msgid "Sign in with Plex to fill in the token, or paste it."
-msgstr ""
+msgstr "Войдите через Plex, чтобы заполнить токен, или вставьте его вручную."
 
 msgid ""
 "The public address of the server. Invited users open it when they are done."
 msgstr ""
+"Публичный адрес сервера. Приглашенные пользователи откроют его, когда "
+"закончат."
 
 msgid "Invited users see this name. Leave it empty to use the server type."
 msgstr ""
+"Приглашенные пользователи видят это название. Оставьте поле пустым, чтобы "
+"использовать тип сервера."
 
 msgid "Pagination"
-msgstr ""
+msgstr "Пагинация"
 
 msgid "Unknown User"
-msgstr ""
+msgstr "Неизвестный пользователь"
 
 msgid "Deleted"
-msgstr ""
+msgstr "Удалено"
 
 msgid "Show more"
-msgstr ""
+msgstr "Показать больше"
 
 #, python-format
 msgid "Error loading expired users: %(error)s"
-msgstr ""
+msgstr "Ошибка загрузки истекших пользователей: %(error)s"
 
 msgid "No expired users found"
-msgstr ""
+msgstr "Истекших пользователей не найдено"
 
 msgid "Users deleted due to expiry will appear here for historical tracking"
 msgstr ""
+"Пользователи, удаленные из-за истечения срока, будут отображаться здесь для "
+"истории"
 
 #, python-format
 msgid "%(num)d expired user in total"
 msgid_plural "%(num)d expired users in total"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Всего %(num)d истекший пользователь"
+msgstr[1] "Всего %(num)d истекших пользователя"
+msgstr[2] "Всего %(num)d истекших пользователей"
 
 msgid "Users are automatically deleted when their access expires"
-msgstr ""
+msgstr "Пользователи автоматически удаляются при истечении срока их доступа"
 
 #, python-format
 msgid "Error loading expiring users: %(error)s"
-msgstr ""
+msgstr "Ошибка загрузки пользователей с истекающим сроком: %(error)s"
 
 msgid "No users expiring this week"
-msgstr ""
+msgstr "Нет пользователей с истекающим сроком на эттой неделе"
 
 msgid "Used by"
 msgstr "Использовано пользователями"
@@ -3304,23 +3397,22 @@ msgstr "По умолчанию"
 msgid "Not used yet"
 msgstr "Еще не использовано"
 
-#, fuzzy
 msgid "Copy Link"
-msgstr "Войти"
+msgstr "Копировать ссылку"
 
 msgid "There are currently no invitations."
 msgstr "Нет действующих приглашений."
 
 #, python-format
 msgid "Select %(name)s"
-msgstr ""
+msgstr "Выбрать %(name)s"
 
 msgid "Home User"
 msgstr "Домашний пользователь"
 
 #, python-format
 msgid "Open %(name)s"
-msgstr ""
+msgstr "Открыть %(name)s"
 
 msgid "View details"
 msgstr "Просмотр деталей"
@@ -3329,13 +3421,13 @@ msgid "There are currently no users."
 msgstr "Сейчас пользователи отсутствуют."
 
 msgid "Show me"
-msgstr ""
+msgstr "Показать"
 
 msgid "Release notes"
-msgstr ""
+msgstr "Примечания к выпуску"
 
 msgid "Got it"
-msgstr ""
+msgstr "Понятно"
 
 msgid "Before Invitation"
 msgstr "Перед приглашением"
@@ -3344,631 +3436,692 @@ msgid "After Invitation"
 msgstr "После приглашения"
 
 msgid "You're all set"
-msgstr ""
+msgstr "Всё готово"
 
 msgid "Setup complete! Welcome to your media server."
 msgstr "Настройка завершена! Добро пожаловать на ваш медиа-сервер."
 
 #, python-format
 msgid "Open %(server_type)s"
-msgstr ""
+msgstr "Открыть %(server_type)s"
 
 msgid "Get the app"
-msgstr ""
+msgstr "Получить приложение"
 
 msgid "Open the app of your media server and sign in."
-msgstr ""
+msgstr "Откройте приложение вашего медиасервера и войдите в систему."
 
 msgid "You can close this page."
-msgstr ""
+msgstr "Эту страницу можно закрыть."
 
 msgid "Setup Guide"
-msgstr ""
+msgstr "Руководство по настройке"
 
 msgid "Select your server to open its setup guide."
-msgstr ""
+msgstr "Выберите сервер, чтобы открыть его руководство по настройке."
 
 #, python-format
 msgid "Open the setup guide for %(name)s"
-msgstr ""
+msgstr "Открыть руководство по настройке для %(name)s"
 
 msgid ""
 "This page is for invited users. Open the link from your invitation to start."
 msgstr ""
+"Эта страница предназначена для приглашенных пользователей. Откройте ссылку "
+"из вашего приглашения, чтобы начать."
 
 msgid ""
 "If you already accepted your invitation, ask the server administrator for "
 "help."
 msgstr ""
+"Если вы уже приняли приглашение, обратитесь за помощью к администратору "
+"сервера."
 
 msgid "Finish"
-msgstr ""
+msgstr "Готово"
 
 msgid "Click the link in this step to be able to continue"
 msgstr "Нажмите на ссылку в этом шаге, чтобы продолжить"
 
 msgid "What is Audiobookshelf?"
-msgstr ""
+msgstr "Что такое Audiobookshelf?"
 
 msgid "Welcome to Our Audiobookshelf Server"
-msgstr ""
+msgstr "Добро пожаловать на наш сервер Audiobookshelf"
 
 msgid ""
 "Great news — you now have access to our **audiobook & podcast library** "
 "through Audiobookshelf!"
 msgstr ""
+"Отличная новость — теперь у вас есть доступ к нашей **библиотеке аудиокниг и "
+"подкастов** через Audiobookshelf!"
 
 msgid ""
 "Audiobookshelf is a self-hosted audiobook and podcast server that lets "
 "people share their audio collections with friends and family. If you're "
 "here, it means you've been invited to join ours — welcome!"
 msgstr ""
+"Audiobookshelf — это самохостируемый сервер аудиокниг и подкастов, который "
+"позволяет делиться аудиоколлекциями с друзьями и семьёй. Если вы здесь, "
+"значит, вас пригласили присоединиться к нашему серверу — добро пожаловать!"
 
 msgid "What You'll Get"
-msgstr ""
+msgstr "Что вы получите"
 
 msgid "Access to our constantly updated audiobooks and podcasts"
-msgstr ""
+msgstr "Доступ к постоянно обновляемой коллекции аудиокниг и подкастов"
 
 msgid "Listen on-demand or download for offline listening"
-msgstr ""
+msgstr "Слушайте по запросу или скачивайте для прослушивания без интернета"
 
 msgid "Track your progress across all devices"
-msgstr ""
+msgstr "Отслеживайте прогресс на всех устройствах"
 
 msgid "Download Audiobookshelf Clients"
-msgstr ""
+msgstr "Скачать клиенты Audiobookshelf"
 
 msgid ""
 "Audiobookshelf has many clients from which you can listen to our audiobooks!"
 msgstr ""
+"У Audiobookshelf есть много клиентов, с помощью которых вы можете слушать "
+"наши аудиокниги!"
 
 msgid "Listen Anywhere"
-msgstr ""
+msgstr "Слушайте где угодно"
 
 msgid ""
 "Audiobookshelf works almost everywhere — install the app on your favourite "
 "devices:"
 msgstr ""
+"Audiobookshelf работает почти везде — установите приложение на любимые "
+"устройства:"
 
 msgid "Web App"
-msgstr ""
+msgstr "Веб-приложение"
 
 msgid "Tips for the best experience"
-msgstr ""
+msgstr "Советы для лучшего опыта"
 
 msgid "Get the best listening experience"
-msgstr ""
+msgstr "Получите лучший опыт прослушивания"
 
 msgid ""
 "Audiobookshelf offers great features, but here's how to make sure you get "
 "the best experience:"
 msgstr ""
+"Audiobookshelf предлагает отличные возможности, но вот как получить лучший "
+"опыт:"
 
 msgid "Download for offline listening"
-msgstr ""
+msgstr "Скачивание для прослушивания без интернета"
 
 msgid "Tap any audiobook → Download to enjoy without internet"
-msgstr ""
+msgstr "Нажмите на любую аудиокнигу → Скачать, чтобы слушать без интернета"
 
 msgid "Adjust playback speed"
-msgstr ""
+msgstr "Регулировка скорости воспроизведения"
 
 msgid "Player controls → set speed from 0.5x to 3x"
-msgstr ""
+msgstr "Элементы управления плеером → установите скорость от 0.5x до 3x"
 
 msgid "Enable sleep timer"
-msgstr ""
+msgstr "Включите таймер сна"
 
 msgid "Perfect for bedtime listening — auto-stops playback"
 msgstr ""
+"Идеально для прослушивания перед сном — автоматически останавливает "
+"воспроизведение"
 
 msgid "Happy listening!"
-msgstr ""
+msgstr "Приятного прослушивания!"
 
 msgid "Go to Audiobookshelf"
-msgstr ""
+msgstr "Перейти в Audiobookshelf"
 
 msgid "What is Emby?"
-msgstr ""
+msgstr "Что такое Emby?"
 
 msgid "Welcome to Our Emby Server"
-msgstr ""
+msgstr "Добро пожаловать на наш сервер Emby"
 
 msgid "Great news — you now have access to our **media library** through Emby!"
 msgstr ""
+"Отличная новость — теперь у вас есть доступ к нашей **медиатеке** через Emby!"
 
 msgid ""
 "Emby is a powerful media server that lets people share their film and TV "
 "libraries with friends and family. If you're here, it means you've been "
 "invited to join ours — welcome!"
 msgstr ""
+"Emby — это мощный медиасервер, который позволяет делиться библиотеками "
+"фильмов и сериалов с друзьями и семьёй. Если вы здесь, значит, вас "
+"пригласили присоединиться к нашему серверу — добро пожаловать!"
 
 msgid "Access to our constantly updated list of movies and shows"
-msgstr ""
+msgstr "Доступ к постоянно обновляемому списку фильмов и сериалов"
 
 msgid "Watch on-demand or download for offline viewing"
-msgstr ""
+msgstr "Смотрите по запросу или скачивайте для просмотра без интернета"
 
 msgid "Personalised watchlists & recommendations"
-msgstr ""
+msgstr "Персональные списки просмотра и рекомендации"
 
 msgid "Download Emby Clients"
-msgstr ""
+msgstr "Скачать клиенты Emby"
 
 msgid "Emby has many clients from which you can view our media!"
 msgstr ""
+"У Emby есть много клиентов, с помощью которых вы можете смотреть наш контент!"
 
 msgid "Watch Anywhere"
-msgstr ""
+msgstr "Смотрите где угодно"
 
 msgid ""
 "Emby works almost everywhere — install the app on your favourite devices:"
 msgstr ""
+"Emby работает почти везде — установите приложение на любимые устройства:"
 
 msgid "Mobile"
-msgstr ""
+msgstr "Мобильные"
 
 msgid "iOS & Android phones/tablets"
-msgstr ""
+msgstr "Телефоны и планшеты на iOS и Android"
 
 msgid "Desktop"
-msgstr ""
+msgstr "Компьютеры"
 
 msgid "Windows, macOS, Linux"
-msgstr ""
+msgstr "Windows, macOS, Linux"
 
 msgid "Smart TVs & Streaming Devices"
-msgstr ""
+msgstr "Смart-ТВ и стриминговые устройства"
 
 msgid "Apple TV, Fire TV, Roku, Chromecast, Android TV"
-msgstr ""
+msgstr "Apple TV, Fire TV, Roku, Chromecast, Android TV"
 
 msgid "Consoles"
-msgstr ""
+msgstr "Консоли"
 
 msgid "PlayStation & Xbox"
-msgstr ""
+msgstr "PlayStation и Xbox"
 
 msgid "Watch instantly in your browser"
-msgstr ""
+msgstr "Смотрите сразу в браузере"
 
 msgid "⬇️ Download Emby Clients"
-msgstr ""
+msgstr "⬇️ Скачать клиенты Emby"
 
 msgid "Get the best quality"
-msgstr ""
+msgstr "Получите лучшее качество"
 
 msgid ""
 "Emby offers great quality, but here's how to make sure you get the best "
 "experience:"
-msgstr ""
+msgstr "Emby предлагает отличное качество, но вот как получить лучший опыт:"
 
 msgid "Force original quality"
-msgstr ""
+msgstr "Принудительное оригинальное качество"
 
 msgid "Settings → Playback → set"
-msgstr ""
+msgstr "Настройки → Воспроизведение → установите"
 
 msgid "to"
-msgstr ""
+msgstr "на"
 
 msgid "Maximum"
-msgstr ""
+msgstr "Максимум"
 
 msgid "Enable hardware decoding"
-msgstr ""
+msgstr "Включите аппаратное декодирование"
 
 msgid "Settings → Playback → enable for smoother 4K"
-msgstr ""
+msgstr "Настройки → Воспроизведение → включите для более плавного 4K"
 
 msgid "Use a wired connection"
-msgstr ""
+msgstr "Используйте проводное подключение"
 
 msgid "if you're on a smart-TV for stutter-free 4K."
-msgstr ""
+msgstr "если вы смотрите на смart-ТВ, для плавного 4K без задержек."
 
 msgid "Happy viewing!"
-msgstr ""
+msgstr "Приятного просмотра!"
 
 msgid "Go to Emby"
-msgstr ""
+msgstr "Перейти в Emby"
 
 msgid "What is Jellyfin?"
-msgstr ""
+msgstr "Что такое Jellyfin?"
 
 msgid "Welcome to Our Jellyfin Server"
-msgstr ""
+msgstr "Добро пожаловать на наш сервер Jellyfin"
 
 msgid ""
 "Great news — you now have access to our **media library** through Jellyfin!"
 msgstr ""
+"Отличная новость — теперь у вас есть доступ к нашей **медиатеке** через "
+"Jellyfin!"
 
 msgid ""
 "Jellyfin is a free, open-source media server that lets people share their "
 "film and TV libraries with friends and family. If you're here, it means "
 "you've been invited to join ours — welcome!"
 msgstr ""
+"Jellyfin — это бесплатный медиасервер с открытым исходным кодом, который "
+"позволяет делиться библиотеками фильмов и сериалов с друзьями и семьёй. Если "
+"вы здесь, значит, вас пригласили присоединиться к нашему серверу — добро "
+"пожаловать!"
 
 msgid "Download Jellyfin Clients"
-msgstr ""
+msgstr "Скачать клиенты Jellyfin"
 
 msgid "Jellyfin has many clients from which you can view our media!"
 msgstr ""
+"У Jellyfin есть много клиентов, с помощью которых вы можете смотреть наш "
+"контент!"
 
 msgid ""
 "Jellyfin works almost everywhere — install the app on your favourite devices:"
 msgstr ""
+"Jellyfin работает почти везде — установите приложение на любимые устройства:"
 
 msgid "⬇️ Download Jellyfin Clients"
-msgstr ""
+msgstr "⬇️ Скачать клиенты Jellyfin"
 
 msgid ""
 "Jellyfin offers great quality, but here's how to make sure you get the best "
 "experience:"
 msgstr ""
+"Jellyfin предлагает отличное качество, но вот как получить лучший опыт:"
 
 msgid "Go to Jellyfin"
-msgstr ""
+msgstr "Перейти в Jellyfin"
 
 msgid "Welcome to your digital library"
-msgstr ""
+msgstr "Добро пожаловать в вашу цифровую библиотеку"
 
 msgid "Great news! You now have access to our comic and manga collection."
 msgstr ""
+"Отличная новость! Теперь у вас есть доступ к нашей коллекции комиксов и "
+"манги."
 
 msgid ""
 "Kavita lets people share their digital libraries with friends. Read comics, "
 "manga, and books directly in your browser or mobile app."
 msgstr ""
+"Kavita позволяет делиться цифровыми библиотеками с друзьями. Читайте "
+"комиксы, мангу и книги прямо в браузере или мобильном приложении."
 
 msgid "How do I read stuff?"
-msgstr ""
+msgstr "Как читать?"
 
 msgid ""
 "Open Kavita in your browser, sign in with your new account, and start "
 "reading. You can also use mobile apps for a better experience."
 msgstr ""
+"Откройте Kavita в браузере, войдите в новый аккаунт и начинайте читать. Для "
+"лучшего опыта можно также использовать мобильные приложения."
 
 msgid "Open Kavita"
-msgstr ""
+msgstr "Открыть Kavita"
 
 msgid "Want to read on your phone?"
-msgstr ""
+msgstr "Хотите читать на телефоне?"
 
 msgid "Download a comic reader app for the best mobile experience."
-msgstr ""
+msgstr "Скачайте приложение для чтения комиксов для лучшего мобильного опыта."
 
 msgid "Android"
-msgstr ""
+msgstr "Android"
 
 msgid "Popular manga reader with Kavita support"
-msgstr ""
+msgstr "Популярный читатель манги с поддержкой Kavita"
 
 msgid "Great for comics and books"
-msgstr ""
+msgstr "Отлично подходит для комиксов и книг"
 
 msgid "iOS"
-msgstr ""
+msgstr "iOS"
 
 msgid "Premium comic reader with Kavita integration"
-msgstr ""
+msgstr "Премиальный читатель комиксов с интеграцией Kavita"
 
 msgid "Full-featured comic reader"
-msgstr ""
+msgstr "Полнофункциональный читатель комиксов"
 
 msgid "Connect your app"
-msgstr ""
+msgstr "Подключите приложение"
 
 msgid "Use this OPDS URL in your reader app:"
-msgstr ""
+msgstr "Используйте этот URL OPDS в приложении для чтения:"
 
 msgid "Login with your Kavita username and password."
-msgstr ""
+msgstr "Войдите с вашими именем пользователя и паролем Kavita."
 
 msgid "Your library includes"
-msgstr ""
+msgstr "Ваша библиотека включает"
 
 msgid ""
 "Browse collections of comics, manga, light novels, and digital books. "
 "Everything is organized by series and automatically tracks your reading "
 "progress."
 msgstr ""
+"Просматривайте коллекции комиксов, манги, лайт-новелов и цифровых книг. Всё "
+"упорядочено по сериям и автоматически отслеживает ваш прогресс чтения."
 
 msgid "Cool features"
-msgstr ""
+msgstr "Полезные функции"
 
 msgid "Pick up exactly where you left off"
-msgstr ""
+msgstr "Продолжайте с того места, где остановились"
 
 msgid "Create custom reading lists"
-msgstr ""
+msgstr "Создавайте собственные списки для чтения"
 
 msgid "Find content by title, author, or genre"
-msgstr ""
+msgstr "Ищите контент по названию, автору или жанру"
 
 msgid "Easy on the eyes for night reading"
-msgstr ""
+msgstr "Комфортно для глаз при чтении ночью"
 
 msgid "Get the best reading experience"
-msgstr ""
+msgstr "Получите лучший опыт чтения"
 
 msgid "Kavita has some handy settings to make reading more comfortable:"
-msgstr ""
+msgstr "В Kavita есть полезные настройки, которые делают чтение удобнее:"
 
 msgid "Set reading direction"
-msgstr ""
+msgstr "Установите направление чтения"
 
 msgid "Settings → Reader → set manga to right-to-left"
-msgstr ""
+msgstr "Настройки → Читалка → установите для манги чтение справа налево"
 
 msgid "Enable dark mode"
-msgstr ""
+msgstr "Включите тёмный режим"
 
 msgid "Perfect for night reading"
-msgstr ""
+msgstr "Идеально для чтения ночью"
 
 msgid "Use keyboard shortcuts"
-msgstr ""
+msgstr "Используйте горячие клавиши"
 
 msgid "Space for next page, arrows to navigate"
-msgstr ""
+msgstr "Пробел — следующая страница, стрелки — навигация"
 
 msgid "What is Komga?"
-msgstr ""
+msgstr "Что такое Komga?"
 
 msgid "Welcome to Our Komga Server"
-msgstr ""
+msgstr "Добро пожаловать на наш сервер Komga"
 
 msgid ""
 "Great news — you now have access to our **digital comic and manga library** "
 "through Komga!"
 msgstr ""
+"Отличная новость — теперь у вас есть доступ к нашей **цифровой библиотеке "
+"комиксов и манги** через Komga!"
 
 msgid ""
 "Komga is a free, open-source media server designed specifically for comics, "
 "manga, and digital books. If you're here, it means you've been invited to "
 "join our library — welcome!"
 msgstr ""
+"Komga — это бесплатный медиасервер с открытым исходным кодом, созданный "
+"специально для комиксов, манги и цифровых книг. Если вы здесь, значит, вас "
+"пригласили присоединиться к нашей библиотеке — добро пожаловать!"
 
 msgid "Access to our constantly updated collection of comics and manga"
-msgstr ""
+msgstr "Доступ к постоянно обновляемой коллекции комиксов и манги"
 
 msgid "Read online directly in your browser"
-msgstr ""
+msgstr "Читайте онлайн прямо в браузере"
 
 msgid "Download for offline reading on your favorite devices"
-msgstr ""
+msgstr "Скачивайте для чтения без интернета на любимых устройствах"
 
 msgid "Track your reading progress automatically"
-msgstr ""
+msgstr "Автоматическое отслеживание прогресса чтения"
 
 msgid "Support for multiple formats (CBZ, CBR, PDF, EPUB)"
-msgstr ""
+msgstr "Поддержка нескольких форматов (CBZ, CBR, PDF, EPUB)"
 
 msgid "Download Komga Clients"
-msgstr ""
+msgstr "Скачать клиенты Komga"
 
 msgid ""
 "Komga has many compatible readers from which you can enjoy your comics and "
 "manga!"
 msgstr ""
+"У Komga есть много совместимых читалок, с помощью которых вы можете читать "
+"комиксы и мангу!"
 
 msgid "Read Anywhere"
-msgstr ""
+msgstr "Читайте где угодно"
 
 msgid ""
 "Komga works with many popular comic readers — install apps on your favorite "
 "devices:"
 msgstr ""
+"Komga работает со многими популярными читалками комиксов — установите "
+"приложения на любимые устройства:"
 
 msgid "iOS (Panels, Chunky) & Android (Mihon/Tachiyomi, Komga Client)"
-msgstr ""
+msgstr "iOS (Panels, Chunky) и Android (Mihon/Tachiyomi, Komga Client)"
 
 msgid "Windows (CDisplayEx, YACReader), macOS & Linux (YACReader)"
-msgstr ""
+msgstr "Windows (CDisplayEx, YACReader), macOS и Linux (YACReader)"
 
 msgid "Tablets"
-msgstr ""
+msgstr "Планшеты"
 
 msgid "iPad & Android tablets with comic reader apps"
-msgstr ""
+msgstr "iPad и Android-планшеты с приложениями для чтения комиксов"
 
 msgid "Read instantly in your browser at"
-msgstr ""
+msgstr "Читайте сразу в браузере по адресу"
 
 msgid "E-Readers"
-msgstr ""
+msgstr "Электронные книги"
 
 msgid "KOReader and other OPDS-compatible readers"
-msgstr ""
+msgstr "KOReader и другие читалки с поддержкой OPDS"
 
 msgid "📚 View Compatible Readers"
-msgstr ""
+msgstr "📚 Смотреть совместимые читалки"
 
 msgid "Library Features"
-msgstr ""
+msgstr "Возможности библиотеки"
 
 msgid "Komga Features"
-msgstr ""
+msgstr "Возможности Komga"
 
 msgid "Discover all the features available to enhance your reading experience!"
-msgstr ""
+msgstr "Откройте все функции, которые улучшат ваш опыт чтения!"
 
 msgid "Reading Experience"
-msgstr ""
+msgstr "Опыт чтения"
 
 msgid "Webtoon Mode"
-msgstr ""
+msgstr "Режим вебтуна"
 
 msgid "Perfect for manga and webtoons with continuous scrolling"
-msgstr ""
+msgstr "Идеально для манги и вебтунов с непрерывной прокруткой"
 
 msgid "Page-by-Page"
-msgstr ""
+msgstr "Постраничный режим"
 
 msgid "Traditional comic book reading experience"
-msgstr ""
+msgstr "Традиционный формат чтения комиксов"
 
 msgid "Zoom & Pan"
-msgstr ""
+msgstr "Масштаб и перемещение"
 
 msgid "Get detailed views of artwork"
-msgstr ""
+msgstr "Подробно рассмотрите иллюстрации"
 
 msgid "Auto Bookmarks"
-msgstr ""
+msgstr "Автоматические закладки"
 
 msgid "Your progress is saved automatically"
-msgstr ""
+msgstr "Ваш прогресс сохраняется автоматически"
 
 msgid "Organization"
-msgstr ""
+msgstr "Организация"
 
 msgid "Series Collections"
-msgstr ""
+msgstr "Коллекции по сериям"
 
 msgid "Browse comics organized by series"
-msgstr ""
+msgstr "Просматривайте комиксы, упорядоченные по сериям"
 
 msgid "Custom Collections"
-msgstr ""
+msgstr "Пользовательские коллекции"
 
 msgid "Curated collections by themes and genres"
-msgstr ""
+msgstr "Подборки по темам и жанрам"
 
 msgid "Smart Tags"
-msgstr ""
+msgstr "Умные теги"
 
 msgid "Filter by genres, authors, publishers, and more"
-msgstr ""
+msgstr "Фильтрация по жанрам, авторам, издателям и другим параметрам"
 
 msgid "Advanced Search"
-msgstr ""
+msgstr "Расширенный поиск"
 
 msgid "Find specific titles instantly"
-msgstr ""
+msgstr "Мгновенно находите нужные тайтлы"
 
 msgid "Personal Features"
-msgstr ""
+msgstr "Персональные функции"
 
 msgid "Reading Progress"
-msgstr ""
+msgstr "Прогресс чтения"
 
 msgid "Track which issues you've completed"
-msgstr ""
+msgstr "Отслеживайте прочитанные выпуски"
 
 msgid "Continue Reading"
-msgstr ""
+msgstr "Продолжить чтение"
 
 msgid "Reading Lists"
-msgstr ""
+msgstr "Списки чтения"
 
 msgid "Create and manage custom reading lists"
-msgstr ""
+msgstr "Создавайте и управляйте собственными списками чтения"
 
 msgid "On Deck"
-msgstr ""
+msgstr "Далее"
 
 msgid "See your next suggested reads"
-msgstr ""
+msgstr "Смотрите ваши следующие рекомендации для чтения"
 
 msgid ""
 "Komga offers a great reading experience, but here's how to make it even "
 "better:"
-msgstr ""
+msgstr "Komga отлично подходит для чтения, но вот how сделать его ещё лучше:"
 
 msgid "Choose the right reader mode"
-msgstr ""
+msgstr "Выберите подходящий режим чтения"
 
 msgid "Use webtoon mode for manga, page-by-page for traditional comics"
 msgstr ""
+"Используйте режим вебтуна для манги, постраничный режим для классических "
+"комиксов"
 
 msgid "Adjust reading direction"
-msgstr ""
+msgstr "Настройте направление чтения"
 
 msgid "Settings → Reader → set right-to-left for manga"
-msgstr ""
+msgstr "Настройки → Читалка → выберите справа налево для манги"
 
 msgid "Easier on your eyes during night reading sessions"
-msgstr ""
+msgstr "Комфортнее для глаз во время ночного чтения"
 
 msgid "Use full-screen mode"
-msgstr ""
+msgstr "Используйте полноэкранный режим"
 
 msgid "Press F11 in browser for distraction-free reading"
-msgstr ""
+msgstr "Нажмите F11 в браузере для чтения без отвлекающих факторов"
 
 msgid "Download for offline"
-msgstr ""
+msgstr "Загрузка для офлайн-чтения"
 
 msgid "Download comics to mobile apps for reading without internet"
-msgstr ""
+msgstr "Загружайте комиксы в мобильные приложения для чтения без интернета"
 
 msgid "Happy reading!"
-msgstr ""
+msgstr "Приятного чтения!"
 
 msgid "Go to Komga"
-msgstr ""
+msgstr "Перейти в Komga"
 
 msgid "What is Plex?"
-msgstr ""
+msgstr "Что такое Plex?"
 
 msgid "Welcome to Our Plex Server"
-msgstr ""
+msgstr "Добро пожаловать на наш сервер Plex"
 
 msgid "Great news — you now have access to our **media library** through Plex!"
 msgstr ""
+"Отличная новость — теперь у вас есть доступ к нашей **медиатеке** через Plex!"
 
 msgid ""
 "Plex lets people share their film and TV libraries with friends and family. "
 "If you're here, it means you've been invited to join ours — welcome!"
 msgstr ""
+"Plex позволяет делиться медиатекой фильмов и сериалов с друзьями и семьёй. "
+"Если вы здесь, значит, вас пригласили присоединиться к нашей — добро "
+"пожаловать!"
 
 msgid "Download Plex Clients"
-msgstr ""
+msgstr "Скачать клиенты Plex"
 
 msgid "Plex has many clients from which you can view our media!"
 msgstr ""
+"Для Plex существует множество клиентов, с которых можно смотреть нашу "
+"медиатеку!"
 
 msgid ""
 "Plex works almost everywhere — install the app on your favourite devices:"
 msgstr ""
+"Plex работает почти везде — установите приложение на любимые устройства:"
 
 msgid "Apple TV, Fire TV, Roku, Chromecast"
-msgstr ""
+msgstr "Apple TV, Fire TV, Roku, Chromecast"
 
 msgid "⬇️ Download Plex Clients"
-msgstr ""
+msgstr "⬇️ Скачать клиенты Plex"
 
 msgid ""
 "Plex sometimes defaults to low quality or shows its own adverts first. "
 "Here's how to fix that:"
 msgstr ""
+"Plex иногда по умолчанию выбирает низкое качество или сначала показывает "
+"собственную рекламу. Вот как это исправить:"
 
 msgid "Disable trailers & extras"
-msgstr ""
+msgstr "Отключите трейлеры и дополнительные материалы"
 
 msgid "Settings → Experience → untick"
-msgstr ""
+msgstr "Настройки → Интерфейс → снимите флажок"
 
 msgid "Show cinematic trailers"
-msgstr ""
+msgstr "Показывать кинематографические трейлеры"
 
 msgid "Original"
-msgstr ""
+msgstr "Оригинал"
 
 msgid "Go to Plex"
-msgstr ""
+msgstr "Перейти в Plex"
 
 msgid "Welcome to RomM"
-msgstr ""
+msgstr "Добро пожаловать в RomM"
 
 msgid "Great news! You now have access to our game collection."
-msgstr ""
+msgstr "Отличная новость! Теперь у вас есть доступ к нашей коллекции игр."
 
 msgid "Open RomM"
-msgstr ""
+msgstr "Открыть RomM"
 
 #~ msgid "Server Name"
 #~ msgstr "Имя сервера"
