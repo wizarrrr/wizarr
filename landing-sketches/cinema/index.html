@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wizarr: invitations for your media server</title>
+<meta name="description" content="Wizarr is self-hosted invitation and user management for Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita, RomM and Drop.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0c10">
+<link rel="icon" href="assets/wizarr-logo.png">
+<style>
+/* Inter 4 (variable), the file that the app self-hosts. No preload: an Apple
+   device finds its system font first in the stack and does not load it. */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(assets/fonts/inter-latin-opsz-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* The tokens of the app (app/static/src/style.css, .dark). */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --c-canvas: #0a0c10;
+  --c-surface: #12151b;
+  --c-surface-2: #1a1e26;
+  --c-surface-3: #232833;
+  --c-surface-4: #2c3240;
+  --c-field: #0d1015;
+  --c-field-line: #6a7386;
+  --c-line: rgb(255 255 255 / 0.07);
+  --c-fg: #eef0f4;
+  --c-fg-muted: #a7afbe;
+  --c-fg-subtle: #8d96a7;
+  --c-accent: #fe4155;
+  --c-accent-fill: #d92b42;
+  --c-accent-fill-hover: #e0283f;
+  --c-accent-text: #ff7a88;
+  --c-accent-soft: rgb(254 65 85 / 0.14);
+  --c-ring: #eef0f4;
+  --c-success: #4ade80;
+  --c-success-soft: rgb(34 197 94 / 0.14);
+  --c-plex: #e5a00d;
+  --c-jellyfin: #aa5cc3;
+  --c-emby: #52b54b;
+  --c-abs: #cd9d49;
+  --s-overlay: 0 32px 64px -16px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --r-control: 0.75rem;
+  --r-card: 1rem;
+  --r-sheet: 1.5rem;
+  --page: 76rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+body {
+  margin: 0;
+  background: var(--c-canvas);
+  color: var(--c-fg);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img, video, svg { display: block; max-width: 100%; }
+img, video { height: auto; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--c-ring); outline-offset: 2px; border-radius: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.icon { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.wrap { width: 100%; max-width: calc(var(--page) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 50; background: var(--c-surface-3); padding: 0.75rem 1rem; border-radius: var(--r-control); }
+.skip:focus { top: 1rem; }
+
+/* Buttons: the .btn of the app. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 2.75rem; padding: 0.625rem 1rem;
+  border: 0; border-radius: var(--r-control);
+  font-weight: 600; font-size: 1rem; line-height: 1.5rem; text-align: center; text-decoration: none;
+  cursor: pointer; transition: background-color 0.15s;
+}
+.btn:focus-visible { border-radius: var(--r-control); }
+.btn-primary { background: var(--c-accent-fill); color: #fff; }
+.btn-primary:hover { background: var(--c-accent-fill-hover); }
+.btn-secondary { background: var(--c-surface-3); color: var(--c-fg); }
+.btn-secondary:hover { background: var(--c-surface-4); }
+.btn-lg { min-height: 3.25rem; padding-inline: 1.5rem; font-size: 1.0625rem; }
+.btn-block { width: 100%; }
+
+/* Top bar */
+.top { position: absolute; inset: 0 0 auto 0; z-index: 10; }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 4.5rem; }
+.brand { display: inline-flex; align-items: center; gap: 0.625rem; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.01em; text-decoration: none; }
+.brand img { width: 2.25rem; height: 2.25rem; }
+.top nav ul { display: flex; align-items: center; gap: 0.25rem; }
+.top nav a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.875rem; border-radius: var(--r-control); color: var(--c-fg-muted); font-weight: 500; text-decoration: none; }
+.top nav a:hover { color: var(--c-fg); background: rgb(255 255 255 / 0.06); }
+@media (max-width: 47.99rem) { .top nav .wide { display: none; } }
+
+/* Hero: the poster wall of the invite page, behind the invite card. */
+.hero { position: relative; isolation: isolate; overflow: hidden; }
+.hero .wrap {
+  position: relative; z-index: 2;
+  display: grid; gap: 3.5rem;
+  padding-top: 7rem; padding-bottom: 4rem;
+}
+.wall { position: absolute; inset: 0 0 auto 0; height: 30rem; z-index: 0; overflow: hidden; pointer-events: none; }
+.wall-grid {
+  position: absolute; inset: -6% -12% auto -12%;
+  display: flex; gap: 0.75rem;
+  transform-origin: 50% 30%; rotate: -8deg; scale: 1.25;
+  animation: drift 120s linear infinite alternate;
+}
+.wall-col { display: none; flex: none; width: 25%; flex-direction: column; gap: 0.75rem; }
+.wall-col:nth-child(-n+4) { display: flex; }
+.wall-col:nth-child(even) { transform: translateY(-18%); }
+.wall-col img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 0.5rem; background: var(--c-surface-3); }
+.wall-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(10 12 16 / 0.8), rgb(10 12 16 / 0.9) 50%, var(--c-canvas)); }
+@keyframes drift { to { translate: 0 -12%; } }
+@keyframes rise { from { opacity: 0; transform: translateY(0.5rem); } }
+
+.eyebrow { color: var(--c-accent-text); font-size: 0.875rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.hero h1 {
+  margin-top: 1rem;
+  font-size: clamp(2.75rem, 5.6vw, 4.75rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 700;
+  text-wrap: balance;
+}
+.hero h1 .dot { color: var(--c-accent); }
+.hero .lede { margin-top: 1.5rem; max-width: 34rem; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); line-height: 1.55; color: var(--c-fg-muted); text-wrap: pretty; }
+.hero .lede strong { color: var(--c-fg); font-weight: 600; }
+.cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.hero .facts { margin-top: 1.25rem; font-size: 0.875rem; color: var(--c-fg-muted); }
+
+/* The invite card: the markup and tokens of the app's public pages. */
+.stage { position: relative; width: 100%; max-width: 27rem; margin-inline: auto; padding-top: 2.25rem; }
+.card { position: relative; background: var(--c-surface); border-radius: var(--r-sheet); box-shadow: var(--s-overlay); padding: 3.5rem 1.25rem 1.25rem; min-height: 35.5rem; }
+.card-logo { position: absolute; left: 0; right: 0; top: -2.25rem; margin-inline: auto; width: 4.5rem; height: 4.5rem; display: grid; place-items: center; background: var(--c-surface); border-radius: var(--r-sheet); box-shadow: var(--s-overlay); }
+.card-logo img { width: 3rem; height: 3rem; }
+.card h2.invited { text-align: center; font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.15; letter-spacing: -0.03em; font-weight: 700; }
+.panel { margin-top: 1.5rem; background: var(--c-surface-2); border-radius: var(--r-card); padding: 1rem 1.25rem; }
+.meta { font-size: 0.875rem; line-height: 1.25rem; color: var(--c-fg-muted); }
+.panel .name { margin-top: 0.25rem; font-size: 1.375rem; line-height: 1.75rem; letter-spacing: -0.01em; font-weight: 700; }
+.servers { margin-top: 0.75rem; display: grid; gap: 0.5rem; }
+.servers li { display: flex; align-items: center; gap: 0.75rem; }
+.servers b { display: block; font-weight: 600; }
+.tile { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.5rem; background: var(--c-surface-3); color: var(--c-fg-muted); }
+.tile img, .tile svg { width: 1.5rem; height: 1.5rem; }
+.tile.plex { background: rgb(229 160 13 / 0.15); }
+.tile.jellyfin { background: rgb(170 92 195 / 0.15); }
+.tile.emby { background: rgb(82 181 75 / 0.15); }
+.tile.abs { background: rgb(205 157 73 / 0.15); }
+.rule { height: 1px; margin: 1rem 0; background: var(--c-line); }
+.dt { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 600; color: var(--c-fg-muted); }
+.dt .icon { width: 1rem; height: 1rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.625rem; }
+.chip { display: inline-flex; align-items: center; min-height: 2rem; padding: 0 0.75rem; border-radius: 999px; background: var(--c-surface-3); font-size: 0.875rem; font-weight: 500; white-space: nowrap; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+.row dd { font-weight: 600; }
+.card .btn-block { margin-top: 1.5rem; }
+.step { animation: rise 0.3s ease-out both; }
+.stepper { display: flex; gap: 0.5rem; }
+.stepper li { flex: 1; font-size: 0.875rem; color: var(--c-fg-muted); }
+.stepper li::before { content: ''; display: block; height: 0.375rem; margin-bottom: 0.375rem; border-radius: 999px; background: var(--c-surface-3); }
+.stepper li.on { color: var(--c-fg); font-weight: 600; }
+.stepper li.on::before { background: var(--c-accent-fill); }
+.step h3 { margin-top: 1.5rem; text-align: center; font-size: 1.75rem; line-height: 2.125rem; letter-spacing: -0.02em; font-weight: 700; }
+.step .sub { margin-top: 0.375rem; text-align: center; color: var(--c-fg-muted); }
+.fields { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.label { display: block; margin-bottom: 0.375rem; font-size: 0.875rem; font-weight: 600; }
+.field { display: block; width: 100%; min-height: 3rem; padding: 0.75rem 0.875rem; border: 1px solid var(--c-field-line); border-radius: var(--r-control); background: var(--c-field); color: var(--c-fg); font: inherit; }
+.field:focus-visible { outline: 0; border-color: var(--c-ring); box-shadow: 0 0 0 1px var(--c-ring); border-radius: var(--r-control); }
+.stephead { display: flex; align-items: center; gap: 0.75rem; margin-top: 1.25rem; }
+.step h3.left { margin-top: 1rem; text-align: left; font-size: 1.375rem; line-height: 1.75rem; letter-spacing: -0.01em; }
+.step .body { margin-top: 0.5rem; color: var(--c-fg-muted); }
+.apps { margin-top: 1rem; display: grid; gap: 0.5rem; }
+.apps li { display: flex; gap: 0.75rem; align-items: baseline; padding: 0.75rem 1rem; background: var(--c-surface-2); border-radius: var(--r-card); color: var(--c-fg-muted); }
+.apps b { flex: none; width: 5.25rem; color: var(--c-fg); font-weight: 600; }
+.ok { display: grid; place-items: center; width: 4rem; height: 4rem; margin: 1.5rem auto 0; border-radius: 999px; background: var(--c-success-soft); color: var(--c-success); }
+.ok .icon { width: 2rem; height: 2rem; }
+.ok + h3 { margin-top: 1rem; }
+.done-list { margin-top: 1.5rem; display: grid; gap: 0.75rem; }
+.done-list li { display: flex; align-items: center; gap: 0.75rem; padding: 0.875rem 1rem; background: var(--c-surface-2); border-radius: var(--r-card); }
+.done-list .who { flex: 1; min-width: 0; }
+.done-list .btn { min-height: 2.75rem; padding-inline: 0.875rem; font-size: 0.875rem; white-space: nowrap; }
+/* The time bar of a step that goes on by itself. */
+.btn.auto { position: relative; overflow: hidden; }
+.btn.auto::after { content: ''; position: absolute; inset: auto 0 0 0; height: 3px; background: rgb(255 255 255 / 0.7); transform-origin: left; animation: fill var(--wait, 3s) linear both; }
+@keyframes fill { from { transform: scaleX(0); } }
+.stage-note { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; margin-top: 0.75rem; font-size: 0.875rem; color: var(--c-fg-muted); text-align: center; }
+.stage-note .icon { width: 1rem; height: 1rem; }
+.linkbtn { background: none; border: 0; padding: 0.5rem; min-height: 2.75rem; color: var(--c-fg); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+@media (min-width: 64rem) {
+  .hero { min-height: min(100svh, 62rem); display: grid; align-items: center; }
+  .hero .wrap { grid-template-columns: minmax(0, 1fr) 27rem; gap: 4rem; align-items: center; padding-top: 6.5rem; padding-bottom: 3rem; }
+  .wall { inset: 0; height: auto; }
+  .wall-grid { gap: 1rem; scale: 1.1; }
+  .wall-col { display: flex; width: calc(100% / 12); gap: 1rem; }
+  .wall-shade {
+    background:
+      linear-gradient(to bottom, rgb(10 12 16 / 0.75), transparent 16%, transparent 70%, var(--c-canvas)),
+      radial-gradient(ellipse 60% 75% at 26% 50%, rgb(10 12 16 / 0.92) 0%, rgb(10 12 16 / 0.6) 55%, transparent 100%),
+      rgb(10 12 16 / 0.6);
+  }
+  .card { padding: 3.75rem 2.25rem 1.75rem; }
+  .stage { margin-inline: 0; }
+}
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .wall-col:nth-child(-n+6) { display: flex; width: calc(100% / 6); }
+}
+
+/* Sections */
+.section { padding-block: clamp(4.5rem, 10vw, 8.5rem); }
+.section + .section { border-top: 1px solid var(--c-line); }
+.head { max-width: 44rem; }
+.head h2 { margin-top: 0.875rem; font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.06; letter-spacing: -0.022em; font-weight: 700; text-wrap: balance; }
+.head p:not(.eyebrow) { margin-top: 1.25rem; font-size: 1.125rem; line-height: 1.6; color: var(--c-fg-muted); text-wrap: pretty; }
+.head.center { margin-inline: auto; text-align: center; }
+
+/* Screens: tabs, the light/dark switch and the screenshot. */
+.viewer { margin-top: 3rem; }
+.viewer-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
+.tabs { display: flex; gap: 0.5rem; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding: 0.25rem var(--gutter); scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab, .seg button {
+  flex: none; min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 999px;
+  background: var(--c-surface-2); color: var(--c-fg-muted); font-weight: 600; font-size: 0.9375rem; white-space: nowrap; cursor: pointer; transition: background-color 0.15s, color 0.15s;
+}
+.tab:hover, .seg button:hover { background: var(--c-surface-3); color: var(--c-fg); }
+.tab:focus-visible, .seg button:focus-visible { border-radius: 999px; }
+.tab[aria-selected='true'], .seg button[aria-pressed='true'] { background: var(--c-fg); color: var(--c-canvas); }
+.seg { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-line); }
+.seg button { min-height: 2.25rem; background: transparent; display: inline-flex; align-items: center; gap: 0.375rem; }
+.seg .icon { width: 1rem; height: 1rem; }
+.frame { position: relative; margin-top: 1.25rem; }
+.frame::before { content: ''; position: absolute; inset: 8% 6% -4%; z-index: -1; background: radial-gradient(closest-side, rgb(254 65 85 / 0.2), transparent); filter: blur(40px); }
+.frame img { width: 100%; aspect-ratio: 16 / 10; border-radius: clamp(0.625rem, 1.4vw, 1.25rem); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 40px 80px -24px rgb(0 0 0 / 0.8); background: var(--c-surface); }
+.caption { margin-top: 1.5rem; max-width: 44rem; font-size: 1.125rem; color: var(--c-fg-muted); min-height: 3.5rem; }
+.caption b { color: var(--c-fg); font-weight: 600; }
+
+/* Features */
+.features { display: grid; gap: 3rem; margin-top: 3.5rem; }
+.phone { width: min(16.5rem, 70vw); margin-inline: auto; }
+.phone img { width: 100%; aspect-ratio: 361 / 780; border-radius: 1.75rem; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 0 0 6px var(--c-surface-2), 0 40px 80px -24px rgb(0 0 0 / 0.8); }
+.phone figcaption { margin-top: 1.25rem; text-align: center; font-size: 0.875rem; color: var(--c-fg-muted); }
+.groups { display: grid; gap: 2.5rem 3rem; align-content: start; }
+.group { padding-top: 1.25rem; border-top: 2px solid var(--c-surface-3); }
+.group h3 { font-size: 1.25rem; line-height: 1.75rem; letter-spacing: -0.01em; font-weight: 700; }
+.group ul { margin-top: 0.75rem; display: grid; gap: 0.5rem; color: var(--c-fg-muted); }
+.group li { position: relative; padding-left: 1.125rem; text-wrap: pretty; }
+.group li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 0.375rem; height: 0.375rem; border-radius: 999px; background: var(--c-accent); }
+@media (min-width: 40rem) { .groups { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 64rem) { .features { grid-template-columns: 18rem minmax(0, 1fr); gap: 5rem; align-items: start; } .phone { width: 100%; } }
+
+/* Servers */
+.server-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 3rem; }
+.server-grid li, .navidrome { display: flex; align-items: center; gap: 0.875rem; padding: 1rem; background: var(--c-surface); border-radius: var(--r-card); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.04); font-weight: 600; font-size: 1.0625rem; min-width: 0; }
+.server-grid .tile, .navidrome .tile { width: 3rem; height: 3rem; border-radius: 0.75rem; }
+.server-grid .tile img, .server-grid .tile svg, .navidrome .tile svg { width: 1.75rem; height: 1.75rem; }
+.server-grid span { min-width: 0; overflow-wrap: anywhere; }
+.navidrome { margin-top: 0.75rem; align-items: flex-start; background: transparent; box-shadow: inset 0 0 0 1px var(--c-surface-3); }
+.navidrome p { font-weight: 400; font-size: 1rem; color: var(--c-fg-muted); }
+.navidrome p b { display: block; color: var(--c-fg); font-size: 1.0625rem; font-weight: 600; }
+@media (max-width: 47.99rem) { .server-grid li { flex-direction: column; align-items: flex-start; gap: 0.625rem; } .code-bar .tab { padding-inline: 0.625rem; font-size: 0.875rem; } .copy { padding-inline: 0.75rem; } }
+@media (min-width: 48rem) { .server-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } .server-grid li { padding: 1.25rem; } .navidrome { margin-top: 1rem; padding: 1.25rem; align-items: center; } }
+
+/* Video */
+.video { margin-top: 3rem; position: relative; }
+.video video { width: 100%; aspect-ratio: 16 / 9; border-radius: clamp(0.625rem, 1.4vw, 1.25rem); background: #000; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 40px 80px -24px rgb(0 0 0 / 0.8); }
+.video p { margin-top: 1rem; font-size: 0.875rem; color: var(--c-fg-muted); text-align: center; }
+
+/* Install */
+.install { display: grid; gap: 3rem; margin-top: 3rem; }
+.code { background: var(--c-surface); border-radius: var(--r-card); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06); overflow: hidden; min-width: 0; }
+.code-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.5rem 0.5rem 0.75rem; border-bottom: 1px solid var(--c-line); }
+.code-bar .tabs { margin: 0; padding: 0.125rem; }
+.code-bar .tab { min-height: 2.5rem; background: transparent; }
+.code-bar .tab[aria-selected='true'] { background: var(--c-surface-3); color: var(--c-fg); }
+.copy { min-height: 2.5rem; padding-inline: 0.875rem; font-size: 0.9375rem; }
+.copy.done { background: var(--c-success-soft); color: var(--c-success); }
+pre { margin: 0; padding: 1.25rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.7; color: var(--c-fg); tab-size: 2; }
+pre .k { color: var(--c-accent-text); }
+pre .c { color: var(--c-fg-subtle); }
+code { font-family: var(--font-mono); font-size: 0.9em; }
+.steps { display: grid; gap: 1.75rem; counter-reset: s; align-content: start; }
+.steps li { position: relative; padding-left: 3.25rem; counter-increment: s; color: var(--c-fg-muted); }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: -0.125rem; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: var(--c-surface-3); color: var(--c-fg); font-weight: 700; }
+.steps b { display: block; color: var(--c-fg); font-size: 1.125rem; font-weight: 600; }
+.steps code { padding: 0.125rem 0.375rem; border-radius: 0.375rem; background: var(--c-surface-2); color: var(--c-fg); overflow-wrap: anywhere; }
+.steps a, .textlink { color: var(--c-fg); font-weight: 600; text-underline-offset: 3px; }
+@media (min-width: 64rem) { .install { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 4rem; align-items: start; } }
+
+/* Community and sponsors */
+.community { display: grid; gap: 0.75rem; margin-top: 3rem; }
+.community a { display: flex; align-items: center; gap: 1rem; padding: 1.25rem; background: var(--c-surface); border-radius: var(--r-card); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.04); text-decoration: none; transition: background-color 0.15s; }
+.community a:hover { background: var(--c-surface-2); }
+.community a:focus-visible { border-radius: var(--r-card); }
+.community b { display: block; font-size: 1.125rem; font-weight: 600; }
+.community span span { color: var(--c-fg-muted); }
+.community .icon { margin-left: auto; color: var(--c-fg-muted); }
+.sponsors { margin-top: 3.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2.5rem; }
+.sponsors p { flex: 1 1 16rem; color: var(--c-fg-muted); }
+.sponsors p b { display: block; color: var(--c-fg); font-size: 1.125rem; font-weight: 600; }
+.sponsors ul { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.sponsors a { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1.25rem 0.75rem 0.75rem; border-radius: var(--r-card); background: var(--c-surface); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.04); font-weight: 600; text-decoration: none; }
+.sponsors a:hover { background: var(--c-surface-2); }
+.sponsors a:focus-visible { border-radius: var(--r-card); }
+.sponsors img { height: 50px; width: auto; }
+@media (min-width: 48rem) { .community { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } }
+
+/* Footer */
+footer { border-top: 1px solid var(--c-line); padding-block: 3.5rem 4rem; color: var(--c-fg-muted); font-size: 0.875rem; }
+.official { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; }
+.official img { width: 3rem; height: 3rem; }
+.official p { flex: 1 1 18rem; font-size: 1.125rem; line-height: 1.5; color: var(--c-fg); }
+.official p a { font-weight: 700; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; margin: 1.5rem 0 0 -0.75rem; }
+.foot-links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.75rem; font-size: 1rem; font-weight: 600; color: var(--c-fg); text-decoration: none; border-radius: var(--r-control); }
+.foot-links a:hover { background: var(--c-surface-2); }
+.credits { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--c-line); }
+.credits h2 { font-size: 0.875rem; font-weight: 600; color: var(--c-fg); }
+.credits > p { margin-top: 0.5rem; max-width: 60rem; }
+.credits ul { margin-top: 0.75rem; columns: 20rem 3; column-gap: 2.5rem; }
+.credits li { break-inside: avoid; padding-block: 0.25rem; }
+.credits a { text-underline-offset: 2px; }
+.credits a:hover { color: var(--c-fg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .wall-grid, .step, .btn.auto::after { animation: none; }
+  * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.75 6 6 9-13.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></symbol>
+    <symbol id="i-stack" viewBox="0 0 24 24"><path d="M6 6.878V6a2.25 2.25 0 0 1 2.25-2.25h7.5A2.25 2.25 0 0 1 18 6v.878m-12 0c.235-.083.487-.128.75-.128h10.5c.263 0 .515.045.75.128m-12 0A2.25 2.25 0 0 0 4.5 9v.878m13.5-3A2.25 2.25 0 0 1 19.5 9v.878m0 0a2.246 2.246 0 0 0-.75-.128H5.25c-.263 0-.515.045-.75.128m15 0A2.25 2.25 0 0 1 21 12v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6c0-.98.626-1.813 1.5-2.122"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><path d="M5.25 14.25h13.5m-13.5 0a3 3 0 0 1-3-3m3 3a3 3 0 1 0 0 6h13.5a3 3 0 1 0 0-6m-16.5-3a3 3 0 0 1 3-3h13.5a3 3 0 0 1 3 3m-19.5 0a4.5 4.5 0 0 1 .9-2.7L5.737 5.1a3.375 3.375 0 0 1 2.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 0 1 .9 2.7m0 0a3 3 0 0 1-3 3m0 3h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Zm-3 6h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/wizarr-logo.png" alt="" width="36" height="36">Wizarr</a>
+    <nav aria-label="Main">
+      <ul>
+        <li class="wide"><a href="#admin">Screens</a></li>
+        <li class="wide"><a href="#features">Features</a></li>
+        <li class="wide"><a href="#servers">Servers</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="https://docs.wizarr.dev/getting-started/installation">Docs</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="wall" aria-hidden="true">
+    <div class="wall-grid">
+      <div class="wall-col"><img src="assets/posters/daily-dweebs.webp" alt="" width="320" height="480"><img src="assets/posters/coffee-run.webp" alt="" width="320" height="480"><img src="assets/posters/spring.webp" alt="" width="320" height="480"><img src="assets/posters/big-buck-bunny.webp" alt="" width="320" height="480"><img src="assets/posters/coffee-run.webp" alt="" width="320" height="480"><img src="assets/posters/tears-of-steel.webp" alt="" width="320" height="480"><img src="assets/posters/charge.webp" alt="" width="320" height="480"></div>
+      <div class="wall-col"><img src="assets/posters/elephants-dream.webp" alt="" width="320" height="480"><img src="assets/posters/big-buck-bunny.webp" alt="" width="320" height="480"><img src="assets/posters/sintel.webp" alt="" width="320" height="480"><img src="assets/posters/cosmos-laundromat.webp" alt="" width="320" height="480"><img src="assets/posters/charge.webp" alt="" width="320" height="480"><img src="assets/posters/big-buck-bunny.webp" alt="" width="320" height="480"><img src="assets/posters/spring.webp" alt="" width="320" height="480"></div>
+      <div class="wall-col"><img src="assets/posters/sintel.webp" alt="" width="320" height="480"><img src="assets/posters/coffee-run.webp" alt="" width="320" height="480"><img src="assets/posters/daily-dweebs.webp" alt="" width="320" height="480"><img src="assets/posters/big-buck-bunny.webp" alt="" width="320" height="480"><img src="assets/posters/spring.webp" alt="" width="320" height="480"><img src="assets/posters/sprite-fright.webp" alt="" width="320" height="480"><img src="assets/posters/charge.webp" alt="" width="320" height="480"></div>
+      <div class="wall-col"><img src="assets/posters/tears-of-steel.webp" alt="" width="320" height="480"><img src="assets/posters/charge.webp" alt="" width="320" height="480"><img src="assets/posters/cosmos-laundromat-victor.webp" alt="" width="320" height="480"><img src="assets/posters/sprite-fright.webp" alt="" width="320" height="480"><img src="assets/posters/sintel.webp" alt="" width="320" height="480"><img src="assets/posters/big-buck-bunny.webp" alt="" width="320" height="480"><img src="assets/posters/elephants-dream.webp" alt="" width="320" height="480"></div>
+      <div class="wall-col"><img src="assets/posters/sprite-fright.webp" alt="" width="320" height="480"><img src="assets/posters/sintel.webp" alt="" width="320" height="480"><img src="assets/posters/big-buck-bunny.webp" alt="" width="320" height="480"><img src="assets/posters/coffee-run.webp" alt="" width="320" height="480"><img src="assets/posters/charge.webp" alt="" width="320" height="480"><img src="assets/posters/spring.webp" alt="" width="320" height="480"><img src="assets/posters/tears-of-steel.webp" alt="" width="320" height="480"></div>
+      <div class="wall-col"><img src="assets/posters/coffee-run.webp" alt="" width="320" height="480"><img src="assets/posters/daily-dweebs.webp" alt="" width="320" height="480"><img src="assets/posters/elephants-dream.webp" alt="" width="320" height="480"><img src="assets/posters/cosmos-laundromat-victor.webp" alt="" width="320" height="480"><img src="assets/posters/spring.webp" alt="" width="320" height="480"><img src="assets/posters/coffee-run.webp" alt="" width="320" height="480"><img src="assets/posters/daily-dweebs.webp" alt="" width="320" height="480"></div>
+      <div class="wall-col"><img src="assets/posters/sprite-fright.webp" alt="" width="320" height="480"><img src="assets/posters/cosmos-laundromat-victor.webp" alt="" width="320" height="480"><img src="assets/posters/big-buck-bunny.webp" alt="" width="320" height="480"><img src="assets/posters/daily-dweebs.webp" alt="" width="320" height="480"><img src="assets/posters/cosmos-laundromat.webp" alt="" width="320" height="480"><img src="assets/posters/big-buck-bunny.webp" alt="" width="320" height="480"><img src="assets/posters/spring.webp" alt="" width="320" height="480"></div>
+      <div class="wall-col"><img src="assets/posters/charge.webp" alt="" width="320" height="480"><img src="assets/posters/big-buck-bunny.webp" alt="" width="320" height="480"><img src="assets/posters/elephants-dream.webp" alt="" width="320" height="480"><img src="assets/posters/tears-of-steel.webp" alt="" width="320" height="480"><img src="assets/posters/spring.webp" alt="" width="320" height="480"><img src="assets/posters/elephants-dream.webp" alt="" width="320" height="480"><img src="assets/posters/sprite-fright.webp" alt="" width="320" height="480"></div>
+      <div class="wall-col"><img src="assets/posters/elephants-dream.webp" alt="" width="320" height="480"><img src="assets/posters/tears-of-steel.webp" alt="" width="320" height="480"><img src="assets/posters/sprite-fright.webp" alt="" width="320" height="480"><img src="assets/posters/daily-dweebs.webp" alt="" width="320" height="480"><img src="assets/posters/coffee-run.webp" alt="" width="320" height="480"><img src="assets/posters/charge.webp" alt="" width="320" height="480"><img src="assets/posters/tears-of-steel.webp" alt="" width="320" height="480"></div>
+      <div class="wall-col"><img src="assets/posters/coffee-run.webp" alt="" width="320" height="480"><img src="assets/posters/cosmos-laundromat.webp" alt="" width="320" height="480"><img src="assets/posters/big-buck-bunny.webp" alt="" width="320" height="480"><img src="assets/posters/sintel.webp" alt="" width="320" height="480"><img src="assets/posters/cosmos-laundromat.webp" alt="" width="320" height="480"><img src="assets/posters/spring.webp" alt="" width="320" height="480"><img src="assets/posters/daily-dweebs.webp" alt="" width="320" height="480"></div>
+      <div class="wall-col"><img src="assets/posters/elephants-dream.webp" alt="" width="320" height="480"><img src="assets/posters/tears-of-steel.webp" alt="" width="320" height="480"><img src="assets/posters/cosmos-laundromat-victor.webp" alt="" width="320" height="480"><img src="assets/posters/elephants-dream.webp" alt="" width="320" height="480"><img src="assets/posters/big-buck-bunny.webp" alt="" width="320" height="480"><img src="assets/posters/charge.webp" alt="" width="320" height="480"><img src="assets/posters/sintel.webp" alt="" width="320" height="480"></div>
+      <div class="wall-col"><img src="assets/posters/sintel.webp" alt="" width="320" height="480"><img src="assets/posters/coffee-run.webp" alt="" width="320" height="480"><img src="assets/posters/sprite-fright.webp" alt="" width="320" height="480"><img src="assets/posters/cosmos-laundromat.webp" alt="" width="320" height="480"><img src="assets/posters/coffee-run.webp" alt="" width="320" height="480"><img src="assets/posters/sintel.webp" alt="" width="320" height="480"><img src="assets/posters/sprite-fright.webp" alt="" width="320" height="480"></div>
+    </div>
+    <div class="wall-shade"></div>
+  </div>
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Self-hosted invitations</p>
+      <h1 id="hero-title">Send one link<span class="dot">.</span> They are in<span class="dot">.</span></h1>
+      <p class="lede">Wizarr invites people to your Plex, Jellyfin or Emby server. Your guest opens the link, <strong>gets an account</strong> and <strong>learns which apps to install</strong>. You do not make accounts by hand.</p>
+      <div class="cta">
+        <a class="btn btn-primary btn-lg" href="https://docs.wizarr.dev/getting-started/installation">Get started <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        <a class="btn btn-secondary btn-lg" href="https://github.com/wizarrrr/wizarr"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub</a>
+      </div>
+      <p class="facts">Open source, MIT licence. Runs in Docker on your own server.</p>
+    </div>
+
+    <div class="stage">
+      <section class="card" id="demo" aria-label="Demo of the guest invitation">
+        <div class="card-logo"><img src="assets/wizarr-logo.png" alt="Wizarr" width="48" height="48"></div>
+
+        <div class="step" data-step="invite">
+          <h2 class="invited">You've been invited!</h2>
+          <div class="panel">
+            <p class="meta">To join</p>
+            <p class="name">Northside Media</p>
+            <ul class="servers">
+              <li><span class="tile plex"><img src="assets/icons/plex.svg" alt=""></span><span><b>Northside Plex</b><span class="meta">Plex</span></span></li>
+              <li><span class="tile jellyfin"><img src="assets/icons/jellyfin.svg" alt=""></span><span><b>Northside Jellyfin</b><span class="meta">Jellyfin</span></span></li>
+            </ul>
+            <div class="rule"></div>
+            <dl>
+              <dt class="dt"><svg class="icon" aria-hidden="true"><use href="#i-stack"/></svg>Libraries</dt>
+              <dd><ul class="chips"><li class="chip">Movies</li><li class="chip">TV Shows</li><li class="chip">Kids</li><li class="chip">Music</li></ul></dd>
+              <div class="row"><dt class="dt"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Expires</dt><dd>Jan 4, 2027</dd></div>
+            </dl>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" data-next>Join Server <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+        </div>
+
+        <div class="step" data-step="account" hidden>
+          <ol class="stepper" aria-label="Progress"><li class="on" aria-current="step">Account</li><li>Setup</li><li>Done</li></ol>
+          <h3 tabindex="-1">Create Account</h3>
+          <p class="sub">To join Northside Media</p>
+          <div class="fields">
+            <div><label class="label" for="d-user">Username</label><input class="field" id="d-user" readonly autocomplete="off" data-type="maya"></div>
+            <div><label class="label" for="d-mail">Email</label><input class="field" id="d-mail" readonly autocomplete="off" data-type="maya@example.com"></div>
+            <div><label class="label" for="d-pass">Password</label><input class="field" id="d-pass" readonly autocomplete="off" data-type="••••••••••••"></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" data-next>Create Account</button>
+        </div>
+
+        <div class="step" data-step="setup" hidden>
+          <ol class="stepper" aria-label="Progress"><li class="on">Account</li><li class="on" aria-current="step">Setup</li><li>Done</li></ol>
+          <div class="stephead"><span class="tile jellyfin"><img src="assets/icons/jellyfin.svg" alt=""></span><span class="meta">Step 2 of 3 · Northside Jellyfin</span></div>
+          <h3 class="left" tabindex="-1">Download Jellyfin Clients</h3>
+          <p class="body">Install the app on the devices that you use.</p>
+          <ul class="apps">
+            <li><b>Mobile</b><span>iOS and Android phones and tablets</span></li>
+            <li><b>Desktop</b><span>Windows, macOS, Linux</span></li>
+            <li><b>Smart TVs</b><span>Apple TV, Fire TV, Roku, Chromecast, Android TV</span></li>
+          </ul>
+          <button type="button" class="btn btn-primary btn-block" data-next>Next <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+        </div>
+
+        <div class="step" data-step="done" hidden>
+          <ol class="stepper" aria-label="Progress"><li class="on">Account</li><li class="on">Setup</li><li class="on" aria-current="step">Done</li></ol>
+          <span class="ok"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+          <h3 tabindex="-1">You're all set</h3>
+          <p class="sub">Welcome to your media server.</p>
+          <ul class="done-list">
+            <li><span class="tile plex"><img src="assets/icons/plex.svg" alt=""></span><span class="who"><b>Northside Plex</b><span class="meta" style="display:block">Plex</span></span><a class="btn btn-secondary" href="https://www.plex.tv/apps-devices/" target="_blank" rel="noopener">Get the app<span class="sr-only"> for Plex</span></a></li>
+            <li><span class="tile jellyfin"><img src="assets/icons/jellyfin.svg" alt=""></span><span class="who"><b>Northside Jellyfin</b><span class="meta" style="display:block">Jellyfin</span></span><a class="btn btn-secondary" href="https://jellyfin.org/downloads/clients/" target="_blank" rel="noopener">Get the app<span class="sr-only"> for Jellyfin</span></a></li>
+          </ul>
+        </div>
+      </section>
+      <p class="stage-note" id="demo-note" aria-live="polite"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Demo with sample data. Select Join Server.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="admin" aria-labelledby="admin-title">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">For you, the admin</p>
+      <h2 id="admin-title">Home shows what needs you.</h2>
+      <p>A server that is offline. Access that ends soon. An invitation that nobody used. An update that is available. Wizarr puts these at the top, above Now Playing.</p>
+    </div>
+    <div class="viewer">
+      <div class="viewer-bar">
+        <div class="tabs" role="tablist" aria-label="Screens" data-tabs="screens">
+          <button class="tab" role="tab" id="t-home" aria-selected="true" aria-controls="screen" data-shot="home">Home</button>
+          <button class="tab" role="tab" id="t-people" aria-selected="false" aria-controls="screen" tabindex="-1" data-shot="people">People</button>
+          <button class="tab" role="tab" id="t-person" aria-selected="false" aria-controls="screen" tabindex="-1" data-shot="person">Person</button>
+          <button class="tab" role="tab" id="t-invite" aria-selected="false" aria-controls="screen" tabindex="-1" data-shot="create-invitation">Create invitation</button>
+          <button class="tab" role="tab" id="t-servers" aria-selected="false" aria-controls="screen" tabindex="-1" data-shot="servers">Servers</button>
+          <button class="tab" role="tab" id="t-setup" aria-selected="false" aria-controls="screen" tabindex="-1" data-shot="setup-wizard">Setup wizard</button>
+        </div>
+        <div class="seg" role="group" aria-label="Theme of the screenshots">
+          <button type="button" aria-pressed="true" data-theme="dark"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>Dark</button>
+          <button type="button" aria-pressed="false" data-theme="light"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>Light</button>
+        </div>
+      </div>
+      <div id="screen" role="tabpanel" aria-labelledby="t-home">
+        <div class="frame"><img id="screen-img" data-img="home" src="assets/shots/home-dark.webp" width="1600" height="1000" alt="Wizarr Home in the dark theme. The Needs you list shows an unreachable server, two users whose access ends soon and two invitations without use. Below it, Now Playing shows four streams."></div>
+        <p class="caption" id="screen-caption"><b>Home.</b> Needs you lists offline servers, access that ends soon, invitations without use and available updates.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features" aria-labelledby="features-title">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Features</p>
+      <h2 id="features-title">The invitation is the start. Wizarr does the rest.</h2>
+    </div>
+    <div class="features">
+      <figure class="phone">
+        <img data-img="wizard-phone" src="assets/shots/wizard-phone-dark.webp" width="361" height="780" loading="lazy" alt="The guest wizard on a phone: step 2 of 3 tells the guest which Jellyfin apps to download.">
+        <figcaption>The guest wizard on a phone</figcaption>
+      </figure>
+      <div class="groups">
+        <div class="group">
+          <h3>Invitations</h3>
+          <ul>
+            <li>The invitation creates the account on the media server.</li>
+            <li>One invitation can cover one or more servers.</li>
+            <li>Limits: link expiry, access duration, libraries, single or unlimited use.</li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Guest wizard</h3>
+          <ul>
+            <li>Steps before and after the invitation, written in Markdown.</li>
+            <li>Bundles, widgets and presets for Discord and Seerr.</li>
+            <li>Request systems: Seerr (Overseerr/Jellyseerr), Ombi and Audiobookrequest.</li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>People and activity</h3>
+          <ul>
+            <li>Users and invitations together in People.</li>
+            <li>One page for each person.</li>
+            <li>Now Playing and watch history.</li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Admin sign-in</h3>
+          <ul>
+            <li>Password and passkeys. A passkey is the second factor.</li>
+            <li>Multiple admin accounts.</li>
+            <li>LDAP, Cloudflare Access or your own auth proxy.</li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Notifications</h3>
+          <ul>
+            <li>Discord, ntfy, Apprise, Telegram and Pushover.</li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>API, themes and languages</h3>
+          <ul>
+            <li>REST API with API keys.</li>
+            <li>Light and dark themes.</li>
+            <li>25 community translations.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="servers" aria-labelledby="servers-title">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Supported servers</p>
+      <h2 id="servers-title">Invitations for eight media servers.</h2>
+      <p>One invitation can include more than one server.</p>
+    </div>
+    <ul class="server-grid">
+      <li><span class="tile plex"><img src="assets/icons/plex.svg" alt=""></span><span>Plex</span></li>
+      <li><span class="tile jellyfin"><img src="assets/icons/jellyfin.svg" alt=""></span><span>Jellyfin</span></li>
+      <li><span class="tile emby"><img src="assets/icons/emby.svg" alt=""></span><span>Emby</span></li>
+      <li><span class="tile abs"><img src="assets/icons/audiobookshelf.svg" alt=""></span><span>Audiobookshelf</span></li>
+      <li><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span><span>Komga</span></li>
+      <li><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span><span>Kavita</span></li>
+      <li><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span><span>RomM</span></li>
+      <li><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span><span>Drop</span></li>
+    </ul>
+    <div class="navidrome">
+      <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span>
+      <p><b>Navidrome</b>Server connection, Now Playing and the recently-added widget. Invitations are not available yet.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="video" aria-labelledby="video-title">
+  <div class="wrap">
+    <div class="head center">
+      <p class="eyebrow">Video</p>
+      <h2 id="video-title">The tour, in 72 seconds.</h2>
+    </div>
+    <div class="video">
+      <video controls preload="none" playsinline poster="assets/video/poster.webp" width="1280" height="720" aria-label="Wizarr launch video, 1 minute 12 seconds, with music">
+        <source src="assets/video/wizarr-tour-720p.mp4" type="video/mp4">
+      </video>
+      <p>1 min 12 s, 720p, with music. No narration.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="install" aria-labelledby="install-title">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Install</p>
+      <h2 id="install-title">One container. Port 5690.</h2>
+    </div>
+    <div class="install">
+      <div class="code">
+        <div class="code-bar">
+          <div class="tabs" role="tablist" aria-label="Install method" data-tabs="install">
+            <button class="tab" role="tab" id="t-compose" aria-selected="true" aria-controls="p-compose">Docker Compose</button>
+            <button class="tab" role="tab" id="t-cli" aria-selected="false" aria-controls="p-cli" tabindex="-1">Docker CLI</button>
+          </div>
+          <button type="button" class="btn btn-secondary copy" id="copy"><span id="copy-label">Copy</span></button>
+        </div>
+        <div id="p-compose" role="tabpanel" aria-labelledby="t-compose" tabindex="0"><pre><code><span class="k">services</span>:
+  <span class="k">wizarr</span>:
+    <span class="k">container_name</span>: wizarr
+    <span class="k">image</span>: ghcr.io/wizarrrr/wizarr
+    <span class="k">ports</span>:
+      - 5690:5690
+    <span class="k">volumes</span>:
+      - /path/to/appdata:/data
+    <span class="k">environment</span>:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/London</code></pre></div>
+        <div id="p-cli" role="tabpanel" aria-labelledby="t-cli" tabindex="0" hidden><pre><code>docker run -d \
+  --name wizarr \
+  -e PUID=1000 -e PGID=1000 \
+  -e TZ=Europe/London \
+  -p 5690:5690 \
+  -v /path/to/appdata:/data \
+  --restart unless-stopped \
+  ghcr.io/wizarrrr/wizarr</code></pre></div>
+      </div>
+      <ol class="steps">
+        <li><b>Set your paths</b>Replace <code>/path/to/appdata</code> with a folder on your host. Wizarr keeps its data there. Set <code>TZ</code> to your time zone.</li>
+        <li><b>Start it</b>Run <code>docker compose up -d</code>.</li>
+        <li><b>Open port 5690</b>Go to <code>http://localhost:5690</code>. The setup wizard asks for an admin account, a media server, the libraries and a first invitation.</li>
+        <li><b>Need more?</b>Unraid and updates are in the <a href="https://docs.wizarr.dev/getting-started/installation">installation guide</a>.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="community" aria-labelledby="community-title">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Community</p>
+      <h2 id="community-title">Made in the open.</h2>
+    </div>
+    <div class="community">
+      <a href="https://github.com/wizarrrr/wizarr"><span><b>GitHub</b><span>Read the code. Report a bug.</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      <a href="https://discord.gg/NYxwcjCK9x"><span><b>Discord</b><span>Ask a question. Get help.</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      <a href="https://hosted.weblate.org/engage/wizarr/"><span><b>Weblate</b><span>Translate Wizarr into your language.</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+    </div>
+    <div class="sponsors">
+      <p><b>Sponsors</b>Thank you to our sponsors for supporting Wizarr development.</p>
+      <ul>
+        <li><a href="https://elfhosted.com"><img src="assets/sponsors/elfhosted.svg" alt="" width="50" height="50" loading="lazy">Elfhosted</a></li>
+        <li><a href="https://www.kwickflix.tv"><img src="assets/sponsors/kwickflix.tv.png" alt="" width="50" height="50" loading="lazy">kwickflix.tv</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="official">
+      <img src="assets/wizarr-logo.png" alt="" width="48" height="48" loading="lazy">
+      <p>This is the official Wizarr project. The source code is at <a href="https://github.com/wizarrrr/wizarr">github.com/wizarrrr/wizarr</a>.</p>
+    </div>
+    <ul class="foot-links">
+      <li><a href="https://github.com/wizarrrr/wizarr">GitHub</a></li>
+      <li><a href="https://docs.wizarr.dev/getting-started/installation">Docs</a></li>
+      <li><a href="https://discord.gg/NYxwcjCK9x">Discord</a></li>
+      <li><a href="https://hosted.weblate.org/engage/wizarr/">Weblate</a></li>
+    </ul>
+    <div class="credits">
+      <h2>Credits</h2>
+      <p>Wizarr is open source under the MIT licence. All people and servers on this page are fictional. The posters are from the Blender open movies, from Wikimedia Commons. They are resized and cropped; there is no other change. Licences: <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> and <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+      <ul>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Big_buck_bunny_poster_big.jpg">Big Buck Bunny</a> (2008), Blender Foundation, CC BY 3.0</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Charge-movie_poster.jpg">Charge</a> (2022), Blender Studio, CC BY 4.0</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Coffee_Run-movie_poster.png">Coffee Run</a> (2020), Hjalti Hjalmarsson (Blender Cloud), CC BY 4.0</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:CosmosLaundromatPoster.jpg">Cosmos Laundromat</a> (2015), Andy Goralczyk and the Blender Foundation, CC BY 4.0</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_Victor_Poster.jpg">Cosmos Laundromat, Victor poster</a> (2015), Blender Foundation, CC BY 3.0</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:ElephantsDreamPoster.jpg">Elephants Dream</a> (2006), Bassam Kurdali, Andy Goralczyk and the Blender Foundation, CC BY 4.0</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Sintel_poster.jpg">Sintel</a> (2010), Blender Foundation, CC BY 3.0</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Spring2019PillarPosterBlender.jpg">Spring</a> (2019), Francesco Siddi, CC BY 4.0</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Sprite_Fright-movie_poster.jpg">Sprite Fright</a> (2021), Blender Studio, CC BY 4.0</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:The_Daily_Dweebs-movie_poster.png">The Daily Dweebs</a> (2017), Hjalti Hjalmarsson (Blender Cloud), CC BY 4.0</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Tos-poster.png">Tears of Steel</a> (2012), Blender Foundation, CC BY 3.0</li>
+        <li>Music in the video: "Cinematic Electronic" by BerryDeep, from <a href="https://pixabay.com/music/electronic-cinematic-electronic-623600/">Pixabay</a></li>
+        <li>Type: Inter, SIL Open Font License 1.1</li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  document.documentElement.classList.remove('no-js');
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* The guest flow in the invite card: invite, account, setup, done. */
+  var demo = $('#demo');
+  var note = $('#demo-note span');
+  var order = ['invite', 'account', 'setup', 'done'];
+  var notes = {
+    invite: 'Demo with sample data. Select Join Server.',
+    account: 'Step 1: the guest makes an account.',
+    setup: 'Step 2: your wizard tells them which apps to get.',
+    done: 'Step 3: done. '
+  };
+  var timers = [];
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function stop() { timers.forEach(clearTimeout); timers = []; $$('.btn.auto', demo).forEach(function (b) { b.classList.remove('auto'); }); }
+  function auto(name, ms) {
+    var btn = $('[data-step="' + name + '"] [data-next]', demo);
+    btn.style.setProperty('--wait', ms + 'ms');
+    btn.classList.add('auto');
+    later(function () { show(order[order.indexOf(name) + 1]); }, ms);
+  }
+  function typeAll(fields, done) {
+    var i = 0;
+    (function nextField() {
+      var f = fields[i++];
+      if (!f) { return done(); }
+      var text = f.getAttribute('data-type'), n = 0;
+      (function key() {
+        f.value = text.slice(0, ++n);
+        if (n < text.length) { later(key, 40); } else { later(nextField, 220); }
+      })();
+    })();
+  }
+  function show(name, quiet) {
+    stop();
+    $$('[data-step]', demo).forEach(function (el) { el.hidden = el.getAttribute('data-step') !== name; });
+    note.textContent = notes[name];
+    if (name === 'done') {
+      var again = document.createElement('button');
+      again.type = 'button'; again.className = 'linkbtn'; again.textContent = 'Play again';
+      again.addEventListener('click', function () { show('invite'); $('[data-step="invite"] [data-next]', demo).focus(); });
+      note.appendChild(again);
+    }
+    if (!quiet && name !== 'invite') { var h = $('[data-step="' + name + '"] h3', demo); if (h) { h.focus({ preventScroll: true }); } }
+    var fields = $$('[data-type]', demo);
+    if (name === 'account') {
+      if (calm.matches) { fields.forEach(function (f) { f.value = f.getAttribute('data-type'); }); return; }
+      fields.forEach(function (f) { f.value = ''; });
+      later(function () { typeAll(fields, function () { auto('account', 1400); }); }, 450);
+    }
+    if (name === 'setup' && !calm.matches) { auto('setup', 3600); }
+  }
+  $$('[data-next]', demo).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var cur = btn.closest('[data-step]').getAttribute('data-step');
+      show(order[order.indexOf(cur) + 1]);
+    });
+  });
+
+  /* Tabs: arrow keys move, a tab shows its panel. */
+  function tabs(list, onSelect) {
+    var items = $$('[role="tab"]', list);
+    function select(tab, focus) {
+      items.forEach(function (t) { var on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+      if (focus) { tab.focus(); }
+      onSelect(tab);
+    }
+    items.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(tab); });
+      tab.addEventListener('keydown', function (e) {
+        var to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: items.length - 1 }[e.key];
+        if (to === undefined) { return; }
+        e.preventDefault();
+        select(items[(to + items.length) % items.length], true);
+      });
+    });
+  }
+
+  /* Screens: one image, the tab and the theme give its file. */
+  var theme = 'dark';
+  var screens = {
+    'home': ['Home.', 'Needs you lists offline servers, access that ends soon, invitations without use and available updates.', 'Wizarr Home. The Needs you list shows an unreachable server, two users whose access ends soon and two invitations without use. Below it, Now Playing shows four streams.'],
+    'people': ['People.', 'Users and invitations are together in one place.', 'The People page: a table of members with their server, expiry date and status.'],
+    'person': ['Person.', 'One page for each person: recent activity, accounts on each server, library access and expiry.', 'The page of one person, maya: recent activity, account details for two servers and expiry management.'],
+    'create-invitation': ['Create invitation.', 'Select the servers and the libraries. Set when the link expires. Select a wizard bundle.', 'The Create Invitation dialog: servers, libraries, expiration, wizard bundle and a preview of the invite card.'],
+    'servers': ['Servers.', 'Each media server shows its connection state and its libraries.', 'The Servers page: three servers with their connection state and libraries.'],
+    'setup-wizard': ['Setup wizard.', 'The first run asks for an admin account, a media server, the libraries and a first invitation.', 'The first-run setup wizard at step 2 of 5: select the type of your media server.']
+  };
+  var img = $('#screen-img'), caption = $('#screen-caption'), panel = $('#screen');
+  function paint() {
+    $$('img[data-img]').forEach(function (el) { el.src = 'assets/shots/' + el.getAttribute('data-img') + '-' + theme + '.webp'; });
+  }
+  tabs($('[data-tabs="screens"]'), function (tab) {
+    var key = tab.getAttribute('data-shot'), s = screens[key];
+    img.setAttribute('data-img', key);
+    img.alt = s[2] + ' ' + (theme === 'dark' ? 'Dark' : 'Light') + ' theme.';
+    caption.innerHTML = '';
+    var b = document.createElement('b'); b.textContent = s[0];
+    caption.appendChild(b); caption.appendChild(document.createTextNode(' ' + s[1]));
+    panel.setAttribute('aria-labelledby', tab.id);
+    paint();
+  });
+  $$('[data-theme]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      theme = btn.getAttribute('data-theme');
+      $$('[data-theme]').forEach(function (b) { b.setAttribute('aria-pressed', b === btn); });
+      paint();
+    });
+  });
+
+  /* Install: two snippets and a copy button for the one on screen. */
+  tabs($('[data-tabs="install"]'), function (tab) {
+    ['p-compose', 'p-cli'].forEach(function (id) { $('#' + id).hidden = id !== tab.getAttribute('aria-controls'); });
+  });
+  var copy = $('#copy'), label = $('#copy-label'), reset;
+  function fallback(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function said(ok) {
+    label.textContent = ok ? 'Copied' : 'Select the text and copy it';
+    copy.classList.toggle('done', ok);
+    clearTimeout(reset);
+    reset = setTimeout(function () { label.textContent = 'Copy'; copy.classList.remove('done'); }, 2200);
+  }
+  copy.addEventListener('click', function () {
+    var text = $('.code [role="tabpanel"]:not([hidden]) code').textContent + '\n';
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { said(true); }, function () { said(fallback(text)); });
+    } else { said(fallback(text)); }
+  });
+  label.setAttribute('aria-live', 'polite');
+})();
+</script>
+</body>
+</html>
