@@ -13,7 +13,7 @@ from playwright.sync_api import Page, expect  # type: ignore
 from werkzeug.serving import make_server
 
 from app import create_app
-from app.models import AdminAccount
+from app.models import AdminAccount, MediaServer
 from tests.conftest import TestConfig
 
 
@@ -50,8 +50,13 @@ def test_deep_link_shows_the_duplicate_admins_notice(
 
 
 def test_closed_proxy_notice_leaves_no_empty_needs_you_card(
-    page: Page, admin_url, admin_user
+    page: Page, admin_url, admin_user, session, monkeypatch
 ):
+    # Without a media server, the card also offers to finish the setup. The
+    # health check does not reach this server: keep it out of the card too.
+    session.add(MediaServer(name="J", server_type="jellyfin", url="http://127.0.0.1:9"))
+    session.commit()
+    monkeypatch.setattr("app.services.needs_you._offline_servers", list)
     # A request with X-Forwarded-For comes through a proxy; the test app does
     # not trust proxy headers, so the notice shows.
     page.set_extra_http_headers({"X-Forwarded-For": "203.0.113.9"})

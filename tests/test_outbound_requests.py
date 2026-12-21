@@ -301,7 +301,7 @@ def test_server_edit_refuses_url(admin_client, media_server, connections, url, m
 
 @pytest.mark.parametrize(("url", "message"), REFUSED_URLS)
 def test_shared_server_check_refuses_url(app, connections, url, message):
-    """The legacy /settings/server route uses the same check as the modals."""
+    """The setup wizard and the server modals use this shared check."""
     from app.services.media.service import check_server_connection
 
     with app.app_context():

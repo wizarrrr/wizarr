@@ -664,14 +664,23 @@ def _create_remaining_accounts(
                 )
                 client.apply_invite_libraries(uid, invitation, allow_downloads)
             elif srv.server_type == "kavita":
-                # Same library selection as a Kavita-only invite (KavitaClient.join)
+                # Same library selection and Download role as a Kavita-only
+                # invite (KavitaClient._do_join): unset means downloads allowed
                 library_ids = [
                     lib.external_id
                     for lib in (invitation.libraries or [])
                     if lib.server_id == srv.id
                 ]
+                allow_downloads = getattr(invitation, "allow_downloads", True)
+                if allow_downloads is None:
+                    allow_downloads = True
+                permissions["allow_downloads"] = allow_downloads
                 uid = client.create_user(
-                    username, pw, email=email or "", library_ids=library_ids
+                    username,
+                    pw,
+                    email=email or "",
+                    library_ids=library_ids,
+                    allow_downloads=allow_downloads,
                 )
             else:
                 uid = client.create_user(username, pw, email=email)

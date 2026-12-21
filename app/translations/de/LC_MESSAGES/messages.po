@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 10:35+0000\n"
+"POT-Creation-Date: 2026-12-21 11:45+0100\n"
 "PO-Revision-Date: 2026-10-28 09:40+0000\n"
 "Last-Translator: Growlgrowl <growl@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/wizarr/wizarr-"
@@ -643,9 +643,6 @@ msgstr ""
 msgid "Invalid form data: %(errors)s"
 msgstr "Ungültige Formulardaten: %(errors)s"
 
-msgid "External URL must start with http:// or https://"
-msgstr ""
-
 msgid ""
 "There was an issue setting up your access. Please contact your server admin."
 msgstr ""
@@ -670,9 +667,6 @@ msgstr ""
 msgid "Wizarr could not create your account on %(servers)s. Try again."
 msgstr ""
 
-msgid "Settings saved successfully!"
-msgstr "Einstellungen erfolgreich gespeichert!"
-
 msgid "Server URL"
 msgstr "Server URL"
 
@@ -691,6 +685,9 @@ msgstr "Fehler"
 
 msgid "Library scan failed"
 msgstr "Bibliotheksscan fehlgeschlagen"
+
+msgid "Settings saved successfully!"
+msgstr "Einstellungen erfolgreich gespeichert!"
 
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
@@ -728,6 +725,12 @@ msgstr ""
 
 msgid "Admin account created – welcome!"
 msgstr "Administratorkonto erstellt – herzlich willkommen!"
+
+msgid "Server Type"
+msgstr "Servertyp"
+
+msgid "Choose at least one library."
+msgstr ""
 
 msgid ""
 "Your invitation has expired or is no longer valid. Please request a new "
@@ -901,39 +904,6 @@ msgstr ""
 msgid "Choose an admin group to allow admin login via LDAP."
 msgstr ""
 
-msgid "Server Type"
-msgstr "Servertyp"
-
-msgid "Server Name"
-msgstr "Servername"
-
-msgid "RomM Username"
-msgstr "RomM-Benutzername"
-
-msgid "RomM Password"
-msgstr "RomM-Passwort"
-
-msgid "Libraries"
-msgstr "Bibliotheken"
-
-msgid "Allow Downloads"
-msgstr "Downloads zulassen"
-
-msgid "Allow Live TV"
-msgstr "Live-TV zulassen"
-
-msgid "Seerr/Ombi URL"
-msgstr "Seerr/Ombi URL"
-
-msgid "Ombi API Key"
-msgstr "Ombi-API-Schlüssel"
-
-msgid "Discord ID"
-msgstr "Discord-ID"
-
-msgid "External URL"
-msgstr "Externe URL"
-
 msgid ""
 "This page is out of date or your session expired. Reload the page and try "
 "again."
@@ -961,6 +931,9 @@ msgstr ""
 msgid ""
 "The server redirected to a different host or port. Wizarr does not follow "
 "it. Enter the address that the server redirects to."
+msgstr ""
+
+msgid "External URL must start with http:// or https://"
 msgstr ""
 
 #, python-format
@@ -1213,6 +1186,9 @@ msgstr "Dein Tor zur ultimativen Medienwelt."
 
 msgid "To join"
 msgstr "Willkommen bei"
+
+msgid "Libraries"
+msgstr "Bibliotheken"
 
 #, python-format
 msgid "and %(num)d more"
@@ -1513,6 +1489,12 @@ msgstr "Einladung löschen"
 msgid "Needs you"
 msgstr ""
 
+msgid "Finish setup"
+msgstr ""
+
+msgid "Connect your media server to invite people."
+msgstr ""
+
 msgid "Server is currently unreachable"
 msgstr "Der Server ist derzeit nicht erreichbar"
 
@@ -1655,6 +1637,9 @@ msgstr "Keine Server konfiguriert"
 msgid "Add media servers to monitor their health"
 msgstr "Medien-Server hinzufügen, um ihren Zustand zu überwachen"
 
+msgid "Add a server"
+msgstr ""
+
 msgid "Failed to load server health"
 msgstr "Fehler beim Laden des Serverstatus"
 
@@ -1691,6 +1676,12 @@ msgstr "Konto Details"
 
 msgid "Local"
 msgstr "Lokal"
+
+msgid "Allow Downloads"
+msgstr "Downloads zulassen"
+
+msgid "Allow Live TV"
+msgstr "Live-TV zulassen"
 
 msgid "Allow Camera Upload"
 msgstr "Kamera-Upload zulassen"
@@ -2269,6 +2260,12 @@ msgstr ""
 msgid "External URL (Optional)"
 msgstr ""
 
+msgid "RomM Username"
+msgstr "RomM-Benutzername"
+
+msgid "RomM Password"
+msgstr "RomM-Passwort"
+
 msgid "Hide new users from login screens"
 msgstr "Neue Benutzer auf Anmeldeseiten ausblenden"
 
@@ -2662,6 +2659,9 @@ msgstr "Unverifiziert"
 msgid "Checking..."
 msgstr "Prüfen..."
 
+msgid "External URL"
+msgstr "Externe URL"
+
 #, python-format
 msgid ""
 "Delete the server %(name)s? Its users, libraries and activity are deleted "
@@ -2902,6 +2902,9 @@ msgstr "Discord Server ID"
 msgid "Your Discord server ID"
 msgstr "Deine Discord-Server-ID"
 
+msgid "Seerr/Ombi URL"
+msgstr "Seerr/Ombi URL"
+
 msgid "URL to your Seerr/Ombi instance"
 msgstr "URL zu Ihrer Seerr/Ombi-Instanz"
 
@@ -3108,6 +3111,13 @@ msgstr "Keine Wizard Schritte gefunden"
 msgid "Get started by creating your first wizard step"
 msgstr "Beginne damit, deinen ersten Wizard Schritt zu erstellen"
 
+#, python-format
+msgid "Step %(num)d of %(total)d"
+msgstr ""
+
+msgid "Do this later"
+msgstr ""
+
 msgid "Setup Wizarr"
 msgstr "Wizarr einrichten"
 
@@ -3116,6 +3126,120 @@ msgstr ""
 
 msgid "Create an account"
 msgstr "Ein Konto erstellen"
+
+msgid "Wizarr is ready"
+msgstr ""
+
+msgid "Setup is almost done"
+msgstr ""
+
+msgid "You can change all of this later on the dashboard."
+msgstr ""
+
+msgid "Admin account"
+msgstr ""
+
+msgid "Media server"
+msgstr ""
+
+msgid "Connect"
+msgstr ""
+
+msgid "No server yet. Invitations need a media server."
+msgstr ""
+
+msgid "Choose"
+msgstr ""
+
+#, python-format
+msgid "%(num)d library in new invitations"
+msgid_plural "%(num)d libraries in new invitations"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "New invitations give all libraries of the server."
+msgstr ""
+
+msgid "Create"
+msgstr "Erstellen"
+
+msgid "No invitation yet."
+msgstr ""
+
+msgid "Go to dashboard"
+msgstr ""
+
+msgid ""
+"Send this link to the person you invite. You can make more invitations on "
+"the dashboard."
+msgstr ""
+
+msgid "First invitation"
+msgstr ""
+
+msgid "Make a link to invite people to your server."
+msgstr ""
+
+msgid "After this time, nobody can use the link."
+msgstr ""
+
+msgid "Off: one person can use the link. On: any number of people can use it."
+msgstr ""
+
+msgid ""
+"Choose the libraries that new invitations give. You can change the libraries "
+"of each invitation later."
+msgstr ""
+
+msgid "Save and continue"
+msgstr ""
+
+msgid "Add a passkey now"
+msgstr ""
+
+msgid ""
+"With a passkey, you sign in with your fingerprint, your face or the PIN of "
+"your device. You can also add one later in your profile."
+msgstr ""
+
+msgid "Connect your media server"
+msgstr ""
+
+msgid "Wizarr makes the accounts of your invited users on this server."
+msgstr ""
+
+msgid "To add more servers, open Servers on the dashboard."
+msgstr ""
+
+msgid ""
+"The address that Wizarr uses to reach the server, often on your local "
+"network."
+msgstr ""
+
+msgid "Sign in with Plex"
+msgstr ""
+
+msgid "Sign-in cancelled."
+msgstr ""
+
+msgid "Plex sign-in failed. Try again, or paste the token."
+msgstr ""
+
+msgid "Signed in. The Plex token is in the field."
+msgstr ""
+
+msgid "Plex token"
+msgstr ""
+
+msgid "Sign in with Plex to fill in the token, or paste it."
+msgstr ""
+
+msgid ""
+"The public address of the server. Invited users open it when they are done."
+msgstr ""
+
+msgid "Invited users see this name. Leave it empty to use the server type."
+msgstr ""
 
 #, fuzzy
 msgid "Pagination"
@@ -3191,10 +3315,6 @@ msgstr "Details anzeigen"
 
 msgid "There are currently no users."
 msgstr "Derzeit sind keine Benutzer vorhanden."
-
-#, python-format
-msgid "Step %(num)d of %(total)d"
-msgstr ""
 
 msgid "Before Invitation"
 msgstr "Vor der Einladung"
@@ -3923,6 +4043,15 @@ msgstr "Tolle Neuigkeiten! Du hast jetzt Zugriff auf unsere Spielesammlung."
 msgid "Open RomM"
 msgstr "RomM öffnen"
 
+#~ msgid "Server Name"
+#~ msgstr "Servername"
+
+#~ msgid "Ombi API Key"
+#~ msgstr "Ombi-API-Schlüssel"
+
+#~ msgid "Discord ID"
+#~ msgstr "Discord-ID"
+
 #, python-brace-format
 #~ msgid "Successfully cleaned {count} expired user(s)."
 #~ msgstr "{count} abgelaufene(r) Benutzer erfolgreich bereinigt."
@@ -4244,9 +4373,6 @@ msgstr "RomM öffnen"
 
 #~ msgid "Import steps or bundles from JSON file"
 #~ msgstr "Schritte oder Bündel aus JSON-Datei importieren"
-
-#~ msgid "Create"
-#~ msgstr "Erstellen"
 
 #, fuzzy
 #~ msgid "Add Step to Bundle"

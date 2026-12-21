@@ -5,11 +5,9 @@ import logging
 from flask import (
     Blueprint,
     flash,
-    make_response,
     redirect,
     render_template,
     request,
-    session,
     url_for,
 )
 from flask_babel import _, ngettext
@@ -21,9 +19,7 @@ from app.services.media.service import scan_libraries as scan_media
 
 from ...extensions import db
 from ...forms.general import GeneralSettingsForm
-from ...forms.settings import SettingsForm
-from ...models import Library, MediaServer, Settings
-from ...services.media.service import check_server_connection
+from ...models import Library, Settings
 
 settings_bp = Blueprint("settings", __name__, url_prefix="/settings")
 
@@ -63,124 +59,11 @@ def _save_settings(data: dict) -> None:
         raise
 
 
-def _check_server_connection(data: dict) -> tuple[bool, str]:
-    token = data.get("api_key") or ""
-    if data["server_type"] == "romm" and not token:
-        # Derive token from supplied credentials if api_key missing
-        username = data.get("server_username", "").strip()
-        password = data.get("server_password", "").strip()
-        if username and password:
-            token = base64.b64encode(f"{username}:{password}".encode()).decode()
-    return check_server_connection(data["server_type"], data["server_url"], token)
-
-
 @settings_bp.get("")
 @settings_bp.get("/")
 @login_required
 def page():
     return render_template("settings/index.html")
-
-
-@settings_bp.route("/server", methods=["GET", "POST"])
-@login_required
-def server_settings():
-    setup_mode = bool(session.get("in_setup"))
-    current = _load_settings()  # { key: value }
-
-    # load all known libraries to build checkboxes
-    all_libs = Library.query.order_by(Library.name).all()
-    # turn comma-list into list of external_ids
-    prechecked = set((current.get("libraries") or "").split(", "))
-
-    form = SettingsForm(
-        formdata=request.form if request.method == "POST" else None, data=current
-    )
-
-    if form.validate_on_submit():
-        data = form.data.copy()
-
-        chosen = set(request.form.getlist("libraries"))
-        # Only update enabled state if at least one library is selected
-        if chosen:
-            for lib in Library.query:
-                lib.enabled = lib.external_id in chosen
-            db.session.commit()
-
-        ok, error_msg = _check_server_connection(data)
-        if not ok:
-            # Add the error message to the form. WTForms declares errors as
-            # tuple(), but validate_on_submit() has already set a list here.
-            form.server_url.errors = [error_msg]  # ty: ignore[invalid-assignment]
-            # HTMX‐render of the same form with errors
-            return render_template(
-                "settings/partials/server_form.html",
-                form=form,
-                all_libs=all_libs,
-                prechecked=set(chosen),
-                setup_mode=setup_mode,
-            )
-
-        # Check if a MediaServer already exists
-        existing_server = MediaServer.query.first()
-        if existing_server:
-            # Update existing server
-            existing_server.name = data["server_name"]
-            existing_server.server_type = data["server_type"]
-            existing_server.url = data["server_url"]
-            existing_server.api_key = data.get("api_key")
-            existing_server.external_url = data.get("external_url")
-            existing_server.allow_downloads = bool(data.get("allow_downloads"))
-            existing_server.allow_live_tv = bool(data.get("allow_live_tv"))
-            existing_server.verified = True
-            db.session.commit()
-        else:
-            # Create new server
-            server = MediaServer()
-            server.name = data["server_name"]
-            server.server_type = data["server_type"]
-            server.url = data["server_url"]
-            server.api_key = data.get("api_key")
-            server.external_url = data.get("external_url")
-            server.allow_downloads = bool(data.get("allow_downloads"))
-            server.allow_live_tv = bool(data.get("allow_live_tv"))
-            server.verified = True
-            db.session.add(server)
-            db.session.commit()
-
-        # persist into Settings
-        data["server_verified"] = "true"
-        _save_settings(data)
-        flash(_("Settings saved successfully!"), "success")
-
-        if setup_mode:
-            # Only mark setup complete and redirect if this is the first server
-            if MediaServer.query.count() == 1:
-                # Setup complete: first server added, redirect to dashboard
-                session.pop("in_setup", None)
-
-            # HTMX requests honour HX-Redirect header, regular form POSTs need a
-            # classic HTTP redirect.  Support both so users are never stuck on
-            # the settings page after first-time setup.
-            if request.headers.get("HX-Request"):
-                resp = make_response("", 204)
-                resp.headers["HX-Redirect"] = url_for("admin.dashboard")
-                return resp
-            return redirect(url_for("admin.dashboard"))
-        # re-render form in normal mode
-        prechecked = set(chosen)
-
-    # GET or POST-with-errors: just re-render the partial
-    if request.headers.get("HX-Request"):
-        return render_template(
-            "settings/partials/server_form.html",
-            form=form,
-            all_libs=all_libs,
-            prechecked=prechecked,
-            setup_mode=setup_mode,
-        )
-
-    # fallback: non‐HTMX GET → back to index
-    return redirect(url_for("settings.page"))
 
 
 @settings_bp.route("/scan-libraries", methods=["POST"])

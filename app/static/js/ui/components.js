@@ -218,6 +218,37 @@ document.addEventListener('alpine:init', function () {
         };
     });
 
+    // The form of a media server: x-data="serverForm" on the form. "type" is
+    // the chosen server type (a select or radios named server_type), so the
+    // form shows the fields and options of that type. The Servers dialog
+    // (servers/_server_form.html) and the setup wizard (setup/server.html)
+    // use it. After Back or a reload, the browser restores the chosen radio
+    // after init(): a full page calls readType() again on pageshow.
+    Alpine.data('serverForm', function () {
+        return {
+            type: '',
+            init() {
+                this.readType();
+            },
+            readType() {
+                const field = this.$root.querySelector(
+                    '[name="server_type"]:checked, select[name="server_type"]'
+                );
+                this.type = field ? field.value : '';
+            },
+        };
+    });
+
+    // The passkeys of the signed-in admin: x-data="passkeyManager". The
+    // server refuses passkeys over plain HTTP, so "https" disables the
+    // buttons. The profile and the setup wizard (setup/passkey.html) use it;
+    // js/pages/profile.js runs the registration.
+    Alpine.data('passkeyManager', function () {
+        return {
+            https: window.location.protocol === 'https:',
+        };
+    });
+
     // Ask before a plain form posts or a link opens: x-data="confirm" with
     // data-confirm="Delete this user?" (and data-confirm-label="Delete").
     // For htmx elements, use hx-confirm with data-confirm-dialog.

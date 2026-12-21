@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 10:35+0000\n"
+"POT-Creation-Date: 2026-12-21 11:45+0100\n"
 "PO-Revision-Date: 2026-12-17 09:54+0000\n"
 "Last-Translator: Juan Martin Belda <jmartinb-"
 "hiberuscom@users.noreply.hosted.weblate.org>\n"
@@ -644,9 +644,6 @@ msgstr "Por favor refrescar la página e intentar de nuevo (token CSRF expiró)"
 msgid "Invalid form data: %(errors)s"
 msgstr "Datos de formulario inválidos: %(errors)s"
 
-msgid "External URL must start with http:// or https://"
-msgstr ""
-
 msgid ""
 "There was an issue setting up your access. Please contact your server admin."
 msgstr ""
@@ -676,9 +673,6 @@ msgstr ""
 msgid "Wizarr could not create your account on %(servers)s. Try again."
 msgstr "Wizarr no pudo crear tu cuenta en %(servers)s. Inténtalo de nuevo."
 
-msgid "Settings saved successfully!"
-msgstr "¡Ajustes guardados exitosamente!"
-
 msgid "Server URL"
 msgstr "URL del Servidor"
 
@@ -697,6 +691,9 @@ msgstr "Error"
 
 msgid "Library scan failed"
 msgstr "Error al escanear la biblioteca"
+
+msgid "Settings saved successfully!"
+msgstr "¡Ajustes guardados exitosamente!"
 
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
@@ -736,6 +733,12 @@ msgstr ""
 
 msgid "Admin account created – welcome!"
 msgstr "Cuenta Admin creada - ¡bienvenido/a!"
+
+msgid "Server Type"
+msgstr "Tipo de servidor"
+
+msgid "Choose at least one library."
+msgstr ""
 
 msgid ""
 "Your invitation has expired or is no longer valid. Please request a new "
@@ -913,39 +916,6 @@ msgid "Choose an admin group to allow admin login via LDAP."
 msgstr ""
 "Elije un grupo de administración para permitir el acceso admin via LDAP."
 
-msgid "Server Type"
-msgstr "Tipo de servidor"
-
-msgid "Server Name"
-msgstr "Nombre del Servidor"
-
-msgid "RomM Username"
-msgstr "Nombre de usuario de RomM"
-
-msgid "RomM Password"
-msgstr "Contraseña de RomM"
-
-msgid "Libraries"
-msgstr "Bibliotecas"
-
-msgid "Allow Downloads"
-msgstr "Permitir descargas"
-
-msgid "Allow Live TV"
-msgstr "Permitir TV En Vivo"
-
-msgid "Seerr/Ombi URL"
-msgstr "Seerr/Ombi URL"
-
-msgid "Ombi API Key"
-msgstr "Clave API de Ombi"
-
-msgid "Discord ID"
-msgstr "Discord ID"
-
-msgid "External URL"
-msgstr "URL externa"
-
 msgid ""
 "This page is out of date or your session expired. Reload the page and try "
 "again."
@@ -981,6 +951,9 @@ msgid ""
 msgstr ""
 "El servidor redireccionó a un host o puerto diferente. Wizarr no lo sigue. "
 "Introducce la dirección a la que redirige ese servidor."
+
+msgid "External URL must start with http:// or https://"
+msgstr ""
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
@@ -1232,6 +1205,9 @@ msgstr "Únase a la mejor experiencia de servidor de medios."
 
 msgid "To join"
 msgstr "A Unirse a"
+
+msgid "Libraries"
+msgstr "Bibliotecas"
 
 #, python-format
 msgid "and %(num)d more"
@@ -1536,6 +1512,12 @@ msgstr "Eliminar invitación"
 msgid "Needs you"
 msgstr ""
 
+msgid "Finish setup"
+msgstr ""
+
+msgid "Connect your media server to invite people."
+msgstr ""
+
 msgid "Server is currently unreachable"
 msgstr "No puede conectarse al servidor en este momento"
 
@@ -1678,6 +1660,9 @@ msgstr "No hay servidores configurados"
 msgid "Add media servers to monitor their health"
 msgstr "Añada servidores de medios para supervisar su salud"
 
+msgid "Add a server"
+msgstr ""
+
 msgid "Failed to load server health"
 msgstr "No se pudo cargar el estado de salud del servidor"
 
@@ -1714,6 +1699,12 @@ msgstr "Detalles de la Cuenta"
 
 msgid "Local"
 msgstr "Local"
+
+msgid "Allow Downloads"
+msgstr "Permitir descargas"
+
+msgid "Allow Live TV"
+msgstr "Permitir TV En Vivo"
 
 msgid "Allow Camera Upload"
 msgstr "Permitir cargar desde la cámara"
@@ -2290,6 +2281,12 @@ msgstr ""
 msgid "External URL (Optional)"
 msgstr ""
 
+msgid "RomM Username"
+msgstr "Nombre de usuario de RomM"
+
+msgid "RomM Password"
+msgstr "Contraseña de RomM"
+
 msgid "Hide new users from login screens"
 msgstr "Ocultar nuevos usuarios de las pantallas de inicio de sesión"
 
@@ -2682,6 +2679,9 @@ msgstr "Sin verificar"
 msgid "Checking..."
 msgstr "Probando..."
 
+msgid "External URL"
+msgstr "URL externa"
+
 #, python-format
 msgid ""
 "Delete the server %(name)s? Its users, libraries and activity are deleted "
@@ -2919,6 +2919,9 @@ msgstr "Identificador del servidor de Discord"
 msgid "Your Discord server ID"
 msgstr "Su ID de servidor de Discord"
 
+msgid "Seerr/Ombi URL"
+msgstr "Seerr/Ombi URL"
+
 msgid "URL to your Seerr/Ombi instance"
 msgstr "URL de tu instancia de Seer/Ombi"
 
@@ -3122,6 +3125,13 @@ msgstr "No se encontraron pasos del asistente"
 msgid "Get started by creating your first wizard step"
 msgstr "Inicie creando su primer paso del asistente"
 
+#, python-format
+msgid "Step %(num)d of %(total)d"
+msgstr ""
+
+msgid "Do this later"
+msgstr ""
+
 msgid "Setup Wizarr"
 msgstr "Configurar Wizarr"
 
@@ -3130,6 +3140,120 @@ msgstr ""
 
 msgid "Create an account"
 msgstr "Crear una cuenta"
+
+msgid "Wizarr is ready"
+msgstr ""
+
+msgid "Setup is almost done"
+msgstr ""
+
+msgid "You can change all of this later on the dashboard."
+msgstr ""
+
+msgid "Admin account"
+msgstr ""
+
+msgid "Media server"
+msgstr ""
+
+msgid "Connect"
+msgstr ""
+
+msgid "No server yet. Invitations need a media server."
+msgstr ""
+
+msgid "Choose"
+msgstr ""
+
+#, python-format
+msgid "%(num)d library in new invitations"
+msgid_plural "%(num)d libraries in new invitations"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "New invitations give all libraries of the server."
+msgstr ""
+
+msgid "Create"
+msgstr "Crear"
+
+msgid "No invitation yet."
+msgstr ""
+
+msgid "Go to dashboard"
+msgstr ""
+
+msgid ""
+"Send this link to the person you invite. You can make more invitations on "
+"the dashboard."
+msgstr ""
+
+msgid "First invitation"
+msgstr ""
+
+msgid "Make a link to invite people to your server."
+msgstr ""
+
+msgid "After this time, nobody can use the link."
+msgstr ""
+
+msgid "Off: one person can use the link. On: any number of people can use it."
+msgstr ""
+
+msgid ""
+"Choose the libraries that new invitations give. You can change the libraries "
+"of each invitation later."
+msgstr ""
+
+msgid "Save and continue"
+msgstr ""
+
+msgid "Add a passkey now"
+msgstr ""
+
+msgid ""
+"With a passkey, you sign in with your fingerprint, your face or the PIN of "
+"your device. You can also add one later in your profile."
+msgstr ""
+
+msgid "Connect your media server"
+msgstr ""
+
+msgid "Wizarr makes the accounts of your invited users on this server."
+msgstr ""
+
+msgid "To add more servers, open Servers on the dashboard."
+msgstr ""
+
+msgid ""
+"The address that Wizarr uses to reach the server, often on your local "
+"network."
+msgstr ""
+
+msgid "Sign in with Plex"
+msgstr ""
+
+msgid "Sign-in cancelled."
+msgstr ""
+
+msgid "Plex sign-in failed. Try again, or paste the token."
+msgstr ""
+
+msgid "Signed in. The Plex token is in the field."
+msgstr ""
+
+msgid "Plex token"
+msgstr ""
+
+msgid "Sign in with Plex to fill in the token, or paste it."
+msgstr ""
+
+msgid ""
+"The public address of the server. Invited users open it when they are done."
+msgstr ""
+
+msgid "Invited users see this name. Leave it empty to use the server type."
+msgstr ""
 
 msgid "Pagination"
 msgstr "Paginación"
@@ -3203,10 +3327,6 @@ msgstr "Ver detalles"
 
 msgid "There are currently no users."
 msgstr "Actualmente no hay usuarios."
-
-#, python-format
-msgid "Step %(num)d of %(total)d"
-msgstr ""
 
 msgid "Before Invitation"
 msgstr "Antes de la invitación"
@@ -3853,6 +3973,15 @@ msgstr ""
 msgid "Open RomM"
 msgstr ""
 
+#~ msgid "Server Name"
+#~ msgstr "Nombre del Servidor"
+
+#~ msgid "Ombi API Key"
+#~ msgstr "Clave API de Ombi"
+
+#~ msgid "Discord ID"
+#~ msgstr "Discord ID"
+
 #, python-brace-format
 #~ msgid "Successfully cleaned {count} expired user(s)."
 #~ msgstr "Se han borrado exitosamente {count} usuarios expirados."
@@ -4171,9 +4300,6 @@ msgstr ""
 
 #~ msgid "Import steps or bundles from JSON file"
 #~ msgstr "Importar pasos o paquetes desde un archivo JSON"
-
-#~ msgid "Create"
-#~ msgstr "Crear"
 
 #~ msgid "Add Step to Bundle"
 #~ msgstr "Añadir Paso al paquete"

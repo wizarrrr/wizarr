@@ -218,6 +218,10 @@ def _needs_you(client) -> str:
 def test_needs_you_is_empty_when_nothing_needs_the_admin(
     admin_client, session, no_health
 ):
+    # Without a media server, the card offers to finish the setup wizard.
+    session.add(MediaServer(name="J", server_type="jellyfin", url="http://j.lan"))
+    session.commit()
+
     assert "Needs you" not in _needs_you(admin_client)
 
 
@@ -360,6 +364,8 @@ def test_needs_you_keeps_the_duplicate_admins_and_the_proxy_notice(
     from app.models import AdminAccount
 
     session.add(AdminAccount(username="TESTADMIN"))
+    # Without a media server, the card also offers to finish the setup.
+    session.add(MediaServer(name="J", server_type="jellyfin", url="http://j.lan"))
     session.commit()
 
     body = admin_client.get(

@@ -1,4 +1,3 @@
-import base64
 import logging
 
 from flask import (
@@ -11,7 +10,6 @@ from flask import (
     request,
     url_for,
 )
-from flask_babel import gettext as _
 from flask_login import login_required
 from sqlalchemy import delete, select, update
 
@@ -29,12 +27,11 @@ from app.models import (
     invitation_servers,
     invitation_users,
 )
+from app.services import server_form
 from app.services.media.service import (
     HEALTH_TIMEOUT,
-    check_server_connection,
     get_all_server_health,
     invalidate_server_caches,
-    list_users_for_server,
     scan_libraries_for_server,
     server_type_choices,
     upsert_scanned_libraries,
@@ -42,38 +39,6 @@ from app.services.media.service import (
 from app.utils.urls import http_url
 
 media_servers_bp = Blueprint("media_servers", __name__, url_prefix="/settings/servers")
-
-
-def _check_connection(data: dict):
-    """Check the form, then the connection: (ok, error message).
-
-    The external URL comes first, so a bad form makes no request to the
-    media server. Pages link to it, so only http and https URLs count.
-    """
-    external_url = (data.get("external_url") or "").strip()
-    if external_url and not http_url(external_url):
-        return False, _("External URL must start with http:// or https://")
-    if data["server_type"] == "romm":
-        username = data.get("server_username", "").strip()
-        password = data.get("server_password", "").strip()
-        if username and password:
-            data["api_key"] = base64.b64encode(
-                f"{username}:{password}".encode()
-            ).decode()
-    return check_server_connection(
-        data["server_type"], data["server_url"], data.get("api_key") or ""
-    )
-
-
-def _typed_values() -> dict[str, str]:
-    """Return the server form values that the admin typed, without the password.
-
-    A server modal that renders again after a failed connection test shows
-    these values, so that the admin does not have to type them again.
-    """
-    values = request.form.to_dict()
-    values.pop("server_password", None)
-    return values
 
 
 @media_servers_bp.route("", methods=["GET"])  # list all
@@ -90,73 +55,20 @@ def list_servers():
 def create_server():
     if request.method == "POST":
         data = request.form.to_dict()
-
-        # --- RomM: derive API key from credentials ------------------
-        if data.get("server_type") == "romm":
-            username = data.get("server_username", "").strip()
-            password = data.get("server_password", "").strip()
-            if username and password:
-                data["api_key"] = base64.b64encode(
-                    f"{username}:{password}".encode()
-                ).decode()
-
-        ok, error_msg = _check_connection(data)
+        ok, error_msg = server_form.check_connection(data)
         if not ok:
             # Re-render modal with error
             resp = make_response(
                 render_template(
                     "modals/create-server.html",
                     error=error_msg,
-                    values=_typed_values(),
+                    values=server_form.typed_values(request.form),
                     server_types=server_type_choices(),
                 )
             )
             resp.headers["HX-Retarget"] = "#create-server-modal"
             return resp
-        server = MediaServer()
-        server.name = data["server_name"]
-        server.server_type = data["server_type"]
-        server.url = data["server_url"]
-        server.api_key = data.get("api_key")
-        server.external_url = http_url(data.get("external_url"))
-        # Universal options (work for all server types)
-        server.allow_downloads = bool(data.get("allow_downloads"))
-        server.allow_live_tv = bool(data.get("allow_live_tv"))
-        server.hide_users_from_login = bool(data.get("hide_users_from_login"))
-        server.verified = True
-        db.session.add(server)
-        db.session.commit()
-        # attach chosen libraries
-        chosen = request.form.getlist("libraries")
-        if chosen:
-            for fid in chosen:
-                lib = Library.query.filter_by(
-                    external_id=fid, server_id=server.id
-                ).first()
-                if lib:
-                    lib.enabled = True
-                else:
-                    lib = Library()
-                    lib.external_id = fid
-                    lib.name = fid
-                    lib.server_id = server.id
-                    lib.enabled = True
-                    db.session.add(lib)
-            db.session.commit()
-
-        # A new server can reuse the id of a deleted one. Forget any state
-        # that is kept for that id.
-        invalidate_server_caches(server.id)
-
-        # Automatically sync users from the newly added server
-        try:
-            list_users_for_server(server)
-        except Exception as exc:
-            # Log the error but don't fail the server creation
-            import logging
-
-            logging.error(f"Failed to sync users for new server {server.name}: {exc}")
-
+        server_form.create_server(data, request.form.getlist("libraries"))
         return redirect(url_for("media_servers.list_servers"))
     # GET
     return render_template(
@@ -199,23 +111,14 @@ def edit_server(server_id):
     server = MediaServer.query.get_or_404(server_id)
     if request.method == "POST":
         data = request.form.to_dict()
-
-        if data.get("server_type") == "romm":
-            username = data.get("server_username", "").strip()
-            password = data.get("server_password", "").strip()
-            if username and password:
-                data["api_key"] = base64.b64encode(
-                    f"{username}:{password}".encode()
-                ).decode()
-
-        ok, error_msg = _check_connection(data)
+        ok, error_msg = server_form.check_connection(data)
         if not ok:
             resp = make_response(
                 render_template(
                     "modals/edit-server.html",
                     server=server,
                     error=error_msg,
-                    values=_typed_values(),
+                    values=server_form.typed_values(request.form),
                     server_types=server_type_choices(server.server_type),
                 )
             )
@@ -229,6 +132,7 @@ def edit_server(server_id):
         # Universal options (work for all server types)
         server.allow_downloads = bool(data.get("allow_downloads"))
         server.allow_live_tv = bool(data.get("allow_live_tv"))
+        server.allow_mobile_uploads = bool(data.get("allow_mobile_uploads"))
         server.hide_users_from_login = bool(data.get("hide_users_from_login"))
         # update libraries
         chosen = request.form.getlist("libraries")
@@ -338,7 +242,7 @@ def ping_server(server_id):
     """Return JSON reflecting whether a media server is currently reachable."""
     server = MediaServer.query.get_or_404(server_id)
 
-    ok, error_msg = _check_connection(
+    ok, error_msg = server_form.check_connection(
         {
             "server_type": server.server_type,
             "server_url": server.url,

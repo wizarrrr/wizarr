@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 10:35+0000\n"
+"POT-Creation-Date: 2026-12-21 11:45+0100\n"
 "PO-Revision-Date: 2026-12-21 10:40+0000\n"
 "Last-Translator: Kisnov <kisnov@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/wizarr/wizarr-"
@@ -667,9 +667,6 @@ msgstr ""
 msgid "Invalid form data: %(errors)s"
 msgstr "Dades del formulari invàlids: %(errors)s"
 
-msgid "External URL must start with http:// or https://"
-msgstr "L'URL extern ha de començar per http:// o https://"
-
 msgid ""
 "There was an issue setting up your access. Please contact your server admin."
 msgstr ""
@@ -699,9 +696,6 @@ msgid "Wizarr could not create your account on %(servers)s. Try again."
 msgstr ""
 "Wizarr no ha pogut crear el teu compte a %(servers)s. Torna-ho a provar."
 
-msgid "Settings saved successfully!"
-msgstr "Configuració guardada amb èxit!"
-
 msgid "Server URL"
 msgstr "URL del servidor"
 
@@ -720,6 +714,9 @@ msgstr "Error"
 
 msgid "Library scan failed"
 msgstr "Error en l'escaneig de la biblioteca"
+
+msgid "Settings saved successfully!"
+msgstr "Configuració guardada amb èxit!"
 
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
@@ -759,6 +756,12 @@ msgstr ""
 
 msgid "Admin account created – welcome!"
 msgstr "Compte d'aministrador creat- benvingut!"
+
+msgid "Server Type"
+msgstr "Tipus de servidor"
+
+msgid "Choose at least one library."
+msgstr ""
 
 msgid ""
 "Your invitation has expired or is no longer valid. Please request a new "
@@ -937,39 +940,6 @@ msgstr ""
 "Tria un grup d'administradors per permetre l'inici de sessió d'administrador "
 "per LDAP."
 
-msgid "Server Type"
-msgstr "Tipus de servidor"
-
-msgid "Server Name"
-msgstr "Nom del servidor"
-
-msgid "RomM Username"
-msgstr "Nom d'usuari de RomM"
-
-msgid "RomM Password"
-msgstr "Contrasenya de RomM"
-
-msgid "Libraries"
-msgstr "Biblioteques"
-
-msgid "Allow Downloads"
-msgstr "Permet les baixades"
-
-msgid "Allow Live TV"
-msgstr "Permet la TV en directe"
-
-msgid "Seerr/Ombi URL"
-msgstr "URL de Seerr/Ombi"
-
-msgid "Ombi API Key"
-msgstr "Clau API d'Ombi"
-
-msgid "Discord ID"
-msgstr "ID de Discord"
-
-msgid "External URL"
-msgstr "URL extern"
-
 msgid ""
 "This page is out of date or your session expired. Reload the page and try "
 "again."
@@ -1005,6 +975,9 @@ msgid ""
 msgstr ""
 "El servidor ha redirigit a un amfitrió o port diferent. Wizarr no segueix la "
 "redirecció. Introdueix l'adreça a la qual redirigeix el servidor."
+
+msgid "External URL must start with http:// or https://"
+msgstr "L'URL extern ha de començar per http:// o https://"
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
@@ -1263,6 +1236,9 @@ msgstr "Uneix-te a la millor experiència de servidor multimèdia."
 
 msgid "To join"
 msgstr "Per unir-te"
+
+msgid "Libraries"
+msgstr "Biblioteques"
 
 #, python-format
 msgid "and %(num)d more"
@@ -1562,6 +1538,12 @@ msgstr "Suprimeix la invitació"
 msgid "Needs you"
 msgstr "Requereix la teva atenció"
 
+msgid "Finish setup"
+msgstr ""
+
+msgid "Connect your media server to invite people."
+msgstr ""
+
 msgid "Server is currently unreachable"
 msgstr "Ara mateix no es pot accedir al servidor"
 
@@ -1709,6 +1691,9 @@ msgstr "No hi ha cap servidor configurat"
 msgid "Add media servers to monitor their health"
 msgstr "Afegeix servidors multimèdia per supervisar-ne l'estat"
 
+msgid "Add a server"
+msgstr ""
+
 msgid "Failed to load server health"
 msgstr "No s'ha pogut carregar l'estat del servidor"
 
@@ -1745,6 +1730,12 @@ msgstr "Detalls del compte"
 
 msgid "Local"
 msgstr "Local"
+
+msgid "Allow Downloads"
+msgstr "Permet les baixades"
+
+msgid "Allow Live TV"
+msgstr "Permet la TV en directe"
 
 msgid "Allow Camera Upload"
 msgstr "Permet la pujada des de la càmera"
@@ -2331,6 +2322,12 @@ msgstr "URL (intern)"
 msgid "External URL (Optional)"
 msgstr "URL extern (opcional)"
 
+msgid "RomM Username"
+msgstr "Nom d'usuari de RomM"
+
+msgid "RomM Password"
+msgstr "Contrasenya de RomM"
+
 msgid "Hide new users from login screens"
 msgstr "Amaga els usuaris nous de les pantalles d'inici de sessió"
 
@@ -2722,6 +2719,9 @@ msgstr "Sense verificar"
 msgid "Checking..."
 msgstr "S'està comprovant..."
 
+msgid "External URL"
+msgstr "URL extern"
+
 #, python-format
 msgid ""
 "Delete the server %(name)s? Its users, libraries and activity are deleted "
@@ -2964,6 +2964,9 @@ msgstr "ID del servidor de Discord"
 msgid "Your Discord server ID"
 msgstr "L'ID del teu servidor de Discord"
 
+msgid "Seerr/Ombi URL"
+msgstr "URL de Seerr/Ombi"
+
 msgid "URL to your Seerr/Ombi instance"
 msgstr "URL de la teva instància de Seerr/Ombi"
 
@@ -3166,6 +3169,13 @@ msgstr "No s'ha trobat cap etapa de l'auxiliar"
 msgid "Get started by creating your first wizard step"
 msgstr "Comença creant la teva primera etapa de l'auxiliar"
 
+#, python-format
+msgid "Step %(num)d of %(total)d"
+msgstr "Etapa %(num)d de %(total)d"
+
+msgid "Do this later"
+msgstr ""
+
 msgid "Setup Wizarr"
 msgstr "Configurar Wizarr"
 
@@ -3174,6 +3184,120 @@ msgstr "Crea el compte del primer administrador."
 
 msgid "Create an account"
 msgstr "Crea un compte"
+
+msgid "Wizarr is ready"
+msgstr ""
+
+msgid "Setup is almost done"
+msgstr ""
+
+msgid "You can change all of this later on the dashboard."
+msgstr ""
+
+msgid "Admin account"
+msgstr ""
+
+msgid "Media server"
+msgstr ""
+
+msgid "Connect"
+msgstr ""
+
+msgid "No server yet. Invitations need a media server."
+msgstr ""
+
+msgid "Choose"
+msgstr ""
+
+#, python-format
+msgid "%(num)d library in new invitations"
+msgid_plural "%(num)d libraries in new invitations"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "New invitations give all libraries of the server."
+msgstr ""
+
+msgid "Create"
+msgstr "Crea"
+
+msgid "No invitation yet."
+msgstr ""
+
+msgid "Go to dashboard"
+msgstr ""
+
+msgid ""
+"Send this link to the person you invite. You can make more invitations on "
+"the dashboard."
+msgstr ""
+
+msgid "First invitation"
+msgstr ""
+
+msgid "Make a link to invite people to your server."
+msgstr ""
+
+msgid "After this time, nobody can use the link."
+msgstr ""
+
+msgid "Off: one person can use the link. On: any number of people can use it."
+msgstr ""
+
+msgid ""
+"Choose the libraries that new invitations give. You can change the libraries "
+"of each invitation later."
+msgstr ""
+
+msgid "Save and continue"
+msgstr ""
+
+msgid "Add a passkey now"
+msgstr ""
+
+msgid ""
+"With a passkey, you sign in with your fingerprint, your face or the PIN of "
+"your device. You can also add one later in your profile."
+msgstr ""
+
+msgid "Connect your media server"
+msgstr ""
+
+msgid "Wizarr makes the accounts of your invited users on this server."
+msgstr ""
+
+msgid "To add more servers, open Servers on the dashboard."
+msgstr ""
+
+msgid ""
+"The address that Wizarr uses to reach the server, often on your local "
+"network."
+msgstr ""
+
+msgid "Sign in with Plex"
+msgstr ""
+
+msgid "Sign-in cancelled."
+msgstr ""
+
+msgid "Plex sign-in failed. Try again, or paste the token."
+msgstr ""
+
+msgid "Signed in. The Plex token is in the field."
+msgstr ""
+
+msgid "Plex token"
+msgstr ""
+
+msgid "Sign in with Plex to fill in the token, or paste it."
+msgstr ""
+
+msgid ""
+"The public address of the server. Invited users open it when they are done."
+msgstr ""
+
+msgid "Invited users see this name. Leave it empty to use the server type."
+msgstr ""
 
 msgid "Pagination"
 msgstr "Paginació"
@@ -3250,10 +3374,6 @@ msgstr "Mostra els detalls"
 
 msgid "There are currently no users."
 msgstr "Actualment no hi ha cap usuari."
-
-#, python-format
-msgid "Step %(num)d of %(total)d"
-msgstr "Etapa %(num)d de %(total)d"
 
 msgid "Before Invitation"
 msgstr "Abans de la invitació"
@@ -3957,6 +4077,15 @@ msgstr "Bones notícies! Ara tens accés a la nostra col·lecció de jocs."
 msgid "Open RomM"
 msgstr "Obre RomM"
 
+#~ msgid "Server Name"
+#~ msgstr "Nom del servidor"
+
+#~ msgid "Ombi API Key"
+#~ msgstr "Clau API d'Ombi"
+
+#~ msgid "Discord ID"
+#~ msgstr "ID de Discord"
+
 #, python-brace-format
 #~ msgid "Successfully cleaned {count} expired user(s)."
 #~ msgstr "S'han netejat {count} usuari(s) caducats."
@@ -4276,9 +4405,6 @@ msgstr "Obre RomM"
 
 #~ msgid "Import steps or bundles from JSON file"
 #~ msgstr "Importa etapes o paquets des d'un fitxer JSON"
-
-#~ msgid "Create"
-#~ msgstr "Crea"
 
 #~ msgid "Add Step to Bundle"
 #~ msgstr "Afegeix una etapa al paquet"

@@ -1,0 +1,72 @@
+{# Setup wizard, step 5 (/setup/done): what is set up, with a link to each
+   step that the admin did later. "Go to dashboard" posts to /setup/finish,
+   which closes the wizard. #}
+{% extends "public/layout.html" %}
+{% from "components/button.html" import button, link_button %}
+{% from "components/form.html" import form %}
+{% from "components/icon.html" import icon %}
+{% from "public/macros.html" import server_label %}
+{% from "setup/_macros.html" import progress, step_header %}
+{% set card_width = "lg" %}
+{% set card_id = "setup-wizard" %}
+{# One line of the summary. done: True for a check, False for "still to do";
+   action: (label, URL) of the step. #}
+{% macro summary_item(name, title, done, action=None) -%}
+  <li class="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:flex-nowrap"
+      data-setup-summary="{{ name }}"
+      data-done="{{ 'true' if done else 'false' }}">
+    <span class="shrink-0 {{ 'text-success' if done else 'text-fg-subtle' }}">{{ icon("check-circle" if done else "clock") }}</span>
+    <div class="min-w-0 flex-1 basis-48">
+      <p class="text-body font-semibold text-fg">{{ title }}</p>
+      <div class="mt-0.5 text-meta text-fg-muted">{{ caller() }}</div>
+    </div>
+    {% if action %}{{ link_button(action[0], action[1], "secondary", class="ms-8 shrink-0 sm:ms-0") }}{% endif %}
+  </li>
+{%- endmacro %}
+{% block title %}
+  {{ _("Done") }}
+{% endblock title %}
+{% block card %}
+  {{ progress(5) }}
+  {{ step_header(_("Wizarr is ready") if server else _("Setup is almost done") , _("You can change all of this later on the dashboard.")) }}
+  <ul class="mt-6 divide-y divide-line rounded-card bg-surface-2"
+      id="setup-summary">
+    {% call summary_item("account", _("Admin account"), True) %}
+      <bdi>{{ current_user.username }}</bdi>
+    {% endcall %}
+    {% call summary_item("server", _("Media server"), server is not none, None if server else (_("Connect") , url_for('setup.server'))) %}
+      {% if server %}
+        <bdi>{{ server.name }}</bdi> ({{ server_label(server.server_type) }})
+      {% else %}
+        {{ _("No server yet. Invitations need a media server.") }}
+      {% endif %}
+    {% endcall %}
+    {% if server %}
+      {% call summary_item("libraries", _("Libraries"), libraries_done, None if libraries_done else (_("Choose") , url_for('setup.libraries'))) %}
+        {% if library_count %}
+          {{ ngettext("%(num)d library in new invitations", "%(num)d libraries in new invitations", enabled_count) }}
+        {% else %}
+          {{ _("New invitations give all libraries of the server.") }}
+        {% endif %}
+      {% endcall %}
+      {% call summary_item("invitation", _("Invitation"), invitation is not none, None if invitation else (_("Create") , url_for('setup.invite'))) %}
+        {% if invitation %}
+          <div x-data="copyText"
+               data-copy="{{ link }}"
+               class="flex flex-wrap items-center gap-x-2">
+            <bdi class="break-all">{{ link }}</bdi>
+            {{ button(_("Copy") , "ghost", icon="copy", class="-my-2 text-accent-text", attrs={"@click": "copy()"}) }}
+            <span role="status" class="text-success">
+              <span x-show="copied" x-cloak>{{ _("Link has been copied to clipboard!") }}</span>
+            </span>
+          </div>
+        {% else %}
+          {{ _("No invitation yet.") }}
+        {% endif %}
+      {% endcall %}
+    {% endif %}
+  </ul>
+  {% call form(url_for('setup.finish'), class="mt-8 flex justify-end") %}
+    {{ button(_("Go to dashboard") , type="submit", icon_end="arrow-right", class="w-full sm:w-auto", attrs={"id": "setup-finish"}) }}
+  {% endcall %}
+{% endblock card %}

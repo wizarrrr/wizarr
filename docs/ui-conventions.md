@@ -198,6 +198,8 @@ copy). Use the named components; do not write objects in `x-data`.
 | `confirm` | on a plain form or link: `x-data="confirm" data-confirm="..." data-confirm-label="..."` |
 | `dismissible` | a notice that stays closed: `data-dismiss-key="<localStorage key>"`, `@click="dismiss()"` on the close button |
 | `itemCount` | a list that counts its shown items: `data-count-item` on each item, `x-text="count"`, `x-show="count > 0"` |
+| `serverForm` | the form of a media server: `type` is the chosen `server_type` (a select or radios), for `x-show` of the fields of that type |
+| `passkeyManager` | the passkeys of the admin: `https` is false on plain HTTP, for `:disabled` and the HTTPS notice |
 
 Add a new component to `js/ui/components.js` when two pages need it. Give
 texts to components with `data-*` attributes, so that the template
@@ -239,6 +241,7 @@ translates them. Put `x-cloak` on elements that start hidden.
 | Invitations | `#invite-dialog`, `#inviteModalContent`, the `HX-Target` switch in `modals/invite.html`, `/invite/table` filters | `tests/test_invite_table_*.py`, `tests/test_invite_library_*.py` |
 | Users | `#server_filter`, `#search_query`, `#order_sel`, `#users_page`, `refreshUserTable` trigger, `/hx/users/sync` | `users.html`, `tests/test_user_*.py` |
 | Settings | `#tab-body`, every tab `hx-get` URL, `#create-server-modal`, `#step-modal` | `tests/e2e/test_auth_flows_csrf_e2e.py`, settings JS |
+| Setup wizard | `#setup-progress`, `#setup-server-form`, the `server_type` radios, `#api_key`, `#api_key_plex`, `[data-plex-signin]`, `#plex-signin-status`, `#server_name`, `#connection-result`, `#setup-libraries`, `#link`, `#setup-summary`, the `#setup-*` buttons | `tests/test_setup_wizard.py`, `tests/e2e/test_setup_wizard_e2e.py`, `js/pages/setup.js` |
 | Login / profile | `#username`, `#password`, `#password-login`, `#passkey-login`, `#current-password`, `#new-password`, `#confirm-password`, `#password-result` | `tests/e2e/test_auth_flows_csrf_e2e.py`, `tests/test_passkey_2fa.py` |
 | Everywhere | `#request-guard-banner`, the `csrf-token` meta tag | `request-guard.js`, `tests/e2e/test_request_guard_e2e.py` |
 
