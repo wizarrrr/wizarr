@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 10:35+0000\n"
+"POT-Creation-Date: 2026-12-21 11:45+0100\n"
 "PO-Revision-Date: 2026-12-02 13:54+0000\n"
 "Last-Translator: 万玉玺 "
 "<wanyuxi88d6d13adf3f084cd6@users.noreply.hosted.weblate.org>\n"
@@ -624,9 +624,6 @@ msgstr "请刷新页面并重试（CSRF 令牌已过期）"
 msgid "Invalid form data: %(errors)s"
 msgstr "表单数据无效：%(errors)s"
 
-msgid "External URL must start with http:// or https://"
-msgstr ""
-
 msgid ""
 "There was an issue setting up your access. Please contact your server admin."
 msgstr "设置您的访问权限时出现问题。请联系您的服务器管理员。"
@@ -650,9 +647,6 @@ msgstr "无法创建账户。请联系服务器管理员。"
 msgid "Wizarr could not create your account on %(servers)s. Try again."
 msgstr "Wizarr 无法在 %(servers)s 上创建你的账户。请重试。"
 
-msgid "Settings saved successfully!"
-msgstr "设置保存成功！"
-
 msgid "Server URL"
 msgstr "服务器 URL"
 
@@ -671,6 +665,9 @@ msgstr "错误"
 
 msgid "Library scan failed"
 msgstr "媒体库扫描失败"
+
+msgid "Settings saved successfully!"
+msgstr "设置保存成功！"
 
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
@@ -709,6 +706,12 @@ msgstr ""
 
 msgid "Admin account created – welcome!"
 msgstr "管理员账户创建成功 – 欢迎！"
+
+msgid "Server Type"
+msgstr "服务器类型"
+
+msgid "Choose at least one library."
+msgstr ""
 
 msgid ""
 "Your invitation has expired or is no longer valid. Please request a new "
@@ -863,39 +866,6 @@ msgstr "用户同步筛选器"
 msgid "Choose an admin group to allow admin login via LDAP."
 msgstr "选择一个管理员组以允许通过 LDAP 进行管理员登录。"
 
-msgid "Server Type"
-msgstr "服务器类型"
-
-msgid "Server Name"
-msgstr "服务器名称"
-
-msgid "RomM Username"
-msgstr "RomM 用户名"
-
-msgid "RomM Password"
-msgstr "RomM 密码"
-
-msgid "Libraries"
-msgstr "媒体库"
-
-msgid "Allow Downloads"
-msgstr "允许下载"
-
-msgid "Allow Live TV"
-msgstr "允许访问直播电视"
-
-msgid "Seerr/Ombi URL"
-msgstr "Seerr/Ombi 网址"
-
-msgid "Ombi API Key"
-msgstr "Ombi API 密钥"
-
-msgid "Discord ID"
-msgstr "Discord 账号ID"
-
-msgid "External URL"
-msgstr "外部链接地址"
-
 msgid ""
 "This page is out of date or your session expired. Reload the page and try "
 "again."
@@ -928,6 +898,9 @@ msgid ""
 msgstr ""
 "服务器重定向到了其他主机或端口。Wizarr 不会跟随重定向。请输入服务器重定向到的"
 "地址。"
+
+msgid "External URL must start with http:// or https://"
+msgstr ""
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
@@ -1170,6 +1143,9 @@ msgstr "加入终极媒体服务器体验。"
 
 msgid "To join"
 msgstr "加入"
+
+msgid "Libraries"
+msgstr "媒体库"
 
 #, python-format
 msgid "and %(num)d more"
@@ -1453,6 +1429,12 @@ msgstr "删除邀请"
 msgid "Needs you"
 msgstr ""
 
+msgid "Finish setup"
+msgstr ""
+
+msgid "Connect your media server to invite people."
+msgstr ""
+
 msgid "Server is currently unreachable"
 msgstr "服务器当前无法访问"
 
@@ -1590,6 +1572,9 @@ msgstr "没有配置服务器"
 msgid "Add media servers to monitor their health"
 msgstr "添加媒体服务器以监控其健康状况"
 
+msgid "Add a server"
+msgstr ""
+
 msgid "Failed to load server health"
 msgstr "加载服务器健康状况失败"
 
@@ -1626,6 +1611,12 @@ msgstr "账户详情"
 
 msgid "Local"
 msgstr "本地"
+
+msgid "Allow Downloads"
+msgstr "允许下载"
+
+msgid "Allow Live TV"
+msgstr "允许访问直播电视"
 
 msgid "Allow Camera Upload"
 msgstr "允许使用相机上传"
@@ -2183,6 +2174,12 @@ msgstr ""
 msgid "External URL (Optional)"
 msgstr ""
 
+msgid "RomM Username"
+msgstr "RomM 用户名"
+
+msgid "RomM Password"
+msgstr "RomM 密码"
+
 msgid "Hide new users from login screens"
 msgstr "在登录界面隐藏新用户"
 
@@ -2552,6 +2549,9 @@ msgstr "未验证"
 msgid "Checking..."
 msgstr "正在检查..."
 
+msgid "External URL"
+msgstr "外部链接地址"
+
 #, python-format
 msgid ""
 "Delete the server %(name)s? Its users, libraries and activity are deleted "
@@ -2779,6 +2779,9 @@ msgstr ""
 msgid "Your Discord server ID"
 msgstr "您的Discord服务器ID"
 
+msgid "Seerr/Ombi URL"
+msgstr "Seerr/Ombi 网址"
+
 msgid "URL to your Seerr/Ombi instance"
 msgstr "你的 Seerr/Ombi 实例的 URL"
 
@@ -2967,6 +2970,13 @@ msgstr "未找到向导步骤"
 msgid "Get started by creating your first wizard step"
 msgstr "开始创建您的第一个向导步骤吧"
 
+#, python-format
+msgid "Step %(num)d of %(total)d"
+msgstr ""
+
+msgid "Do this later"
+msgstr ""
+
 msgid "Setup Wizarr"
 msgstr "设置Wizarr"
 
@@ -2975,6 +2985,119 @@ msgstr ""
 
 msgid "Create an account"
 msgstr "创建一个账号"
+
+msgid "Wizarr is ready"
+msgstr ""
+
+msgid "Setup is almost done"
+msgstr ""
+
+msgid "You can change all of this later on the dashboard."
+msgstr ""
+
+msgid "Admin account"
+msgstr ""
+
+msgid "Media server"
+msgstr ""
+
+msgid "Connect"
+msgstr ""
+
+msgid "No server yet. Invitations need a media server."
+msgstr ""
+
+msgid "Choose"
+msgstr ""
+
+#, python-format
+msgid "%(num)d library in new invitations"
+msgid_plural "%(num)d libraries in new invitations"
+msgstr[0] ""
+
+msgid "New invitations give all libraries of the server."
+msgstr ""
+
+msgid "Create"
+msgstr "创建"
+
+msgid "No invitation yet."
+msgstr ""
+
+msgid "Go to dashboard"
+msgstr ""
+
+msgid ""
+"Send this link to the person you invite. You can make more invitations on "
+"the dashboard."
+msgstr ""
+
+msgid "First invitation"
+msgstr ""
+
+msgid "Make a link to invite people to your server."
+msgstr ""
+
+msgid "After this time, nobody can use the link."
+msgstr ""
+
+msgid "Off: one person can use the link. On: any number of people can use it."
+msgstr ""
+
+msgid ""
+"Choose the libraries that new invitations give. You can change the libraries "
+"of each invitation later."
+msgstr ""
+
+msgid "Save and continue"
+msgstr ""
+
+msgid "Add a passkey now"
+msgstr ""
+
+msgid ""
+"With a passkey, you sign in with your fingerprint, your face or the PIN of "
+"your device. You can also add one later in your profile."
+msgstr ""
+
+msgid "Connect your media server"
+msgstr ""
+
+msgid "Wizarr makes the accounts of your invited users on this server."
+msgstr ""
+
+msgid "To add more servers, open Servers on the dashboard."
+msgstr ""
+
+msgid ""
+"The address that Wizarr uses to reach the server, often on your local "
+"network."
+msgstr ""
+
+msgid "Sign in with Plex"
+msgstr ""
+
+msgid "Sign-in cancelled."
+msgstr ""
+
+msgid "Plex sign-in failed. Try again, or paste the token."
+msgstr ""
+
+msgid "Signed in. The Plex token is in the field."
+msgstr ""
+
+msgid "Plex token"
+msgstr ""
+
+msgid "Sign in with Plex to fill in the token, or paste it."
+msgstr ""
+
+msgid ""
+"The public address of the server. Invited users open it when they are done."
+msgstr ""
+
+msgid "Invited users see this name. Leave it empty to use the server type."
+msgstr ""
 
 msgid "Pagination"
 msgstr "分页"
@@ -3047,10 +3170,6 @@ msgstr "查看详情"
 
 msgid "There are currently no users."
 msgstr "当前没有用户。"
-
-#, python-format
-msgid "Step %(num)d of %(total)d"
-msgstr ""
 
 msgid "Before Invitation"
 msgstr "邀请之前"
@@ -3702,6 +3821,15 @@ msgstr "好消息！你现在可以访问我们的游戏合集。"
 msgid "Open RomM"
 msgstr "打开 RomM"
 
+#~ msgid "Server Name"
+#~ msgstr "服务器名称"
+
+#~ msgid "Ombi API Key"
+#~ msgstr "Ombi API 密钥"
+
+#~ msgid "Discord ID"
+#~ msgstr "Discord 账号ID"
+
 #, python-brace-format
 #~ msgid "Successfully cleaned {count} expired user(s)."
 #~ msgstr "已成功清理 {count} 个过期用户。"
@@ -4011,9 +4139,6 @@ msgstr "打开 RomM"
 
 #~ msgid "Import steps or bundles from JSON file"
 #~ msgstr "从JSON文件导入步骤或组合包"
-
-#~ msgid "Create"
-#~ msgstr "创建"
 
 #~ msgid "Add Step to Bundle"
 #~ msgstr "将步骤添加到向导组合包中"
