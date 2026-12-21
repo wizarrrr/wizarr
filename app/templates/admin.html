@@ -281,8 +281,8 @@
   <div id="invite-modal">{{ invite_sheet() }}</div>
   {# "What's new" (app/services/whats_new.py). The cards load into
      #whats-new-body, which opens the dialog: after the shell, on the first
-     admin page that the admin opens after an upgrade, and from the
-     account menu. #}
+     admin page that the admin opens after an upgrade (not on top of another
+     dialog, js/pages/whats-new.js), and from the account menu. #}
   {% if whats_new %}
     {{ modal("whats-new", whats_new.title, whats_new.intro, size="lg") }}
     {% if whats_new_pending %}

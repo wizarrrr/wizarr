@@ -90,6 +90,23 @@ else document.addEventListener('alpine:init', register);
 
 const dialog = document.getElementById('whats-new');
 
+// The loader of admin.html opens the dialog by itself only when no other
+// dialog is open (the create-invite sheet, a confirm), also when one opened
+// during the request. Else nothing opens and nothing is recorded: the next
+// full page load tries again.
+// htmx fires beforeSwap on the target: requestConfig.elt is the loader.
+function waitForTheNextPage(event) {
+    return event.detail?.requestConfig?.elt?.id === 'whats-new-loader'
+        && document.querySelector('dialog[open]:not(#whats-new)') !== null;
+}
+
+document.addEventListener('htmx:beforeRequest', (event) => {
+    if (waitForTheNextPage(event)) event.preventDefault();
+});
+
+document.addEventListener('htmx:beforeSwap', (event) => {
+    if (waitForTheNextPage(event)) event.detail.shouldSwap = false;
+});
 let focusSection = false;
 let returnTo = null;
 

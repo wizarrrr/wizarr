@@ -141,3 +141,50 @@ def test_arrow_keys_work_after_a_click_on_the_title(upgraded: Page):
     expect(dialog.get_by_role("heading", name="People", exact=True)).to_be_visible()
     page.keyboard.press("ArrowLeft")
     expect(dialog.get_by_role("heading", name="Home and Needs you")).to_be_visible()
+
+
+def test_does_not_open_on_top_of_another_dialog(
+    page: Page, admin_url, old_install, admin_user, session
+):
+    # Hold the cards until the create-invite sheet is open.
+    held = []
+    page.route("**/whats-new", lambda route: held.append(route))
+    posts = []
+    page.on("request", lambda r: r.url.endswith("/whats-new/seen") and posts.append(r))
+    _sign_in(page, admin_url)
+    for _ in range(100):
+        if held:
+            break
+        page.wait_for_timeout(50)
+    assert held, "the shell did not load the cards"
+
+    page.click("#sidebar-new-invite")
+    sheet = page.locator("#invite-dialog")
+    expect(sheet).to_be_visible()
+    with page.expect_response("**/whats-new"):
+        held[0].continue_()
+    page.wait_for_function(
+        "!document.getElementById('whats-new-loader').classList.contains('htmx-request')"
+    )
+
+    whats_new = page.locator("#whats-new")
+    expect(whats_new).not_to_have_attribute("open", "")
+    expect(page.locator("#whats-new-body")).to_be_empty()
+    # A load that starts while the sheet is open sends no request.
+    page.evaluate(
+        "htmx.ajax('GET', '/whats-new', "
+        "{source: '#whats-new-loader', target: '#whats-new-body'})"
+    )
+    page.wait_for_timeout(300)
+    assert len(held) == 1
+    page.keyboard.press("Escape")
+    expect(sheet).to_be_hidden()
+    expect(whats_new).not_to_have_attribute("open", "")
+    assert not posts
+    session.refresh(admin_user)
+    assert admin_user.whats_new_seen is None
+
+    # The next full page load shows it.
+    page.unroute("**/whats-new")
+    page.reload()
+    expect(page.get_by_role("dialog", name="Welcome to the new Wizarr")).to_be_visible()
