@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wizarr: one invitation link for your media server</title>
+<meta name="description" content="Wizarr is self-hosted invitation and user management for Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita, RomM and Drop. Follow one invitation from the link to the first film.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/favicon.png">
+<script>
+/* The theme follows the system until the visitor uses the toggle. */
+(function () {
+  var d = document.documentElement, t = null;
+  d.classList.add('js');
+  try { t = localStorage.getItem('wizarr-theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') {
+    t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  d.dataset.theme = t;
+})();
+</script>
+<style>
+/* Inter 4 (SIL OFL 1.1), the file that the app serves. No preload: Apple
+   devices use the system font (SF) and never download this file. */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(assets/fonts/inter-latin-opsz-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* Tokens: copied from app/static/src/style.css. */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --plex: #e5a00d; --jellyfin: #aa5cc3; --emby: #52b54b; --abs: #cd9d49;
+  --canvas: #f1f3f6; --surface: #ffffff; --surface-2: #e7eaef;
+  --line: rgb(16 19 26 / 0.08); --line-strong: rgb(16 19 26 / 0.16);
+  --fg: #10131a; --fg-muted: #4f586a; --fg-subtle: #5d6678;
+  --accent: #fe4155; --accent-fill: #d92b42; --accent-fill-hover: #c4233a;
+  --accent-text: #c41f37; --accent-soft: #fde8eb; --on-accent: #ffffff;
+  --ring: #10131a; --success: #13733a; --success-soft: #e8f6ee;
+  --scrim: rgb(241 243 246 / 0.86);
+  --shadow-card: 0 1px 2px rgb(16 19 26 / 0.06), 0 1px 1px rgb(16 19 26 / 0.03);
+  --shadow-overlay: 0 24px 48px -12px rgb(16 19 26 / 0.22), 0 2px 6px rgb(16 19 26 / 0.06);
+  --bezel: #10131a; --code-bg: #10131a; --code-fg: #eef0f4; --code-dim: #a7afbe;
+  --wall-opacity: 0.5;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --canvas: #0a0c10; --surface: #12151b; --surface-2: #1b1f27;
+  --line: rgb(255 255 255 / 0.07); --line-strong: rgb(255 255 255 / 0.16);
+  --fg: #eef0f4; --fg-muted: #a7afbe; --fg-subtle: #8d96a7;
+  --accent-fill-hover: #e0283f;
+  --accent-text: #ff7a88; --accent-soft: rgb(254 65 85 / 0.14);
+  --ring: #eef0f4; --success: #4ade80; --success-soft: rgb(34 197 94 / 0.14);
+  --scrim: rgb(10 12 16 / 0.82);
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-overlay: 0 32px 64px -16px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --bezel: #2a2f3a; --code-bg: #12151b;
+  --wall-opacity: 0.34;
+  color-scheme: dark;
+}
+/* Without JavaScript there is no data-theme: follow the system. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --canvas: #0a0c10; --surface: #12151b; --surface-2: #1b1f27;
+    --line: rgb(255 255 255 / 0.07); --line-strong: rgb(255 255 255 / 0.16);
+    --fg: #eef0f4; --fg-muted: #a7afbe; --fg-subtle: #8d96a7;
+    --accent-fill-hover: #e0283f;
+    --accent-text: #ff7a88; --accent-soft: rgb(254 65 85 / 0.14);
+    --ring: #eef0f4; --success: #4ade80; --success-soft: rgb(34 197 94 / 0.14);
+    --scrim: rgb(10 12 16 / 0.82);
+    --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.04);
+    --shadow-overlay: 0 32px 64px -16px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.06);
+    --bezel: #2a2f3a; --code-bg: #12151b;
+    --wall-opacity: 0.34;
+    color-scheme: dark;
+  }
+  :root:not([data-theme]) .t-light { display: none; }
+  :root:not([data-theme]) .t-dark { display: block; }
+}
+.t-dark { display: none; }
+:root[data-theme='dark'] .t-light { display: none; }
+:root[data-theme='dark'] .t-dark { display: block; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--canvas); color: var(--fg);
+  font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+img, video, svg { display: block; max-width: 100%; }
+img.t-dark, img.t-light { height: auto; }
+h1, h2, h3, p, ul, ol, figure, pre { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
+.icon { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 50; background: var(--surface); padding: 0.6rem 1rem; border-radius: 0.75rem; }
+.skip:focus { top: 1rem; }
+.eyebrow { font-size: 0.8125rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); }
+h2 { font-size: clamp(1.9rem, 3.4vw, 2.75rem); line-height: 1.08; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance; }
+.lede { color: var(--fg-muted); font-size: 1.125rem; max-width: 38rem; margin-top: 1rem; text-wrap: pretty; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 3rem; padding: 0.7rem 1.25rem; border-radius: 0.75rem; border: 0;
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+  transition: background-color 0.15s, transform 0.15s;
+}
+.btn-primary { background: var(--accent-fill); color: var(--on-accent); }
+.btn-primary:hover { background: var(--accent-fill-hover); }
+.btn-quiet { background: var(--surface); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.btn-quiet:hover { background: var(--surface-2); }
+.btn:active { transform: translateY(1px); }
+
+/* Header */
+.top { position: sticky; top: 0; z-index: 30; background: var(--scrim); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 1rem; min-height: 4rem; }
+.brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.2rem; letter-spacing: -0.02em; text-decoration: none; }
+.brand img { width: 2rem; height: 2rem; }
+.top nav { margin-left: auto; }
+.top nav ul { display: flex; align-items: center; gap: 0.25rem; }
+.top nav a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.8rem; border-radius: 0.75rem; text-decoration: none; font-weight: 550; font-size: 0.975rem; color: var(--fg-muted); }
+.top nav a:hover { color: var(--fg); background: var(--surface-2); }
+.theme { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; border: 0; background: transparent; color: var(--fg-muted); cursor: pointer; }
+.theme:hover { color: var(--fg); background: var(--surface-2); }
+.theme .i-sun { display: none; }
+:root[data-theme='dark'] .theme .i-sun { display: block; }
+:root[data-theme='dark'] .theme .i-moon { display: none; }
+html:not(.js) .theme { display: none; }
+@media (max-width: 40rem) { .top nav .opt { display: none; } }
+
+/* Hero */
+.hero { position: relative; overflow: hidden; }
+.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 3rem; align-items: center; min-height: min(46rem, calc(100vh - 4rem)); padding-block: 4rem 5rem; }
+.hero h1 { font-size: clamp(2.5rem, 5.4vw, 4.6rem); line-height: 1; letter-spacing: -0.04em; font-weight: 750; margin-top: 1.1rem; text-wrap: balance; }
+.hero h1 em { font-style: normal; color: var(--accent-text); }
+.hero .lede { font-size: clamp(1.0625rem, 1.5vw, 1.25rem); }
+.cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.wall { position: absolute; inset: -10% -6% -10% 44%; opacity: var(--wall-opacity); pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 56% 41% at 60% 48%, #000 25%, transparent 96%); mask-image: radial-gradient(ellipse 56% 41% at 60% 48%, #000 25%, transparent 96%); }
+.wall-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.1rem; width: 120%; margin-left: -10%; transform: rotate(-10deg); animation: drift 120s linear infinite alternate; }
+.wall-grid img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 0.75rem; }
+.wall-grid img:nth-child(5n + 2), .wall-grid img:nth-child(5n + 4) { transform: translateY(38%); }
+@keyframes drift { from { translate: 0 -2%; } to { translate: 0 -12%; } }
+
+.ticket { position: relative; justify-self: center; width: min(100%, 25rem); background: var(--surface); border-radius: 1.5rem; box-shadow: var(--shadow-overlay); padding: 1.4rem; }
+.ticket-head { display: flex; align-items: center; gap: 0.75rem; }
+.ticket-head img { width: 2.75rem; height: 2.75rem; }
+.ticket-head b { display: block; font-size: 1.05rem; letter-spacing: -0.01em; line-height: 1.25; }
+.ticket-head span { color: var(--fg-muted); font-size: 0.9rem; }
+.ticket-link { display: flex; align-items: center; gap: 0.6rem; margin-top: 1.1rem; padding: 0.8rem 0.9rem; border-radius: 0.75rem; background: var(--canvas); box-shadow: inset 0 0 0 1px var(--line-strong); font-family: var(--font-mono); font-size: 0.82rem; overflow-wrap: anywhere; line-height: 1.4; }
+.ticket-link .icon { color: var(--accent-text); }
+.ticket-link b { color: var(--accent-text); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.7rem; border-radius: 999px; background: var(--surface-2); font-size: 0.875rem; font-weight: 550; line-height: 1.4; }
+.chip img { width: 1rem; height: 1rem; }
+.ticket .chips { margin-top: 0.9rem; }
+.ticket-next { display: flex; align-items: center; gap: 0.5rem; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--fg-muted); font-size: 0.92rem; }
+.ticket-next .icon { color: var(--accent-text); }
+
+/* Story */
+.story { padding-block: 5rem 2rem; }
+.story-grid { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 3rem; }
+.steps { position: relative; --rail: 1rem; padding-left: 3.25rem; }
+.rail, .rail-fill { position: absolute; left: var(--rail); top: 0.5rem; bottom: 0.5rem; width: 2px; margin-left: -1px; border-radius: 2px; }
+.rail { background: var(--line-strong); }
+.rail-fill { background: var(--accent); transform-origin: top; transform: scaleY(0); }
+html:not(.js) .rail-fill { display: none; }
+.step { position: relative; padding-block: 1.5rem 3.5rem; }
+.step-dot { position: absolute; left: calc(var(--rail) - 3.25rem); top: 1.35rem; translate: -50% 0; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--surface); color: var(--fg-muted); box-shadow: inset 0 0 0 2px var(--line-strong); font-weight: 700; font-size: 0.95rem; transition: background-color 0.3s, color 0.3s, box-shadow 0.3s; }
+.step.is-on .step-dot, html:not(.js) .step-dot { background: var(--accent-fill); color: var(--on-accent); box-shadow: 0 0 0 5px var(--accent-soft); }
+.who { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.8125rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-subtle); min-height: 2.1rem; }
+.who::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+.who.you { color: var(--accent-text); }
+.step h3 { font-size: clamp(1.5rem, 2.5vw, 2.1rem); line-height: 1.12; letter-spacing: -0.03em; font-weight: 700; margin-top: 0.35rem; text-wrap: balance; }
+.step p { color: var(--fg-muted); margin-top: 0.9rem; max-width: 31rem; text-wrap: pretty; }
+.step p strong { color: var(--fg); font-weight: 600; }
+.step .chips { margin-top: 1.1rem; max-width: 31rem; }
+.step .chip { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* The device: a phone for the guest, a wider screen for the admin crops. */
+.device { --ratio: 0.463; width: calc(var(--device-h) * var(--ratio)); height: var(--device-h); padding: 0.55rem; border-radius: 2.6rem; background: var(--bezel); box-shadow: var(--shadow-overlay); transition: width 0.5s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.device[data-kind='wide'] { --ratio: 0.64; }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 2.1rem; overflow: hidden; background: var(--canvas); container-type: inline-size; }
+.screen img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.shot { margin-top: 1.75rem; --device-h: 30rem; }
+.shot .device { max-width: 100%; }
+.shot figcaption, .stage-cap { margin-top: 0.9rem; color: var(--fg-subtle); font-size: 0.875rem; }
+.holder { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.8rem; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: 0.875rem; font-weight: 600; }
+.holder .icon { width: 1rem; height: 1rem; color: var(--accent-text); }
+.stage { display: none; }
+
+/* Step 3 is an illustration in the style of the app, not a screenshot. */
+.mock { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 21cqw 5cqw 0; font-size: 4.4cqw; line-height: 1.4; background: linear-gradient(var(--surface-2), var(--canvas) 30%); }
+.mock-card { position: relative; flex: 1; min-height: 0; overflow: visible; background: var(--surface); border-radius: 8cqw 8cqw 0 0; padding: 15cqw 6cqw 6cqw; box-shadow: var(--shadow-card); }
+.mock-logo { position: absolute; top: -9cqw; left: 50%; translate: -50% 0; width: 18cqw; height: 18cqw; padding: 3cqw; border-radius: 5cqw; background: var(--surface); box-shadow: var(--shadow-card); }
+.mock-logo img { width: 100%; height: 100%; }
+.mock-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2cqw; font-size: 3.6cqw; font-weight: 600; color: var(--fg-subtle); }
+.mock-bar span::before { content: ''; display: block; height: 1.4cqw; border-radius: 1cqw; background: var(--surface-2); margin-bottom: 1.6cqw; }
+.mock-bar .on { color: var(--fg); }
+.mock-bar .on::before { background: var(--accent-fill); }
+.mock-title { font-size: 6.4cqw; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin-top: 8cqw; color: var(--fg); }
+.mock-sub { color: var(--fg-muted); margin-top: 2cqw; }
+.mock-row { display: flex; align-items: center; gap: 3.5cqw; margin-top: 4cqw; padding: 3.5cqw; border-radius: 4cqw; background: var(--canvas); }
+.mock-row:first-of-type { margin-top: 6cqw; }
+.mock-tile { display: grid; place-items: center; width: 12cqw; height: 12cqw; border-radius: 3cqw; flex: none; }
+.mock-tile img { width: 7cqw; height: 7cqw; }
+.mock-row b { display: block; font-weight: 600; color: var(--fg); line-height: 1.25; }
+.mock-row small { font-size: 3.7cqw; color: var(--success); font-weight: 600; }
+.mock-check { margin-left: auto; display: grid; place-items: center; width: 7.5cqw; height: 7.5cqw; border-radius: 50%; background: var(--success-soft); color: var(--success); flex: none; }
+.mock-check .icon { width: 4.6cqw; height: 4.6cqw; stroke-width: 2.4; }
+.mock-libs { display: flex; flex-wrap: wrap; gap: 1.6cqw; margin-top: 3cqw; }
+.mock-libs span { padding: 1cqw 3cqw; border-radius: 99cqw; background: var(--surface-2); font-size: 3.7cqw; font-weight: 550; color: var(--fg); }
+.mock-note { margin-top: 7cqw; padding-top: 5cqw; border-top: 1px solid var(--line-strong); color: var(--fg-muted); }
+.mock-foot { display: flex; gap: 3cqw; margin-inline: -5cqw; padding: 4cqw 5cqw 5cqw; background: var(--surface); border-top: 1px solid var(--line); }
+.mock-back, .mock-next { display: grid; place-items: center; height: 12cqw; border-radius: 3.5cqw; font-weight: 600; }
+.mock-back { width: 12cqw; background: var(--surface-2); color: var(--fg); }
+.mock-next { flex: 1; grid-auto-flow: column; justify-content: center; gap: 2cqw; background: var(--accent-fill); color: var(--on-accent); }
+.mock-foot .icon { width: 5cqw; height: 5cqw; stroke-width: 2; }
+.mock-label { margin-top: 7cqw; font-size: 3.7cqw; font-weight: 600; color: var(--fg-muted); }
+
+@media (min-width: 60rem) {
+  .js .story-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3rem; }
+  .js .step { min-height: 86vh; display: flex; flex-direction: column; justify-content: center; padding-block: 3rem; }
+  .js .step-dot { top: calc(50% - 1.05rem); }
+  .js .steps { padding-bottom: 10vh; }
+  .js .step .shot { display: none; }
+  .js .stage { display: flex; flex-direction: column; align-items: center; justify-content: center; position: sticky; top: 4rem; height: calc(100vh - 4rem); --device-h: min(39rem, calc(100vh - 13.5rem)); }
+  .stage .holder { margin-bottom: 1rem; }
+  .stage-cap { text-align: center; min-height: 1.5em; }
+  .layer { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.55s ease, visibility 0s 0.55s; }
+  .layer.is-on { opacity: 1; visibility: visible; transition: opacity 0.55s ease; }
+}
+
+/* Video */
+.film { padding-block: 5rem; }
+.film-frame { margin-top: 2.5rem; border-radius: 1.5rem; overflow: hidden; background: #000; box-shadow: var(--shadow-overlay); }
+.film-frame video { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.film-meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin-top: 1rem; color: var(--fg-subtle); font-size: 0.925rem; }
+
+/* Install */
+.install { padding-block: 5rem; background: var(--surface); border-block: 1px solid var(--line); }
+.install-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; margin-top: 2.5rem; align-items: start; }
+@media (min-width: 60rem) { .install-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 4rem; } }
+.code { background: var(--code-bg); color: var(--code-fg); border-radius: 1.25rem; overflow: hidden; box-shadow: var(--shadow-overlay); }
+.code-top { display: flex; align-items: center; gap: 0.25rem; padding: 0.5rem 0.5rem 0 0.75rem; }
+.tab { min-height: 2.75rem; padding: 0 0.9rem; border: 0; border-radius: 0.6rem 0.6rem 0 0; background: transparent; color: var(--code-dim); font: inherit; font-size: 0.925rem; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tab[aria-selected='true'] { color: #fff; border-bottom-color: var(--accent); }
+.tab:focus-visible, .copy:focus-visible { outline-color: #eef0f4; }
+.copy { margin-left: auto; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.5rem; padding: 0 0.85rem; border: 0; border-radius: 0.6rem; background: rgb(255 255 255 / 0.1); color: #fff; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.copy:hover { background: rgb(255 255 255 / 0.18); }
+.copy .icon { width: 1.05rem; height: 1.05rem; }
+.copy .i-check, .copy.done .i-copy { display: none; }
+.copy.done .i-check { display: block; }
+.code pre { padding: 1.1rem 1.25rem 1.4rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.7; tab-size: 2; border-top: 1px solid rgb(255 255 255 / 0.08); }
+.code pre .k { color: #ff9aa5; }
+.code pre .c { color: var(--code-dim); }
+.next { counter-reset: n; display: grid; gap: 1.25rem; }
+.next li { counter-increment: n; position: relative; padding-left: 2.9rem; color: var(--fg-muted); }
+.next li::before { content: counter(n); position: absolute; left: 0; top: 0.05rem; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); font-weight: 700; font-size: 0.9rem; }
+.next b { display: block; color: var(--fg); font-weight: 600; }
+.next code, .also code { font-family: var(--font-mono); font-size: 0.875em; background: var(--surface-2); padding: 0.1em 0.4em; border-radius: 0.4em; overflow-wrap: anywhere; }
+.install .cta { margin-top: 1.75rem; }
+
+/* More features */
+.also { padding-block: 5rem; }
+.servers { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
+.server { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.95rem 0.45rem 0.45rem; border-radius: 0.9rem; background: var(--surface); box-shadow: var(--shadow-card); font-weight: 600; font-size: 0.975rem; }
+.tile { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 0.6rem; background: var(--surface-2); color: var(--fg-muted); }
+.tile img { width: 1.4rem; height: 1.4rem; }
+.tile.plex { background: color-mix(in srgb, var(--plex) 15%, transparent); }
+.tile.jellyfin { background: color-mix(in srgb, var(--jellyfin) 15%, transparent); }
+.tile.emby { background: color-mix(in srgb, var(--emby) 15%, transparent); }
+.tile.abs { background: color-mix(in srgb, var(--abs) 15%, transparent); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0 2rem; margin-top: 2.5rem; }
+.facts li { padding-block: 1.1rem; border-top: 1px solid var(--line-strong); color: var(--fg-muted); font-size: 1rem; }
+.facts b { display: block; color: var(--fg); font-weight: 650; letter-spacing: -0.01em; }
+
+/* Community and sponsors */
+.join { padding-block: 0 5rem; }
+.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin-top: 2.5rem; }
+.door { display: flex; flex-direction: column; gap: 0.25rem; padding: 1.25rem; border-radius: 1rem; background: var(--surface); box-shadow: var(--shadow-card); text-decoration: none; transition: transform 0.15s; }
+.door:hover { transform: translateY(-2px); }
+.door b { display: flex; align-items: center; justify-content: space-between; font-size: 1.1rem; letter-spacing: -0.01em; }
+.door b .icon { color: var(--accent-text); }
+.door span { color: var(--fg-muted); font-size: 0.95rem; }
+.sponsors { margin-top: 4rem; padding-top: 2.5rem; border-top: 1px solid var(--line-strong); display: grid; gap: 1.5rem; }
+.sponsors h2 { font-size: 1.375rem; letter-spacing: -0.01em; }
+.sponsors p { color: var(--fg-muted); margin-top: 0.4rem; }
+.sponsor-list { display: flex; flex-wrap: wrap; gap: 1rem; }
+.sponsor { display: inline-flex; align-items: center; gap: 0.9rem; padding: 0.75rem 1.25rem 0.75rem 0.75rem; border-radius: 1rem; background: var(--surface); box-shadow: var(--shadow-card); text-decoration: none; font-weight: 650; font-size: 1.05rem; }
+.sponsor span { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 0.75rem; background: #fff; padding: 0.3rem; }
+.sponsor img { width: 100%; height: 100%; object-fit: contain; }
+
+footer { border-top: 1px solid var(--line); background: var(--surface); padding-block: 3rem; color: var(--fg-muted); font-size: 0.925rem; }
+.official { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; color: var(--fg); font-size: 1.0625rem; }
+.official img { width: 2.5rem; height: 2.5rem; }
+.official p { flex: 1 1 18rem; }
+footer a { text-underline-offset: 0.2em; }
+footer a:hover, .lede a:hover, .step a:hover { color: var(--accent-text); }
+.foot-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 1.5rem; }
+.foot-links a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; color: var(--fg); }
+.credits { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); display: grid; gap: 0.75rem; max-width: 60rem; font-size: 0.875rem; line-height: 1.65; }
+
+@media (max-width: 59.99rem) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-block: 2.5rem 3.5rem; min-height: 0; }
+  .wall { inset: 54% -20% -4% -20%; -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); }
+  .story, .film, .install, .also { padding-block: 3.5rem; }
+  .story { padding-bottom: 0; }
+  .join { padding-bottom: 3.5rem; }
+  .steps { --rail: 0.9rem; padding-left: 2.6rem; }
+  .step-dot { left: calc(var(--rail) - 2.6rem); }
+}
+@media (max-width: 26rem) {
+  .hero .btn { flex: 1 1 100%; }
+  .ticket-link { font-size: 0.74rem; }
+  .ticket-link .icon { display: none; }
+  .tab { padding-inline: 0.55rem; }
+  .code-top { padding-left: 0.5rem; }
+  .shot { --device-h: 27rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-desktop" viewBox="0 0 24 24"><path d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><path d="M16.5 8.25V6a2.25 2.25 0 0 0-2.25-2.25H6A2.25 2.25 0 0 0 3.75 6v8.25A2.25 2.25 0 0 0 6 16.5h2.25m8.25-8.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-7.5A2.25 2.25 0 0 1 8.25 18v-1.5m8.25-8.25h-6a2.25 2.25 0 0 0-2.25 2.25v6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.75 6 6 9-13.5"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></symbol><symbol id="i-server" viewBox="0 0 24 24"><path d="M5.25 14.25h13.5m-13.5 0a3 3 0 0 1-3-3m3 3a3 3 0 1 0 0 6h13.5a3 3 0 1 0 0-6m-16.5-3a3 3 0 0 1 3-3h13.5a3 3 0 0 1 3 3m-19.5 0a4.5 4.5 0 0 1 .9-2.7L5.737 5.1a3.375 3.375 0 0 1 2.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 0 1 .9 2.7m0 0a3 3 0 0 1-3 3m0 3h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Zm-3 6h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Z"/></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M19.5 13.5 12 21m0 0-7.5-7.5M12 21V3"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"/></symbol></svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Wizarr, top of the page"><img src="assets/wizarr-logo.webp" alt="" width="32" height="32">Wizarr</a>
+    <nav aria-label="Main">
+      <ul>
+        <li class="opt"><a href="#story">The story</a></li>
+        <li class="opt"><a href="#install">Install</a></li>
+        <li><a href="https://docs.wizarr.dev/getting-started/installation">Docs</a></li>
+        <li><a href="https://github.com/wizarrrr/wizarr">GitHub</a></li>
+      </ul>
+    </nav>
+    <button class="theme" type="button" id="theme" aria-label="Switch to the dark theme">
+      <svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      <svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wall" aria-hidden="true">
+      <div class="wall-grid">
+        <img src="assets/posters/sintel.webp" alt=""><img src="assets/posters/big-buck-bunny.webp" alt=""><img src="assets/posters/spring.webp" alt=""><img src="assets/posters/charge.webp" alt=""><img src="assets/posters/coffee-run.webp" alt="">
+        <img src="assets/posters/tears-of-steel.webp" alt=""><img src="assets/posters/sprite-fright.webp" alt=""><img src="assets/posters/cosmos-laundromat.webp" alt=""><img src="assets/posters/elephants-dream.webp" alt=""><img src="assets/posters/daily-dweebs.webp" alt="">
+        <img src="assets/posters/cosmos-laundromat-victor.webp" alt=""><img src="assets/posters/charge.webp" alt=""><img src="assets/posters/big-buck-bunny.webp" alt=""><img src="assets/posters/sintel.webp" alt=""><img src="assets/posters/spring.webp" alt="">
+        <img src="assets/posters/coffee-run.webp" alt=""><img src="assets/posters/elephants-dream.webp" alt=""><img src="assets/posters/tears-of-steel.webp" alt=""><img src="assets/posters/daily-dweebs.webp" alt=""><img src="assets/posters/sprite-fright.webp" alt="">
+        <img src="assets/posters/spring.webp" alt=""><img src="assets/posters/cosmos-laundromat.webp" alt=""><img src="assets/posters/sintel.webp" alt=""><img src="assets/posters/cosmos-laundromat-victor.webp" alt=""><img src="assets/posters/big-buck-bunny.webp" alt="">
+      </div>
+    </div>
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Self-hosted invitations for your media server</p>
+        <h1>One link takes your guest from <em>invited</em> to <em>watching</em>.</h1>
+        <p class="lede">Wizarr is invitation and user management for Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita, RomM and Drop. Scroll to follow one invitation, step by step.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#story">Follow the invitation <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
+          <a class="btn btn-quiet" href="#install">Install with Docker</a>
+        </div>
+      </div>
+      <div class="ticket" role="img" aria-label="An example invitation link, media.northside.example/j/MOVIENIGHT, for a Plex and a Jellyfin server. It expires in 1 week and is for one person.">
+        <div class="ticket-head">
+          <img src="assets/wizarr-logo.webp" alt="" width="44" height="44">
+          <div><b>The invitation link</b><span>This is all that you send.</span></div>
+        </div>
+        <div class="ticket-link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><span>media.northside.example/j/<b>MOVIENIGHT</b></span></div>
+        <div class="chips">
+          <span class="chip"><img src="assets/icons/plex.svg" alt="">Plex</span>
+          <span class="chip"><img src="assets/icons/jellyfin.svg" alt="">Jellyfin</span>
+          <span class="chip">Expires in 1 week</span>
+          <span class="chip">Single use</span>
+        </div>
+        <div class="ticket-next"><svg class="icon" aria-hidden="true"><use href="#i-arrow-down"/></svg>Five steps follow. You do only the first.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="story" id="story" aria-labelledby="story-h">
+    <div class="wrap">
+      <p class="eyebrow">The story</p>
+      <h2 id="story-h">Follow one invitation</h2>
+      <p class="lede">You do the first step. Wizarr and your guest do the next three. In the last step you only look.</p>
+
+      <div class="story-grid">
+        <ol class="steps">
+          <li class="rail" aria-hidden="true"></li>
+          <li class="rail-fill" aria-hidden="true"></li>
+
+          <li class="step" data-kind="wide" data-holder="Your screen">
+            <span class="step-dot" aria-hidden="true">1</span>
+            <span class="who you">Step 1 · You</span>
+            <h3>You create an invitation</h3>
+            <p>Select one server, or more than one. Then set the limits. The panel shows a <strong>preview of the page that your guest gets</strong>. Create the invitation, copy the link and send it.</p>
+            <ul class="chips" aria-label="Limits of an invitation">
+              <li class="chip">Link expiry</li><li class="chip">Access duration</li><li class="chip">Libraries</li><li class="chip">Single or unlimited use</li>
+            </ul>
+            <figure class="shot">
+              <div class="device" data-kind="wide"><div class="screen">
+                <img class="t-light" src="assets/shots/create-invitation-light.webp" width="640" height="1000" alt="The Create Invitation panel of Wizarr: expiration set to 1 week, the wizard bundle 'Family onboarding', and a preview of the invite page.">
+                <img class="t-dark" src="assets/shots/create-invitation-dark.webp" width="640" height="1000" loading="lazy" alt="The Create Invitation panel of Wizarr: expiration set to 1 week, the wizard bundle 'Family onboarding', and a preview of the invite page.">
+              </div></div>
+              <figcaption>Screenshot: the create-invitation panel.</figcaption>
+            </figure>
+          </li>
+
+          <li class="step" data-kind="phone" data-holder="Your guest's phone">
+            <span class="step-dot" aria-hidden="true">2</span>
+            <span class="who">Step 2 · Your guest</span>
+            <h3>Your guest opens the link</h3>
+            <p>The link opens a page in the browser. The page shows <strong>which servers they join, which libraries they get and when the invitation expires</strong>. One button starts the process.</p>
+            <figure class="shot">
+              <div class="device" data-kind="phone"><div class="screen">
+                <img class="t-light" src="assets/shots/invite-page-light.webp" width="464" height="1000" loading="lazy" alt="The invite page: 'You've been invited!' to join Northside Media, with a Plex and a Jellyfin server, six libraries, an expiry date and a Join Server button.">
+                <img class="t-dark" src="assets/shots/invite-page-dark.webp" width="464" height="1000" loading="lazy" alt="The invite page: 'You've been invited!' to join Northside Media, with a Plex and a Jellyfin server, six libraries, an expiry date and a Join Server button.">
+              </div></div>
+              <figcaption>Screenshot: the invite page, centre crop.</figcaption>
+            </figure>
+          </li>
+
+          <li class="step" data-kind="phone" data-holder="Your guest's phone">
+            <span class="step-dot" aria-hidden="true">3</span>
+            <span class="who">Step 3 · Wizarr</span>
+            <h3>Wizarr creates their account</h3>
+            <p>The account is made <strong>on your server, or on each server of the invitation</strong>, with the libraries and the access duration that you set. You do not open the admin page of your media server.</p>
+            <p>Invitations work with Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita, RomM and Drop.</p>
+            <figure class="shot">
+              <div class="device" data-kind="phone"><div class="screen">
+                <div class="mock" role="img" aria-label="Illustration: the account of the guest is created on two servers, Northside Plex and Northside Jellyfin.">
+                  <div class="mock-card">
+                    <div class="mock-logo"><img src="assets/wizarr-logo.webp" alt=""></div>
+                    <div class="mock-bar"><span class="on">Account</span><span>Setup</span><span>Done</span></div>
+                    <div class="mock-title">Your accounts are ready</div>
+                    <div class="mock-sub">Northside Media</div>
+                    <div class="mock-row"><span class="mock-tile tile plex"><img src="assets/icons/plex.svg" alt=""></span><span><b>Northside Plex</b><small>Account created</small></span><span class="mock-check"><svg class="icon"><use href="#i-check"/></svg></span></div>
+                    <div class="mock-row"><span class="mock-tile tile jellyfin"><img src="assets/icons/jellyfin.svg" alt=""></span><span><b>Northside Jellyfin</b><small>Account created</small></span><span class="mock-check"><svg class="icon"><use href="#i-check"/></svg></span></div>
+                    <div class="mock-label">Libraries</div>
+                    <div class="mock-libs"><span>Movies</span><span>TV Shows</span><span>Kids</span><span>Music</span><span>Documentaries</span><span>Concerts</span></div>
+                    <div class="mock-note">Next: a short wizard shows you the apps.</div>
+                  </div>
+                  <div class="mock-foot"><span class="mock-back"><svg class="icon"><use href="#i-arrow-left"/></svg></span><span class="mock-next">Next <svg class="icon"><use href="#i-arrow-right"/></svg></span></div>
+                </div>
+              </div></div>
+              <figcaption>Illustration of this step. It is not a screenshot.</figcaption>
+            </figure>
+          </li>
+
+          <li class="step" data-kind="phone" data-holder="Your guest's phone">
+            <span class="step-dot" aria-hidden="true">4</span>
+            <span class="who">Step 4 · Your guest</span>
+            <h3>A short wizard shows them what to do next</h3>
+            <p>Which apps to install. How to request media. Where your Discord is. <strong>You write the steps in Markdown</strong> and put them in bundles. Widgets and presets, such as Discord and Seerr, are available.</p>
+            <p>For requests, Wizarr connects to Seerr (Overseerr and Jellyseerr), Ombi and Audiobookrequest.</p>
+            <figure class="shot">
+              <div class="device" data-kind="phone"><div class="screen">
+                <img class="t-light" src="assets/shots/wizard-phone-light.webp" width="361" height="780" loading="lazy" alt="A wizard step on a phone, step 2 of 3 for Northside Jellyfin: 'Download Jellyfin Clients', with a list of devices and a Next button.">
+                <img class="t-dark" src="assets/shots/wizard-phone-dark.webp" width="361" height="780" loading="lazy" alt="A wizard step on a phone, step 2 of 3 for Northside Jellyfin: 'Download Jellyfin Clients', with a list of devices and a Next button.">
+              </div></div>
+              <figcaption>Screenshot: a wizard step on a phone.</figcaption>
+            </figure>
+          </li>
+
+          <li class="step" data-kind="wide" data-holder="Your screen">
+            <span class="step-dot" aria-hidden="true">5</span>
+            <span class="who you">Step 5 · You</span>
+            <h3>They are watching, and you see it on Home</h3>
+            <p><strong>Now Playing</strong> shows who watches what. <strong>&ldquo;Needs you&rdquo;</strong> lists the items that need an action from you: offline servers, access that ends soon, invitations without use and available updates.</p>
+            <p>If the list is empty, you have nothing to do.</p>
+            <figure class="shot">
+              <div class="device" data-kind="wide"><div class="screen">
+                <img class="t-light" src="assets/shots/home-light.webp" width="640" height="1000" loading="lazy" alt="Wizarr Home: the 'Needs you' list with four items, and Now Playing with Sintel on a living-room TV.">
+                <img class="t-dark" src="assets/shots/home-dark.webp" width="640" height="1000" loading="lazy" alt="Wizarr Home: the 'Needs you' list with four items, and Now Playing with Sintel on a living-room TV.">
+              </div></div>
+              <figcaption>Screenshot: Home, left part of the page.</figcaption>
+            </figure>
+          </li>
+        </ol>
+
+        <div class="stage" id="stage">
+          <span class="holder"><svg class="icon" aria-hidden="true"><use id="holder-icon" href="#i-desktop"/></svg><span id="holder">Your screen</span></span>
+          <div class="device" id="device" data-kind="wide"><div class="screen" id="layers"></div></div>
+          <p class="stage-cap" id="stage-cap"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="film" id="video" aria-labelledby="film-h">
+    <div class="wrap">
+      <p class="eyebrow">The end of the story</p>
+      <h2 id="film-h">The same story as a video: 1 min 12 s</h2>
+      <p class="lede">The launch video shows the invitation, the guest wizard and the admin pages in motion.</p>
+      <div class="film-frame">
+        <video controls playsinline preload="none" poster="assets/wizarr-launch-poster.webp" width="1280" height="720" aria-label="Wizarr launch video, 1 minute 12 seconds, with music">
+          <source src="assets/wizarr-launch-720p.mp4" type="video/mp4">
+          <a href="assets/wizarr-launch-720p.mp4">Download the video (MP4)</a>
+        </video>
+      </div>
+      <p class="film-meta"><span>1 min 12 s</span><span>720p, with music, no speech</span><span>All people and servers in it are fictional</span></p>
+    </div>
+  </section>
+
+  <section class="install" id="install" aria-labelledby="install-h">
+    <div class="wrap">
+      <p class="eyebrow">Your turn</p>
+      <h2 id="install-h">Install Wizarr with Docker</h2>
+      <p class="lede">One container. Its data stays in one folder on your host.</p>
+      <div class="install-grid">
+        <div class="code">
+          <div class="code-top" role="tablist" aria-label="Install method">
+            <button class="tab" type="button" role="tab" id="tab-compose" aria-controls="panel-compose" aria-selected="true">Docker Compose</button>
+            <button class="tab" type="button" role="tab" id="tab-cli" aria-controls="panel-cli" aria-selected="false" tabindex="-1">Docker CLI</button>
+            <button class="copy" type="button" id="copy"><svg class="icon i-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon i-check" aria-hidden="true"><use href="#i-check"/></svg><span id="copy-label">Copy</span></button>
+          </div>
+<pre id="panel-compose" role="tabpanel" aria-labelledby="tab-compose" tabindex="0"><code><span class="k">services</span>:
+  <span class="k">wizarr</span>:
+    <span class="k">container_name</span>: wizarr
+    <span class="k">image</span>: ghcr.io/wizarrrr/wizarr
+    <span class="k">ports</span>:
+      - 5690:5690
+    <span class="k">volumes</span>:
+      - /path/to/appdata:/data
+    <span class="k">environment</span>:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/London</code></pre>
+<pre id="panel-cli" role="tabpanel" aria-labelledby="tab-cli" tabindex="0" hidden><code>docker run -d \
+  --name wizarr \
+  -e PUID=1000 -e PGID=1000 \
+  -e TZ=Europe/London \
+  -p 5690:5690 \
+  -v /path/to/appdata:/data \
+  --restart unless-stopped \
+  ghcr.io/wizarrrr/wizarr</code></pre>
+          <span class="sr" role="status" aria-live="polite" id="copy-status"></span>
+        </div>
+        <div>
+          <ol class="next">
+            <li><b>Set the folder and the time zone</b>Replace <code>/path/to/appdata</code> with a folder on your host, and <code>TZ</code> with your time zone.</li>
+            <li><b>Start the container</b>Run <code>docker compose up -d</code>, then open port <code>5690</code> of your host in a browser.</li>
+            <li><b>Follow the setup wizard</b>It asks for your admin account, your media server and its libraries. Then you make your first invitation.</li>
+          </ol>
+          <div class="cta">
+            <a class="btn btn-primary" href="https://docs.wizarr.dev/getting-started/installation">Read the installation guide <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="also" aria-labelledby="also-h">
+    <div class="wrap">
+      <p class="eyebrow">After the first invitation</p>
+      <h2 id="also-h">What else Wizarr does</h2>
+      <ul class="servers" aria-label="Servers that Wizarr can invite to">
+        <li class="server"><span class="tile plex"><img src="assets/icons/plex.svg" alt=""></span>Plex</li>
+        <li class="server"><span class="tile jellyfin"><img src="assets/icons/jellyfin.svg" alt=""></span>Jellyfin</li>
+        <li class="server"><span class="tile emby"><img src="assets/icons/emby.svg" alt=""></span>Emby</li>
+        <li class="server"><span class="tile abs"><img src="assets/icons/audiobookshelf.svg" alt=""></span>Audiobookshelf</li>
+        <li class="server"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span>Komga</li>
+        <li class="server"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span>Kavita</li>
+        <li class="server"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span>RomM</li>
+        <li class="server"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span>Drop</li>
+      </ul>
+      <ul class="facts">
+        <li><b>People</b>Users and invitations together in one list, and one page for each person.</li>
+        <li><b>Activity</b>Now Playing and watch history.</li>
+        <li><b>Admin sign-in</b>Password and passkeys, where a passkey is the second factor. Multiple admin accounts. LDAP, Cloudflare Access, or your own auth proxy.</li>
+        <li><b>Notifications</b>Discord, ntfy, Apprise, Telegram and Pushover.</li>
+        <li><b>REST API</b>With API keys. The OpenAPI documentation is at <code>/api/docs/</code> on your instance.</li>
+        <li><b>Themes and languages</b>Light and dark themes, and 25 community translations.</li>
+        <li><b>Navidrome</b>Server connection, Now Playing and the recently-added widget. Invitations are not available yet.</li>
+        <li><b>Open source</b>MIT licence. You host it, and your data stays on your server.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="join" aria-labelledby="join-h">
+    <div class="wrap">
+      <p class="eyebrow">Community</p>
+      <h2 id="join-h">Get help, or help the project</h2>
+      <div class="doors">
+        <a class="door" href="https://github.com/wizarrrr/wizarr"><b>GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></b><span>The source code, the releases and the issues.</span></a>
+        <a class="door" href="https://docs.wizarr.dev/getting-started/installation"><b>Documentation <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></b><span>Installation, first start and reverse proxy.</span></a>
+        <a class="door" href="https://discord.gg/NYxwcjCK9x"><b>Discord <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></b><span>Ask a question or show your setup.</span></a>
+        <a class="door" href="https://hosted.weblate.org/engage/wizarr/"><b>Weblate <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></b><span>Translate Wizarr into your language.</span></a>
+      </div>
+      <div class="sponsors">
+        <div>
+          <h2>Sponsors</h2>
+          <p>Thank you to our sponsors for supporting Wizarr development.</p>
+        </div>
+        <div class="sponsor-list">
+          <a class="sponsor" href="https://elfhosted.com"><span><img src="assets/sponsors/elfhosted.svg" alt="" width="48" height="48"></span>Elfhosted</a>
+          <a class="sponsor" href="https://www.kwickflix.tv"><span><img src="assets/sponsors/kwickflix.tv.png" alt="" width="48" height="48"></span>kwickflix.tv</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="official">
+      <img src="assets/wizarr-logo.webp" alt="" width="40" height="40">
+      <p><strong>This is the official Wizarr project.</strong> The source code and the releases are at <a href="https://github.com/wizarrrr/wizarr">github.com/wizarrrr/wizarr</a>.</p>
+    </div>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="https://github.com/wizarrrr/wizarr">GitHub</a>
+      <a href="https://docs.wizarr.dev/getting-started/installation">Documentation</a>
+      <a href="https://discord.gg/NYxwcjCK9x">Discord</a>
+      <a href="https://hosted.weblate.org/engage/wizarr/">Weblate</a>
+    </nav>
+    <div class="credits">
+      <p>Wizarr is open source under the MIT licence. All people and servers in the screenshots and in the video are fictional. The names and logos of the media servers and of the sponsors belong to their owners.</p>
+      <p>Posters: Blender open movies, from Wikimedia Commons, resized.
+        <a href="https://commons.wikimedia.org/wiki/File:Big_buck_bunny_poster_big.jpg">Big Buck Bunny</a> (Blender Foundation, CC BY 3.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Charge-movie_poster.jpg">Charge</a> (Blender Studio, CC BY 4.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Coffee_Run-movie_poster.png">Coffee Run</a> (Hjalti Hjalmarsson, Blender Cloud, CC BY 4.0),
+        <a href="https://commons.wikimedia.org/wiki/File:CosmosLaundromatPoster.jpg">Cosmos Laundromat</a> (Andy Goralczyk and the Blender Foundation, CC BY 4.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_Victor_Poster.jpg">Cosmos Laundromat, Victor poster</a> (Blender Foundation, CC BY 3.0),
+        <a href="https://commons.wikimedia.org/wiki/File:ElephantsDreamPoster.jpg">Elephants Dream</a> (Bassam Kurdali, Andy Goralczyk and the Blender Foundation, CC BY 4.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Sintel_poster.jpg">Sintel</a> (Blender Foundation, CC BY 3.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Spring2019PillarPosterBlender.jpg">Spring</a> (Francesco Siddi, CC BY 4.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Sprite_Fright-movie_poster.jpg">Sprite Fright</a> (Blender Studio, CC BY 4.0),
+        <a href="https://commons.wikimedia.org/wiki/File:The_Daily_Dweebs-movie_poster.png">The Daily Dweebs</a> (Hjalti Hjalmarsson, Blender Cloud, CC BY 4.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Tos-poster.png">Tears of Steel</a> (Blender Foundation, CC BY 3.0).
+        Licences: <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> and <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+      <p>Video music: &ldquo;Cinematic Electronic&rdquo; by BerryDeep, from <a href="https://pixabay.com/music/electronic-cinematic-electronic-623600/">Pixabay</a>. Type: Inter, SIL Open Font License 1.1. Icons: Heroicons, MIT licence.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Theme toggle */
+  var themeBtn = document.getElementById('theme');
+  function label() {
+    themeBtn.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme');
+  }
+  themeBtn.addEventListener('click', function () {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('wizarr-theme', root.dataset.theme); } catch (e) {}
+    label();
+  });
+  label();
+
+  /* Story: the sticky device gets a copy of the screen of each step. */
+  var steps = [].slice.call(document.querySelectorAll('.step'));
+  var list = document.querySelector('.steps');
+  var fill = document.querySelector('.rail-fill');
+  var device = document.getElementById('device');
+  var layersBox = document.getElementById('layers');
+  var holder = document.getElementById('holder');
+  var cap = document.getElementById('stage-cap');
+  var layers = steps.map(function (step) {
+    var layer = document.createElement('div');
+    layer.className = 'layer';
+    [].forEach.call(step.querySelector('.screen').children, function (node) {
+      var copy = node.cloneNode(true);
+      if (copy.tagName === 'IMG') copy.removeAttribute('loading');
+      layer.appendChild(copy);
+    });
+    layersBox.appendChild(layer);
+    return layer;
+  });
+  var current = -1;
+  function show(i) {
+    if (i === current) return;
+    current = i;
+    steps.forEach(function (step, n) {
+      step.classList.toggle('is-on', n <= i);
+      layers[n].classList.toggle('is-on', n === i);
+      layers[n].setAttribute('aria-hidden', n === i ? 'false' : 'true');
+    });
+    device.dataset.kind = steps[i].dataset.kind;
+    holder.textContent = steps[i].dataset.holder;
+    document.getElementById('holder-icon').setAttribute('href', steps[i].dataset.kind === 'wide' ? '#i-desktop' : '#i-phone');
+    cap.textContent = steps[i].querySelector('figcaption').textContent;
+  }
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var mid = window.innerHeight / 2;
+    var box = list.getBoundingClientRect();
+    var p = Math.min(1, Math.max(0, (mid - box.top) / box.height));
+    fill.style.transform = 'scaleY(' + p.toFixed(4) + ')';
+    var active = 0;
+    steps.forEach(function (step, n) {
+      if (step.getBoundingClientRect().top <= mid) active = n;
+    });
+    show(active);
+  }
+  function onScroll() {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
+
+  /* Install: tabs and copy */
+  var tabs = [].slice.call(document.querySelectorAll('.tab'));
+  function select(tab, focus) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach(function (tab, n) {
+    tab.addEventListener('click', function () { select(tab); });
+    tab.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        select(tabs[(n + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
+      }
+    });
+  });
+  var copyBtn = document.getElementById('copy');
+  var copyLabel = document.getElementById('copy-label');
+  var copyStatus = document.getElementById('copy-status');
+  var timer;
+  function copied(ok) {
+    copyBtn.classList.toggle('done', ok);
+    copyLabel.textContent = ok ? 'Copied' : 'Select and copy';
+    copyStatus.textContent = ok ? 'The snippet is on your clipboard.' : 'The copy did not work. Select the text and copy it.';
+    clearTimeout(timer);
+    timer = setTimeout(function () { copyBtn.classList.remove('done'); copyLabel.textContent = 'Copy'; copyStatus.textContent = ''; }, 2200);
+  }
+  function fallbackCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text; area.setAttribute('readonly', ''); area.style.position = 'fixed'; area.style.opacity = '0';
+    document.body.appendChild(area); area.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(area);
+    copied(ok);
+  }
+  copyBtn.addEventListener('click', function () {
+    var text = document.querySelector('.code pre:not([hidden])').textContent + '\n';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { copied(true); }, function () { fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  });
+})();
+</script>
+</body>
+</html>
