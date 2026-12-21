@@ -230,6 +230,8 @@ h2 { font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.75rem); line-height: 1.1; lett
 .m-task { margin: calc(var(--m) * 14) 0 calc(var(--m) * 12); }
 .m-rule { height: 1px; margin: calc(var(--m) * 16) 0; background: var(--line); }
 .m-row { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--m) * 8); }
+/* Wide enough for each date: site.js changes the text, and nothing moves. */
+.m-date { min-width: calc(var(--m) * 116); text-align: end; }
 .m-label { display: flex; align-items: center; gap: calc(var(--m) * 8); font-size: calc(var(--m) * 14); font-weight: 600; color: var(--muted); }
 .m-label .icon, .m-secure .icon { width: calc(var(--m) * 16); height: calc(var(--m) * 16); }
 .m-chips { display: flex; flex-wrap: wrap; gap: calc(var(--m) * 7); margin: calc(var(--m) * 10) 0 calc(var(--m) * 16); }

@@ -21,6 +21,14 @@
   systemDark.addEventListener('change', paintTheme);
   paintTheme();
 
+  /* ── The example invitation ends in 7 days, as in step 1 ──
+     Without JavaScript, the page shows "1 week". */
+  var expires = new Date();
+  expires.setDate(expires.getDate() + 7);
+  $$('[data-expires]').forEach(function (el) {
+    el.textContent = expires.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  });
+
   /* ── Story ──────────────────────────────────────────────
      The HTML has one stage in each step. On a phone, or with reduced
      motion, it stays like that. On a desktop, live mode moves the screens
