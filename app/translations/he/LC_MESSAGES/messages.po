@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 10:35+0000\n"
+"POT-Creation-Date: 2026-12-21 11:45+0100\n"
 "PO-Revision-Date: 2025-11-03 20:06+0000\n"
 "Last-Translator: איתם לוין <eyt.lev@gmail.com>\n"
 "Language-Team: Hebrew <https://hosted.weblate.org/projects/wizarr/wizarr-"
@@ -640,9 +640,6 @@ msgstr ""
 msgid "Invalid form data: %(errors)s"
 msgstr ""
 
-msgid "External URL must start with http:// or https://"
-msgstr ""
-
 msgid ""
 "There was an issue setting up your access. Please contact your server admin."
 msgstr ""
@@ -665,9 +662,6 @@ msgstr ""
 msgid "Wizarr could not create your account on %(servers)s. Try again."
 msgstr ""
 
-msgid "Settings saved successfully!"
-msgstr ""
-
 msgid "Server URL"
 msgstr "קישור לשרת"
 
@@ -687,6 +681,9 @@ msgstr ""
 
 msgid "Library scan failed"
 msgstr "סריקת ספריה נכשלה"
+
+msgid "Settings saved successfully!"
+msgstr ""
 
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
@@ -723,6 +720,13 @@ msgid ""
 msgstr ""
 
 msgid "Admin account created – welcome!"
+msgstr ""
+
+#, fuzzy
+msgid "Server Type"
+msgstr "שרת"
+
+msgid "Choose at least one library."
 msgstr ""
 
 msgid ""
@@ -888,44 +892,6 @@ msgstr ""
 msgid "Choose an admin group to allow admin login via LDAP."
 msgstr ""
 
-#, fuzzy
-msgid "Server Type"
-msgstr "שרת"
-
-#, fuzzy
-msgid "Server Name"
-msgstr "שם משתמש"
-
-#, fuzzy
-msgid "RomM Username"
-msgstr "שם משתמש"
-
-#, fuzzy
-msgid "RomM Password"
-msgstr "ססמא"
-
-msgid "Libraries"
-msgstr "ספריות"
-
-msgid "Allow Downloads"
-msgstr "לאפשר הורדות"
-
-msgid "Allow Live TV"
-msgstr ""
-
-msgid "Seerr/Ombi URL"
-msgstr ""
-
-#, fuzzy
-msgid "Ombi API Key"
-msgstr "מחק"
-
-msgid "Discord ID"
-msgstr ""
-
-msgid "External URL"
-msgstr ""
-
 msgid ""
 "This page is out of date or your session expired. Reload the page and try "
 "again."
@@ -953,6 +919,9 @@ msgstr ""
 msgid ""
 "The server redirected to a different host or port. Wizarr does not follow "
 "it. Enter the address that the server redirects to."
+msgstr ""
+
+msgid "External URL must start with http:// or https://"
 msgstr ""
 
 #, python-format
@@ -1201,6 +1170,9 @@ msgstr ""
 #, fuzzy
 msgid "To join"
 msgstr "הצטרפות"
+
+msgid "Libraries"
+msgstr "ספריות"
 
 #, python-format
 msgid "and %(num)d more"
@@ -1504,6 +1476,12 @@ msgstr "מחק"
 msgid "Needs you"
 msgstr ""
 
+msgid "Finish setup"
+msgstr ""
+
+msgid "Connect your media server to invite people."
+msgstr ""
+
 msgid "Server is currently unreachable"
 msgstr ""
 
@@ -1650,6 +1628,9 @@ msgstr ""
 msgid "Add media servers to monitor their health"
 msgstr ""
 
+msgid "Add a server"
+msgstr ""
+
 msgid "Failed to load server health"
 msgstr ""
 
@@ -1686,6 +1667,12 @@ msgid "Account Details"
 msgstr ""
 
 msgid "Local"
+msgstr ""
+
+msgid "Allow Downloads"
+msgstr "לאפשר הורדות"
+
+msgid "Allow Live TV"
 msgstr ""
 
 #, fuzzy
@@ -2282,6 +2269,14 @@ msgstr ""
 msgid "External URL (Optional)"
 msgstr ""
 
+#, fuzzy
+msgid "RomM Username"
+msgstr "שם משתמש"
+
+#, fuzzy
+msgid "RomM Password"
+msgstr "ססמא"
+
 msgid "Hide new users from login screens"
 msgstr ""
 
@@ -2673,6 +2668,9 @@ msgstr "בלתי מוגבל"
 msgid "Checking..."
 msgstr ""
 
+msgid "External URL"
+msgstr ""
+
 #, python-format
 msgid ""
 "Delete the server %(name)s? Its users, libraries and activity are deleted "
@@ -2902,6 +2900,9 @@ msgstr ""
 msgid "Your Discord server ID"
 msgstr ""
 
+msgid "Seerr/Ombi URL"
+msgstr ""
+
 msgid "URL to your Seerr/Ombi instance"
 msgstr ""
 
@@ -3089,6 +3090,13 @@ msgstr ""
 msgid "Get started by creating your first wizard step"
 msgstr ""
 
+#, python-format
+msgid "Step %(num)d of %(total)d"
+msgstr ""
+
+msgid "Do this later"
+msgstr ""
+
 msgid "Setup Wizarr"
 msgstr "הגדר Wizarr"
 
@@ -3097,6 +3105,121 @@ msgstr ""
 
 msgid "Create an account"
 msgstr "צור חשבון"
+
+msgid "Wizarr is ready"
+msgstr ""
+
+msgid "Setup is almost done"
+msgstr ""
+
+msgid "You can change all of this later on the dashboard."
+msgstr ""
+
+msgid "Admin account"
+msgstr ""
+
+msgid "Media server"
+msgstr ""
+
+msgid "Connect"
+msgstr ""
+
+msgid "No server yet. Invitations need a media server."
+msgstr ""
+
+msgid "Choose"
+msgstr ""
+
+#, python-format
+msgid "%(num)d library in new invitations"
+msgid_plural "%(num)d libraries in new invitations"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "New invitations give all libraries of the server."
+msgstr ""
+
+#, fuzzy
+msgid "Create"
+msgstr "נוצר"
+
+msgid "No invitation yet."
+msgstr ""
+
+msgid "Go to dashboard"
+msgstr ""
+
+msgid ""
+"Send this link to the person you invite. You can make more invitations on "
+"the dashboard."
+msgstr ""
+
+msgid "First invitation"
+msgstr ""
+
+msgid "Make a link to invite people to your server."
+msgstr ""
+
+msgid "After this time, nobody can use the link."
+msgstr ""
+
+msgid "Off: one person can use the link. On: any number of people can use it."
+msgstr ""
+
+msgid ""
+"Choose the libraries that new invitations give. You can change the libraries "
+"of each invitation later."
+msgstr ""
+
+msgid "Save and continue"
+msgstr ""
+
+msgid "Add a passkey now"
+msgstr ""
+
+msgid ""
+"With a passkey, you sign in with your fingerprint, your face or the PIN of "
+"your device. You can also add one later in your profile."
+msgstr ""
+
+msgid "Connect your media server"
+msgstr ""
+
+msgid "Wizarr makes the accounts of your invited users on this server."
+msgstr ""
+
+msgid "To add more servers, open Servers on the dashboard."
+msgstr ""
+
+msgid ""
+"The address that Wizarr uses to reach the server, often on your local "
+"network."
+msgstr ""
+
+msgid "Sign in with Plex"
+msgstr ""
+
+msgid "Sign-in cancelled."
+msgstr ""
+
+msgid "Plex sign-in failed. Try again, or paste the token."
+msgstr ""
+
+msgid "Signed in. The Plex token is in the field."
+msgstr ""
+
+msgid "Plex token"
+msgstr ""
+
+msgid "Sign in with Plex to fill in the token, or paste it."
+msgstr ""
+
+msgid ""
+"The public address of the server. Invited users open it when they are done."
+msgstr ""
+
+msgid "Invited users see this name. Leave it empty to use the server type."
+msgstr ""
 
 msgid "Pagination"
 msgstr ""
@@ -3175,10 +3298,6 @@ msgstr "הזמנות"
 
 msgid "There are currently no users."
 msgstr "אין משתמשים כרגע."
-
-#, python-format
-msgid "Step %(num)d of %(total)d"
-msgstr ""
 
 #, fuzzy
 msgid "Before Invitation"
@@ -3816,6 +3935,14 @@ msgid "Open RomM"
 msgstr ""
 
 #, fuzzy
+#~ msgid "Server Name"
+#~ msgstr "שם משתמש"
+
+#, fuzzy
+#~ msgid "Ombi API Key"
+#~ msgstr "מחק"
+
+#, fuzzy
 #~ msgid "Local Servers"
 #~ msgstr "שרת"
 
@@ -3936,10 +4063,6 @@ msgstr ""
 #, fuzzy
 #~ msgid "General Settings"
 #~ msgstr "הגדרות שרת"
-
-#, fuzzy
-#~ msgid "Create"
-#~ msgstr "נוצר"
 
 #, fuzzy
 #~ msgid "Add Step to Bundle"
