@@ -14,7 +14,6 @@ def require_onboarding():
     if (
         request.path.startswith("/setup")
         or request.path.startswith("/static")
-        or request.path.startswith("/settings")
         or request.path.startswith("/api")
     ):
         return None
@@ -31,5 +30,3 @@ def require_onboarding():
     if not admin_username:
         return redirect(url_for("setup.onboarding"))
     return None
-    # Allow access to the application even if no MediaServer has been configured yet.
-    # Users can add servers later via the Settings page.

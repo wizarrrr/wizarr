@@ -1,0 +1,8 @@
+{#- The result of "Test Connection" in step 2 of the setup wizard
+    (POST /setup/server/test, into #connection-result). -#}
+{% from "components/alert.html" import alert %}
+{% if ok %}
+  {{ alert(_("Connected") , "success", attrs={"data-connection-result": "ok"}) }}
+{% else %}
+  {{ alert(error, "danger", attrs={"data-connection-result": "error"}) }}
+{% endif %}

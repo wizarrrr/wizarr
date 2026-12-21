@@ -9,9 +9,6 @@
  */
 const form = document.getElementById('plex-join-form');
 
-// nanoid package, for generating client-identifier in plexHeaders
-const nanoid = (t = 21) => crypto.getRandomValues(new Uint8Array(t)).reduce(((t, e) => t += (e &= 63) < 36 ? e.toString(36) : e < 62 ? (e - 26).toString(36).toUpperCase() : e > 62 ? "-" : "_"), "");
-
 function showPlexError(message) {
     const box = document.querySelector("#plex-oauth-error");
     if (!box) return;
@@ -32,43 +29,15 @@ async function oauth() {
         return;
     }
 
-    const browser = window.bowser.getParser(window.navigator.userAgent);
-    const plexHeaders = {
-        Accept: 'application/json',
-        'X-Plex-Product': 'Wizarr',
-        'X-Plex-Version': 'Plex OAuth',
-        'X-Plex-Client-Identifier': nanoid(),
-        'X-Plex-Model': 'Plex OAuth',
-        'X-Plex-Platform': browser.getBrowserName(),
-        'X-Plex-Platform-Version': browser.getBrowserVersion(),
-        'X-Plex-Device': browser.getOSName(),
-        'X-Plex-Device-Name': `${browser.getBrowserName()} (Wizarr)`,
-        'X-Plex-Device-Screen-Resolution': `${window.screen.width}x${window.screen.height}`,
-    }
-    const pin = await fetch("https://plex.tv/api/v2/pins?strong=true", {
-        method: "POST",
-        headers: plexHeaders
-    }).then(r => r.json())
+    const plexHeaders = plexOAuthHeaders();
+    // Ask Plex to send the browser back to us when it is done. On a phone
+    // the sign-in window is a whole tab, so without somewhere to return to
+    // the user is simply left on Plex's page. Path from Flask so a prefixed
+    // mount resolves, origin from the browser so it is the one the user
+    // actually arrived on.
+    const forwardUrl = window.location.origin + form.dataset.callbackUrl;
 
-    const params = new URLSearchParams({
-        clientID: plexHeaders['X-Plex-Client-Identifier'],
-        'context[device][product]': plexHeaders['X-Plex-Product'],
-        'context[device][version]': plexHeaders['X-Plex-Version'],
-        'context[device][platform]': plexHeaders['X-Plex-Platform'],
-        'context[device][platformVersion]': plexHeaders['X-Plex-Platform-Version'],
-        'context[device][device]': plexHeaders['X-Plex-Device'],
-        'context[device][deviceName]': plexHeaders['X-Plex-Device-Name'],
-        'context[device][model]': plexHeaders['X-Plex-Model'],
-        'context[device][screenResolution]': plexHeaders['X-Plex-Device-Screen-Resolution'],
-        'context[device][layout]': 'desktop',
-        code: pin.code,
-        // Ask Plex to send the browser back to us when it is done. On a
-        // phone the sign-in window is a whole tab, so without somewhere to
-        // return to the user is simply left on Plex's page. Path from
-        // Flask so a prefixed mount resolves, origin from the browser so
-        // it is the one the user actually arrived on.
-        forwardUrl: window.location.origin + form.dataset.callbackUrl
-    });
+    const pin = await plexOAuthPin(plexHeaders);
 
     // Everything the callback needs to finish the sign-in without us. The
     // tab that opened it may be frozen or discarded by the time Plex comes
@@ -79,7 +48,7 @@ async function oauth() {
         code: document.querySelector("#code")?.value || "",
     });
 
-    popup.location.href = `https://app.plex.tv/auth/#!?${params}`;
+    popup.location.href = plexOAuthUrl(pin, plexHeaders, forwardUrl);
 
     // The token still arrives by polling the PIN: forwardUrl returns the
     // browser to us but carries nothing. Once we have it we are

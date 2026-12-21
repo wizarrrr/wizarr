@@ -1,25 +1,13 @@
 /**
- * Page module of the admin profile (profile.html and the templates of
- * settings/passkeys/). admin.html loads it one time; the profile comes
- * later with htmx.
+ * Page module of the passkeys of the admin (profile.html, the templates of
+ * settings/passkeys/ and setup/passkey.html). admin.html loads it one time;
+ * the profile comes later with htmx. The Alpine component passkeyManager is
+ * in js/ui/components.js.
  *
- * - passkeyManager: Alpine component of the passkey card. The server
- *   refuses passkeys over plain HTTP, so the card knows the protocol.
- * - The registration step ([data-passkey-register], passkey_register.html)
- *   asks the browser for a new passkey and sends it to the server. Texts
- *   come from its data-msg-* attributes; the options from a JSON script.
+ * The registration step ([data-passkey-register], passkey_register.html)
+ * asks the browser for a new passkey and sends it to the server. Texts come
+ * from its data-msg-* attributes; the options from a JSON script.
  */
-function register() {
-    window.Alpine.data('passkeyManager', function () {
-        return {
-            https: window.location.protocol === 'https:',
-        };
-    });
-}
-
-if (window.Alpine) register();
-else document.addEventListener('alpine:init', register);
-
 function base64urlToBytes(base64url) {
     const padded = base64url + '==='.slice(0, (4 - (base64url.length % 4)) % 4);
     const binary = atob(padded.replace(/-/g, '+').replace(/_/g, '/'));

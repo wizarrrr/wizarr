@@ -7,6 +7,7 @@
     duplicate-admins-notice and proxy-headers-notice; here they use
     data-needs-you. -#}
 {% from "components/badge.html" import badge %}
+{% from "components/button.html" import link_button %}
 {% from "components/icon.html" import icon %}
 {% set proxy_notice = proxy_headers_notice or insecure_cookie_notice %}
 {% set count = needs.count + (1 if proxy_notice else 0) %}
@@ -41,6 +42,19 @@
       {{ badge(count|string, "warning", dot=False, attrs={"x-text": "count"}) }}
     </header>
     <ul class="mt-2 divide-y divide-line">
+      {% if needs.finish_setup %}
+        {# The setup wizard is a full page, so a plain link. #}
+        <li class="flex flex-wrap items-start gap-x-3 gap-y-2 px-4 py-4 sm:flex-nowrap sm:px-5"
+            data-count-item
+            data-needs-you="finish-setup">
+          <span class="mt-0.5 shrink-0 text-accent-text">{{ icon("sparkles") }}</span>
+          <div class="min-w-0 flex-1 basis-52">
+            <p class="text-body font-semibold text-fg">{{ _("Finish setup") }}</p>
+            <p class="mt-0.5 text-meta text-fg-muted">{{ _("Connect your media server to invite people.") }}</p>
+          </div>
+          {{ link_button(_("Finish setup"), url_for("setup.onboarding"), "primary", class="ms-8 shrink-0 sm:ms-0") }}
+        </li>
+      {% endif %}
       {% for server in needs.offline_servers %}
         {% call item("exclamation-triangle", "danger", server.name, action={"label": _("Servers"), "hash": "#servers", "url": "/settings/servers"}, attrs={"data-needs-you": "server-offline"}) %}
           {{ _("Server is currently unreachable") }}

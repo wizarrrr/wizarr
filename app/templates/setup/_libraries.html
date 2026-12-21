@@ -1,0 +1,12 @@
+{#- The libraries of the server in step 3 of the setup wizard
+    (POST /setup/libraries/scan, into #setup-libraries). The chips are the
+    ones of the server form (partials/library_checkboxes.html). -#}
+{% from "components/alert.html" import alert %}
+{% from "components/button.html" import button %}
+{% if error %}
+  <div class="mb-4 space-y-3">
+    {{ alert(error, "danger") }}
+    {{ button(_("Try again") , "secondary", icon="arrow-path", attrs={"hx-post": url_for('setup.scan_libraries'), "hx-target": "#setup-libraries", "hx-swap": "innerHTML"}) }}
+  </div>
+{% endif %}
+<div class="flex flex-wrap gap-2">{% include "partials/library_checkboxes.html" %}</div>

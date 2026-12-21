@@ -1,6 +1,7 @@
 {#- "Server Health" on Home (GET /server-health-card). servers comes sorted:
     offline servers first. -#}
 {% from "components/badge.html" import badge %}
+{% from "components/button.html" import link_button %}
 {% from "components/empty_state.html" import empty_state %}
 {% from "components/icon.html" import icon %}
 {% from "admin/_macros.html" import server_logo %}
@@ -80,7 +81,10 @@
         </p>
       {% endif %}
     {% else %}
-      {{ empty_state(_("No servers configured"), _("Add media servers to monitor their health"), icon="server") }}
+      {# The setup wizard connects the first server. #}
+      {% call empty_state(_("No servers configured"), _("Add media servers to monitor their health"), icon="server") %}
+        {{ link_button(_("Add a server"), url_for("setup.server"), "primary", icon="plus", attrs={"data-add-server": ""}) }}
+      {% endcall %}
     {% endif %}
   {% else %}
     {{ empty_state(_("Failed to load server health"), error if error else _("Unknown error occurred"), icon="exclamation-triangle") }}

@@ -1,0 +1,41 @@
+{# Setup wizard, step 3 (/setup/libraries): the libraries that invitations
+   give by default (Library.enabled). #setup-libraries loads the libraries
+   of the server with POST /setup/libraries/scan, as the server edit form
+   does. #}
+{% extends "public/layout.html" %}
+{% from "components/alert.html" import alert %}
+{% from "components/button.html" import button %}
+{% from "components/form.html" import form %}
+{% from "components/icon.html" import icon %}
+{% from "public/macros.html" import server_logo %}
+{% from "setup/_macros.html" import progress, step_header, actions %}
+{% set card_width = "lg" %}
+{% set card_id = "setup-wizard" %}
+{% block title %}
+  {{ _("Libraries") }}
+{% endblock title %}
+{% block card %}
+  {{ progress(3) }}
+  {{ step_header(_("Libraries") , _("Choose the libraries that new invitations give. You can change the libraries of each invitation later.")) }}
+  {% call form(url_for('setup.libraries'), class="mt-6 space-y-4") %}
+    {% if error %}{{ alert(error, "danger") }}{% endif %}
+    <fieldset>
+      <legend class="mb-3 flex items-center gap-3">
+        {{ server_logo(server.server_type) }}
+        <span class="min-w-0 truncate text-body font-semibold text-fg">{{ server.name }}</span>
+      </legend>
+      <div id="setup-libraries"
+           hx-post="{{ url_for('setup.scan_libraries') }}"
+           hx-trigger="load"
+           hx-swap="innerHTML">
+        <p class="flex items-center gap-2 text-meta text-fg-muted" role="status">
+          <span class="animate-spin">{{ icon("arrow-path") }}</span>
+          {{ _("Scanning...") }}
+        </p>
+      </div>
+    </fieldset>
+    {% call actions(later=url_for('setup.invite')) %}
+      {{ button(_("Save and continue") , type="submit", icon_end="arrow-right", attrs={"id": "setup-libraries-save"}) }}
+    {% endcall %}
+  {% endcall %}
+{% endblock card %}

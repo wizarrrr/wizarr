@@ -15,7 +15,7 @@ from app.models import MediaServer
 @pytest.fixture(autouse=True)
 def _failing_connection(monkeypatch):
     monkeypatch.setattr(
-        "app.blueprints.media_servers.routes.check_server_connection",
+        "app.services.server_form.check_server_connection",
         lambda *_args: (False, "Connection refused"),
     )
 
@@ -120,3 +120,29 @@ def test_edit_modal_keeps_typed_values(admin_client, session):
     unchanged = db.session.get(MediaServer, server.id)
     assert unchanged is not None
     assert unchanged.name == "Old Name"
+
+
+def test_the_mobile_uploads_switch_is_stored(admin_client, session, monkeypatch):
+    """The dialog shows "Allow Mobile Uploads" for Plex and Emby; save it."""
+    monkeypatch.setattr(
+        "app.services.server_form.check_server_connection", lambda *_args: (True, "")
+    )
+    monkeypatch.setattr(
+        "app.services.server_form.list_users_for_server", lambda *_args: None
+    )
+    form = {
+        "server_name": "Emby",
+        "server_type": "emby",
+        "server_url": "http://emby.local:8096",
+        "api_key": "key",
+        "allow_mobile_uploads": "true",
+    }
+
+    admin_client.post("/settings/servers/create", data=form)
+    server = MediaServer.query.one()
+    assert server.allow_mobile_uploads is True
+
+    form.pop("allow_mobile_uploads")
+    admin_client.post(f"/settings/servers/{server.id}/edit", data=form)
+    db.session.refresh(server)
+    assert server.allow_mobile_uploads is False
