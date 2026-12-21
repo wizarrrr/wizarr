@@ -676,3 +676,46 @@ def test_mixed_invite_creates_kavita_account_with_libraries(client, session, fak
     create_user.assert_called_once()
     assert create_user.call_args.args[:2] == ("alice", PASSWORD["password"])
     assert create_user.call_args.kwargs["library_ids"] == ["1"]
+
+
+# Unset (None) is an invite from before the universal download flag. A
+# Kavita-only invite (KavitaClient._do_join) treats it as downloads allowed.
+@pytest.mark.parametrize(
+    ("invite_allows", "download_role"), [(True, True), (False, False), (None, True)]
+)
+def test_mixed_invite_gives_kavita_the_invite_download_role(
+    client, session, fake_plex, invite_allows, download_role
+):
+    invitation = _mixed_invite(session, "MIXEDKAVDL", extra=("kavita",))
+    server = next(s for s in invitation.servers if s.server_type == "kavita")
+    books = Library(server_id=server.id, external_id="1", name="Books")
+    session.add(books)
+    invitation.libraries.append(books)
+    invitation.allow_downloads = invite_allows
+    session.commit()
+
+    _plex_step(client, "MIXEDKAVDL")
+    with (
+        patch.object(KavitaClient, "post") as post,
+        patch.object(KavitaClient, "get") as get,
+    ):
+        post.return_value.status_code = 200
+        post.return_value.json.return_value = {
+            "emailLink": "http://kavita:8096/registration/confirm-email?token=tok"
+        }
+        get.return_value.status_code = 200
+        get.return_value.text = "[...]"
+        get.return_value.json.return_value = [{"id": 7, "username": "alice"}]
+        response = client.post("/j/MIXEDKAVDL/password", data=PASSWORD)
+
+    assert response.status_code == 302
+    assert _accounts("kavita") == ["alice"]
+    invite = next(
+        call.kwargs["json"]
+        for call in post.call_args_list
+        if call.args == ("/api/Account/invite",)
+    )
+    assert ("Download" in invite["roles"]) is download_role
+    kavita_user = User.query.join(MediaServer).filter_by(server_type="kavita").one()
+    assert kavita_user.token == "7"
+    assert kavita_user.allow_downloads is download_role
