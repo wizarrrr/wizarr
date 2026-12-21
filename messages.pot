@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 11:45+0100\n"
+"POT-Creation-Date: 2026-12-21 14:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -216,7 +216,7 @@ msgstr ""
 #: app/activity/templates/activity/index.html:10
 #: app/activity/templates/activity/index.html:15
 #: app/activity/templates/activity/index.html:34
-#: app/activity/templates/activity/settings.html:5 app/templates/admin.html:18
+#: app/activity/templates/activity/settings.html:5 app/templates/admin.html:19
 #: app/templates/settings/index.html:23
 msgid "Activity"
 msgstr ""
@@ -224,7 +224,7 @@ msgstr ""
 #: app/activity/templates/activity/_activity_table.html:30
 #: app/activity/templates/activity/_session_details.html:29
 #: app/activity/templates/activity/_session_details.html:31
-#: app/blueprints/admin/routes.py:412 app/templates/admin/user.html:267
+#: app/blueprints/admin/routes.py:414 app/templates/admin/user.html:267
 #: app/templates/tables/expired_user_card.html:27
 msgid "Unknown"
 msgstr ""
@@ -352,8 +352,8 @@ msgid "Raw stream payload"
 msgstr ""
 
 #: app/activity/templates/activity/_session_details.html:65
-#: app/templates/admin.html:71 app/templates/admin.html:231
-#: app/templates/admin.html:232 app/templates/admin/needs_you_card.html:104
+#: app/templates/admin.html:72 app/templates/admin.html:245
+#: app/templates/admin.html:246 app/templates/admin/needs_you_card.html:104
 #: app/templates/admin/needs_you_card.html:105
 #: app/templates/admin/now_playing_cards.html:116
 #: app/templates/components/alert.html:21
@@ -698,7 +698,7 @@ msgstr ""
 msgid "Loading recent jobs..."
 msgstr ""
 
-#: app/blueprints/admin/routes.py:415 app/templates/admin/user.html:228
+#: app/blueprints/admin/routes.py:417 app/templates/admin/user.html:228
 #: app/templates/admin/user.html:233 app/templates/invite.html:96
 #: app/templates/modals/invite_content.html:9
 #: app/templates/setup/invite.html:53 app/templates/tables/invite_card.html:34
@@ -708,7 +708,7 @@ msgstr ""
 msgid "Never"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:508 app/templates/admin/_people.html:9
+#: app/blueprints/admin/routes.py:510 app/templates/admin/_people.html:9
 #: app/templates/admin/user.html:18 app/templates/components/badge.html:16
 #: app/templates/tables/expired_user_card.html:26
 #: app/templates/tables/expired_user_card.html:52
@@ -716,30 +716,30 @@ msgstr ""
 msgid "Expired"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:516
+#: app/blueprints/admin/routes.py:518
 #, python-format
 msgid "in %(n)d d"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:518
-msgid "in 1 d"
-msgstr ""
-
 #: app/blueprints/admin/routes.py:520
-#, python-format
-msgid "in %(n)d h"
+msgid "in 1 d"
 msgstr ""
 
 #: app/blueprints/admin/routes.py:522
 #, python-format
+msgid "in %(n)d h"
+msgstr ""
+
+#: app/blueprints/admin/routes.py:524
+#, python-format
 msgid "in %(n)d m"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:523
+#: app/blueprints/admin/routes.py:525
 msgid "soon"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:774
+#: app/blueprints/admin/routes.py:776
 msgid "Enter a valid email address, or leave the field empty."
 msgstr ""
 
@@ -899,7 +899,7 @@ msgstr ""
 msgid "This invitation has already been used."
 msgstr ""
 
-#: app/blueprints/public/routes.py:304 app/blueprints/public/routes.py:775
+#: app/blueprints/public/routes.py:304 app/blueprints/public/routes.py:784
 #: app/services/invitation_flow/manager.py:183
 #: app/services/invitation_manager.py:141
 msgid "This invitation is being used right now. Try again later."
@@ -916,7 +916,7 @@ msgstr ""
 msgid "Your account could not be created. Contact the server administrator."
 msgstr ""
 
-#: app/blueprints/public/routes.py:720
+#: app/blueprints/public/routes.py:729
 #, python-format
 msgid "Wizarr could not create your account on %(servers)s. Try again."
 msgstr ""
@@ -1359,6 +1359,62 @@ msgstr ""
 msgid "Drop"
 msgstr ""
 
+#: app/services/whats_new.py:61
+msgid "Welcome to the new Wizarr"
+msgstr ""
+
+#: app/services/whats_new.py:62
+msgid "Wizarr has a new look. Here is what changed."
+msgstr ""
+
+#: app/services/whats_new.py:66
+msgid "Home and Needs you"
+msgstr ""
+
+#: app/services/whats_new.py:68
+msgid "Home starts with Needs you, a list of the items that need your attention."
+msgstr ""
+
+#: app/services/whats_new.py:76 app/templates/admin.html:17
+#: app/templates/admin/_people.html:13 app/templates/admin/_people.html:22
+#: app/templates/admin/needs_you_card.html:116 app/templates/admin/user.html:37
+msgid "People"
+msgstr ""
+
+#: app/services/whats_new.py:78
+msgid ""
+"People shows users and invitations together, and each person has one page"
+" with all their details."
+msgstr ""
+
+#: app/services/whats_new.py:87
+msgid "New invitations"
+msgstr ""
+
+#: app/services/whats_new.py:89
+msgid ""
+"Create invitations in a side panel, with a live preview of what your "
+"guest sees."
+msgstr ""
+
+#: app/services/whats_new.py:98
+msgid "Servers and Settings"
+msgstr ""
+
+#: app/services/whats_new.py:99
+msgid "Servers have their own page, and Settings are now in groups."
+msgstr ""
+
+#: app/services/whats_new.py:106
+msgid "Everything you had still works"
+msgstr ""
+
+#: app/services/whats_new.py:108
+msgid ""
+"Your users, invitations and settings did not change, and old links still "
+"open the right page."
+msgstr ""
+
 #: app/services/wizard_reset.py:99
 #, python-brace-format
 msgid "No default steps found for server type: {}"
@@ -1372,21 +1428,15 @@ msgstr ""
 msgid "Please correct the highlighted fields."
 msgstr ""
 
-#: app/templates/admin.html:9
+#: app/templates/admin.html:10
 msgid "Admin"
 msgstr ""
 
-#: app/templates/admin.html:15 app/templates/admin.html:263
+#: app/templates/admin.html:16 app/templates/admin.html:277
 msgid "Home"
 msgstr ""
 
-#: app/templates/admin.html:16 app/templates/admin/_people.html:13
-#: app/templates/admin/_people.html:22
-#: app/templates/admin/needs_you_card.html:116 app/templates/admin/user.html:37
-msgid "People"
-msgstr ""
-
-#: app/templates/admin.html:17 app/templates/admin/needs_you_card.html:59
+#: app/templates/admin.html:18 app/templates/admin/needs_you_card.html:59
 #: app/templates/settings/servers.html:12
 #: app/templates/tables/invite_card.html:12
 #: app/templates/tables/invite_card.html:41
@@ -1395,104 +1445,108 @@ msgstr ""
 msgid "Servers"
 msgstr ""
 
-#: app/templates/admin.html:19 app/templates/settings/index.html:8
+#: app/templates/admin.html:20 app/templates/settings/index.html:8
 #: app/templates/settings/index.html:33 app/templates/settings/index.html:38
 msgid "Settings"
 msgstr ""
 
-#: app/templates/admin.html:31
+#: app/templates/admin.html:32
 msgid "Skip to content"
 msgstr ""
 
-#: app/templates/admin.html:37
+#: app/templates/admin.html:38
 msgid "Menu"
 msgstr ""
 
-#: app/templates/admin.html:48 app/templates/admin.html:49
-#: app/templates/admin.html:80 app/templates/admin/home.html:15
+#: app/templates/admin.html:49 app/templates/admin.html:50
+#: app/templates/admin.html:81 app/templates/admin/home.html:15
 #: app/templates/admin/invites.html:8
 msgid "New Invite"
 msgstr ""
 
-#: app/templates/admin.html:59
+#: app/templates/admin.html:60
 msgid "Main menu"
 msgstr ""
 
-#: app/templates/admin.html:82
+#: app/templates/admin.html:83
 msgid "Sections"
 msgstr ""
 
-#: app/templates/admin.html:108
+#: app/templates/admin.html:109
 msgid "support development"
 msgstr ""
 
-#: app/templates/admin.html:109
+#: app/templates/admin.html:110
 #, python-format
 msgid "If you like Wizarr, please %(support)s."
 msgstr ""
 
-#: app/templates/admin.html:112
+#: app/templates/admin.html:113
 msgid "Thank you"
 msgstr ""
 
-#: app/templates/admin.html:143 app/templates/public/macros.html:49
+#: app/templates/admin.html:145 app/templates/public/macros.html:49
 #: app/templates/setup/_macros.html:7
 msgid "Account"
 msgstr ""
 
-#: app/templates/admin.html:158
+#: app/templates/admin.html:160
 msgid "Profile"
 msgstr ""
 
-#: app/templates/admin.html:165 app/templates/logout.html:6
+#: app/templates/admin.html:171
+msgid "What's new"
+msgstr ""
+
+#: app/templates/admin.html:179 app/templates/logout.html:6
 #: app/templates/logout.html:10 app/templates/logout.html:16
 msgid "Logout"
 msgstr ""
 
-#: app/templates/admin.html:173 app/templates/admin.html:174
+#: app/templates/admin.html:187 app/templates/admin.html:188
 msgid "Dark mode"
 msgstr ""
 
-#: app/templates/admin.html:195 app/templates/admin/needs_you_card.html:65
+#: app/templates/admin.html:209 app/templates/admin/needs_you_card.html:65
 msgid "Duplicate admin accounts"
 msgstr ""
 
-#: app/templates/admin.html:197 app/templates/admin/needs_you_card.html:67
+#: app/templates/admin.html:211 app/templates/admin/needs_you_card.html:67
 msgid ""
 "These admin accounts have the same name or the same LDAP entry. Each line"
 " is one person. Delete the accounts that are not in use in Settings > "
 "Admins."
 msgstr ""
 
-#: app/templates/admin.html:220 app/templates/admin/needs_you_card.html:92
+#: app/templates/admin.html:234 app/templates/admin/needs_you_card.html:92
 msgid ""
 "Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS"
 " is off. The rate limits then count all visitors together. Set "
 "TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
 msgstr ""
 
-#: app/templates/admin.html:222 app/templates/admin/needs_you_card.html:94
+#: app/templates/admin.html:236 app/templates/admin/needs_you_card.html:94
 msgid ""
 "The proxy uses HTTPS, but Wizarr sends the sign-in cookies without the "
 "Secure attribute."
 msgstr ""
 
-#: app/templates/admin.html:227 app/templates/admin.html:245
+#: app/templates/admin.html:241 app/templates/admin.html:259
 #: app/templates/admin/needs_you_card.html:99
 #: app/templates/admin/needs_you_card.html:153
 msgid "Read more"
 msgstr ""
 
-#: app/templates/admin.html:241 app/templates/admin/needs_you_card.html:147
+#: app/templates/admin.html:255 app/templates/admin/needs_you_card.html:147
 msgid "A new update is available!"
 msgstr ""
 
-#: app/templates/admin.html:258 app/templates/error/404.html:3
+#: app/templates/admin.html:272 app/templates/error/404.html:3
 #: app/templates/error/404.html:9
 msgid "Something's missing."
 msgstr ""
 
-#: app/templates/admin.html:258 app/templates/error/404.html:12
+#: app/templates/admin.html:272 app/templates/error/404.html:12
 msgid "Sorry, we can't find that page. It doesn't seem to exist!"
 msgstr ""
 
@@ -1645,7 +1699,8 @@ msgstr ""
 msgid "Join Server"
 msgstr ""
 
-#: app/templates/invite.html:146 app/templates/wizard/steps.html:43
+#: app/templates/invite.html:146 app/templates/whats_new/dialog.html:63
+#: app/templates/whats_new/dialog.html:64 app/templates/wizard/steps.html:43
 #: app/templates/wizard/steps.html:46
 msgid "Previous"
 msgstr ""
@@ -1998,7 +2053,9 @@ msgid "Prev"
 msgstr ""
 
 #: app/templates/admin/accepted_invites_card.html:50
-#: app/templates/tables/_pagination.html:33 app/templates/wizard/steps.html:56
+#: app/templates/tables/_pagination.html:33
+#: app/templates/whats_new/dialog.html:79
+#: app/templates/whats_new/dialog.html:80 app/templates/wizard/steps.html:56
 #: app/templates/wizard/steps.html:61
 msgid "Next"
 msgstr ""
@@ -2167,6 +2224,7 @@ msgid "Files"
 msgstr ""
 
 #: app/templates/admin/now_playing_cards.html:132
+#: app/templates/whats_new/dialog.html:28
 #, python-format
 msgid "%(current)d of %(total)d"
 msgstr ""
@@ -4461,6 +4519,19 @@ msgstr ""
 
 #: app/templates/tables/user_card.html:93
 msgid "There are currently no users."
+msgstr ""
+
+#: app/templates/whats_new/dialog.html:47
+#: app/templates/whats_new/dialog.html:52
+msgid "Show me"
+msgstr ""
+
+#: app/templates/whats_new/dialog.html:89
+msgid "Release notes"
+msgstr ""
+
+#: app/templates/whats_new/dialog.html:96
+msgid "Got it"
 msgstr ""
 
 #: app/templates/wizard/_content.html:25

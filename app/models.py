@@ -320,6 +320,12 @@ def _new_session_token() -> str:
     return secrets.token_hex(16)
 
 
+def _latest_whats_new() -> str | None:
+    from app.services import whats_new
+
+    return whats_new.latest_id()
+
+
 class AdminAccount(db.Model, UserMixin):
     """Dedicated model for administrator accounts.
 
@@ -346,6 +352,11 @@ class AdminAccount(db.Model, UserMixin):
     # Part of the session identity (see get_id). A new token ends the other
     # sessions and remember cookies of the account. (2026-12)
     session_token = db.Column(db.String, nullable=True, default=_new_session_token)
+
+    # The last "What's new" edition that the admin closed
+    # (app/services/whats_new.py). The accounts from before the column have
+    # NULL and see the latest edition. A new account starts at it. (2026-12)
+    whats_new_seen = db.Column(db.String, nullable=True, default=_latest_whats_new)
 
     # ── helpers ────────────────────────────────────────────────────────────
     def set_password(self, raw_password: str):

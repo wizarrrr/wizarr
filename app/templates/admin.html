@@ -4,6 +4,7 @@
     the current section and opens the deep links of #user/<id>. -#}
 {% from "components/empty_state.html" import empty_state %}
 {% from "components/icon.html" import icon %}
+{% from "components/modal.html" import modal %}
 {% from "modals/invite_sheet.html" import invite_sheet %}
 {% block title %}
   {{ _("Admin") }}
@@ -134,6 +135,7 @@
                @click.outside="close()"
                @keydown.escape.stop="close()">
             <button type="button"
+                    id="account-menu-button"
                     class="flex min-h-11 w-full min-w-0 items-center gap-3 rounded-control px-2 text-start hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring"
                     x-bind="trigger">
               <span class="grid size-9 shrink-0 place-items-center rounded-full bg-surface-3 font-bold"
@@ -157,6 +159,18 @@
                 {{ icon("user") }}
                 <span>{{ _("Profile") }}</span>
               </a>
+              {% if whats_new %}
+                <button type="button"
+                        id="whats-new-button"
+                        hx-get="{{ url_for('whats_new.dialog') }}"
+                        hx-target="#whats-new-body"
+                        data-whats-new-return="account-menu-button"
+                        @click="close()"
+                        class="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-start text-body text-fg hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-ring">
+                  {{ icon("sparkles") }}
+                  <span>{{ _("What's new") }}</span>
+                </button>
+              {% endif %}
               <form action="{{ url_for('auth.logout') }}" method="post">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit"
@@ -265,6 +279,22 @@
   </template>
   {# The create-invite sheet. hx-get="/invite" with hx-target="#inviteModalContent" fills and opens it. #}
   <div id="invite-modal">{{ invite_sheet() }}</div>
+  {# "What's new" (app/services/whats_new.py). The cards load into
+     #whats-new-body, which opens the dialog: after the shell, on the first
+     admin page that the admin opens after an upgrade (not on top of another
+     dialog, not in the middle of a click: js/pages/whats-new.js), and from
+     the account menu. #}
+  {% if whats_new %}
+    {{ modal("whats-new", whats_new.title, whats_new.intro, size="lg") }}
+    {% if whats_new_pending %}
+      <div id="whats-new-loader"
+           hx-get="{{ url_for('whats_new.dialog') }}"
+           hx-target="#whats-new-body"
+           hx-swap="innerHTML"
+           hx-trigger="load delay:400ms, whats-new:retry"
+           hidden></div>
+    {% endif %}
+  {% endif %}
   {# Hash loaders: a reload of /admin#<section> opens that section. #}
   {% set sections = {
     "invites": "/invites",
@@ -297,4 +327,7 @@
 {% block layout_scripts %}
   {% include "partials/editor_assets.html" %}
   {% include "admin/_page_scripts.html" %}
+  {# Only the shell has the "What's new" dialog. #}
+  <script type="module"
+          src="{{ url_for('static', filename='js/pages/whats-new.js', v=app_version) }}"></script>
 {% endblock layout_scripts %}
