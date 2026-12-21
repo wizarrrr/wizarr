@@ -275,16 +275,15 @@ def test_kavita_empty_body_is_a_failed_fetch(session):
 def test_navidrome_matches_on_the_username(session):
     client, row = _backend(NavidromeClient, session, "navidrome", ["keep", "gone"])
     # _seed stores the username "old-<token>".
-    remote = {
-        "users": {
-            "user": [
-                {"username": "old-keep", "email": "keep@example.com"},
-                {"username": "new", "adminRole": True},
-            ]
-        }
-    }
+    remote = [
+        {"id": "1", "userName": "old-keep", "email": "keep@example.com"},
+        {"id": "2", "userName": "new", "isAdmin": True},
+    ]
 
-    with patch.object(NavidromeClient, "_subsonic_request", return_value=remote):
+    with (
+        patch.object(NavidromeClient, "_native_login", return_value="jwt"),
+        patch.object(NavidromeClient, "_native_users", return_value=remote),
+    ):
         client.list_users()
 
     rows = {u.username: u for u in User.query.filter_by(server_id=row.id).all()}

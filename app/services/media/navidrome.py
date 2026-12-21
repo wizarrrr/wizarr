@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import re
 import secrets
 import string
 from typing import TYPE_CHECKING, Any
@@ -29,7 +30,12 @@ if TYPE_CHECKING:
 
 @register_media_client("navidrome")
 class NavidromeClient(RestApiMixin):
-    """Navidrome wrapper using the Subsonic API."""
+    """Navidrome wrapper using the Subsonic API.
+
+    The user sync lists the users through the native REST API of Navidrome,
+    because the Subsonic ``getUsers`` of Navidrome returns only the account
+    that makes the request.
+    """
 
     @classmethod
     def check_connection(cls, url: str, token: str) -> tuple[bool, str]:
@@ -39,6 +45,12 @@ class NavidromeClient(RestApiMixin):
 
     #: API prefix for Subsonic/OpenSubsonic endpoints
     API_PREFIX = "/rest"
+
+    #: Account for the admin API calls. The stored API key is its password.
+    ADMIN_USERNAME = "admin"
+
+    #: The characters of a JWT. A token with other characters is not sent.
+    _NATIVE_TOKEN_RE = re.compile(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+")
 
     def __init__(self, *args, **kwargs):
         # Provide defaults for legacy compatibility
@@ -68,7 +80,7 @@ class NavidromeClient(RestApiMixin):
         token_hash = hashlib.md5((self.token + salt).encode()).hexdigest()  # noqa: S324  # Required by Subsonic API specification
 
         return {
-            "u": "admin",  # Default username for API access
+            "u": self.ADMIN_USERNAME,
             "t": token_hash,
             "s": salt,
             "v": "1.16.1",  # Supported API version
@@ -213,16 +225,107 @@ class NavidromeClient(RestApiMixin):
     # Navidrome is matched on the username, which is also the stored token.
     _user_key = "username"
 
+    def _native_login(self) -> str:
+        """Log in to the native API and return the token (a JWT).
+
+        Navidrome: ``POST /auth/login`` (server/server.go, server/auth.go).
+        """
+        if not self.token:
+            raise ValueError("API token (password) is required for Navidrome")
+
+        response = self.post(
+            "/auth/login",
+            json={"username": self.ADMIN_USERNAME, "password": self.token},
+            headers={"Content-Type": "application/json"},
+        )
+        payload = response.json()
+        if not isinstance(payload, dict):
+            raise ValueError("Navidrome login returned an invalid answer")
+        token = payload.get("token")
+        # Do not put a token with other characters in a header: the error for
+        # a bad header value contains the value.
+        if not isinstance(token, str) or not self._NATIVE_TOKEN_RE.fullmatch(token):
+            raise ValueError("Navidrome login did not return a token")
+        # Only an administrator gets the list of all users.
+        if payload.get("isAdmin") is not True:
+            raise ValueError(
+                f"The Navidrome account '{self.ADMIN_USERNAME}' is not an administrator"
+            )
+        return token
+
+    def _native_users(self, token: str) -> list[dict]:
+        """Return all users from the native API, or raise.
+
+        Navidrome: ``GET /api/user`` (server/nativeapi/native_api.go). Without
+        the ``_start`` and ``_end`` parameters there is no limit, so one
+        answer has all users. ``X-Total-Count`` is the number of users.
+        """
+        response = self.get(
+            "/api/user", headers={"x-nd-authorization": f"Bearer {token}"}
+        )
+        users = response.json()
+        if not isinstance(users, list):
+            raise ValueError("Navidrome returned an invalid user list")
+        for user in users:
+            username = user.get("userName") if isinstance(user, dict) else None
+            if not isinstance(username, str) or not username:
+                raise ValueError("Navidrome returned an invalid user list")
+
+        total = response.headers.get("X-Total-Count")
+        if total is not None and int(total) != len(users):
+            raise ValueError(f"Navidrome returned {len(users)} of {int(total)} users")
+        return users
+
     def _fetch_remote_users(self) -> dict[str, dict]:
-        """Return the Navidrome users by username."""
-        result = self._subsonic_request("getUsers")
-        users_data = result.get("users", {}).get("user", [])
+        """Return all Navidrome users by username, from the native API.
 
-        # Handle single user response (not in array)
-        if isinstance(users_data, dict):
-            users_data = [users_data]
+        Do not use the Subsonic ``getUsers`` here, not even when the native
+        API fails. Navidrome returns only the calling account for it, and
+        ``list_users`` would delete the stored row of each other user.
+        """
+        secrets_used = [getattr(self, "token", None)]
+        try:
+            token = self._native_login()
+            secrets_used.append(token)
+            users_data = self._native_users(token)
+        except Exception as exc:
+            self._remove_secrets(exc, secrets_used)
+            raise
 
-        return {u["username"]: u for u in users_data}
+        users: dict[str, dict] = {}
+        for native in users_data:
+            # The stored rows match by the exact username, so keep its case.
+            username = native["userName"]
+            if username in users:
+                raise ValueError("Navidrome returned a username two times")
+            # The hooks below read the field names of the Subsonic API.
+            users[username] = {
+                "username": username,
+                "email": native.get("email") or "",
+                "adminRole": native.get("isAdmin") is True,
+            }
+        return users
+
+    @staticmethod
+    def _remove_secrets(exc: BaseException, secrets_used: list) -> None:
+        """Remove the password and the token from the text of *exc*."""
+        found = [value for value in secrets_used if isinstance(value, str) and value]
+        pending: list[BaseException | None] = [exc]
+        seen: set[int] = set()
+        while pending:
+            error = pending.pop()
+            if error is None or id(error) in seen:
+                continue
+            seen.add(id(error))
+            args = []
+            for arg in error.args:
+                text = str(arg)
+                for value in found:
+                    text = text.replace(value, "***")
+                # Keep an argument that has no secret as it is.
+                args.append(arg if text == str(arg) else text)
+            error.args = tuple(args)
+            pending += [error.__cause__, error.__context__]
 
     def _new_user_row(self, remote_user: dict) -> User:
         return User(
@@ -238,7 +341,8 @@ class NavidromeClient(RestApiMixin):
         remote_user: dict,
         context: Any,  # noqa: ARG002
     ) -> None:
-        user.email = remote_user.get("email", user.email)
+        # Navidrome can have no e-mail for a user. Then keep the stored one.
+        user.email = remote_user.get("email") or user.email
 
         # Use standardized permissions helper for consistency
         permissions = StandardizedPermissions.for_navidrome(remote_user)
