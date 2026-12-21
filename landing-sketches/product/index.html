@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wizarr: invite friends to your media server with one link</title>
+<meta name="description" content="Wizarr is self-hosted invitation and user management for Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita, RomM and Drop.">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0c10" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.ico">
+<script>
+  /* A saved choice wins over prefers-color-scheme. Runs before the first paint. */
+  try {
+    var saved = localStorage.getItem('wizarr-theme');
+    if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+  } catch (e) {}
+</script>
+<style>
+/* The app's font: SF on Apple devices, self-hosted Inter elsewhere. No preload. */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('assets/fonts/inter-latin-opsz-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Tokens: values from app/static/src/style.css. */
+:root {
+  --font: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --page: #f6f7f9;
+  --canvas: #f1f3f6;
+  --surface: #ffffff;
+  --surface-2: #f6f7f9;
+  --surface-3: #eceef3;
+  --field-line: #858ea0;
+  --line: rgb(16 19 26 / 0.1);
+  --fg: #10131a;
+  --fg-muted: #4f586a;
+  --fg-subtle: #5d6678;
+  --accent-fill: #d92b42;
+  --accent-fill-hover: #c4233a;
+  --accent-text: #c41f37;
+  --accent-soft: #fde8eb;
+  --success: #13733a;
+  --success-dot: #16a34a;
+  --success-soft: #e8f6ee;
+  --nav: rgb(246 247 249 / 0.82);
+  --shadow-shot: 0 1px 2px rgb(16 19 26 / 0.05), 0 32px 56px -36px rgb(16 19 26 / 0.3);
+  --shadow-card: 0 1px 2px rgb(16 19 26 / 0.06), 0 1px 1px rgb(16 19 26 / 0.03);
+  --shadow-overlay: 0 24px 48px -12px rgb(16 19 26 / 0.22), 0 2px 6px rgb(16 19 26 / 0.06);
+  --wall: 0.55;
+
+  --r-control: 0.75rem;
+  --r-card: 1rem;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --page: #0a0c10; --canvas: #0a0c10; --surface: #12151b; --surface-2: #1a1e26; --surface-3: #232833;
+    --field-line: #6a7386; --line: rgb(255 255 255 / 0.09);
+    --fg: #eef0f4; --fg-muted: #a7afbe; --fg-subtle: #8d96a7;
+    --accent-fill: #d92b42; --accent-fill-hover: #e0283f; --accent-text: #ff7a88; --accent-soft: rgb(254 65 85 / 0.14);
+    --success: #4ade80; --success-dot: #22c55e; --success-soft: rgb(34 197 94 / 0.14);
+    --nav: rgb(10 12 16 / 0.8);
+    --shadow-shot: 0 48px 80px -40px rgb(0 0 0 / 0.8);
+    --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.04);
+    --shadow-overlay: 0 32px 64px -16px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.06);
+    --wall: 0.4;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --page: #0a0c10; --canvas: #0a0c10; --surface: #12151b; --surface-2: #1a1e26; --surface-3: #232833;
+  --field-line: #6a7386; --line: rgb(255 255 255 / 0.09);
+  --fg: #eef0f4; --fg-muted: #a7afbe; --fg-subtle: #8d96a7;
+  --accent-fill: #d92b42; --accent-fill-hover: #e0283f; --accent-text: #ff7a88; --accent-soft: rgb(254 65 85 / 0.14);
+  --success: #4ade80; --success-dot: #22c55e; --success-soft: rgb(34 197 94 / 0.14);
+  --nav: rgb(10 12 16 / 0.8);
+  --shadow-shot: 0 48px 80px -40px rgb(0 0 0 / 0.8);
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-overlay: 0 32px 64px -16px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --wall: 0.4;
+  color-scheme: dark;
+}
+
+/* The theme picks the image. A lazy image with display: none does not load. */
+.when-dark { display: none !important; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .when-dark { display: block !important; }
+  :root:not([data-theme='light']) .when-light { display: none !important; }
+}
+:root[data-theme='dark'] .when-dark { display: block !important; }
+:root[data-theme='dark'] .when-light { display: none !important; }
+
+*, *::before, *::after { box-sizing: border-box; }
+/* Keeps a focused control and a section title clear of the sticky header. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 5rem; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--fg);
+  font: 400 1rem/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure, pre, fieldset { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+img, svg { display: block; max-width: 100%; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+p a, dd a, .answer a { text-decoration-color: var(--field-line); }
+p a:hover, .answer a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 4px; }
+code { font-family: var(--mono); font-size: 0.875em; }
+[hidden] { display: none !important; }
+
+.wrap { width: 100%; max-width: calc(75rem + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: var(--gutter); top: -4rem; z-index: 20; padding: 0.625rem 1rem; border-radius: var(--r-control); background: var(--fg); color: var(--page); }
+.skip:focus { top: 0.5rem; }
+.muted { color: var(--fg-muted); }
+.i { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 2.75rem; padding: 0.5rem 1.125rem;
+  border: 0; border-radius: var(--r-control);
+  font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.btn:focus-visible { border-radius: var(--r-control); }
+.btn-red { background: var(--accent-fill); color: #fff; }
+.btn-red:hover { background: var(--accent-fill-hover); }
+.btn-dark { background: var(--fg); color: var(--page); }
+.btn-dark:hover { background: color-mix(in srgb, var(--fg) 86%, var(--page)); }
+.btn-plain { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); }
+.btn-plain:hover { background: var(--surface-3); }
+
+/* ---------- Navigation ---------- */
+.nav { position: sticky; top: 0; z-index: 10; background: var(--nav); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; min-height: 3.75rem; gap: 2rem; }
+.brand { display: inline-flex; align-items: center; gap: 0.625rem; font-size: 1.125rem; font-weight: 650; letter-spacing: -0.015em; text-decoration: none; }
+.nav ul { display: flex; gap: 0.25rem; }
+.nav li a, .nav-end a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.75rem; border-radius: var(--r-control); font-size: 0.9375rem; color: var(--fg-muted); text-decoration: none; }
+.nav li a:hover, .nav-end a:hover, .theme:hover { color: var(--fg); background: var(--surface-3); }
+.nav-end { margin-inline-start: auto; display: flex; align-items: center; gap: 0.25rem; }
+.theme { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: var(--r-control); background: transparent; color: var(--fg-muted); margin-inline-end: -0.75rem; }
+
+/* ---------- Hero ---------- */
+.hero { padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2.5rem, 5vw, 4rem); }
+.hero-grid { display: grid; gap: 2.5rem; }
+h1 { font-size: clamp(2.5rem, 10.5vw, 3.75rem); line-height: 1.04; letter-spacing: -0.035em; font-weight: 640; text-wrap: balance; }
+.lede { margin-top: 1.25rem; max-width: 34rem; font-size: 1.1875rem; line-height: 1.5; color: var(--fg-muted); text-wrap: pretty; }
+.hero-actions { margin-top: 1.75rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.fine { margin-top: 1.25rem; font-size: 0.9375rem; color: var(--fg-subtle); }
+
+.install { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); overflow: hidden; }
+.install-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0.5rem 0.5rem 0.625rem; border-bottom: 1px solid var(--line); }
+.tabs { display: flex; min-width: 0; }
+.tab { min-height: 2.75rem; padding-inline: 0.75rem; border: 0; border-radius: var(--r-control); background: transparent; color: var(--fg-muted); font: 500 0.875rem/1.25 var(--font); white-space: nowrap; position: relative; }
+.tab:hover { color: var(--fg); }
+.tab[aria-selected='true'] { color: var(--fg); font-weight: 600; }
+.tab[aria-selected='true']::after { content: ''; position: absolute; inset-inline: 0.75rem; bottom: -0.5625rem; height: 2px; background: var(--fg); }
+.copy { min-width: 6.25rem; }
+.panels { display: grid; }
+.panel { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; }
+.panel[data-off] { visibility: hidden; }
+.panel pre { flex: 1; padding: 1.125rem 1.375rem; overflow-x: auto; font: 400 0.875rem/1.5714 var(--mono); tab-size: 2; }
+.panel pre code { font-size: 1em; }
+.k { color: var(--fg-subtle); }
+mark { color: var(--accent-text); background: var(--accent-soft); border-radius: 4px; padding: 0.125rem 0.1875rem; margin-inline: 0.0625rem; }
+.install-note { padding: 0.875rem 1.375rem; border-top: 1px solid var(--line); font-size: 0.9375rem; color: var(--fg-muted); text-wrap: pretty; }
+.install-note + .install-note { padding-top: 0; border-top: 0; margin-top: -0.375rem; }
+.install-note code { color: var(--fg); white-space: nowrap; }
+
+.shot { margin-top: clamp(2.5rem, 5vw, 4rem); }
+.shot-frame { border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; background: var(--canvas); box-shadow: var(--shadow-shot); }
+.shot-frame img { width: 100%; height: auto; }
+.shot figcaption { margin-top: 1.75rem; font-size: 0.9375rem; color: var(--fg-muted); text-align: center; text-wrap: balance; }
+
+/* ---------- Sections ---------- */
+.band { padding-block: clamp(4rem, 9vw, 8rem); border-top: 1px solid var(--line); }
+h2 { font-size: clamp(1.875rem, 4vw, 2.5rem); line-height: 1.1; letter-spacing: -0.028em; font-weight: 620; text-wrap: balance; }
+h3 { font-size: 1.125rem; line-height: 1.35; letter-spacing: -0.01em; font-weight: 620; }
+.head { display: grid; gap: 0.875rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+.head p, .side p { font-size: 1.0625rem; line-height: 1.55; color: var(--fg-muted); max-width: 36rem; text-wrap: pretty; }
+
+/* ---------- How it works ---------- */
+.steps { display: grid; gap: 3rem 1.5rem; }
+.step { display: grid; grid-template-rows: auto auto 1fr; gap: 0.375rem; min-width: 0; }
+.step > p { color: var(--fg-muted); text-wrap: pretty; }
+.demo { margin-top: 1rem; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); }
+.demo-pad { padding: 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; height: 100%; }
+.label { display: block; margin-bottom: 0.5rem; font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; padding: 0; }
+.tile { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 0.5rem; background: var(--surface-3); color: var(--fg-muted); }
+.tile img, .tile svg { width: 1.25rem; height: 1.25rem; }
+.tile-lg { width: 2.75rem; height: 2.75rem; border-radius: var(--r-control); }
+.tile-lg img, .tile-lg svg { width: 1.625rem; height: 1.625rem; }
+.t-plex { background: rgb(229 160 13 / 0.15); }
+.t-jellyfin { background: rgb(170 92 195 / 0.15); }
+.t-emby { background: rgb(82 181 75 / 0.15); }
+.t-audiobookshelf { background: rgb(205 157 73 / 0.15); }
+
+.types { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.type { position: relative; display: flex; align-items: center; gap: 0.625rem; min-height: 3.25rem; padding: 0.5rem 0.625rem; border-radius: var(--r-control); background: var(--surface-2); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+.type:hover, .chip:hover { background: var(--surface-3); }
+.type input, .chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.type:has(:checked) { box-shadow: inset 0 0 0 2px var(--fg); }
+.type:has(:focus-visible), .chip:has(:focus-visible) { outline: 2px solid var(--fg); outline-offset: 2px; }
+.conn { margin-top: auto; padding-top: 1.25rem; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 0.75rem; }
+.conn-text { min-width: 0; flex: 1; }
+.conn-text b { display: block; font-size: 0.9375rem; font-weight: 600; overflow-wrap: anywhere; line-height: 1.3; }
+.ok { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.1875rem 0.5rem; border-radius: 99px; background: var(--success-soft); color: var(--success); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+.ok::before { content: ''; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--success-dot); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.chip { position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.8125rem; border-radius: 99px; background: var(--surface-3); font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+.chip:has(:checked) { background: var(--fg); color: var(--page); }
+.field { width: 100%; min-height: 2.75rem; padding: 0.5rem 0.875rem; border: 1px solid var(--field-line); border-radius: var(--r-control); background: var(--surface); font-size: 1rem; }
+.mono { display: flex; align-items: center; font: 400 0.8125rem/1.5 var(--mono); }
+.field:focus-visible { border-radius: var(--r-control); }
+.switch-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; font-size: 0.9375rem; font-weight: 500; cursor: pointer; }
+.switch { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 2.75rem; height: 1.5rem; margin: 0; border-radius: 99px; background: var(--field-line); cursor: pointer; }
+.switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: #fff; }
+.switch:checked { background: var(--accent-fill); }
+.switch:checked::after { transform: translateX(1.25rem); }
+.switch:focus-visible { border-radius: 99px; }
+.link-out { margin-top: auto; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.link-out output { display: block; }
+.link-text { padding: 0.625rem 0.875rem; border-radius: var(--r-control); background: var(--surface-2); font: 500 0.8125rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.hint { margin-top: 0.375rem; font-size: 0.875rem; color: var(--fg-muted); }
+.link-sum { margin-top: 0.5rem; font-size: 0.875rem; color: var(--fg-muted); }
+
+/* The guest page: the parts and the words of the app's invite page. */
+.guest { position: relative; overflow: hidden; display: flex; flex-direction: column; background: var(--canvas); }
+.addr { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; padding: 0.5rem 1rem; background: var(--surface); border-bottom: 1px solid var(--line); font: 400 0.8125rem/1.5 var(--mono); color: var(--fg-muted); }
+.wall { position: absolute; inset: 1rem -3rem auto; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.625rem; transform: rotate(-6deg); opacity: var(--wall); }
+.wall img { width: 100%; height: auto; border-radius: 0.5rem; }
+.wall img:nth-child(even) { transform: translateY(1.5rem); }
+.guest-card { position: relative; flex: 1; display: flex; flex-direction: column; margin: 5.25rem 0.875rem 0.875rem; padding: 2.375rem 1.125rem 1.125rem; border-radius: 1.25rem; background: var(--surface); box-shadow: var(--shadow-overlay); }
+.guest-logo { position: absolute; inset: -1.75rem auto auto 50%; translate: -50% 0; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 1.125rem; background: var(--surface); box-shadow: var(--shadow-overlay); }
+.gs { flex: 1; display: flex; flex-direction: column; }
+.gs-title { text-align: center; font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; text-wrap: balance; }
+.gs-sub { margin-top: 0.375rem; text-align: center; font-size: 0.9375rem; color: var(--fg-muted); text-wrap: pretty; }
+.gs .btn { width: 100%; }
+.gs-end { margin-top: auto; padding-top: 1rem; display: flex; gap: 0.5rem; }
+.box { margin-top: 1rem; padding: 0.875rem 1rem; border-radius: var(--r-card); background: var(--surface-2); }
+.box-label { font-size: 0.875rem; color: var(--fg-muted); font-weight: 500; }
+.box-server { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem; }
+.box-server b { display: block; font-size: 1.0625rem; line-height: 1.3; font-weight: 700; }
+.box-server span span, .box-server small { font-size: 0.875rem; color: var(--fg-muted); }
+.facts { margin-top: 0.875rem; padding-top: 0.75rem; border-top: 1px solid var(--line); display: grid; gap: 0.375rem; }
+.facts div { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9375rem; }
+.facts dt { color: var(--fg-muted); }
+.facts dd { font-weight: 600; }
+.libs { margin-top: 0.875rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.libs ul { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.375rem; }
+.libs li { padding: 0.25rem 0.625rem; border-radius: 99px; background: var(--surface-3); font-size: 0.8125rem; font-weight: 500; }
+.stepper { display: flex; gap: 0.375rem; margin-bottom: 1.125rem; font-size: 0.8125rem; color: var(--fg-muted); }
+.stepper li { flex: 1; }
+.stepper li::before { content: ''; display: block; height: 0.3125rem; margin-bottom: 0.3125rem; border-radius: 99px; background: var(--surface-3); }
+.stepper .on { color: var(--fg); font-weight: 600; }
+.stepper .on::before { background: var(--accent-fill); }
+.fake { margin-top: 0.625rem; }
+.fake span { display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.25rem; }
+.fake b { display: block; padding: 0.5rem 0.75rem; border: 1px solid var(--field-line); border-radius: 0.625rem; font-weight: 400; font-size: 0.9375rem; }
+.apps { margin-top: 0.875rem; display: grid; gap: 0.5rem; }
+.apps li { padding: 0.625rem 0.875rem; border-radius: var(--r-control); background: var(--surface-2); font-size: 0.875rem; line-height: 1.4; color: var(--fg-muted); }
+.apps b { display: block; color: var(--fg); font-weight: 600; }
+.done-check { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; margin: 0.75rem auto 0.875rem; border-radius: 50%; background: var(--success-soft); color: var(--success); }
+.hit:not(.field) { border-radius: 6px; }
+
+/* ---------- Features ---------- */
+.big { display: grid; gap: 1.5rem; margin-bottom: 1.5rem; }
+.big-cell { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); }
+.big-text { padding: 1.5rem 1.5rem 1.75rem; }
+.big-text p { margin-top: 0.375rem; color: var(--fg-muted); max-width: 34rem; text-wrap: pretty; }
+.big-img { margin: auto 0 0 1.5rem; height: 20rem; overflow: hidden; border: 1px solid var(--line); border-right: 0; border-bottom: 0; border-radius: var(--r-card) 0 0 0; background: var(--canvas); }
+.big-img img { max-width: none; height: auto; }
+.img-inv img { width: max(100%, 27rem); }
+.img-person img { width: max(100%, 48rem); }
+.cells { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+.cell { padding: 1.5rem; background: var(--page); }
+.cell h3 { font-size: 1rem; }
+.cell p { margin-top: 0.25rem; font-size: 0.9375rem; line-height: 1.55; color: var(--fg-muted); text-wrap: pretty; }
+
+/* ---------- Split sections ---------- */
+.split { display: grid; gap: 2rem; }
+.side p { margin-top: 0.875rem; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+th { text-align: start; font-weight: 500; }
+thead th { padding: 0 0.75rem 0.75rem 0; vertical-align: bottom; font-size: 0.875rem; color: var(--fg-muted); }
+tbody th, tbody td { padding: 0.75rem 0.75rem 0.75rem 0; border-top: 1px solid var(--line); vertical-align: middle; }
+tbody th { font-weight: 600; font-size: 1rem; }
+tbody td { color: var(--fg-muted); }
+th > span { display: flex; align-items: center; gap: 0.75rem; }
+.nb { white-space: nowrap; }
+td .i { color: var(--fg); margin-inline-start: -0.1875rem; }
+
+.faq { border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.75rem; padding-block: 0.75rem; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary .i { color: var(--fg-subtle); }
+.faq details[open] summary .i { rotate: 180deg; }
+.answer { padding: 0 2.5rem 1.375rem 0; color: var(--fg-muted); max-width: 42rem; line-height: 1.6; text-wrap: pretty; }
+.answer code { color: var(--fg); }
+
+/* ---------- Sponsors and footer ---------- */
+.sponsor-band { padding-block: clamp(3rem, 6vw, 5rem); }
+.sponsor-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2rem; }
+.sponsor-row p { margin-top: 0.5rem; color: var(--fg-muted); }
+.sponsors { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.sponsors a { display: flex; align-items: center; gap: 0.875rem; min-height: 5rem; padding: 0.875rem 1.375rem 0.875rem 0.875rem; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); font-weight: 600; text-decoration: none; }
+.sponsors a:hover { border-color: var(--field-line); }
+.sponsors a:focus-visible { border-radius: var(--r-card); }
+.sponsors img { width: 3.25rem; height: 3.25rem; object-fit: contain; border-radius: 0.625rem; }
+
+footer { border-top: 1px solid var(--line); padding-block: 3rem 3.5rem; }
+.foot { display: grid; gap: 2rem; }
+.official { font-size: 1.0625rem; line-height: 1.55; max-width: 28rem; }
+.official b { font-weight: 620; }
+.foot nav ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.foot nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--fg-muted); text-decoration: none; }
+.foot nav a:hover { color: var(--fg); text-decoration: underline; }
+.credits { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: 0.8125rem; line-height: 1.6; color: var(--fg-subtle); }
+.credits p + p { margin-top: 0.5rem; }
+
+/* ---------- Wider screens ---------- */
+@media (max-width: 47.99rem) {
+  .nav-links { display: none; }
+  .nav .wrap { gap: 1rem; }
+  .tab { padding-inline: 0.5rem; }
+  .tab[aria-selected='true']::after { inset-inline: 0.5rem; }
+  thead th { font-size: 0.8125rem; line-height: 1.35; }
+  thead th, tbody th, tbody td { padding-inline-end: 0.5rem; }
+  thead th:last-child, tbody td:last-child { padding-inline-end: 0; }
+  tbody th { font-size: 0.9375rem; }
+  th > span { gap: 0.5rem; }
+  tbody td { font-size: 0.8125rem; line-height: 1.35; }
+  th .tile { width: 1.625rem; height: 1.625rem; border-radius: 0.375rem; }
+  th .tile img, th .tile svg { width: 1.0625rem; height: 1.0625rem; }
+  /* The whole window is too small to read here: show the main part of it. */
+  .shot-frame { height: 21rem; }
+  .shot-frame img { width: 46rem; max-width: none; margin-inline-start: -8.75rem; }
+}
+@media (min-width: 40rem) {
+  .cells { grid-template-columns: 1fr 1fr; }
+  .cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (min-width: 62rem) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 4rem; align-items: center; }
+  h1 { font-size: clamp(3rem, 4.4vw, 4rem); }
+  .head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: last baseline; gap: 1.5rem; }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; }
+  .step { grid-row: span 3; grid-template-rows: subgrid; }
+  .big { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .cells { grid-template-columns: repeat(3, 1fr); }
+  .cell:last-child:nth-child(odd) { grid-column: auto; }
+  .cell { padding: 1.75rem; }
+  .big-img { height: 25rem; }
+  .img-person img { width: 100%; }
+  .type { min-height: 4.25rem; }
+  .guest-card { min-height: 26.5rem; }
+  .split { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 4rem; }
+  .side { position: sticky; top: 7rem; align-self: start; }
+  .foot { grid-template-columns: 1fr auto; align-items: start; }
+}
+
+/* ---------- Motion: state changes only ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .btn, .tab, .type, .chip, .theme, .nav a, .sponsors a { transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s; }
+  .switch, .switch::after, .faq summary .i { transition: transform 0.18s ease-out, rotate 0.18s ease-out, background-color 0.18s; }
+  .stepper li::before { transition: background-color 0.25s; }
+  .gs.enter { animation: rise 0.28s ease-out both; }
+  .hit.flash { animation: flash 1.1s ease-out; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(0.5rem); } }
+@keyframes flash { from { background: var(--accent-soft); box-shadow: 0 0 0 0.3125rem var(--accent-soft); } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16.5 8.25V6a2.25 2.25 0 0 0-2.25-2.25H6A2.25 2.25 0 0 0 3.75 6v8.25A2.25 2.25 0 0 0 6 16.5h2.25m8.25-8.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-7.5A2.25 2.25 0 0 1 8.25 18v-1.5m8.25-8.25h-6a2.25 2.25 0 0 0-2.25 2.25v6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.75 6 6 9-13.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m19.5 8.25-7.5 7.5-7.5-7.5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><path d="M5.25 14.25h13.5m-13.5 0a3 3 0 0 1-3-3m3 3a3 3 0 1 0 0 6h13.5a3 3 0 1 0 0-6m-16.5-3a3 3 0 0 1 3-3h13.5a3 3 0 0 1 3 3m-19.5 0a4.5 4.5 0 0 1 .9-2.7L5.737 5.1a3.375 3.375 0 0 1 2.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 0 1 .9 2.7m0 0a3 3 0 0 1-3 3m0 3h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Zm-3 6h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Z"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#main"><img src="assets/wizarr-logo.png" alt="" width="30" height="30">Wizarr</a>
+    <nav class="nav-links" aria-label="On this page">
+      <ul>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#servers">Servers</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <div class="nav-end">
+      <a href="https://docs.wizarr.dev/getting-started/installation">Docs</a>
+      <a href="https://github.com/wizarrrr/wizarr">GitHub</a>
+      <button class="theme" type="button" id="theme" aria-label="Change the theme">
+        <svg class="i when-light" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="i when-dark" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <div class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <h1>Invite friends to your media server with one link</h1>
+          <p class="lede">Wizarr creates the account on Plex, Jellyfin, Emby or five other servers. Then it guides your guest through the setup.</p>
+          <div class="hero-actions">
+            <a class="btn btn-dark" href="https://docs.wizarr.dev/getting-started/installation">Read the docs</a>
+            <a class="btn btn-plain" href="https://github.com/wizarrrr/wizarr">View on GitHub</a>
+          </div>
+          <p class="fine">Self-hosted. Open source, MIT licence.</p>
+        </div>
+
+        <div class="install" id="install">
+          <div class="install-bar">
+            <div class="tabs" role="tablist" aria-label="Install method">
+              <button class="tab" role="tab" type="button" id="tab-compose" aria-controls="panel-compose" aria-selected="true">Docker Compose</button>
+              <button class="tab" role="tab" type="button" id="tab-run" aria-controls="panel-run" aria-selected="false" tabindex="-1">docker run</button>
+            </div>
+            <button class="btn btn-red copy" type="button" id="copy">
+              <svg class="i" aria-hidden="true"><use id="copy-icon" href="#i-copy"/></svg><span id="copy-label">Copy</span>
+            </button>
+            <span class="sr" role="status" id="copy-status"></span>
+          </div>
+          <div class="panels">
+            <div class="panel" role="tabpanel" id="panel-compose" aria-labelledby="tab-compose">
+<pre tabindex="0" aria-label="docker-compose.yml"><code><span class="k">services:</span>
+  <span class="k">wizarr:</span>
+    <span class="k">container_name:</span> wizarr
+    <span class="k">image:</span> ghcr.io/wizarrrr/wizarr
+    <span class="k">ports:</span>
+      <span class="k">-</span> 5690:5690
+    <span class="k">volumes:</span>
+      <span class="k">-</span> <mark>/path/to/appdata</mark>:/data
+    <span class="k">environment:</span>
+      <span class="k">-</span> PUID=1000
+      <span class="k">-</span> PGID=1000
+      <span class="k">-</span> TZ=<mark>Europe/London</mark></code></pre>
+              <p class="install-note">Change the two marked values: your data folder and your time zone.</p>
+              <p class="install-note">Save it as <code>docker-compose.yml</code> and run <code>docker compose up -d</code>. Then open <code>http://your-server:5690</code>.</p>
+            </div>
+            <div class="panel" role="tabpanel" id="panel-run" aria-labelledby="tab-run" data-off>
+<pre tabindex="0" aria-label="docker run command"><code>docker run -d <span class="k">\</span>
+  <span class="k">--name</span> wizarr <span class="k">\</span>
+  <span class="k">-e</span> PUID=1000 <span class="k">-e</span> PGID=1000 <span class="k">\</span>
+  <span class="k">-e</span> TZ=<mark>Europe/London</mark> <span class="k">\</span>
+  <span class="k">-p</span> 5690:5690 <span class="k">\</span>
+  <span class="k">-v</span> <mark>/path/to/appdata</mark>:/data <span class="k">\</span>
+  <span class="k">--restart</span> unless-stopped <span class="k">\</span>
+  ghcr.io/wizarrrr/wizarr</code></pre>
+              <p class="install-note">Change the two marked values: your data folder and your time zone.</p>
+              <p class="install-note">Run it, then open <code>http://your-server:5690</code>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <figure class="shot">
+        <div class="shot-frame">
+          <img class="when-light" src="assets/screens/home-light.webp" width="1600" height="1000" loading="lazy" alt="Wizarr Home in the light theme: the 'Needs you' list with an offline server, two users whose access ends soon and two invitations, and four films under Now Playing">
+          <img class="when-dark" src="assets/screens/home-dark.webp" width="1600" height="1000" loading="lazy" alt="Wizarr Home in the dark theme: the 'Needs you' list with an offline server, two users whose access ends soon and two invitations, and four films under Now Playing">
+        </div>
+        <figcaption>Home starts with what needs you: an offline server, access that ends soon, an invitation that nobody used.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section class="band" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="how-title">How it works</h2>
+        <p>Try it here. Choose a server, set the link, and the guest page changes with it. This is a demo: it creates nothing.</p>
+      </div>
+      <ol class="steps">
+
+        <li class="step">
+          <h3>1. Connect your server</h3>
+          <p>Choose the type and give Wizarr the address. Then add an API key, or sign in for Plex and RomM.</p>
+          <div class="demo"><div class="demo-pad">
+            <fieldset>
+              <legend class="label">Server Type</legend>
+              <div class="types">
+                <label class="type"><input type="radio" name="server" value="plex"><span class="tile t-plex"><img src="assets/servers/plex.svg" alt=""></span>Plex</label>
+                <label class="type"><input type="radio" name="server" value="jellyfin" checked><span class="tile t-jellyfin"><img src="assets/servers/jellyfin.svg" alt=""></span>Jellyfin</label>
+                <label class="type"><input type="radio" name="server" value="emby"><span class="tile t-emby"><img src="assets/servers/emby.svg" alt=""></span>Emby</label>
+                <label class="type"><input type="radio" name="server" value="audiobookshelf"><span class="tile t-audiobookshelf"><img src="assets/servers/audiobookshelf.svg" alt=""></span>Audiobookshelf</label>
+                <label class="type"><input type="radio" name="server" value="romm"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-server"/></svg></span>RomM</label>
+                <label class="type"><input type="radio" name="server" value="komga"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-server"/></svg></span>Komga</label>
+                <label class="type"><input type="radio" name="server" value="kavita"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-server"/></svg></span>Kavita</label>
+                <label class="type"><input type="radio" name="server" value="drop"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-server"/></svg></span>Drop</label>
+              </div>
+            </fieldset>
+            <div>
+              <span class="label">URL (Internal)</span>
+              <p class="field mono hit" data-bind="url">http://192.168.1.10:8096</p>
+            </div>
+            <div class="conn">
+              <span class="conn-text"><b><span class="hit" data-bind="server">Northside Jellyfin</span></b></span>
+              <span class="ok">Connected</span>
+            </div>
+          </div></div>
+        </li>
+
+        <li class="step">
+          <h3>2. Send a link</h3>
+          <p>Set when the link expires and how long access lasts. Then send the link in any chat or email.</p>
+          <div class="demo"><div class="demo-pad">
+            <fieldset>
+              <legend class="label">Expiration</legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="expires" value="1">1 day</label>
+                <label class="chip"><input type="radio" name="expires" value="7" checked>1 week</label>
+                <label class="chip"><input type="radio" name="expires" value="30">1 month</label>
+                <label class="chip"><input type="radio" name="expires" value="">Never</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend class="label">Libraries</legend>
+              <div class="chips" id="libs"></div>
+            </fieldset>
+            <div>
+              <label class="label" for="duration">Duration (in days)</label>
+              <input class="field" id="duration" type="number" inputmode="numeric" min="1" max="999" value="90" placeholder="No limit" aria-describedby="duration-hint">
+              <p class="hint" id="duration-hint">Access ends after this time.</p>
+            </div>
+            <label class="switch-row" for="unlimited">Unlimited Usages<input class="switch" id="unlimited" type="checkbox" role="switch"></label>
+            <div class="link-out">
+              <span class="label">Invitation Link</span>
+              <p class="link-text">wizarr.example.com/j/MOVIENIGHT</p>
+              <output class="link-sum" for="duration unlimited" data-bind="summary">Expires in 1 week. Single use.</output>
+            </div>
+          </div></div>
+        </li>
+
+        <li class="step">
+          <h3>3. Your guest is guided</h3>
+          <p>Wizarr creates the account. Short steps then show how to install the apps and where to sign in.</p>
+          <div class="demo guest" role="group" aria-label="Demo of the guest page">
+            <div class="wall" aria-hidden="true">
+              <img src="assets/posters/sintel.webp" width="200" height="300" alt="">
+              <img src="assets/posters/spring.webp" width="200" height="300" alt="">
+              <img src="assets/posters/big-buck-bunny.webp" width="200" height="300" alt="">
+              <img src="assets/posters/coffee-run.webp" width="200" height="300" alt="">
+              <img src="assets/posters/sprite-fright.webp" width="200" height="300" alt="">
+              <img src="assets/posters/tears-of-steel.webp" width="200" height="300" alt="">
+            </div>
+            <div class="addr">wizarr.example.com/j/MOVIENIGHT</div>
+            <div class="guest-card" id="guest">
+              <span class="guest-logo"><img src="assets/wizarr-logo.png" alt="" width="38" height="38"></span>
+
+              <div class="gs" data-state="invite">
+                <p class="gs-title">You've been invited!</p>
+                <div class="box">
+                  <p class="box-label">To join</p>
+                  <div class="box-server">
+                    <span class="tile tile-lg" data-bind="logo"><img src="assets/servers/jellyfin.svg" alt=""></span>
+                    <span><b>Northside Media</b><small class="hit" data-bind="server">Northside Jellyfin</small></span>
+                  </div>
+                  <div class="libs" data-row="libs"><p class="box-label">Libraries</p><ul data-bind="libs"></ul></div>
+                  <dl class="facts">
+                    <div><dt>Expires</dt><dd class="hit" data-bind="expires">In 1 week</dd></div>
+                    <div data-row="duration"><dt>Duration</dt><dd class="hit" data-bind="duration">90 days</dd></div>
+                  </dl>
+                </div>
+                <div class="gs-end"><button class="btn btn-red" type="button" data-go="next"><span data-bind="accept">Accept Invitation</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+              </div>
+
+              <div class="gs" data-state="account" hidden>
+                <ol class="stepper" aria-label="Progress"><li class="on" aria-current="step">Account</li><li>Setup</li><li>Done</li></ol>
+                <p class="gs-title">Create Account</p>
+                <div class="fake"><span>Username</span><b>sam</b></div>
+                <div class="fake"><span>Email</span><b>sam@example.com</b></div>
+                <div class="fake"><span>Password</span><b aria-label="hidden">••••••••••</b></div>
+                <div class="gs-end"><button class="btn btn-red" type="button" data-go="next">Create Account</button></div>
+              </div>
+
+              <div class="gs" data-state="setup" hidden>
+                <ol class="stepper" aria-label="Progress"><li class="on">Account</li><li class="on" aria-current="step">Setup</li><li>Done</li></ol>
+                <p class="gs-title" data-bind="setup-title">Download Jellyfin Clients</p>
+                <ul class="apps" data-bind="setup-list"></ul>
+                <div class="gs-end"><button class="btn btn-red" type="button" data-go="next">Next<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+              </div>
+
+              <div class="gs" data-state="done" hidden>
+                <ol class="stepper" aria-label="Progress"><li class="on">Account</li><li class="on">Setup</li><li class="on" aria-current="step">Done</li></ol>
+                <span class="done-check"><svg class="i" style="width:1.75rem;height:1.75rem" aria-hidden="true"><use href="#i-check"/></svg></span>
+                <p class="gs-title">You're all set</p>
+                <p class="gs-sub">Open the app of your media server and sign in.</p>
+                <div class="box"><div class="box-server" style="margin-top:0">
+                  <span class="tile tile-lg" data-bind="logo"></span>
+                  <span><b data-bind="server">Northside Jellyfin</b><small data-bind="type">Jellyfin</small></span>
+                </div></div>
+                <div class="gs-end"><button class="btn btn-plain" type="button" data-go="restart">Start the demo again</button></div>
+              </div>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="features-title">Features</h2>
+        <p>The invitation is the start. Wizarr also keeps track of who has access, for how long, and what needs your attention.</p>
+      </div>
+
+      <div class="big">
+        <div class="big-cell">
+          <div class="big-text">
+            <h3>Limits on each invitation</h3>
+            <p>One invitation covers one or more servers. Set the link expiry, the access duration, the libraries, and single or unlimited use.</p>
+          </div>
+          <div class="big-img img-inv">
+            <img class="when-light" src="assets/screens/invitation-light.webp" width="640" height="730" loading="lazy" alt="The Create Invitation panel: expiration set to one week, a wizard bundle, and a live preview of the invitation">
+            <img class="when-dark" src="assets/screens/invitation-dark.webp" width="640" height="730" loading="lazy" alt="The Create Invitation panel in the dark theme: expiration set to one week, a wizard bundle, and a live preview of the invitation">
+          </div>
+        </div>
+        <div class="big-cell">
+          <div class="big-text">
+            <h3>One page for each person</h3>
+            <p>People shows users and invitations together. Open a person to see their accounts, libraries, expiry date and recent activity.</p>
+          </div>
+          <div class="big-img img-person">
+            <img class="when-light" src="assets/screens/person-light.webp" width="1290" height="904" loading="lazy" alt="The page of one person: recent activity, and an account on Jellyfin and on Plex with its permissions and libraries">
+            <img class="when-dark" src="assets/screens/person-dark.webp" width="1290" height="904" loading="lazy" alt="The page of one person in the dark theme: recent activity, and an account on Jellyfin and on Plex with its permissions and libraries">
+          </div>
+        </div>
+      </div>
+
+      <div class="cells">
+        <div class="cell"><h3>First-run setup</h3><p>A setup wizard creates the admin account, connects your server, picks the libraries and makes the first invitation.</p></div>
+        <div class="cell"><h3>Guest steps in Markdown</h3><p>Write steps for before and after the invitation. Add widgets, group steps in bundles, or use the Discord and Seerr presets.</p></div>
+        <div class="cell"><h3>Request systems</h3><p>Connect Seerr (Overseerr or Jellyseerr), Ombi or Audiobookrequest.</p></div>
+        <div class="cell"><h3>Admin sign-in</h3><p>A password, with a passkey as the second factor. Also LDAP, Cloudflare Access, or your own auth proxy. You can have more than one admin.</p></div>
+        <div class="cell"><h3>Notifications</h3><p>Discord, ntfy, Apprise, Telegram and Pushover.</p></div>
+        <div class="cell"><h3>Activity</h3><p>See what plays now, and the watch history.</p></div>
+        <div class="cell"><h3>Update notice</h3><p>Home shows when a new version of Wizarr is available.</p></div>
+        <div class="cell"><h3>REST API</h3><p>Automate with API keys. Your own instance serves the OpenAPI docs at <code>/api/docs/</code>.</p></div>
+        <div class="cell"><h3>Themes and languages</h3><p>Light and dark themes, and 25 community translations. <a href="https://hosted.weblate.org/engage/wizarr/">Help translate on Weblate</a>.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="servers" aria-labelledby="servers-title">
+    <div class="wrap split">
+      <div class="side">
+        <h2 id="servers-title">Supported servers</h2>
+        <p>Wizarr invites people to eight types of server. One invitation can cover more than one.</p>
+        <p>Navidrome connects for Now Playing and the recently-added widget. It has no invitations yet.</p>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="servers-title">
+        <table>
+          <thead>
+            <tr><th scope="col">Server</th><th scope="col">Invitations</th><th scope="col">Guest steps</th><th scope="col">When access ends</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><span><span class="tile t-plex"><img src="assets/servers/plex.svg" alt=""></span>Plex</span></th><td><svg class="i" role="img" aria-label="Yes"><use href="#i-check"/></svg></td><td><svg class="i" role="img" aria-label="Yes"><use href="#i-check"/></svg></td><td>Remove</td></tr>
+            <tr><th scope="row"><span><span class="tile t-jellyfin"><img src="assets/servers/jellyfin.svg" alt=""></span>Jellyfin</span></th><td><svg class="i" role="img" aria-label="Yes"><use href="#i-check"/></svg></td><td><svg class="i" role="img" aria-label="Yes"><use href="#i-check"/></svg></td><td>Remove <span class="nb">or disable</span></td></tr>
+            <tr><th scope="row"><span><span class="tile t-emby"><img src="assets/servers/emby.svg" alt=""></span>Emby</span></th><td><svg class="i" role="img" aria-label="Yes"><use href="#i-check"/></svg></td><td><svg class="i" role="img" aria-label="Yes"><use href="#i-check"/></svg></td><td>Remove <span class="nb">or disable</span></td></tr>
+            <tr><th scope="row"><span><span class="tile t-audiobookshelf"><img src="assets/servers/audiobookshelf.svg" alt=""></span>Audiobookshelf</span></th><td><svg class="i" role="img" aria-label="Yes"><use href="#i-check"/></svg></td><td><svg class="i" role="img" aria-label="Yes"><use href="#i-check"/></svg></td><td>Remove <span class="nb">or disable</span></td></tr>
+            <tr><th scope="row"><span><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-server"/></svg></span>Komga</span></th><td><svg class="i" role="img" aria-label="Yes"><use href="#i-check"/></svg></td><td><svg class="i" role="img" aria-label="Yes"><use href="#i-check"/></svg></td><td>Remove <span class="nb">or disable</span></td></tr>
+            <tr><th scope="row"><span><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-server"/></svg></span>Kavita</span></th><td><svg class="i" role="img" aria-label="Yes"><use href="#i-check"/></svg></td><td><svg class="i" role="img" aria-label="Yes"><use href="#i-check"/></svg></td><td>Remove <span class="nb">or disable</span></td></tr>
+            <tr><th scope="row"><span><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-server"/></svg></span>RomM</span></th><td><svg class="i" role="img" aria-label="Yes"><use href="#i-check"/></svg></td><td><svg class="i" role="img" aria-label="Yes"><use href="#i-check"/></svg></td><td>Remove <span class="nb">or disable</span></td></tr>
+            <tr><th scope="row"><span><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-server"/></svg></span>Drop</span></th><td><svg class="i" role="img" aria-label="Yes"><use href="#i-check"/></svg></td><td>Write your own</td><td>Remove</td></tr>
+            <tr><th scope="row"><span><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-server"/></svg></span>Navidrome</span></th><td>Not yet</td><td><span aria-hidden="true">–</span><span class="sr">Not applicable</span></td><td><span aria-hidden="true">–</span><span class="sr">Not applicable</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="faq" aria-labelledby="faq-title">
+    <div class="wrap split">
+      <div class="side">
+        <h2 id="faq-title">FAQ</h2>
+        <p>Is your question not here? Ask on <a href="https://discord.gg/NYxwcjCK9x">Discord</a>.</p>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary><h3>Is it free?</h3><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></summary>
+          <div class="answer">Yes. Wizarr is open source under the <a href="https://github.com/wizarrrr/wizarr/blob/main/LICENSE.md">MIT licence</a>.</div>
+        </details>
+        <details>
+          <summary><h3>What does it need?</h3><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></summary>
+          <div class="answer">Docker, and a media server that Wizarr can reach. It is one container on port 5690, for amd64 and arm64. The data is in a SQLite file in the folder that you mount, so you do not need a database server.</div>
+        </details>
+        <details>
+          <summary><h3>Must it be on the internet?</h3><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></summary>
+          <div class="answer">Your guests must be able to open the link. If they are not on your network, put Wizarr behind a reverse proxy with HTTPS. Passkeys also need HTTPS and a domain name. The <a href="https://docs.wizarr.dev/getting-started/reverse-proxy">reverse proxy page</a> has the settings.</div>
+        </details>
+        <details>
+          <summary><h3>Does my guest need an account first?</h3><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></summary>
+          <div class="answer">For Plex, yes: your guest signs in with Plex, and Wizarr gives that account access to your server. For the other servers, no: your guest picks a username and a password, and Wizarr creates the account.</div>
+        </details>
+        <details>
+          <summary><h3>What happens when access ends?</h3><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></summary>
+          <div class="answer">You choose in Settings: remove the user, which is the default, or disable the user. Plex and Drop cannot disable a user, so there Wizarr always removes them.</div>
+        </details>
+        <details>
+          <summary><h3>Do my existing users show up?</h3><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></summary>
+          <div class="answer">Yes. The People page syncs the users from your media servers.</div>
+        </details>
+        <details>
+          <summary><h3>Can I use Authelia or Authentik?</h3><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></summary>
+          <div class="answer">Yes. Set <code>DISABLE_BUILTIN_AUTH=true</code> and keep the invitation paths public. The <a href="https://docs.wizarr.dev/using-wizarr/single-sign-on-sso">SSO page</a> lists the paths.</div>
+        </details>
+        <details>
+          <summary><h3>How do I update it?</h3><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></summary>
+          <div class="answer">Run <code>docker compose pull wizarr</code>, then <code>docker compose up -d</code>. The database migrations run when the container starts.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band sponsor-band" id="sponsors" aria-labelledby="sponsors-title">
+    <div class="wrap sponsor-row">
+      <div>
+        <h2 id="sponsors-title">Sponsors</h2>
+        <p>Thank you for supporting Wizarr development.</p>
+      </div>
+      <div class="sponsors">
+        <a href="https://elfhosted.com"><img src="assets/sponsors/elfhosted.svg" alt="" width="52" height="52">Elfhosted</a>
+        <a href="https://www.kwickflix.tv"><img src="assets/sponsors/kwickflix.tv.png" alt="" width="52" height="52">kwickflix.tv</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <p class="official"><b>This is the official Wizarr project.</b> <span class="muted">The source code is at <a href="https://github.com/wizarrrr/wizarr">github.com/wizarrrr/wizarr</a>.</span></p>
+      <nav aria-label="Links">
+        <ul>
+          <li><a href="https://docs.wizarr.dev/getting-started/installation">Docs</a></li>
+          <li><a href="https://github.com/wizarrrr/wizarr">GitHub</a></li>
+          <li><a href="https://discord.gg/NYxwcjCK9x">Discord</a></li>
+          <li><a href="https://hosted.weblate.org/engage/wizarr/">Weblate</a></li>
+          <li><a href="https://github.com/wizarrrr/wizarr/blob/main/LICENSE.md">MIT licence</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="credits">
+      <p>Posters: Blender open movies, Blender Foundation and Blender Studio, from Wikimedia Commons, resized and cropped. <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>: <a href="https://commons.wikimedia.org/wiki/File:Big_buck_bunny_poster_big.jpg">Big Buck Bunny</a>, <a href="https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_Victor_Poster.jpg">Cosmos Laundromat</a>, <a href="https://commons.wikimedia.org/wiki/File:Sintel_poster.jpg">Sintel</a>, <a href="https://commons.wikimedia.org/wiki/File:Tos-poster.png">Tears of Steel</a>. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: <a href="https://commons.wikimedia.org/wiki/File:Charge-movie_poster.jpg">Charge</a>, <a href="https://commons.wikimedia.org/wiki/File:Coffee_Run-movie_poster.png">Coffee Run</a> and <a href="https://commons.wikimedia.org/wiki/File:The_Daily_Dweebs-movie_poster.png">The Daily Dweebs</a> (Hjalti Hjalmarsson), <a href="https://commons.wikimedia.org/wiki/File:Spring2019PillarPosterBlender.jpg">Spring</a> (Francesco Siddi), <a href="https://commons.wikimedia.org/wiki/File:Sprite_Fright-movie_poster.jpg">Sprite Fright</a>.</p>
+      <p>Font on devices that are not from Apple: Inter, SIL Open Font License 1.1. All people and servers in the screenshots and in the demo are fictional. Product names and logos belong to their owners.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+
+  /* ---------- Theme ---------- */
+  var themeBtn = $('#theme');
+  var systemDark = matchMedia('(prefers-color-scheme: dark)');
+  function isDark() { return root.dataset.theme ? root.dataset.theme === 'dark' : systemDark.matches; }
+  function labelTheme() { themeBtn.setAttribute('aria-label', isDark() ? 'Use the light theme' : 'Use the dark theme'); }
+  themeBtn.addEventListener('click', function () {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    try { localStorage.setItem('wizarr-theme', root.dataset.theme); } catch (e) {}
+    labelTheme();
+  });
+  systemDark.addEventListener('change', labelTheme);
+  labelTheme();
+
+  /* ---------- Install tabs and copy ---------- */
+  var tabs = $$('[role=tab]');
+  function selectTab(tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      $('#' + t.getAttribute('aria-controls')).toggleAttribute('data-off', !on);
+    });
+    resetCopy();
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { selectTab(tab); });
+    tab.addEventListener('keydown', function (e) {
+      var step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      var next = tabs[(i + step + tabs.length) % tabs.length];
+      selectTab(next);
+      next.focus();
+    });
+  });
+
+  var copyTimer;
+  function resetCopy() {
+    clearTimeout(copyTimer);
+    $('#copy-label').textContent = 'Copy';
+    $('#copy-icon').setAttribute('href', '#i-copy');
+    $('#copy-status').textContent = '';
+  }
+  /* The clipboard API can be off on file://, so there is a fallback. */
+  function copyFallback(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    area.remove();
+    $('#copy').focus({ preventScroll: true });
+    return ok;
+  }
+  function copied(ok) {
+    $('#copy-label').textContent = ok ? 'Copied' : 'Select it';
+    $('#copy-icon').setAttribute('href', ok ? '#i-check' : '#i-copy');
+    $('#copy-status').textContent = ok ? 'Copied to the clipboard' : 'Copy failed. Select the text and copy it.';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(resetCopy, 2400);
+  }
+  $('#copy').addEventListener('click', function () {
+    var text = $('.panel:not([data-off]) pre').textContent.trim() + '\n';
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { copied(true); }, function () { copied(copyFallback(text)); });
+    } else {
+      copied(copyFallback(text));
+    }
+  });
+
+  /* ---------- Invite demo ---------- */
+  /* Titles and lists: the default steps in wizard_steps/. Example addresses: setup/server.html. */
+  var films = ['Movies', 'TV Shows', 'Kids'];
+  var video = [['Mobile', 'iOS & Android phones/tablets'], ['Desktop', 'Windows, macOS, Linux'], ['Smart TVs & Streaming Devices', 'Apple TV, Fire TV, Roku, Chromecast']];
+  var SERVERS = {
+    plex: { name: 'Plex', port: 32400, libs: films, title: 'Download Plex Clients', list: video },
+    jellyfin: { name: 'Jellyfin', port: 8096, libs: films, title: 'Download Jellyfin Clients', list: video },
+    emby: { name: 'Emby', port: 8096, libs: films, title: 'Download Emby Clients', list: video },
+    audiobookshelf: { name: 'Audiobookshelf', port: 13378, libs: ['Audiobooks', 'Podcasts'], title: 'Download Audiobookshelf Clients', list: [['ShelfPlayer', 'iOS'], ['Plappa', 'iOS'], ['Lissen', 'Android']] },
+    romm: { name: 'RomM', port: 8080, title: 'Welcome to RomM', list: [['Open RomM', 'A link to your server']] },
+    komga: { name: 'Komga', port: 25600, libs: ['Comics', 'Manga'], title: 'Download Komga Clients', list: [['Mobile', 'iOS (Panels, Chunky) & Android (Mihon/Tachiyomi, Komga Client)'], ['Desktop', 'Windows (CDisplayEx, YACReader), macOS & Linux (YACReader)']] },
+    kavita: { name: 'Kavita', port: 5000, libs: ['Manga', 'Books'], title: 'Want to read on your phone?', list: [['Mihon (Tachiyomi)', 'Android'], ['Moon+ Reader', 'Android'], ['Panels', 'iOS']] },
+    drop: { name: 'Drop', port: 3000 }
+  };
+  var guest = $('#guest');
+  var state = 'invite';
+
+  function bind(name, text) {
+    $$('[data-bind="' + name + '"]').forEach(function (el) {
+      if (el.textContent === text) return;
+      el.textContent = text;
+      if (!el.classList.contains('hit')) return;
+      el.classList.remove('flash');
+      void el.offsetWidth;
+      el.classList.add('flash');
+    });
+  }
+  function currentServer() { return $('input[name=server]:checked').value; }
+
+  /* Plex has no account form: the guest signs in with Plex. Drop has no default steps. */
+  function flow() {
+    var key = currentServer();
+    if (key === 'plex') return ['invite', 'setup', 'done'];
+    if (key === 'drop') return ['invite', 'account', 'done'];
+    return ['invite', 'account', 'setup', 'done'];
+  }
+
+  function show(next, moveFocus) {
+    state = next;
+    $$('.gs', guest).forEach(function (el) {
+      var on = el.dataset.state === next;
+      el.hidden = !on;
+      el.classList.toggle('enter', on && !!moveFocus);
+    });
+    if (moveFocus) $('.gs:not([hidden]) .btn', guest).focus({ preventScroll: true });
+  }
+
+  /* Drop has no libraries, and RomM opens all of them. For the others, all start selected. The guest page lists the selected ones. */
+  function renderLibs(names) {
+    var box = $('#libs');
+    box.textContent = '';
+    (names || []).forEach(function (name) {
+      var label = document.createElement('label');
+      var input = document.createElement('input');
+      label.className = 'chip';
+      input.type = 'checkbox';
+      input.checked = true;
+      input.value = name;
+      input.addEventListener('change', function () { listLibs(); show('invite'); });
+      label.append(input, name);
+      box.append(label);
+    });
+    box.parentNode.hidden = !names;
+    listLibs();
+  }
+  function listLibs() {
+    var picked = $$('#libs input:checked');
+    var ul = $('[data-bind=libs]');
+    ul.textContent = '';
+    picked.forEach(function (el) {
+      var li = document.createElement('li');
+      li.textContent = el.value;
+      ul.append(li);
+    });
+    $('[data-row=libs]').hidden = !picked.length;
+  }
+
+  function renderServer() {
+    var key = currentServer();
+    var s = SERVERS[key];
+    var tile = $('input[name=server]:checked').parentNode.querySelector('.tile');
+    bind('server', 'Northside ' + s.name);
+    bind('type', s.name);
+    bind('url', 'http://192.168.1.10:' + s.port);
+    bind('accept', key === 'plex' ? 'Join Server' : 'Accept Invitation');
+    $$('[data-bind=logo]').forEach(function (el) {
+      el.innerHTML = tile.innerHTML;
+      el.className = tile.className + ' tile-lg';
+    });
+    renderLibs(s.libs);
+    if (s.list) {
+      bind('setup-title', s.title);
+      var ul = $('[data-bind=setup-list]');
+      ul.textContent = '';
+      s.list.forEach(function (row) {
+        var li = document.createElement('li');
+        var b = document.createElement('b');
+        b.textContent = row[0];
+        li.append(b, row[1]);
+        ul.append(li);
+      });
+    }
+  }
+
+  function renderLink() {
+    var picked = $('input[name=expires]:checked');
+    var days = Number(picked.value);
+    var words = picked.parentNode.textContent.trim();
+    var date = new Date(Date.now() + days * 864e5);
+    bind('expires', days ? date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Never');
+    var length = Math.min(999, Math.max(0, Math.floor(Number($('#duration').value) || 0)));
+    $('[data-row=duration]').hidden = !length;
+    if (length) bind('duration', length + (length === 1 ? ' day' : ' days'));
+    bind('summary', (days ? 'Expires in ' + words + '. ' : 'Never expires. ') +
+      ($('#unlimited').checked ? 'Unlimited use.' : 'Single use.'));
+  }
+
+  $$('input[name=server]').forEach(function (el) { el.addEventListener('change', function () { renderServer(); show('invite'); }); });
+  $$('input[name=expires]').forEach(function (el) { el.addEventListener('change', function () { renderLink(); show('invite'); }); });
+  $('#duration').addEventListener('input', function () { renderLink(); show('invite'); });
+  $('#unlimited').addEventListener('change', renderLink);
+  guest.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-go]');
+    if (!btn) return;
+    var steps = flow();
+    show(btn.dataset.go === 'restart' ? 'invite' : steps[steps.indexOf(state) + 1], true);
+  });
+
+  renderServer();
+  renderLink();
+  $$('.flash').forEach(function (el) { el.classList.remove('flash'); });
+})();
+</script>
+</body>
+</html>
