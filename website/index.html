@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wizarr: invite friends to your media server with one link</title>
+<meta name="description" content="Self-hosted invitations for Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita, RomM and Drop. Send one link: Wizarr creates the account and guides your guest.">
+<link rel="canonical" href="https://wizarr.dev/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f1f3f6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0c10">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wizarr">
+<meta property="og:url" content="https://wizarr.dev/">
+<meta property="og:title" content="Invite friends to your media server with one link">
+<meta property="og:description" content="Wizarr creates their accounts, then shows them which apps to install and how to request media. It is open source, and you host it yourself.">
+<meta property="og:image" content="https://wizarr.dev/assets/media/og.b9bb2538.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The words “Invite friends to your media server with one link.” beside a phone with the Wizarr invite page">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Invite friends to your media server with one link">
+<meta name="twitter:description" content="Wizarr creates their accounts, then shows them which apps to install and how to request media. It is open source, and you host it yourself.">
+<meta name="twitter:image" content="https://wizarr.dev/assets/media/og.b9bb2538.png">
+<meta name="twitter:image:alt" content="The words “Invite friends to your media server with one link.” beside a phone with the Wizarr invite page">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#step-1">Skip to the story</a>
+
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.75 6 6 9-13.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><path d="M6 6.878V6a2.25 2.25 0 0 1 2.25-2.25h7.5A2.25 2.25 0 0 1 18 6v.878m-12 0c.235-.083.487-.128.75-.128h10.5c.263 0 .515.045.75.128m-12 0A2.25 2.25 0 0 0 4.5 9v.878m13.5-3A2.25 2.25 0 0 1 19.5 9v.878m0 0a2.246 2.246 0 0 0-.75-.128H5.25c-.263 0-.515.045-.75.128m15 0A2.25 2.25 0 0 1 21 12v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6c0-.98.626-1.813 1.5-2.122"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M15.75 5.25v13.5m-7.5-13.5v13.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16.5 8.25V6a2.25 2.25 0 0 0-2.25-2.25H6A2.25 2.25 0 0 0 3.75 6v8.25A2.25 2.25 0 0 0 6 16.5h2.25m8.25-8.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-7.5A2.25 2.25 0 0 1 8.25 18v-1.5m8.25-8.25h-6a2.25 2.25 0 0 0-2.25 2.25v6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"/></symbol>
+</svg>
+
+<header class="site">
+  <a class="brand" href="#top"><img src="assets/media/wizarr.9bd2e473.webp" alt="" width="160" height="160">Wizarr</a>
+  <nav aria-label="Project links">
+    <a href="https://docs.wizarr.dev/getting-started/installation">Docs</a>
+    <a href="https://github.com/wizarrrr/wizarr">GitHub</a>
+    <a href="https://discord.gg/UfQvvz7eXx">Discord</a>
+  </nav>
+  <button class="theme" type="button" id="theme" aria-label="Change the colour theme"><svg class="icon"><use class="on-light" href="#i-moon"/><use class="on-dark" href="#i-sun"/></svg></button>
+</header>
+
+<main id="top">
+<section class="story" aria-label="How an invitation works">
+<div class="rows">
+
+  <!-- The link -->
+  <div class="row hero beat" data-scene="0">
+    <div class="copy">
+      <h1>Invite friends to your media server with one link.</h1>
+      <p class="lead">Wizarr creates their accounts, then shows them which apps to install and how to request media. It is open source, and you host it yourself.</p>
+      <div class="actions">
+        <a class="btn primary" href="#install">Install Wizarr</a>
+        <a class="btn" href="#step-1">Follow the link</a>
+      </div>
+      <div class="works">
+        <p>Creates accounts on</p>
+        <ul>
+          <li><span class="tile t-plex"><img src="assets/media/plex.5be75a81.svg" alt="" width="24" height="24"></span>Plex</li>
+          <li><span class="tile t-jellyfin"><img src="assets/media/jellyfin.d4760be3.svg" alt="" width="24" height="24"></span>Jellyfin</li>
+          <li><span class="tile t-emby"><img src="assets/media/emby.bd0d8ffe.svg" alt="" width="24" height="24"></span>Emby</li>
+          <li><span class="tile t-abs"><img src="assets/media/audiobookshelf.260ad6ce.svg" alt="" width="24" height="24"></span>Audiobookshelf</li>
+          <li><span class="tile" aria-hidden="true">K</span>Komga</li>
+          <li><span class="tile" aria-hidden="true">K</span>Kavita</li>
+          <li><span class="tile" aria-hidden="true">R</span>RomM</li>
+          <li><span class="tile" aria-hidden="true">D</span>Drop</li>
+        </ul>
+      </div>
+    </div>
+    <figure class="stage room room-0" aria-label="A message with an invite link, and the invite page that it opens on a phone">
+      <div class="art s0">
+        <div class="prop bubble"><p>Here is the link to my server.<b>media.northside.example/j/MAYA2027</b></p></div>
+        <div class="phone"><div class="glass">
+          <div class="screen">
+            <div class="wall"><img src="assets/media/wall.b00087af.webp" alt="" width="780" height="880"></div>
+            <div class="mcard invite">
+              <div class="mlogo"><img src="assets/media/wizarr.9bd2e473.webp" alt="" width="160" height="160"></div>
+              <p class="m-title">You've been invited!</p>
+              <div class="m-panel">
+                <p class="m-meta">To join</p>
+                <p class="m-name">Northside Media</p>
+                <div class="m-server"><span class="tile t-plex"><img src="assets/media/plex.5be75a81.svg" alt="" width="24" height="24"></span><div><p class="m-strong">Northside Plex</p><p class="m-meta">Plex</p></div></div>
+                <div class="m-server"><span class="tile t-jellyfin"><img src="assets/media/jellyfin.d4760be3.svg" alt="" width="24" height="24"></span><div><p class="m-strong">Northside Jellyfin</p><p class="m-meta">Jellyfin</p></div></div>
+                <div class="m-rule"></div>
+                <p class="m-label"><svg class="icon"><use href="#i-stack"/></svg>Libraries</p>
+                <ul class="m-chips"><li>Movies</li><li>TV Shows</li><li>Kids</li><li>Music</li><li>Documentaries</li><li>Concerts</li></ul>
+                <div class="m-row"><p class="m-label"><svg class="icon"><use href="#i-clock"/></svg>Expires</p><p class="m-strong">Dec 28, 2026</p></div>
+              </div>
+              <button type="button" class="m-btn" data-go="#step-3">Join Server <svg class="icon"><use href="#i-right"/></svg></button>
+            </div>
+            <p class="m-secure"><svg class="icon"><use href="#i-lock"/></svg>Secure invitation system powered by Wizarr</p>
+          </div>
+        </div></div>
+      </div>
+    </figure>
+  </div>
+
+  <ol class="steps">
+    <li class="rail" role="presentation" aria-hidden="true"><i></i></li>
+
+    <!-- 1 -->
+    <li class="row step" id="step-1">
+      <div class="copy"><div class="beat" data-scene="1"><div class="inner">
+        <div class="who" aria-hidden="true"><span class="you">You</span></div>
+        <h2 tabindex="-1">You create an invitation</h2>
+        <p>Choose one or more servers and the libraries to share. Set when the link expires, how long the access lasts, and if the link works one time or many times.</p>
+        <p>The preview shows what your guest will see. Then you send the link in the chat you already use.</p>
+      </div></div></div>
+      <figure class="stage room room-1" aria-label="The create-invitation panel of Wizarr, and the message with the link on Maya's phone">
+        <div class="art s1">
+          <div class="prop shot create">
+            <img loading="lazy" class="on-light" src="assets/media/create-light.15818130.webp" alt="The create-invitation panel: the link expires in 1 week, the wizard bundle is Family onboarding, and a live preview shows the invitation for Jellyfin and Plex." width="896" height="983">
+            <img loading="lazy" class="on-dark" src="assets/media/create-dark.944694db.webp" alt="The create-invitation panel: the link expires in 1 week, the wizard bundle is Family onboarding, and a live preview shows the invitation for Jellyfin and Plex." width="896" height="983">
+          </div>
+          <div class="phone"><div class="glass">
+            <div class="screen chat">
+              <div class="chat-top"><span>You</span><p class="m-meta">Messages</p></div>
+              <div class="msgs">
+                <p class="msg out">Can I watch films on your server?</p>
+                <p class="msg in">Yes. Open this link, it does the setup.</p>
+                <button type="button" class="linkcard" data-go="#step-2"><img loading="lazy" src="assets/media/wizarr.9bd2e473.webp" alt="" width="160" height="160"><span><strong>Northside Media</strong><small>media.northside.example /j/MAYA2027</small></span></button>
+              </div>
+              <p class="typing" aria-hidden="true">Message</p>
+            </div>
+          </div></div>
+        </div>
+      </figure>
+    </li>
+
+    <!-- 2 -->
+    <li class="row step" id="step-2">
+      <div class="copy"><div class="beat" data-scene="2"><div class="inner">
+        <div class="who" aria-hidden="true"><span class="maya">M</span></div>
+        <h2 tabindex="-1">Maya opens the link</h2>
+        <p>It is a web page, so Maya installs nothing at this point. The page names your server and shows the libraries and the date when the invitation expires.</p>
+        <p>On Plex, Jellyfin and Emby, the posters behind the card come from your own library.</p>
+      </div></div></div>
+      <figure class="stage room room-2" aria-label="The invite page on Maya's phone">
+        <div class="art s2">
+          <div class="phone"><div class="glass">
+            <div class="screen">
+              <div class="wall"><img loading="lazy" src="assets/media/wall.b00087af.webp" alt="" width="780" height="880"></div>
+              <div class="mcard invite">
+                <div class="mlogo"><img loading="lazy" src="assets/media/wizarr.9bd2e473.webp" alt="" width="160" height="160"></div>
+                <p class="m-title">You've been invited!</p>
+                <div class="m-panel">
+                  <p class="m-meta">To join</p>
+                  <p class="m-name">Northside Media</p>
+                  <div class="m-server"><span class="tile t-plex"><img loading="lazy" src="assets/media/plex.5be75a81.svg" alt="" width="24" height="24"></span><div><p class="m-strong">Northside Plex</p><p class="m-meta">Plex</p></div></div>
+                  <div class="m-server"><span class="tile t-jellyfin"><img loading="lazy" src="assets/media/jellyfin.d4760be3.svg" alt="" width="24" height="24"></span><div><p class="m-strong">Northside Jellyfin</p><p class="m-meta">Jellyfin</p></div></div>
+                  <div class="m-rule"></div>
+                  <p class="m-label"><svg class="icon"><use href="#i-stack"/></svg>Libraries</p>
+                  <ul class="m-chips"><li>Movies</li><li>TV Shows</li><li>Kids</li><li>Music</li><li>Documentaries</li><li>Concerts</li></ul>
+                  <div class="m-row"><p class="m-label"><svg class="icon"><use href="#i-clock"/></svg>Expires</p><p class="m-strong">Dec 28, 2026</p></div>
+                </div>
+                <button type="button" class="m-btn" data-go="#step-3">Join Server <svg class="icon"><use href="#i-right"/></svg></button>
+              </div>
+              <p class="m-secure"><svg class="icon"><use href="#i-lock"/></svg>Secure invitation system powered by Wizarr</p>
+            </div>
+          </div></div>
+        </div>
+      </figure>
+    </li>
+
+    <!-- 3 -->
+    <li class="row step" id="step-3">
+      <div class="copy"><div class="beat" data-scene="3"><div class="inner">
+        <div class="who" aria-hidden="true"><span><img loading="lazy" src="assets/media/wizarr.9bd2e473.webp" alt="" width="160" height="160"></span></div>
+        <h2 tabindex="-1">Wizarr creates the accounts</h2>
+        <p>This invitation is for two servers. Maya signs in with Plex and chooses a password for Jellyfin. Wizarr does the rest, with the libraries and the limits that you set.</p>
+        <p>Do you run <strong>Navidrome</strong>? Wizarr connects to it and shows what is playing. Invitations for Navidrome are not available yet.</p>
+      </div></div></div>
+      <figure class="stage room room-3" aria-label="Maya completes the access to two servers, and the two accounts are active">
+        <div class="art s3">
+          <div class="prop shot acc-plex">
+            <img loading="lazy" class="on-light" src="assets/media/account-plex-light.b1682560.webp" width="391" height="187" alt="In Wizarr: the Northside Plex account of maya is active.">
+            <img loading="lazy" class="on-dark" src="assets/media/account-plex-dark.ae5f9cad.webp" width="391" height="187" alt="In Wizarr: the Northside Plex account of maya is active.">
+          </div>
+          <div class="prop shot acc-jellyfin">
+            <img loading="lazy" class="on-light" src="assets/media/account-jellyfin-light.75edcfb1.webp" width="391" height="188" alt="In Wizarr: the Northside Jellyfin account of maya is active, with downloads allowed.">
+            <img loading="lazy" class="on-dark" src="assets/media/account-jellyfin-dark.097bac67.webp" width="391" height="188" alt="In Wizarr: the Northside Jellyfin account of maya is active, with downloads allowed.">
+          </div>
+          <div class="phone"><div class="glass">
+            <div class="screen">
+              <div class="wall"><img loading="lazy" src="assets/media/wall.b00087af.webp" alt="" width="780" height="880"></div>
+              <div class="mcard">
+                <div class="mlogo"><img loading="lazy" src="assets/media/wizarr.9bd2e473.webp" alt="" width="160" height="160"></div>
+                <ul class="m-stepper"><li class="on">Account</li><li>Setup</li><li>Done</li></ul>
+                <p class="m-title">Complete your access</p>
+                <p class="m-lead">This invitation gives you 2 servers.</p>
+                <div class="m-panel done">
+                  <div class="m-server"><span class="tile t-plex"><img loading="lazy" src="assets/media/plex.5be75a81.svg" alt="" width="24" height="24"></span><div><p class="m-strong">Northside Plex</p><p class="m-meta">Signed in with Plex as maya</p></div><span class="m-check"><svg class="icon"><use href="#i-check"/></svg></span></div>
+                </div>
+                <div class="m-panel now">
+                  <div class="m-server"><span class="tile t-jellyfin"><img loading="lazy" src="assets/media/jellyfin.d4760be3.svg" alt="" width="24" height="24"></span><div><p class="m-strong">Northside Jellyfin</p><p class="m-meta">Jellyfin</p></div></div>
+                  <p class="m-strong m-task">Choose a password for the remaining servers</p>
+                  <p class="m-meta m-strong">Password</p>
+                  <div class="m-field" aria-hidden="true">••••••••••••</div>
+                  <p class="m-meta m-strong">Confirm Password</p>
+                  <div class="m-field" aria-hidden="true">••••••••••••</div>
+                  <button type="button" class="m-btn" data-go="#step-4">Continue <svg class="icon"><use href="#i-right"/></svg></button>
+                </div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </figure>
+    </li>
+
+    <!-- 4 -->
+    <li class="row step" id="step-4">
+      <div class="copy">
+        <div class="beat half" data-scene="4" data-part="1"><div class="inner">
+          <div class="who" aria-hidden="true"><span class="maya">M</span></div>
+          <h2 tabindex="-1">A short wizard shows what to do next</h2>
+          <p><strong>First, the apps.</strong> Maya sees which apps to install on a phone, a computer or a TV.</p>
+        </div></div>
+        <div class="beat half" data-scene="4" data-part="2"><div class="inner">
+          <p><strong>Then, the requests.</strong> Maya gets a link to your request system, for example Seerr or Ombi, and learns how to ask for a film.</p>
+          <p>You write the steps in Markdown, and you choose which steps come before and after the invitation. There are presets for Discord and Seerr.</p>
+          <p class="hint">Press <strong>Next</strong> on the phone to see the request step.</p>
+        </div></div>
+      </div>
+      <figure class="stage room room-4" aria-label="Two wizard steps on Maya's phone: the Jellyfin apps, and how to request media">
+        <div class="art s4">
+          <div class="phone"><div class="glass">
+            <div class="screen" data-part="1">
+              <div class="part part-1">
+                <img loading="lazy" class="on-light" src="assets/media/wizard-light.9dcb3d43.webp" width="361" height="780" alt="Wizard step 2 of 3: Download Jellyfin Clients, with a list of apps for mobile, desktop, smart TVs and streaming devices.">
+                <img loading="lazy" class="on-dark" src="assets/media/wizard-dark.413d5963.webp" width="361" height="780" alt="Wizard step 2 of 3: Download Jellyfin Clients, with a list of apps for mobile, desktop, smart TVs and streaming devices.">
+                <button type="button" class="hot" data-main data-part-to="2" aria-label="Next wizard step"></button>
+              </div>
+              <div class="part part-2">
+                <div class="wall"><img loading="lazy" src="assets/media/wall.b00087af.webp" alt="" width="780" height="880"></div>
+                <div class="mcard tall">
+                  <div class="mlogo"><img loading="lazy" src="assets/media/wizarr.9bd2e473.webp" alt="" width="160" height="160"></div>
+                  <ul class="m-stepper"><li class="on">Account</li><li class="on">Setup</li><li>Done</li></ul>
+                  <div class="m-server"><span class="tile t-jellyfin"><img loading="lazy" src="assets/media/jellyfin.d4760be3.svg" alt="" width="24" height="24"></span><div><p class="m-meta">Step 3 of 3 · Northside Jellyfin</p></div></div>
+                  <p class="m-name">🎬 Request New Content</p>
+                  <div class="m-panel m-prose">
+                    <p class="m-strong m-h">📝 Automatic Media Requests</p>
+                    <p>Use our request system to ask for new movies or TV shows.</p>
+                    <p class="m-strong">How it works:</p>
+                    <ol><li>Search for the title you want</li><li>Submit your request</li><li>Get notified when it's available</li></ol>
+                  </div>
+                  <p class="m-ask">🎯 Open Request System</p>
+                </div>
+                <div class="m-foot">
+                  <button type="button" class="m-btn quiet back" data-part-to="1" aria-label="Previous wizard step"><svg class="icon"><use href="#i-left"/></svg></button>
+                  <button type="button" class="m-btn" data-main data-go="#step-5">Finish <svg class="icon"><use href="#i-right"/></svg></button>
+                </div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </figure>
+    </li>
+
+    <!-- 5 -->
+    <li class="row step" id="step-5">
+      <div class="copy"><div class="beat" data-scene="5"><div class="inner">
+        <div class="who" aria-hidden="true"><span class="you">You</span><span class="maya">M</span></div>
+        <h2 tabindex="-1">Maya is watching, and you see it on Home</h2>
+        <p><strong>Now Playing</strong> shows who watches what, and on which device.</p>
+        <p><strong>Needs you</strong> lists the things that you must do something about: a server that is offline, access that ends soon, invitations that nobody used, and available updates.</p>
+      </div></div></div>
+      <figure class="stage room room-5" aria-label="Home in Wizarr, and the film Charge on Maya's phone">
+        <div class="art s5">
+          <div class="prop shot home">
+            <img loading="lazy" class="on-light" src="assets/media/home-light.ca47a75c.webp" width="1258" height="872" alt="Home in Wizarr. Needs you: an unreachable server, 2 users that expire within a week and 2 unused invitations. Now Playing: 4 films.">
+            <img loading="lazy" class="on-dark" src="assets/media/home-dark.aac8ece5.webp" width="1258" height="872" alt="Home in Wizarr. Needs you: an unreachable server, 2 users that expire within a week and 2 unused invitations. Now Playing: 4 films.">
+          </div>
+          <div class="prop shot playing">
+            <img loading="lazy" class="on-light" src="assets/media/home-maya-light.e9f51caf.webp" width="601" height="112" alt="Now Playing: Charge, maya, Jellyfin for iOS on an iPhone.">
+            <img loading="lazy" class="on-dark" src="assets/media/home-maya-dark.d29114b8.webp" width="601" height="112" alt="Now Playing: Charge, maya, Jellyfin for iOS on an iPhone.">
+          </div>
+          <div class="phone"><div class="glass">
+            <div class="screen film"><div>
+              <img loading="lazy" src="assets/media/charge-wide.690bb652.webp" alt="The film Charge plays on Maya's phone." width="800" height="372">
+              <div class="hud" aria-hidden="true"><span>Charge</span><div class="bar"><svg class="icon"><use href="#i-pause"/></svg><span class="track"></span></div></div>
+            </div></div>
+          </div></div>
+        </div>
+      </figure>
+    </li>
+  </ol>
+</div>
+</section>
+
+<section class="cinema" aria-labelledby="video-title">
+  <div class="in">
+    <h2 id="video-title">Watch the same path in the real app</h2>
+    <p>The launch video is 1 minute 12 seconds long, with music. It has no speech.</p>
+    <video controls preload="none" playsinline poster="assets/media/video-poster.3e15d007.webp" width="1280" height="720" aria-label="Wizarr launch video, 1 minute 12 seconds">
+      <source src="assets/media/wizarr-launch-720p.d9cd7a24.mp4" type="video/mp4">
+      <a href="assets/media/wizarr-launch-720p.d9cd7a24.mp4">Download the launch video</a>
+    </video>
+    <details>
+      <summary>Read what the video shows</summary>
+      <ol>
+        <li>Sam sends a message: “can you send me the invite again? the link says expired”. The old invite page is behind it.</li>
+        <li>Title on a wall of film posters: “Wizarr. Redesigned.”</li>
+        <li>For the people you invite, “One link.” The invite page on a phone shows the server, the libraries and the expiry date.</li>
+        <li>“Their own account.” Maya types a username, an email address and a password.</li>
+        <li>“A guided setup.” The wizard explains Jellyfin, step by step.</li>
+        <li>“Ready to watch.” The last page says “You're all set” and has a button that opens Jellyfin.</li>
+        <li>For you, the admin, “What needs you, first.” Home lists an offline server and an invitation that ends soon.</li>
+        <li>“Build the invite.” “See what they will see.” “Send one link.” The admin chooses the server and the expiry, sees the preview and copies the link.</li>
+        <li>Sam answers: “I'm in.” The end title is “Open source. Self-hosted.” with the address github.com/wizarrrr/wizarr.</li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="after-title">
+  <h2 id="after-title">After the invitation</h2>
+  <p class="sub">Your guests stay on the server, and you stay in control of the list.</p>
+  <div class="after">
+    <div class="shot">
+      <img class="on-light" loading="lazy" src="assets/media/people-light.b99ef3cd.webp" width="1258" height="972" alt="The People page: members with their servers, expiry dates and status, and tabs for invitations and expired access.">
+      <img class="on-dark" loading="lazy" src="assets/media/people-dark.3df05141.webp" width="1258" height="972" alt="The People page: members with their servers, expiry dates and status, and tabs for invitations and expired access.">
+    </div>
+    <dl class="facts">
+      <div><dt>People</dt><dd>Users and invitations in one list, and one page for each person.</dd></div>
+      <div><dt>Notifications</dt><dd>Discord, ntfy, Apprise, Telegram and Pushover.</dd></div>
+      <div><dt>Request systems</dt><dd>Seerr, Ombi and Audiobookrequest.</dd></div>
+      <div><dt>Admin sign-in</dt><dd>Password and passkeys, more than one admin, LDAP, Cloudflare Access, or your own auth proxy.</dd></div>
+      <div><dt>Activity</dt><dd>Now Playing and watch history.</dd></div>
+      <div><dt>REST API</dt><dd>API keys for your own scripts.</dd></div>
+      <div><dt>Languages</dt><dd>25 community translations.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="wrap install" id="install" aria-labelledby="install-title">
+  <div>
+    <h2 id="install-title">Install Wizarr with Docker</h2>
+    <ol class="todo">
+      <li>Copy the snippet. For Compose, save it as <code>docker-compose.yml</code>.</li>
+      <li>Replace <code>/path/to/appdata</code> with a folder on your host, and set your time zone. Wizarr keeps its database in that folder.</li>
+      <li>Start it. For Compose, run <code>docker compose up -d</code>.</li>
+      <li>Open port 5690 in your browser. The first-run wizard helps you make the admin account, connect a server and create the first invitation.</li>
+    </ol>
+    <a class="btn" href="https://docs.wizarr.dev/getting-started/installation">Read the installation guide</a>
+  </div>
+  <div class="code">
+    <div class="code-top">
+      <div role="tablist" aria-label="Install method">
+        <button role="tab" type="button" id="tab-compose" aria-controls="panel-compose" aria-selected="true">Compose</button>
+        <button role="tab" type="button" id="tab-cli" aria-controls="panel-cli" aria-selected="false" tabindex="-1">Docker CLI</button>
+      </div>
+      <button class="copy-btn" type="button" id="copy"><svg class="icon"><use href="#i-copy"/></svg><span>Copy</span></button>
+    </div>
+<div role="tabpanel" id="panel-compose" aria-labelledby="tab-compose"><pre tabindex="0"><code>---
+services:
+  wizarr:
+    container_name: wizarr
+    image: ghcr.io/wizarrrr/wizarr
+    ports:
+      - 5690:5690
+    volumes:
+      - /path/to/appdata:/data
+    environment:
+      - PUID=1000 <em>#Set UID</em>
+      - PGID=1000 <em>#Set GID</em>
+      - DISABLE_BUILTIN_AUTH=false <em>#Set to true ONLY if you are using another auth provider (Authelia, Authentik, etc)</em>
+      - TZ=Europe/London <em>#Set your timezone here</em></code></pre></div>
+<div role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden><pre tabindex="0"><code>docker run -d \
+  --name wizarr \
+  -e DISABLE_BUILTIN_AUTH=false \
+  -e PUID=1000 -e PGID=1000 \
+  -e TZ=Europe/London \
+  -p 5690:5690 \
+  -v /path/to/appdata:/data \
+  --restart unless-stopped \
+  ghcr.io/wizarrrr/wizarr</code></pre></div>
+  </div>
+  <p class="vh" role="status" id="copy-status"></p>
+</section>
+
+<section class="wrap" aria-labelledby="sponsors-title">
+  <h2 id="sponsors-title">Sponsors</h2>
+  <p class="sub">Thank you for supporting Wizarr development.</p>
+  <div class="sponsors">
+    <a href="https://elfhosted.com"><img loading="lazy" src="assets/media/elfhosted.261b3529.svg" alt="" width="50" height="50">Elfhosted</a>
+    <a href="https://www.kwickflix.tv"><img loading="lazy" src="assets/media/kwickflix.6789a46b.png" alt="" width="50" height="50">kwickflix.tv</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="official">This is the website of the official Wizarr project. The source code is at <a href="https://github.com/wizarrrr/wizarr">github.com/wizarrrr/wizarr</a>.</p>
+    <nav class="links" aria-label="Footer">
+      <a href="https://github.com/wizarrrr/wizarr">GitHub</a>
+      <a href="https://docs.wizarr.dev/getting-started/installation">Docs</a>
+      <a href="https://discord.gg/UfQvvz7eXx">Discord</a>
+      <a href="https://hosted.weblate.org/engage/wizarr/">Translate Wizarr on Weblate</a>
+    </nav>
+    <div class="credits">
+      <p>Wizarr is open source (MIT License). All people, messages and servers on this page are fictional.</p>
+      <p>Posters: Blender open movies, from Wikimedia Commons, resized, cropped and blurred.
+        <a href="https://commons.wikimedia.org/wiki/File:Big_buck_bunny_poster_big.jpg">Big Buck Bunny</a>,
+        <a href="https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_Victor_Poster.jpg">Cosmos Laundromat (Victor)</a>,
+        <a href="https://commons.wikimedia.org/wiki/File:Sintel_poster.jpg">Sintel</a> and
+        <a href="https://commons.wikimedia.org/wiki/File:Tos-poster.png">Tears of Steel</a> by the Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
+        <a href="https://commons.wikimedia.org/wiki/File:Charge-movie_poster.jpg">Charge</a> and
+        <a href="https://commons.wikimedia.org/wiki/File:Sprite_Fright-movie_poster.jpg">Sprite Fright</a> by Blender Studio,
+        <a href="https://commons.wikimedia.org/wiki/File:Coffee_Run-movie_poster.png">Coffee Run</a> and
+        <a href="https://commons.wikimedia.org/wiki/File:The_Daily_Dweebs-movie_poster.png">The Daily Dweebs</a> by Hjalti Hjalmarsson (Blender Cloud),
+        <a href="https://commons.wikimedia.org/wiki/File:CosmosLaundromatPoster.jpg">Cosmos Laundromat</a> by Andy Goralczyk and the Blender Foundation,
+        <a href="https://commons.wikimedia.org/wiki/File:ElephantsDreamPoster.jpg">Elephants Dream</a> by Bassam Kurdali, Andy Goralczyk and the Blender Foundation,
+        <a href="https://commons.wikimedia.org/wiki/File:Spring2019PillarPosterBlender.jpg">Spring</a> by Francesco Siddi, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+      <p>Music in the video: “Cinematic Electronic” by BerryDeep, via <a href="https://pixabay.com/music/electronic-cinematic-electronic-623600/">Pixabay</a>. Icons: Heroicons (MIT). Font on other devices than Apple: Inter (SIL Open Font License 1.1).</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
