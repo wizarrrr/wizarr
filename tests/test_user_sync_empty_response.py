@@ -116,9 +116,10 @@ def _empty_http(client):
 
 @contextmanager
 def _empty_navidrome(client):
-    """Navidrome lists users over Subsonic, not with a plain GET."""
-    with patch.object(
-        NavidromeClient, "_subsonic_request", return_value={"users": {"user": []}}
+    """Navidrome lists users over its native API, after a login."""
+    with (
+        patch.object(NavidromeClient, "_native_login", return_value="jwt"),
+        patch.object(NavidromeClient, "_native_users", return_value=[]),
     ):
         yield
 
