@@ -8,7 +8,11 @@ session of the old id is removed.
 A password change, a passkey reset or a passkey removal gives the account a
 new session token (AdminAccount.rotate_session_token). That ends every
 session and remember cookie of the account, also the session of the browser
-that made the change. keep_signed_in() signs that browser in again.
+that made the change. keep_signed_in() signs that browser in again, with a
+new session id.
+
+A request of the same browser that loaded the old session and ends later
+does not store it again (app/security/session_end.py).
 """
 
 from flask import current_app, g, request, session
@@ -28,6 +32,11 @@ def renew_session() -> None:
     field = current_app.config.get("WTF_CSRF_FIELD_NAME", "csrf_token")
     session.pop(field, None)
     g.pop(field, None)  # the token that Flask-WTF keeps for this request
+    _new_session_id()
+
+
+def _new_session_id() -> None:
+    """Give the session a new id. The session keeps all its data."""
     current_app.session_interface.regenerate(session)  # ty: ignore[unresolved-attribute]
 
 
@@ -70,8 +79,12 @@ def is_current_admin(account: AdminAccount) -> bool:
 def keep_signed_in() -> None:
     """Sign this browser in again with the new session identity.
 
-    The remember cookie is renewed only when the browser has one.
+    The session gets a new id: a request that loaded the session with the old
+    identity and ends later cannot store it again. The CSRF token stays,
+    because the page that made the change stays open. The remember cookie is
+    renewed only when the browser has one.
     """
     account = current_user._get_current_object()  # type: ignore[attr-defined]
     remember_cookie = current_app.config.get("REMEMBER_COOKIE_NAME", "remember_token")
     login_user(account, remember=remember_cookie in request.cookies)
+    _new_session_id()
