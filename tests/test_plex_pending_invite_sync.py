@@ -249,6 +249,38 @@ def test_new_row_is_not_pruned_and_costs_no_call(world):
     assert world.guest_rows() == []
 
 
+def test_row_that_gets_10_minutes_old_during_the_sync_has_its_invite_checked(
+    world, monkeypatch
+):
+    """9:59 old before the invite check and 10:01 old after it."""
+    from app.services.media import client_base
+    from tests.test_user_sync_template import _Clock
+
+    clock = _Clock()
+    monkeypatch.setattr(client_base, "datetime", clock)
+    _add_row_without_account(world)  # so that the sync reads the invites
+    db.session.execute(
+        db.text(
+            "UPDATE user SET created_at = datetime('now', '-599 seconds')"
+            " WHERE email = :e"
+        ),
+        {"e": GUEST_EMAIL},
+    )
+    db.session.commit()
+    world.before_pending = lambda: clock.forward(seconds=5)
+
+    world.sync()
+
+    # The invite of the guest is pending: the row stays.
+    assert _emails(world) == {"friend@example.com", GUEST_EMAIL}
+    world.sync()
+    assert _emails(world) == {"friend@example.com", GUEST_EMAIL}
+
+    world.pending.clear()
+    world.sync()
+    assert _emails(world) == {"friend@example.com"}
+
+
 def test_row_without_a_creation_time_is_old(world):
     world.pending.clear()
     User.query.filter_by(email=GUEST_EMAIL).update({"created_at": None})

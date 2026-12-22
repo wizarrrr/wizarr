@@ -297,6 +297,121 @@ def test_backend_with_a_minimum_age_does_not_prune_a_new_row(session, server):
     assert client.calls == ["fetch", "context"]
 
 
+class _Clock:
+    """The clock of client_base. ``forward`` moves it."""
+
+    UTC = datetime.UTC
+    timedelta = datetime.timedelta
+
+    def __init__(self):
+        self.offset = datetime.timedelta()
+        clock = self
+
+        class Now(datetime.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime.datetime.now(tz) + clock.offset
+
+        self.datetime = Now
+
+    def forward(self, **kwargs):
+        self.offset += datetime.timedelta(**kwargs)
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    from app.services.media import client_base
+
+    clock = _Clock()
+    monkeypatch.setattr(client_base, "datetime", clock)
+    return clock
+
+
+def _set_age(token, **age):
+    now = datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
+    User.query.filter_by(token=token).update(
+        {"created_at": now - datetime.timedelta(**age)}
+    )
+
+
+def test_row_that_gets_old_during_the_keep_check_is_not_pruned(session, server, clock):
+    """The sync decides one time which rows are old enough to prune.
+
+    The row is 9:59 old before the check, so the backend is not asked about
+    it. Seconds later it is 10:01 old. It must not go without that check.
+    """
+    _seed(session, server, ["a", "edge", "old"])
+    _set_age("edge", minutes=9, seconds=59)
+    _set_age("old", minutes=11)
+    session.commit()
+    client = KeepClient(server, {"a": {"name": "A"}})
+    client._prune_min_age = datetime.timedelta(minutes=10)
+    keep_check = client._keys_not_to_prune
+
+    def slow_keep_check(keys):
+        clock.forward(seconds=5)
+        return keep_check(keys)
+
+    client._keys_not_to_prune = slow_keep_check
+
+    client.list_users()
+
+    assert client.calls[-1] == "keep:old"
+    assert _tokens(server) == {"a", "edge"}
+
+    # The next sync asks the backend about the row.
+    client.list_users()
+    assert client.calls[-1] == "keep:edge"
+    assert _tokens(server) == {"a"}
+
+
+def test_row_that_a_join_takes_during_the_keep_check_is_not_pruned(session, server):
+    """The join gives the row a new creation time: it is a new row now."""
+    _seed(session, server, ["a", "t1"])
+    _set_age("t1", minutes=11)
+    session.commit()
+    server_id = server.id
+    row_id = User.query.filter_by(token="t1").one().id
+    client = KeepClient(server, {"a": {"name": "A"}})
+
+    def join_during_the_check(keys):
+        client.store_joined_user(
+            {
+                "token": "t1",
+                "username": "guest",
+                "email": "g@example.com",
+                "code": "CODE1",
+                "server_id": server_id,
+            }
+        )
+        session.commit()
+        return set()
+
+    client._keys_not_to_prune = join_during_the_check
+
+    users = client.list_users()
+
+    assert {u.token: (u.id, u.code) for u in users}["t1"] == (row_id, "CODE1")
+
+
+def test_new_row_with_the_key_of_an_old_row_is_not_pruned(session, server):
+    _seed(session, server, ["a", "dup", "dup"])
+    old_row, new_row = User.query.filter_by(token="dup").order_by(User.id).all()
+    old_id, new_id = old_row.id, new_row.id
+    now = datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
+    old_row.created_at = now - datetime.timedelta(minutes=11)
+    new_row.created_at = now - datetime.timedelta(minutes=1)
+    session.commit()
+    client = KeepClient(server, {"a": {"name": "A"}})
+    client._prune_min_age = datetime.timedelta(minutes=10)
+
+    client.list_users()
+
+    assert client.calls[-1] == "keep:dup"
+    assert User.query.filter_by(token="dup").one().id == new_id
+    assert old_id != new_id
+
+
 def test_join_enables_a_disabled_row_that_it_takes(session, server):
     """The expiry job skips a disabled row, so the guest would never expire."""
     _seed(session, server, ["t1"])
