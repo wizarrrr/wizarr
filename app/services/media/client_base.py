@@ -336,12 +336,14 @@ class MediaClient(ABC):
         - When the fetch fails, the stored users stay as they are. The call
           counts as a remote error, so the sync throttle tries again.
         - An empty result never prunes (``_skip_prune_on_empty_remote``).
-        - Only a row that was stored before the fetch can be pruned: its id
-          and its key are the ones that were read before the fetch. A join
-          can store its row while the fetch runs, and the fetched list does
-          not have that account yet. SQLite can give that row the id of a
-          row that was deleted during the fetch. The next sync decides
-          about that row.
+        - Only a row that was stored before the fetch can be pruned: its
+          id, its key and its creation time are the ones that were read
+          before the fetch. A join can store its row while the fetch runs,
+          and the fetched list does not have that account yet. SQLite can
+          give that row the id of a row that was deleted during the fetch.
+          The next sync decides about that row.
+        - The rows that can be pruned are decided one time, before the
+          backend is asked which of them to keep.
         - A backend can keep a row that the server does not list
           (``_keys_not_to_prune``, ``_prune_min_age``). When that check
           fails, this sync prunes nothing. The fetch was good, so this is
@@ -368,7 +370,6 @@ class MediaClient(ABC):
             .filter(User.server_id == server_id)
             .all()
         )
-        keys_before_fetch = {row_id: key for row_id, key, _ in rows_before_fetch}
         try:
             remote_users = self._fetch_remote_users()
         except Exception as exc:
@@ -398,15 +399,20 @@ class MediaClient(ABC):
             self.remote_errors += 1
             return self._get_server_users()
 
+        # Decide here, one time, which rows can be pruned. A second test of
+        # the age after the check below would give a different answer for a
+        # row that got old enough in that time, and the backend was not
+        # asked about that row.
+        prunable = {
+            row_id: (key, created_at)
+            for row_id, key, created_at in rows_before_fetch
+            if key not in remote_users and not self._too_new_to_prune(created_at)
+        }
         # Ask the backend only when a row can be pruned: a sync where all
         # rows are on the list makes no extra remote call.
         can_prune = True
         kept_keys: Collection[str] = ()
-        not_listed = {
-            key
-            for _, key, created_at in rows_before_fetch
-            if key not in remote_users and not self._too_new_to_prune(created_at)
-        }
+        not_listed = {key for key, _ in prunable.values()}
         if not_listed:
             try:
                 kept_keys = self._keys_not_to_prune(not_listed)
@@ -424,12 +430,15 @@ class MediaClient(ABC):
             lock_user_rows(server_id)
             known_users = self._get_server_users()
             # A row with an id from before the fetch and a different key is
-            # a new row. Compare here: the next step can change a key.
-            stored_before_fetch = {
+            # a new row. A join that took the row gave it a new creation
+            # time. Compare here: the next step can change a key.
+            to_prune = {
                 row.id
                 for row in known_users
-                if row.id in keys_before_fetch
-                and keys_before_fetch[row.id] == getattr(row, self._user_key)
+                if can_prune
+                and prunable.get(row.id)
+                == (getattr(row, self._user_key), row.created_at)
+                and getattr(row, self._user_key) not in kept_keys
             }
             known_users = self._prepare_user_match(known_users, remote_users)
 
@@ -441,12 +450,7 @@ class MediaClient(ABC):
                 key = getattr(row, self._user_key)
                 if key in remote_users:
                     synced_users.append(row)
-                elif (
-                    can_prune
-                    and row.id in stored_before_fetch
-                    and key not in kept_keys
-                    and not self._too_new_to_prune(row.created_at)
-                ):
+                elif row.id in to_prune:
                     db.session.delete(row)
 
             known_keys = {getattr(row, self._user_key) for row in synced_users}
