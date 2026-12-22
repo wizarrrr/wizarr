@@ -343,9 +343,9 @@ class MediaClient(ABC):
           row that was deleted during the fetch. The next sync decides
           about that row.
         - A backend can keep a row that the server does not list
-          (``_keys_not_to_prune``). When that check fails, this sync prunes
-          nothing. The fetch was good, so this is not a remote error: the
-          sync throttle applies.
+          (``_keys_not_to_prune``, ``_prune_min_age``). When that check
+          fails, this sync prunes nothing. The fetch was good, so this is
+          not a remote error: the sync throttle applies.
         - The first write is ``lock_user_rows``. The rows are read after
           it, so a join cannot add a row between the read and the commit.
           A join that comes later finds the row of the sync
@@ -363,11 +363,12 @@ class MediaClient(ABC):
 
         name = type(self).__name__
         # Columns only: a row that is loaded here is not read again later.
-        keys_before_fetch: dict[int, str] = dict(
-            db.session.query(User.id, getattr(User, self._user_key))
+        rows_before_fetch = (
+            db.session.query(User.id, getattr(User, self._user_key), User.created_at)
             .filter(User.server_id == server_id)
             .all()
         )
+        keys_before_fetch = {row_id: key for row_id, key, _ in rows_before_fetch}
         try:
             remote_users = self._fetch_remote_users()
         except Exception as exc:
@@ -402,7 +403,9 @@ class MediaClient(ABC):
         can_prune = True
         kept_keys: Collection[str] = ()
         not_listed = {
-            key for key in keys_before_fetch.values() if key not in remote_users
+            key
+            for _, key, created_at in rows_before_fetch
+            if key not in remote_users and not self._too_new_to_prune(created_at)
         }
         if not_listed:
             try:
@@ -439,7 +442,10 @@ class MediaClient(ABC):
                 if key in remote_users:
                     synced_users.append(row)
                 elif (
-                    can_prune and row.id in stored_before_fetch and key not in kept_keys
+                    can_prune
+                    and row.id in stored_before_fetch
+                    and key not in kept_keys
+                    and not self._too_new_to_prune(row.created_at)
                 ):
                     db.session.delete(row)
 
@@ -508,6 +514,19 @@ class MediaClient(ABC):
         because the server does not have its key.
         """
         return known_users
+
+    # ``list_users`` does not prune a row that is newer than this. For a
+    # backend whose join stores the row before the server has the account.
+    # A row with no ``created_at`` is old.
+    _prune_min_age: datetime.timedelta | None = None
+
+    def _too_new_to_prune(self, created_at: datetime.datetime | None) -> bool:
+        if self._prune_min_age is None or created_at is None:
+            return False
+        # The column has no time zone. All writers store UTC.
+        if created_at.tzinfo is None:
+            created_at = created_at.replace(tzinfo=datetime.UTC)
+        return datetime.datetime.now(datetime.UTC) - created_at < self._prune_min_age
 
     def _keys_not_to_prune(self, keys: set[str]) -> Collection[str]:  # noqa: ARG002
         """Return the keys of ``keys`` whose rows ``list_users`` must keep.

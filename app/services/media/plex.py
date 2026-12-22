@@ -1,3 +1,4 @@
+import datetime
 import logging
 import re
 import threading
@@ -1294,6 +1295,12 @@ class PlexClient(MediaClient):
 
         return self._filter_users_for_server(admin_users, self.server.machineIdentifier)
 
+    # The join stores the row and then sends the invite. For a moment
+    # plex.tv has no invite and no user for the row. When the join fails
+    # there, the row stays without an account: the first sync after this
+    # time prunes it.
+    _prune_min_age = datetime.timedelta(minutes=10)
+
     def _keys_not_to_prune(self, keys: set[str]) -> set[str]:
         """Keep the row of a guest whose invite is not accepted yet.
 
@@ -1308,8 +1315,8 @@ class PlexClient(MediaClient):
         compared without case. An invite gives no row to a person that
         Wizarr does not know.
 
-        Not covered: the moment after the join stored the row and before
-        plex.tv has the invite. A sync in that moment prunes the row.
+        The moment after the join stored the row and before plex.tv has
+        the invite is covered by ``_prune_min_age``.
         """
         global _invites_endpoint_gone_logged
         try:
