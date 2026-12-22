@@ -11,8 +11,6 @@ repos:
     hooks:
       - id: check-yaml
       - id: check-added-large-files
-        # The video of the site (2.7 MB). A new version has a new hash in its name.
-        exclude: ^website/public/assets/media/wizarr-launch-720p\.d9cd7a24\.mp4$
       - id: check-merge-conflict
 
   - repo: https://github.com/djlint/djLint
