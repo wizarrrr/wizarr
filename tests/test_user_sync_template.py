@@ -172,6 +172,30 @@ def test_empty_remote_does_not_prune(session, server):
     assert client.calls == ["fetch"]
 
 
+def test_row_stored_during_the_fetch_is_not_pruned(session, server):
+    """A join stored the row after the server gave its list (without it)."""
+    _seed(session, server, ["keep", "gone"])
+    client = FakeClient(server, {"keep": {"name": "Keep"}})
+    fetch = client._fetch_remote_users
+
+    def fetch_then_join():
+        remote = fetch()
+        _seed(session, server, ["joined"])
+        return remote
+
+    client._fetch_remote_users = fetch_then_join
+
+    users = client.list_users()
+
+    assert {u.token for u in users} == {"keep", "joined"}
+    # The row of the join is not on the fetched list, so it is not updated.
+    assert {u.token: u.username for u in users}["joined"] == "old-joined"
+
+    # The next sync knew the row before its fetch, so it prunes the row.
+    client._fetch_remote_users = fetch
+    assert {u.token for u in client.list_users()} == {"keep"}
+
+
 def test_error_while_storing_rolls_back_the_whole_sync(session, server):
     _seed(session, server, ["keep", "gone"])
     client = FakeClient(server, {"keep": {"name": "Keep"}, "new": {"name": "New"}})
@@ -228,6 +252,8 @@ def test_no_registered_client_overrides_the_shared_sync(server_type):
     assert client_cls._skip_prune_on_empty_remote is (
         MediaClient._skip_prune_on_empty_remote
     )
+    # The sync and the join must use the same lock and the same row lookup.
+    assert client_cls.store_joined_user is MediaClient.store_joined_user
 
 
 # ─── Backend hooks: a fetch that is not complete must not prune ─────────────
