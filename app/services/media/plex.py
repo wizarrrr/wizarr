@@ -9,7 +9,7 @@ import requests
 import structlog
 from cachetools import TTLCache
 from plexapi import TIMEOUT as PLEXAPI_TIMEOUT
-from plexapi.exceptions import NotFound, Unauthorized
+from plexapi.exceptions import BadRequest, NotFound, Unauthorized
 from plexapi.myplex import MyPlexAccount
 from plexapi.server import PlexServer
 
@@ -53,6 +53,9 @@ _USER_LIST_TTL = 60
 # A server edit changes the URL or token, and thus the cache key. The size
 # limit and the TTL remove the old entries.
 _CACHE_MAX_ENTRIES = 32
+
+# One warning for each process when plex.tv has no invite endpoint any more.
+_invites_endpoint_gone_logged = False
 
 _TRANSPORT_ERRORS = (
     requests.exceptions.RequestException,
@@ -1308,9 +1311,26 @@ class PlexClient(MediaClient):
         Not covered: the moment after the join stored the row and before
         plex.tv has the invite. A sync in that moment prunes the row.
         """
+        global _invites_endpoint_gone_logged
         try:
             invites = self.admin.pendingInvites(includeSent=True, includeReceived=False)
         except Exception as e:
+            # plexapi gives NotFound for 404. For 410 the status is only in
+            # the text: "(410) gone; <url> ...".
+            if isinstance(e, NotFound) or (
+                isinstance(e, BadRequest) and str(e).startswith("(410)")
+            ):
+                # plex.tv retired the endpoint. No invite can be read, now
+                # and in the next sync: prune as without this check.
+                if not _invites_endpoint_gone_logged:
+                    _invites_endpoint_gone_logged = True
+                    logging.warning(
+                        "Plex: plex.tv does not give the pending invites any "
+                        "more (%s). The user sync cannot keep a guest whose "
+                        "invite is pending.",
+                        e,
+                    )
+                return set()
             logging.warning("Plex: failed to read the pending invites: %s", e)
             self._forget_admin_on_error(e)
             raise

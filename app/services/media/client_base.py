@@ -344,7 +344,8 @@ class MediaClient(ABC):
           about that row.
         - A backend can keep a row that the server does not list
           (``_keys_not_to_prune``). When that check fails, this sync prunes
-          nothing and counts as a remote error.
+          nothing. The fetch was good, so this is not a remote error: the
+          sync throttle applies.
         - The first write is ``lock_user_rows``. The rows are read after
           it, so a join cannot add a row between the read and the commit.
           A join that comes later finds the row of the sync
@@ -414,7 +415,6 @@ class MediaClient(ABC):
                     exc,
                     exc_info=_traceback_worth_logging(exc),
                 )
-                self.remote_errors += 1
                 can_prune = False
 
         try:
@@ -517,7 +517,7 @@ class MediaClient(ABC):
         this only when there is such a row, after the other remote calls
         and before the first database write. A remote call is permitted
         here. Raise when the answer is not known: then the sync deletes no
-        row and counts as a remote error.
+        row. It does not count as a remote error.
         """
         return ()
 
