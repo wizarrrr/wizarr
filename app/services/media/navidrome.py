@@ -447,8 +447,13 @@ class NavidromeClient(RestApiMixin):
             raise ValueError("Navidrome returned a user without an id")
         return f"/api/user/{quote(native_id, safe='')}"
 
-    def _refuse_wizarr_account(self, record: dict, action: str) -> None:
-        """Raise when *record* is the account that Wizarr signs in with.
+    def _refuse_protected_account(self, record: dict, action: str) -> None:
+        """Raise when Wizarr must not change or delete the user of *record*.
+
+        Wizarr manages guests only. It never changes or deletes the account
+        that it signs in with, or any other administrator, whoever made the
+        account. A record that does not say ``isAdmin: false`` counts as an
+        administrator.
 
         Navidrome signs in a username without regard to case
         (persistence/user_repository.go, FindByUsername), so the name is
@@ -462,6 +467,11 @@ class NavidromeClient(RestApiMixin):
             raise ValueError(
                 f"Wizarr does not {action} the Navidrome account '{username}': "
                 "it is the account that Wizarr signs in with"
+            )
+        if record.get("isAdmin") is not False:
+            raise ValueError(
+                f"Wizarr does not {action} the Navidrome account '{username}': "
+                "it is an administrator"
             )
 
     def _native_libraries(self) -> dict[int, str] | None:
@@ -841,7 +851,7 @@ class NavidromeClient(RestApiMixin):
             record = self._native_user(user_id)
             if record is None:
                 raise LookupError(f"Navidrome has no user '{user_id}'")
-            self._refuse_wizarr_account(record, "change")
+            self._refuse_protected_account(record, "change")
 
             # Never send back a secret that an answer could contain.
             body = {
@@ -874,7 +884,7 @@ class NavidromeClient(RestApiMixin):
             record = self._native_user(_user_identifier)
             if record is None:
                 raise LookupError(f"Navidrome has no user '{_user_identifier}'")
-            self._refuse_wizarr_account(record, "change")
+            self._refuse_protected_account(record, "change")
 
             query = Library.query.filter_by(server_id=getattr(self, "server_id", None))
             if _library_names is None:
@@ -945,7 +955,7 @@ class NavidromeClient(RestApiMixin):
             if record is None:
                 logging.info("Navidrome: no user %s on the server to delete", user_id)
                 return
-            self._refuse_wizarr_account(record, "delete")
+            self._refuse_protected_account(record, "delete")
             try:
                 self._native_request("DELETE", self._user_path(record))
             except requests.HTTPError as exc:

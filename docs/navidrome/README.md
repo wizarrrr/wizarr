@@ -34,7 +34,7 @@ Navidrome answers `501 Not Implemented` to the user calls of the Subsonic API, s
 - **Downloads**: Navidrome has no download setting for each user. The Navidrome option `EnableDownloads` applies to all users. Wizarr does not show a download switch for Navidrome.
 - **Expiry**: Navidrome cannot disable a user. When the access of a user ends, Wizarr deletes the Navidrome account.
 
-Wizarr never changes or deletes the account `admin` that it signs in with.
+Wizarr never changes or deletes an administrator of Navidrome. This includes the account `admin` that it signs in with. When the access of an administrator ends in Wizarr, the account stays, and the log of Wizarr says so.
 
 ## Tested versions
 

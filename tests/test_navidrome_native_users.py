@@ -571,6 +571,58 @@ def test_the_wizarr_account_is_protected_with_a_different_case(server, navidrome
     assert not fake.requests_to("DELETE")
 
 
+# ─── administrators ──────────────────────────────────────────────────────────
+
+
+def test_an_administrator_is_never_deleted(server, navidrome):
+    """Also not an administrator that an invitation of Wizarr did not make."""
+    fake = navidrome()
+    boss = fake.add_user("boss", is_admin=True)
+
+    with pytest.raises(ValueError, match="administrator"):
+        _client(server).delete_user(boss)
+
+    assert fake.user("boss") is not None
+    assert not fake.requests_to("DELETE")
+
+
+def test_an_administrator_is_never_changed(server, navidrome):
+    fake = navidrome()
+    boss = fake.add_user("boss", is_admin=True)
+    client = _client(server)
+
+    with pytest.raises(ValueError, match="administrator"):
+        client.update_user(boss, {"password": "Password-2"})
+    assert client.update_user_libraries(boss, ["Second"]) is False
+
+    assert fake.passwords[boss] == "Password-0"
+    assert not fake.requests_to("PUT")
+
+
+def test_a_record_without_the_admin_flag_is_not_deleted(server, navidrome):
+    """Without the flag, Wizarr does not know that the account is a guest."""
+    fake = navidrome()
+    sam = fake.add_user("sam")
+    del fake.users[sam]["isAdmin"]
+
+    with pytest.raises(ValueError, match="administrator"):
+        _client(server).delete_user(sam)
+
+    assert fake.user("sam") is not None
+
+
+def test_a_guest_who_became_an_administrator_is_not_deleted(server, navidrome):
+    fake = navidrome()
+    client = _client(server)
+    sam = client.create_user("sam", "Password-1", "sam@example.com")
+    fake.users[sam]["isAdmin"] = True
+
+    with pytest.raises(ValueError, match="administrator"):
+        client.delete_user(sam)
+
+    assert fake.user("sam") is not None
+
+
 # ─── details and statistics ──────────────────────────────────────────────────
 
 

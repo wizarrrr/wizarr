@@ -148,6 +148,30 @@ def test_the_expiry_deletes_the_renamed_user_and_not_the_new_owner_of_the_name(
     assert set(_rows(server)) == {"admin", "renme"}
 
 
+def test_a_row_of_before_that_now_names_an_administrator_deletes_nothing(
+    session, server, navidrome
+):
+    """The rename and the new administrator came before the first sync.
+
+    The row has only the name, so the sync gives it the id of the new
+    account. The expiry then finds an administrator and deletes nothing.
+    """
+    guest_id = navidrome.add_user("renme")
+    row = _legacy_row(session, server, "renme", expires=PAST)
+    _rename(navidrome, "renme", "renamed")
+    admin_id = navidrome.add_user("renme", is_admin=True)
+    _client(server).list_users()
+    assert db.session.get(User, row.id).token == admin_id
+
+    with pytest.raises(ValueError, match="administrator"):
+        service.delete_user(row.id, commit=False, require_remote=True)
+    db.session.rollback()
+
+    assert navidrome.user("renme")["id"] == admin_id
+    assert navidrome.user("renamed")["id"] == guest_id
+    assert not navidrome.requests_to("DELETE")
+
+
 def test_a_user_recreated_under_the_same_name_is_a_new_row(session, server, navidrome):
     """The old row does not get the new account, so its expiry does not apply."""
     client = _client(server)

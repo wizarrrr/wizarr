@@ -163,7 +163,11 @@ class FakeNavidrome:
     def _record(self, user_id):
         record = dict(self.users[user_id])
         if self.multi_library:
-            ids = self.libraries if record["isAdmin"] else self.user_libraries[user_id]
+            ids = (
+                self.libraries
+                if record.get("isAdmin")
+                else self.user_libraries[user_id]
+            )
             record["libraries"] = [
                 {"id": i, "name": self.libraries[i]} for i in sorted(ids)
             ]
