@@ -1107,7 +1107,7 @@ class NavidromeClient(RestApiMixin):
             if entry.get("coverArt")
             else None,
             "thumbnail_url": None,
-            "transcoding": {"is_transcoding": False, "direct_play": True},
+            "transcoding_info": {"is_transcoding": False, "direct_play": True},
         }
 
         # Add artist and album info if available
