@@ -924,8 +924,8 @@ class NavidromeClient(RestApiMixin):
             "Navidrome: Wizarr got no usable answer to the create of the "
             "account '%s' (%s), so it does not know the id of the account "
             "and deletes nothing. Check in Navidrome if '%s' exists. If it "
-            "does, delete it: nobody knows its password, and Wizarr has no "
-            "row for it.",
+            "does, and the Users page of Wizarr does not show it after a "
+            "sync with an invitation, delete it: nobody knows its password.",
             username,
             exc,
             username,
