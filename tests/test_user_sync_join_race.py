@@ -71,13 +71,13 @@ class _World:
         if hook is not None:
             hook()
 
-    def sync(self):
+    def sync(self, remote_errors=0):
         """Run the user sync as a second worker does."""
         with self.app.app_context():
             server = db.session.get(MediaServer, self.server_id)
             client = self.make_sync_client(server)
             client.list_users()
-            assert client.remote_errors == 0
+            assert client.remote_errors == remote_errors
 
     def join(self):
         response = self.http.post(
@@ -186,6 +186,11 @@ class _PlexWorld(_World):
     So for case (a) the guest has access to the server before the join (a
     share that the admin made in Plex), and the hook runs between the delete
     of the old rows and the new row.
+
+    The invite is pending until the guest accepts it: plex.tv does not have
+    the guest on its user list before. The join accepts the invite in a
+    second thread. ``before_accept`` runs one time in that thread, before
+    the accept. With ``accept_works = False`` the invite stays pending.
     """
 
     server_type = "plex"
@@ -194,6 +199,11 @@ class _PlexWorld(_World):
 
     def make_server(self):
         self.remote = [self._plex_user("friend@example.com", "friend")]
+        self.pending = []
+        self.pending_calls = 0
+        self.pending_error = None
+        self.before_accept = None
+        self.accept_works = True
         world = self
 
         class Account:
@@ -203,15 +213,21 @@ class _PlexWorld(_World):
             def __init__(self, token):
                 self.token = token
 
-        class NoThread:
-            def __init__(self, *_args, **_kwargs):
-                pass
+        class ThreadThatRunsNow:
+            def __init__(self, target, args=(), **_kwargs):
+                self.run = lambda: target(*args)
 
             def start(self):
-                pass
+                self.run()
 
         def invite_user(email, _code, _user_id, _server):
-            world.share_with_guest()
+            if all(user.email != email for user in world.remote):
+                world.pending.append(world.invite(email))
+
+        def post_join_setup(*_args):
+            world._run("before_accept")
+            if world.accept_works:
+                world.accept()
 
         def expiry(invitation, server_id=None):
             world._run("before_row")
@@ -224,8 +240,8 @@ class _PlexWorld(_World):
         patch(expiry_service, "calculate_user_expiry", expiry)
         patch(plex_service, "MyPlexAccount", Account)
         patch(plex_service, "_invite_user", invite_user)
-        patch(plex_service, "_post_join_setup", lambda *_a: None)
-        patch(plex_service.threading, "Thread", NoThread)
+        patch(plex_service, "_post_join_setup", post_join_setup)
+        patch(plex_service.threading, "Thread", ThreadThatRunsNow)
         patch(plex_service, "notify", lambda *_a, **_kw: None)
         patch(PlexClient, "_get_library_access_by_user", lambda *_a: {})
         return MediaServer(
@@ -235,6 +251,16 @@ class _PlexWorld(_World):
     def _plex_user(self, email, title):
         share = SimpleNamespace(machineIdentifier=self.machine, allLibraries=True)
         return SimpleNamespace(email=email, title=title, thumb=None, servers=[share])
+
+    def invite(self, email, *, machines=None, home=False):
+        """A pending invite that the admin sent, as plexapi gives it."""
+        machines = [self.machine] if machines is None else machines
+        shares = [SimpleNamespace(machineIdentifier=machine) for machine in machines]
+        return SimpleNamespace(email=email, username="", home=home, servers=shares)
+
+    def accept(self):
+        self.pending[:] = [i for i in self.pending if i.email != GUEST_EMAIL]
+        self.share_with_guest()
 
     def share_with_guest(self):
         if all(user.email != GUEST_EMAIL for user in self.remote):
@@ -248,8 +274,16 @@ class _PlexWorld(_World):
             world._run("during_fetch")
             return answer
 
+        def pending_invites(includeSent=True, includeReceived=True):
+            # Only the invites that the admin sent are of interest.
+            assert (includeSent, includeReceived) == (True, False)
+            world.pending_calls += 1
+            if world.pending_error:
+                raise world.pending_error
+            return list(world.pending)
+
         client = PlexClient(media_server=server)
-        client._admin = SimpleNamespace(users=users)
+        client._admin = SimpleNamespace(users=users, pendingInvites=pending_invites)
         client._server = SimpleNamespace(machineIdentifier=self.machine)
         return client
 
@@ -261,6 +295,7 @@ class _PlexWorld(_World):
 
     def delete_remote_account(self):
         self.remote[:] = [user for user in self.remote if user.email != GUEST_EMAIL]
+        self.pending[:] = [i for i in self.pending if i.email != GUEST_EMAIL]
 
 
 _WORLDS = {
@@ -413,6 +448,34 @@ def test_row_stored_during_the_fetch_is_pruned_by_the_next_sync(world):
 
     db.session.expire_all()
     assert stored.count() == 0
+
+
+# ─── Plex: a sync between the row and the accept of the invite ──────────────
+
+
+def test_plex_sync_before_the_invite_is_accepted_keeps_the_row(
+    app, client, session, monkeypatch, clear_media_caches
+):
+    """The join stored the row and sent the invite. plex.tv lists the guest
+    only after the accept, which a second thread does."""
+    world = _PlexWorld(app, client, monkeypatch)
+    world.sync()  # the user from before has a row
+    synced = []
+    world.before_accept = lambda: synced.append(world.sync())
+
+    world.join()
+
+    assert synced, "the sync did not run between the row and the accept"
+    rows = world.guest_rows()
+    assert len(rows) == 1
+    _assert_row_of_the_join(rows[0])
+    assert _usage_user_ids(world) == [rows[0].id]
+
+    # The invite is accepted now. The next sync finds the same row.
+    row_id, expires = rows[0].id, rows[0].expires
+    world.sync()
+    rows = world.guest_rows()
+    assert [(r.id, r.code, r.expires) for r in rows] == [(row_id, CODE, expires)]
 
 
 # ─── The shared steps, with two real connections to the SQLite file ─────────
