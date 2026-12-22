@@ -336,9 +336,12 @@ class MediaClient(ABC):
         - When the fetch fails, the stored users stay as they are. The call
           counts as a remote error, so the sync throttle tries again.
         - An empty result never prunes (``_skip_prune_on_empty_remote``).
-        - Only a row that was stored before the fetch can be pruned. A join
+        - Only a row that was stored before the fetch can be pruned: its id
+          and its key are the ones that were read before the fetch. A join
           can store its row while the fetch runs, and the fetched list does
-          not have that account yet. The next sync decides about that row.
+          not have that account yet. SQLite can give that row the id of a
+          row that was deleted during the fetch. The next sync decides
+          about that row.
         - A backend can keep a row that the server does not list
           (``_keys_not_to_prune``). When that check fails, this sync prunes
           nothing and counts as a remote error.
@@ -416,9 +419,16 @@ class MediaClient(ABC):
 
         try:
             lock_user_rows(server_id)
-            known_users = self._prepare_user_match(
-                self._get_server_users(), remote_users
-            )
+            known_users = self._get_server_users()
+            # A row with an id from before the fetch and a different key is
+            # a new row. Compare here: the next step can change a key.
+            stored_before_fetch = {
+                row.id
+                for row in known_users
+                if row.id in keys_before_fetch
+                and keys_before_fetch[row.id] == getattr(row, self._user_key)
+            }
+            known_users = self._prepare_user_match(known_users, remote_users)
 
             # Use the rows that are already loaded, not one query for each
             # remote user. The rows are of this server only, so a user with
@@ -428,7 +438,9 @@ class MediaClient(ABC):
                 key = getattr(row, self._user_key)
                 if key in remote_users:
                     synced_users.append(row)
-                elif can_prune and row.id in keys_before_fetch and key not in kept_keys:
+                elif (
+                    can_prune and row.id in stored_before_fetch and key not in kept_keys
+                ):
                     db.session.delete(row)
 
             known_keys = {getattr(row, self._user_key) for row in synced_users}
