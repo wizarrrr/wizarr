@@ -1291,6 +1291,41 @@ class PlexClient(MediaClient):
 
         return self._filter_users_for_server(admin_users, self.server.machineIdentifier)
 
+    def _keys_not_to_prune(self, keys: set[str]) -> set[str]:
+        """Keep the row of a guest whose invite is not accepted yet.
+
+        The join stores the row and then sends the invite. plex.tv puts the
+        guest on the user list only after the guest accepts the invite. The
+        join accepts it in a second thread, and that can fail. Without the
+        row, the sync adds a row with no expiry when the guest accepts
+        later, and the access never ends.
+
+        An invite that lists servers keeps only the rows of those servers.
+        An invite that lists none (Plex Home) keeps the row. E-mails are
+        compared without case. An invite gives no row to a person that
+        Wizarr does not know.
+
+        Not covered: the moment after the join stored the row and before
+        plex.tv has the invite. A sync in that moment prunes the row.
+        """
+        try:
+            invites = self.admin.pendingInvites(includeSent=True, includeReceived=False)
+        except Exception as e:
+            logging.warning("Plex: failed to read the pending invites: %s", e)
+            self._forget_admin_on_error(e)
+            raise
+
+        machine_id = self.server.machineIdentifier
+        invited = set()
+        for invite in invites:
+            email = getattr(invite, "email", None)
+            servers = getattr(invite, "servers", None) or []
+            if email and (
+                not servers or any(s.machineIdentifier == machine_id for s in servers)
+            ):
+                invited.add(email.lower())
+        return {key for key in keys if key and key.lower() in invited}
+
     def _new_user_row(self, remote_user: Any) -> User:
         return User(
             username=getattr(remote_user, "title", "Unknown"),
