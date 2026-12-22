@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import hashlib
 import logging
 import re
@@ -110,6 +111,11 @@ class NavidromeClient(RestApiMixin):
     #: One login at a time for each key of ``_native_sessions``.
     _native_login_locks: ClassVar[dict[tuple[str, str], threading.Lock]] = {}
     _native_locks_guard: ClassVar[threading.Lock] = threading.Lock()
+    #: For each key: the number of logins that ended, and the error of the
+    #: last one when it failed. A caller that waited on the lock while a
+    #: login ran gets its error (see ``_native_session``).
+    _native_login_attempts: ClassVar[dict[tuple[str, str], int]] = {}
+    _native_login_failures: ClassVar[dict[tuple[str, str], Exception]] = {}
     #: The token that this client uses.
     _native_token: str | None = None
     #: The native id of the account that Wizarr signs in with.
@@ -406,18 +412,57 @@ class NavidromeClient(RestApiMixin):
         same time, the first logs in and the others use its token. Without
         the lock, each of them logs in, and Navidrome refuses the logins
         over its limit.
+
+        When that login fails (a wrong password, for example), the callers
+        that waited for it get its error, and they do not log in one after
+        the other. The error is not kept for later callers: a caller that
+        comes after the login ended, as a retry does or a call after the
+        admin corrects the password, logs in again.
         """
         session = self._native_sessions.get(key)
         if session is not None:
             return session
         with self._native_locks_guard:
             lock = self._native_login_locks.setdefault(key, threading.Lock())
+            ended_before = self._native_login_attempts.get(key, 0)
         with lock:
             session = self._native_sessions.get(key)
-            if session is None:
+            if session is not None:
+                return session
+            failure = self._native_login_failures.get(key)
+            if failure is not None and (
+                self._native_login_attempts.get(key, 0) != ended_before
+            ):
+                # A login ended while this caller waited, and it failed.
+                raise self._copy_error(failure) from None
+            try:
                 session = (self._native_login(), self._native_account_id)
+            except Exception as exc:
+                self._redact_error(exc)
+                self._native_login_failures[key] = exc
+                raise
+            else:
+                self._native_login_failures.pop(key, None)
                 self._native_sessions[key] = session
+            finally:
+                with self._native_locks_guard:
+                    self._native_login_attempts[key] = (
+                        self._native_login_attempts.get(key, 0) + 1
+                    )
         return session
+
+    @staticmethod
+    def _copy_error(exc: Exception) -> Exception:
+        """Return a new error with the type and text of *exc*.
+
+        Each waiting caller raises its own error object: one error object
+        that several threads raise at the same time gets their tracebacks
+        mixed.
+        """
+        try:
+            return copy.copy(exc)
+        except Exception:  # an error type that cannot be copied
+            return NavidromeLoginError(str(exc))
 
     def check_native_api(self) -> None:
         """Raise when this client cannot list the users of Navidrome.

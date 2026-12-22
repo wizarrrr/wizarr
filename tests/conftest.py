@@ -203,6 +203,9 @@ def _forget_navidrome_logins():
     from app.services.media.navidrome import NavidromeClient
 
     NavidromeClient._native_sessions.clear()
+    NavidromeClient._native_login_locks.clear()
+    NavidromeClient._native_login_attempts.clear()
+    NavidromeClient._native_login_failures.clear()
 
 
 @pytest.fixture(autouse=True)

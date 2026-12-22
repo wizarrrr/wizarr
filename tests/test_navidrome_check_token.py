@@ -141,6 +141,94 @@ def test_callers_at_the_same_time_log_in_one_time(app, navidrome):
     assert navidrome.logins == 1
 
 
+class _CountingLock:
+    """A lock that counts the callers that came to it, also the waiting ones."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._count = threading.Lock()
+        self.arrived = 0
+
+    def __enter__(self):
+        with self._count:
+            self.arrived += 1
+        self._lock.acquire()
+        return self
+
+    def __exit__(self, *_exc):
+        self._lock.release()
+
+
+def _wait_until(condition, seconds=10):
+    deadline = time.monotonic() + seconds
+    while not condition():
+        assert time.monotonic() < deadline, "timed out"
+        time.sleep(0.005)
+
+
+def test_a_failed_login_is_given_to_the_callers_that_wait(app, navidrome):
+    """Eight callers and a wrong password make one login, not eight.
+
+    The first caller logs in while the seven others wait on the lock. Each
+    of them gets the failure of that login. A call that comes later logs in
+    again: the failure is not kept for it.
+    """
+    from app.services.media.navidrome import NavidromeLoginError
+
+    wrong = "wrong-password"
+    lock = _CountingLock()
+    NavidromeClient._native_login_locks[(URL, wrong)] = lock
+    original = navidrome._login
+
+    def login_when_all_wait(body):
+        _wait_until(lambda: lock.arrived >= 8)
+        return original(body)
+
+    navidrome._login = login_when_all_wait
+    errors = []
+
+    def call():
+        try:
+            NavidromeClient.for_credentials(URL, wrong)._native_users()
+        except Exception as exc:  # the test checks each error
+            errors.append(exc)
+
+    threads = [threading.Thread(target=call) for _ in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=30)
+
+    assert navidrome.logins == 1
+    assert len(errors) == 8
+    for error in errors:
+        assert isinstance(error, NavidromeLoginError)
+        assert error.reason == "password"
+        assert "refused the password" in str(error)
+        assert wrong not in str(error)
+
+    # A retry logs in again.
+    client = NavidromeClient.for_credentials(URL, wrong)
+    with pytest.raises(NavidromeLoginError, match="refused the password"):
+        client._native_users()
+    assert navidrome.logins == 2
+
+    # The admin sets this password on Navidrome: the next call works.
+    navidrome.password = wrong
+    assert len(client._native_users()) == 1
+    assert navidrome.logins == 3
+
+
+def test_a_corrected_password_in_wizarr_logs_in_again(app, navidrome):
+    from app.services.media.navidrome import NavidromeLoginError
+
+    with pytest.raises(NavidromeLoginError):
+        NavidromeClient.for_credentials(URL, "wrong-password")._native_users()
+
+    assert len(NavidromeClient.for_credentials(URL, PASSWORD)._native_users()) == 1
+    assert navidrome.logins == 2
+
+
 @pytest.mark.parametrize(
     "login",
     [
