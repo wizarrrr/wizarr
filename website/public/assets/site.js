@@ -99,6 +99,10 @@
     var box = line.getBoundingClientRect();
     var done = (innerHeight / 2 - 84 - box.top) / box.height;
     line.style.setProperty('--done', Math.max(0, Math.min(1, done)).toFixed(4));
+    /* A jump (Home or End key) can pass all the steps and never cross one. */
+    var first = beats[0], last = beats[beats.length - 1];
+    if (first.getBoundingClientRect().bottom > innerHeight / 2) show(first);
+    else if (last.getBoundingClientRect().top < innerHeight / 2) show(last);
   }
 
   var wide = matchMedia('(min-width: 1000px) and (prefers-reduced-motion: no-preference)');

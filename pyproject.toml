@@ -136,7 +136,6 @@ max-complexity = 15  # Aligns with CLAUDE.md "15 logical lines" guideline
 "migrations/**/*.py" = ["ERA001", "ARG001", "S608", "S110"]  # Allow migration patterns
 "plus/**/*.py" = ["RUF012", "S110", "PERF403", "ARG001", "ARG002", "ARG004", "F841", "RUF022", "RUF059", "ERA001", "SIM102"]  # Allow Plus feature patterns
 "scripts/**/*.py" = ["S603", "RUF005", "PTH100", "PTH120"]  # Allow script patterns
-"setup_plus.py" = ["S603", "RUF005"]  # Allow subprocess in setup script
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]
