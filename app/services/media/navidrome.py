@@ -5,6 +5,7 @@ import logging
 import re
 import secrets
 import string
+import threading
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, ClassVar
 from urllib.parse import quote, urlencode
@@ -36,7 +37,16 @@ class NavidromeUsernameTaken(ValueError):
 
 
 class NavidromeLoginError(ValueError):
-    """Wizarr could not sign in to the native API of Navidrome."""
+    """Wizarr could not sign in to the native API of Navidrome.
+
+    ``reason`` is ``"password"`` (Navidrome refused it), ``"limit"`` (too
+    many logins), ``"not_admin"``, or ``"unavailable"`` (no usable answer
+    from ``/auth/login``).
+    """
+
+    def __init__(self, message: str, reason: str = "unavailable"):
+        super().__init__(message)
+        self.reason = reason
 
 
 @register_media_client("navidrome")
@@ -76,6 +86,9 @@ class NavidromeClient(RestApiMixin):
     #: address (``AuthRequestLimit``: 5 in 20 seconds by default), so the
     #: clients share one token and do not log in for each call.
     _native_sessions: ClassVar[dict[tuple[str, str], tuple[str, str | None]]] = {}
+    #: One login at a time for each key of ``_native_sessions``.
+    _native_login_locks: ClassVar[dict[tuple[str, str], threading.Lock]] = {}
+    _native_locks_guard: ClassVar[threading.Lock] = threading.Lock()
     #: The token that this client uses.
     _native_token: str | None = None
     #: The native id of the account that Wizarr signs in with.
@@ -281,14 +294,16 @@ class NavidromeClient(RestApiMixin):
                 raise NavidromeLoginError(
                     "Navidrome refused the password of the account "
                     f"'{self.ADMIN_USERNAME}'. Enter the current password of this "
-                    "account in the settings of this server in Wizarr."
+                    "account in the settings of this server in Wizarr.",
+                    "password",
                 ) from None
             if status == 429:
                 # Navidrome: AuthRequestLimit, 5 logins in 20 seconds by default.
                 raise NavidromeLoginError(
                     "Navidrome refused the sign-in of Wizarr: too many logins "
                     "from this address in a short time (HTTP 429). Try again "
-                    "in one minute."
+                    "in one minute.",
+                    "limit",
                 ) from None
             raise NavidromeLoginError(
                 "Wizarr could not sign in to Navidrome: POST /auth/login gave "
@@ -296,18 +311,22 @@ class NavidromeClient(RestApiMixin):
                 "and /api of Navidrome. A reverse proxy that passes only /rest "
                 "is not sufficient."
             ) from None
-        payload = response.json()
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = None
         if not isinstance(payload, dict):
-            raise ValueError("Navidrome login returned an invalid answer")
+            raise NavidromeLoginError("Navidrome login returned an invalid answer")
         token = payload.get("token")
         # Do not put a token with other characters in a header: the error for
         # a bad header value contains the value.
         if not isinstance(token, str) or not self._NATIVE_TOKEN_RE.fullmatch(token):
-            raise ValueError("Navidrome login did not return a token")
+            raise NavidromeLoginError("Navidrome login did not return a token")
         # Only an administrator can list and manage the users.
         if payload.get("isAdmin") is not True:
-            raise ValueError(
-                f"The Navidrome account '{self.ADMIN_USERNAME}' is not an administrator"
+            raise NavidromeLoginError(
+                f"The Navidrome account '{self.ADMIN_USERNAME}' is not an administrator",
+                "not_admin",
             )
         account_id = payload.get("id")
         self._native_account_id = account_id if isinstance(account_id, str) else None
@@ -319,6 +338,7 @@ class NavidromeClient(RestApiMixin):
         path: str,
         *,
         json: dict | None = None,
+        params: dict | None = None,
         secrets_used: Collection[str | None] = (),
     ) -> requests.Response:
         """Call the native API as the account that Wizarr signs in with.
@@ -334,10 +354,7 @@ class NavidromeClient(RestApiMixin):
         key = (self.url or "", self.token or "")
         try:
             for renewed in (False, True):
-                session = self._native_sessions.get(key)
-                if session is None:
-                    session = (self._native_login(), self._native_account_id)
-                    self._native_sessions[key] = session
+                session = self._native_session(key)
                 token, self._native_account_id = session
                 self._native_token = token
                 try:
@@ -345,6 +362,7 @@ class NavidromeClient(RestApiMixin):
                         method,
                         path,
                         json=json,
+                        params=params,
                         headers={"x-nd-authorization": f"Bearer {token}"},
                     )
                 except requests.HTTPError as exc:
@@ -359,6 +377,44 @@ class NavidromeClient(RestApiMixin):
         finally:
             self._request_secrets = []
         raise RuntimeError("Navidrome: no answer")  # pragma: no cover
+
+    def _native_session(self, key: tuple[str, str]) -> tuple[str, str | None]:
+        """Return the shared token and account id for *key*, after a login if needed.
+
+        One lock for each key: when several callers have no token at the
+        same time, the first logs in and the others use its token. Without
+        the lock, each of them logs in, and Navidrome refuses the logins
+        over its limit.
+        """
+        session = self._native_sessions.get(key)
+        if session is not None:
+            return session
+        with self._native_locks_guard:
+            lock = self._native_login_locks.setdefault(key, threading.Lock())
+        with lock:
+            session = self._native_sessions.get(key)
+            if session is None:
+                session = (self._native_login(), self._native_account_id)
+                self._native_sessions[key] = session
+        return session
+
+    def check_native_api(self) -> None:
+        """Raise when this client cannot list the users of Navidrome.
+
+        For the connection check. It uses the shared token, so a check of a
+        saved server makes no login. One small request shows that the token
+        is good and that the account is an administrator: Navidrome gives
+        the user list only to an administrator (403 for the others).
+        """
+        self._native_request("GET", "/api/user", params={"_start": 0, "_end": 1})
+
+    @classmethod
+    def for_credentials(cls, url: str, token: str) -> NavidromeClient:
+        """Return a client for a URL and a password, without a stored server."""
+        client = cls.__new__(cls)
+        client.url = url.rstrip("/")
+        client.token = token
+        return client
 
     def _redact_error(self, exc: Exception) -> None:
         """Also remove the password, the token and the secrets of the request."""

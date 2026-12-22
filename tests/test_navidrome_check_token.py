@@ -7,47 +7,48 @@ the password is.
 """
 
 import hashlib
+import threading
+import time
 from unittest.mock import Mock, patch
 
 import pytest
 import requests
 
+from app.services.media import client_base
+from app.services.media.navidrome import NavidromeClient
 from app.services.servers import check_navidrome
-
-URL = "http://navidrome.local:4533"
+from tests.navidrome_fake import PASSWORD, URL, FakeNavidrome
 
 
 def _answer(status, body):
     answer = Mock(status_code=status, url=URL)
-    if isinstance(body, Exception):
-        answer.json.side_effect = body
-    else:
-        answer.json.return_value = body
+    answer.json.return_value = body
     return answer
 
 
 PING_OK = _answer(200, {"subsonic-response": {"status": "ok"}})
-LOGIN_OK = _answer(200, {"id": "u-1", "isAdmin": True, "token": "a.b.c"})
+
+
+@pytest.fixture
+def navidrome(monkeypatch):
+    """The native API of a fake Navidrome. The ping of each check is good."""
+    fake = FakeNavidrome()
+    monkeypatch.setattr(client_base, "get_http_session", lambda: fake)
+    with patch("app.services.outbound.get", return_value=PING_OK):
+        yield fake
 
 
 def _ping_with(password):
     """Run the check against a fake server and return the query it sent."""
+    fake = FakeNavidrome()
+    fake.password = password
     with (
         patch("app.services.outbound.get", return_value=PING_OK) as get,
-        patch("app.services.outbound.post", return_value=LOGIN_OK),
+        patch.object(client_base, "get_http_session", lambda: fake),
     ):
         result, message = check_navidrome(URL, password)
     assert result is True, message
     return get.call_args.kwargs["params"]
-
-
-def _check_with_login(login):
-    """Run the check on a server whose ping is good, with this login answer."""
-    with (
-        patch("app.services.outbound.get", return_value=PING_OK),
-        patch("app.services.outbound.post", return_value=login) as post,
-    ):
-        return (*check_navidrome(URL, "s3cret"), post)
 
 
 def test_token_is_the_md5_of_the_password_and_the_salt():
@@ -68,56 +69,138 @@ def test_password_is_not_sent_in_the_query():
     assert "s3cret" not in params.values()
 
 
-def test_the_check_signs_in_to_the_native_api(app):
+def test_the_check_signs_in_to_the_native_api(app, navidrome):
     """Wizarr manages the users through /auth/login and /api, not /rest."""
-    ok, message, post = _check_with_login(LOGIN_OK)
+    assert check_navidrome(URL, PASSWORD) == (True, "")
 
-    assert (ok, message) == (True, "")
-    assert post.call_args.args == (f"{URL}/auth/login",)
-    assert post.call_args.kwargs["json"] == {"username": "admin", "password": "s3cret"}
+    assert navidrome.paths[0] == "POST /auth/login"
+    assert navidrome.calls[0][2]["json"] == {"username": "admin", "password": PASSWORD}
+    # One small request shows that the token works for the user list.
+    assert navidrome.paths[1] == "GET /api/user"
+    assert navidrome.calls[1][2]["params"] == {"_start": 0, "_end": 1}
+
+
+def test_the_checks_and_the_clients_share_one_login(app, navidrome):
+    """Navidrome allows 5 logins in 20 seconds from one address.
+
+    The Servers page checks each server when it opens. With a login for each
+    check, five pages used up the limit, and the next invitation failed with
+    HTTP 429.
+    """
+    for _ in range(6):
+        assert check_navidrome(URL, PASSWORD) == (True, "")
+    client = NavidromeClient.for_credentials(URL, PASSWORD)
+    client.create_user("sam", "Password-1", "sam@example.com")
+
+    assert navidrome.logins == 1
+    assert navidrome.user("sam") is not None
+
+
+def test_the_check_of_a_saved_server_uses_the_token_that_wizarr_has(app, navidrome):
+    NavidromeClient.for_credentials(URL, PASSWORD)._native_users()
+    assert navidrome.logins == 1
+
+    assert check_navidrome(f"{URL}/", PASSWORD) == (True, "")
+
+    assert navidrome.logins == 1
+
+
+def test_the_check_renews_a_token_that_is_no_longer_valid(app, navidrome):
+    assert check_navidrome(URL, PASSWORD) == (True, "")
+    navidrome.expire_tokens()
+
+    assert check_navidrome(URL, PASSWORD) == (True, "")
+
+    assert navidrome.logins == 2
+
+
+def test_callers_at_the_same_time_log_in_one_time(app, navidrome):
+    """Five threads without a token: the first logs in, the others wait for it."""
+    original = navidrome._login
+
+    def slow_login(body):
+        time.sleep(0.05)
+        return original(body)
+
+    navidrome._login = slow_login
+    barrier = threading.Barrier(5)
+    results = []
+
+    def call():
+        client = NavidromeClient.for_credentials(URL, PASSWORD)
+        barrier.wait()
+        results.append(len(client._native_users()))
+
+    threads = [threading.Thread(target=call) for _ in range(5)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=30)
+
+    assert results == [1] * 5
+    assert navidrome.logins == 1
 
 
 @pytest.mark.parametrize(
     "login",
     [
-        _answer(404, "<html>not found</html>"),
-        _answer(401, {"error": "Invalid username or password"}),
-        _answer(200, requests.JSONDecodeError("Expecting value", "<html>", 0)),
-        _answer(200, ["a.b.c"]),
+        (404, "<html>not found</html>"),
+        (500, {"error": "Unknown error"}),
+        (200, "<html>Sign in</html>"),
+        (200, ["a.b.c"]),
+        (200, {"id": "nd-1", "isAdmin": True}),
     ],
-    ids=["proxy-with-rest-only", "refused", "not-json", "not-an-object"],
+    ids=[
+        "proxy-with-rest-only",
+        "server-error",
+        "not-json",
+        "not-an-object",
+        "no-token",
+    ],
 )
-def test_a_server_without_the_native_login_fails_the_check(app, login):
+def test_a_server_without_the_native_login_fails_the_check(app, navidrome, login):
+    navidrome.fail["POST", "/auth/login"] = login
     with app.test_request_context():
-        ok, message, _post = _check_with_login(login)
+        ok, message = check_navidrome(URL, PASSWORD)
 
     assert ok is False
     assert "/auth/login" in message
-    assert "s3cret" not in message
+    assert PASSWORD not in message
 
 
-def test_an_account_that_is_not_an_administrator_fails_the_check(app):
-    login = _answer(200, {"id": "u-1", "isAdmin": False, "token": "a.b.c"})
+def test_a_user_list_that_is_not_there_fails_the_check(app, navidrome):
+    """A proxy that passes /auth and not /api."""
+    navidrome.fail["GET", "/api/user"] = (404, "<html>not found</html>")
     with app.test_request_context():
-        ok, message, _post = _check_with_login(login)
+        ok, message = check_navidrome(URL, PASSWORD)
+
+    assert ok is False
+    assert "/api" in message
+
+
+@pytest.mark.parametrize("where", ["login", "list"])
+def test_an_account_that_is_not_an_administrator_fails_the_check(app, navidrome, where):
+    if where == "login":
+        navidrome.users["nd-1"]["isAdmin"] = False
+    else:
+        navidrome.fail["GET", "/api/user"] = (403, {"error": "Permission denied"})
+    with app.test_request_context():
+        ok, message = check_navidrome(URL, PASSWORD)
 
     assert ok is False
     assert "not an administrator" in message
 
 
-def test_a_native_login_that_is_not_reachable_fails_the_check(app):
-    with (
-        app.test_request_context(),
-        patch("app.services.outbound.get", return_value=PING_OK),
-        patch(
-            "app.services.outbound.post",
-            side_effect=requests.ConnectionError("refused s3cret"),
-        ),
-    ):
-        ok, message = check_navidrome(URL, "s3cret")
+def test_a_native_api_that_is_not_reachable_fails_the_check(app, navidrome):
+    navidrome.fail["POST", "/auth/login"] = requests.ConnectionError(
+        f"refused {PASSWORD}"
+    )
+    with app.test_request_context():
+        ok, message = check_navidrome(URL, PASSWORD)
 
     assert ok is False
     assert "Could not connect" in message
+    assert PASSWORD not in message
 
 
 def test_a_wrong_password_gives_a_clear_message(app):
@@ -125,21 +208,22 @@ def test_a_wrong_password_gives_a_clear_message(app):
     refused = _answer(
         200, {"subsonic-response": {"status": "failed", "error": {"code": 40}}}
     )
+    fake = FakeNavidrome()
     with (
         app.test_request_context(),
         patch("app.services.outbound.get", return_value=refused),
-        patch("app.services.outbound.post") as post,
+        patch.object(client_base, "get_http_session", lambda: fake),
     ):
         ok, message = check_navidrome(URL, "s3cret")
 
     assert ok is False
     assert "refused the password" in message
     assert "'admin'" in message
-    post.assert_not_called()
+    assert fake.calls == []
 
 
-def test_the_login_limit_of_navidrome_does_not_fail_the_check(app):
+def test_the_login_limit_of_navidrome_does_not_fail_the_check(app, navidrome):
     """A 429 comes from the login route of Navidrome, so the route is there."""
-    ok, message, _post = _check_with_login(_answer(429, "Too Many Requests"))
+    navidrome.fail["POST", "/auth/login"] = (429, "Too Many Requests")
 
-    assert (ok, message) == (True, "")
+    assert check_navidrome(URL, PASSWORD) == (True, "")

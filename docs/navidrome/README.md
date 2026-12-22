@@ -52,4 +52,4 @@ Invitations are tested with Navidrome 0.57.0, 0.58.0 and 0.65.0.
 | --- | --- |
 | "Navidrome refused the password" | The password in Wizarr is not the password of the Navidrome account `admin`. |
 | "Navidrome answers on /rest, but Wizarr could not sign in on /auth/login" | A reverse proxy does not pass `/auth/login` and `/api`. |
-| "too many logins from this address" (in the log) | Navidrome allows 5 logins in 20 seconds from one address (`AuthRequestLimit`). Wizarr keeps its sign-in, so this occurs only when a different client at the same address makes many logins. Try again after one minute. |
+| "too many logins from this address" (in the log) | Navidrome allows 5 logins in 20 seconds from one address (`AuthRequestLimit`). Each Wizarr process signs in one time and keeps its token, also for the connection check on the Servers page, and signs in again only when Navidrome refuses the token. So Wizarr reaches the limit only with many worker processes that start together, or when other clients use the same address as Wizarr (for example behind one reverse proxy). Try again after one minute, or set `AuthRequestLimit` higher in Navidrome. |

@@ -1,4 +1,3 @@
-import contextlib
 import logging
 import re
 
@@ -307,10 +306,7 @@ def check_navidrome(url: str, token: str) -> tuple[bool, str]:
             code = subsonic_response.get("error", {}).get("code")
             if code == 40:
                 # Subsonic: "Wrong username or password".
-                return False, _(
-                    "Navidrome refused the password. Wizarr signs in as the "
-                    "Navidrome account 'admin': enter the password of this account."
-                )
+                return False, _navidrome_password_refused()
             raise ValueError(
                 f"Navidrome API error (code {code if isinstance(code, int) else '?'})"
             )
@@ -329,37 +325,52 @@ def _check_navidrome_native_api(url: str, token: str) -> tuple[bool, str]:
     the native API (``/auth/login`` and ``/api``). The Subsonic API under
     ``/rest`` cannot do that. A reverse proxy that passes only ``/rest``
     gives a server that answers the ping and cannot take an invitation.
-    """
-    try:
-        resp = outbound.post(
-            f"{url.rstrip('/')}/auth/login",
-            json={"username": "admin", "password": token},
-            timeout=10,
-        )
-    except Exception as e:
-        return handle_connection_error(e, _("Navidrome"))
 
-    status = resp.status_code
-    payload = None
-    if status == 200:
-        # Not JSON: something else than Navidrome answers on this path.
-        with contextlib.suppress(ValueError):
-            payload = resp.json()
-    signed_in = isinstance(payload, dict)
-    if signed_in and payload.get("isAdmin") is True:
+    The check uses the token that the Navidrome clients of this process
+    share, and logs in only when there is none. Navidrome allows 5 logins
+    in 20 seconds from one address, and the Servers page runs this check
+    each time it opens: a login for each check used up the limit, and then
+    an invitation failed.
+    """
+    from app.services.media.navidrome import NavidromeClient, NavidromeLoginError
+
+    client = NavidromeClient.for_credentials(url, token)
+    client.timeout = 10
+    not_admin = _("The Navidrome account 'admin' is not an administrator.")
+    try:
+        client.check_native_api()
+    except NavidromeLoginError as e:
+        if e.reason == "limit":
+            # The limit is on the login route, so the route is there, and
+            # the ping accepted the password.
+            return True, ""
+        if e.reason == "not_admin":
+            return False, not_admin
+        if e.reason == "password":
+            return False, _navidrome_password_refused()
+        logging.error("Navidrome check failed: %s", e)
+    except req_exc.HTTPError as e:
+        status = getattr(e.response, "status_code", None)
+        if status == 403:
+            return False, not_admin
+        logging.error("Navidrome check failed: GET /api/user → %s", status)
+    except req_exc.RequestException as e:
+        return handle_connection_error(e, _("Navidrome"))
+    except ValueError as e:
+        logging.error("Navidrome check failed: %s", e)
+    else:
         return True, ""
-    if status == 429:
-        # Navidrome limits the logins of one address (5 in 20 seconds by
-        # default). The limit is on this route, so the route is there, and
-        # the ping accepted the password.
-        return True, ""
-    if signed_in:
-        return False, _("The Navidrome account 'admin' is not an administrator.")
-    logging.error("Navidrome check failed: POST /auth/login → %s", status)
     return False, _(
         "Navidrome answers on /rest, but Wizarr could not sign in on /auth/login. "
         "Wizarr needs /auth/login and /api of Navidrome to manage users. "
         "If you use a reverse proxy, let it pass these paths."
+    )
+
+
+def _navidrome_password_refused() -> str:
+    return _(
+        "Navidrome refused the password. Wizarr signs in as the "
+        "Navidrome account 'admin': enter the password of this account."
     )
 
 
