@@ -725,26 +725,65 @@ class NavidromeClient(RestApiMixin):
 
     def _prepare_user_match(
         self, known_users: list[User], remote_users: dict[str, dict]
-    ) -> None:
-        """Give each row from before the id rule the native id of its user.
+    ) -> list[User]:
+        """Give the rows from before the id rule the native id of their user.
 
-        Such a row has ``token == username``. It gets the id of the user
-        with exactly that username, when no other row of this server has
-        that id. All other fields of the row stay. A row that gets no id is
-        not on the server under its name, and the sync removes it as before.
+        A row with ``token == username`` is a row from before the id rule:
+        its key is a username. It matches the user with exactly that name,
+        and never a user whose id is that name. A row whose name Navidrome
+        no longer has is deleted here, so that the shared loop cannot match
+        it to an id that has the same text.
 
-        The username stays in the row, so an older Wizarr, which matches on
-        the username, still finds the row after a downgrade.
+        A user who is named with his own id has ``token == username`` too.
+        While he keeps that name, his row matches him. After a rename the
+        row goes, and the next steps add a new row without its expiry. The
+        other choice, a match on the id, can give an expiry to a different
+        account, which the expiry job then deletes.
+
+        One id goes to one row. A row that has the id already keeps it.
+        When several rows from before have the name, the id goes to the row
+        with an expiry, then to a row with an invitation code or notes, then
+        to the oldest. The other rows are deleted. All other fields of the
+        row that gets the id stay. The username stays too, so an older
+        Wizarr, which matches on the username, finds the row after a
+        downgrade.
         """
         ids_by_name = {user["username"]: key for key, user in remote_users.items()}
-        held = {row.token for row in known_users}
+        held = {row.token for row in known_users if row.token != row.username}
+        candidates: dict[str, list[User]] = {}
         for row in known_users:
-            if row.token in remote_users or row.token != row.username:
+            if row.token != row.username:
                 continue
             native_id = ids_by_name.get(row.username)
             if native_id is not None and native_id not in held:
-                row.token = native_id
-                held.add(native_id)
+                candidates.setdefault(native_id, []).append(row)
+
+        winners: set[int] = set()
+        for native_id, rows in candidates.items():
+            winner = min(rows, key=self._row_of_before_rank)
+            winner.token = native_id
+            winners.add(id(winner))
+
+        matched: list[User] = []
+        for row in known_users:
+            if row.token == row.username and id(row) not in winners:
+                db.session.delete(row)
+            else:
+                matched.append(row)
+        return matched
+
+    @staticmethod
+    def _row_of_before_rank(row: User) -> tuple:
+        """Sort key: the row from before that gets the id comes first."""
+        has_invitation = row.code not in (None, "", "empty") or bool(row.notes)
+        created = row.created_at.replace(tzinfo=None) if row.created_at else None
+        return (
+            row.expires is None,
+            not has_invitation,
+            created is None,
+            created.isoformat() if created else "",
+            row.id or 0,
+        )
 
     def _new_user_row(self, remote_user: dict) -> User:
         return User(

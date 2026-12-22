@@ -298,6 +298,194 @@ def test_an_older_wizarr_still_matches_the_changed_rows(session, server, navidro
     assert before["sam"][1:] == (EXPIRES, "Pays each year")
 
 
+def _give_id(fake, username, new_id):
+    """Give the account *username* the native id *new_id*."""
+    old_id = fake.user(username)["id"]
+    fake.users[new_id] = {**fake.users.pop(old_id), "id": new_id}
+    fake.passwords[new_id] = fake.passwords.pop(old_id)
+    fake.user_libraries[new_id] = fake.user_libraries.pop(old_id)
+
+
+def test_a_row_of_before_matches_its_name_and_not_an_id_equal_to_its_name(
+    session, server, navidrome
+):
+    """Another account has the id "bob". The row "bob" is the account named bob."""
+    bob_id = navidrome.add_user("bob")
+    navidrome.add_user("other")
+    _give_id(navidrome, "other", "bob")
+    row = _legacy_row(session, server, "bob", expires=EXPIRES, notes="Pays each year")
+    row_id = row.id
+
+    _client(server).list_users()
+
+    rows = _rows(server)
+    assert (rows["bob"].id, rows["bob"].token) == (row_id, bob_id)
+    assert (rows["bob"].expires, rows["bob"].notes) == (EXPIRES, "Pays each year")
+    assert (rows["other"].token, rows["other"].expires) == ("bob", None)
+
+
+def test_a_row_of_before_whose_name_is_gone_never_takes_an_id(
+    session, server, navidrome
+):
+    """No account is named "bob", and another account has the id "bob".
+
+    The row is of an account that Navidrome no longer has. It must not go to
+    the other account, or the expiry job deletes that account.
+    """
+    from app.services.expiry import disable_or_delete_user_if_expired
+
+    navidrome.add_user("other")
+    _give_id(navidrome, "other", "bob")
+    row = _legacy_row(session, server, "bob", expires=PAST)
+    row_id = row.id
+
+    _client(server).list_users()
+    disable_or_delete_user_if_expired()
+
+    assert db.session.get(User, row_id) is None
+    assert navidrome.user("other") is not None
+    assert not navidrome.requests_to("DELETE")
+    other = _rows(server)["other"]
+    assert (other.token, other.expires) == ("bob", None)
+
+
+def test_a_new_row_matches_its_id_when_another_account_has_that_name(
+    session, server, navidrome
+):
+    sam_id = navidrome.add_user("sam")
+    navidrome.add_user(sam_id)  # an account whose username is the id of sam
+    row = User(
+        token=sam_id,
+        username="sam",
+        email="",
+        code="INVITE1",
+        server_id=server.id,
+        expires=EXPIRES,
+    )
+    session.add(row)
+    session.commit()
+    row_id = row.id
+
+    _client(server).list_users()
+
+    rows = _rows(server)
+    assert (rows["sam"].id, rows["sam"].token, rows["sam"].expires) == (
+        row_id,
+        sam_id,
+        EXPIRES,
+    )
+    assert rows[sam_id].token != sam_id
+    assert rows[sam_id].expires is None
+
+
+def test_a_user_whose_name_is_his_own_id_keeps_his_row(session, server, navidrome):
+    """``token == username`` here is also the native id: the row stays."""
+    sam_id = navidrome.add_user("sam")
+    _rename(navidrome, "sam", sam_id)
+    row = User(
+        token=sam_id,
+        username=sam_id,
+        email="",
+        code="X",
+        server_id=server.id,
+        expires=EXPIRES,
+    )
+    session.add(row)
+    session.commit()
+    row_id = row.id
+    client = _client(server)
+
+    client.list_users()
+    client.list_users()
+
+    kept = db.session.get(User, row_id)
+    assert (kept.token, kept.username, kept.expires) == (sam_id, sam_id, EXPIRES)
+    assert User.query.filter_by(server_id=server.id, token=sam_id).count() == 1
+
+
+def test_a_user_named_by_his_own_id_then_renamed_gets_a_new_row(
+    session, server, navidrome
+):
+    """The accepted limit of the rule.
+
+    Wizarr cannot tell this row from a row of before (``token == username``),
+    so it matches the row on the exact name only. After a rename the name is
+    gone: the row goes, and the account gets a new row without the expiry. A
+    match on the id would be the other choice, and with a row of before it
+    can give the expiry to a different account, which the expiry job then
+    deletes.
+    """
+    sam_id = navidrome.add_user("sam")
+    _rename(navidrome, "sam", sam_id)
+    row = User(
+        token=sam_id,
+        username=sam_id,
+        email="",
+        code="X",
+        server_id=server.id,
+        expires=EXPIRES,
+    )
+    session.add(row)
+    session.commit()
+    row_id = row.id
+    _rename(navidrome, sam_id, "sam")
+
+    _client(server).list_users()
+
+    assert db.session.get(User, row_id) is None
+    sam = _rows(server)["sam"]
+    assert (sam.token, sam.expires) == (sam_id, None)
+    assert navidrome.user("sam") is not None
+
+
+EARLY = dt.datetime.fromisoformat("2026-01-01T00:00:00")
+LATE = dt.datetime.fromisoformat("2026-06-01T00:00:00")
+
+
+@pytest.mark.parametrize(
+    ("older", "newer", "winner"),
+    [
+        ({}, {"expires": EXPIRES}, "newer"),
+        ({"code": "INVITE1", "notes": "Pays"}, {"expires": EXPIRES}, "newer"),
+        ({"expires": EXPIRES}, {"code": "INVITE1", "notes": "Pays"}, "older"),
+        ({}, {"code": "INVITE1"}, "newer"),
+        ({}, {"notes": "Pays each year"}, "newer"),
+        ({"code": "empty", "notes": ""}, {}, "older"),
+        ({}, {}, "older"),
+        ({"expires": EXPIRES}, {"expires": PAST, "code": "INVITE1"}, "newer"),
+        ({"expires": EXPIRES}, {"expires": PAST}, "older"),
+    ],
+    ids=[
+        "expiry",
+        "expiry-beats-code-and-notes",
+        "expiry-beats-age",
+        "code",
+        "notes",
+        "placeholder-code",
+        "oldest",
+        "both-expiry-then-code",
+        "both-expiry-then-oldest",
+    ],
+)
+def test_two_rows_of_before_with_one_name(
+    session, server, navidrome, older, newer, winner
+):
+    """Only one row gets the id, and a row with an expiry is never dropped for one without."""
+    sam_id = navidrome.add_user("sam")
+    rows = {
+        "older": _legacy_row(session, server, "sam", created_at=EARLY, **older),
+        "newer": _legacy_row(session, server, "sam", created_at=LATE, **newer),
+    }
+    ids = {name: row.id for name, row in rows.items()}
+
+    _client(server).list_users()
+
+    left = User.query.filter_by(server_id=server.id, username="sam").all()
+    assert [(row.id, row.token) for row in left] == [(ids[winner], sam_id)]
+    if older.get("expires") or newer.get("expires"):
+        assert left[0].expires is not None
+
+
 # ─── change and delete find one account ──────────────────────────────────────
 
 
