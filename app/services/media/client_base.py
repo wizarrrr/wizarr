@@ -941,11 +941,17 @@ class RestApiMixin(MediaClient):
             return response
         except Exception as e:
             self.remote_errors += 1
-            # Remove the user info, query and fragment of each URL from the
-            # error text before the log line and the raise.
-            outbound.redact_exception(e)
+            self._redact_error(e)
             logging.error("Request failed: %s", e)
             raise
+
+    def _redact_error(self, exc: Exception) -> None:
+        """Remove secrets from the text of *exc* before the log line and the raise.
+
+        This removes the user info, query and fragment of each URL. A
+        backend that sends a secret in another place can remove it here too.
+        """
+        outbound.redact_exception(exc)
 
     # Convenience helpers ------------------------------------------------
 

@@ -198,6 +198,14 @@ def clear_media_caches():
 
 
 @pytest.fixture(autouse=True)
+def _forget_navidrome_logins():
+    """Each test logs in to its own fake Navidrome."""
+    from app.services.media.navidrome import NavidromeClient
+
+    NavidromeClient._native_sessions.clear()
+
+
+@pytest.fixture(autouse=True)
 def _keep_loggers_enabled():
     """Enable the loggers again after a test that runs migrations."""
     yield

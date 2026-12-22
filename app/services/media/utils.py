@@ -58,9 +58,16 @@ class StandardizedPermissions:
 
     @classmethod
     def for_navidrome(cls, raw_user: dict) -> "StandardizedPermissions":
-        """Extract standardized permissions from Navidrome user."""
+        """Extract standardized permissions from Navidrome user.
+
+        Accepts a user of the native API (``isAdmin``) and the Subsonic form
+        (``adminRole``). Navidrome has no download setting for each user:
+        the server option ``EnableDownloads`` applies to all users. So
+        ``allow_downloads`` is True unless a Subsonic ``downloadRole`` says
+        no.
+        """
         perms = cls("navidrome")
-        perms.is_admin = raw_user.get("adminRole", False)
+        perms.is_admin = raw_user.get("isAdmin", raw_user.get("adminRole", False))
         perms.allow_downloads = raw_user.get("downloadRole", True)
         perms.allow_live_tv = False  # Not supported
         perms.allow_camera_upload = False  # Not supported

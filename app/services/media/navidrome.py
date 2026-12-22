@@ -5,14 +5,17 @@ import logging
 import re
 import secrets
 import string
-from typing import TYPE_CHECKING, Any
-from urllib.parse import urlencode
+from datetime import datetime
+from typing import TYPE_CHECKING, Any, ClassVar
+from urllib.parse import quote, urlencode
 
+import requests
 import structlog
+from flask_babel import _
 from sqlalchemy import or_
 
 from app.extensions import db
-from app.models import Invitation, User
+from app.models import Invitation, Library, User
 from app.services.invites import is_invite_valid
 from app.services.media.utils import (
     StandardizedPermissions,
@@ -28,13 +31,28 @@ if TYPE_CHECKING:
     from app.services.media.user_details import MediaUserDetails
 
 
+class NavidromeUsernameTaken(ValueError):
+    """Navidrome has an account with this username already."""
+
+
+class NavidromeLoginError(ValueError):
+    """Wizarr could not sign in to the native API of Navidrome."""
+
+
 @register_media_client("navidrome")
 class NavidromeClient(RestApiMixin):
-    """Navidrome wrapper using the Subsonic API.
+    """Navidrome wrapper.
 
-    The user sync lists the users through the native REST API of Navidrome,
-    because the Subsonic ``getUsers`` of Navidrome returns only the account
-    that makes the request.
+    The read-only data (ping, libraries, now playing, cover art) comes from
+    the Subsonic API. The users come from the native REST API of Navidrome,
+    because Navidrome answers 501 to the Subsonic ``createUser``,
+    ``updateUser`` and ``deleteUser``, and its ``getUsers`` returns only the
+    account that makes the request. There is no fall back to Subsonic for
+    the users.
+
+    Wizarr stores the username of a Navidrome user as its key
+    (``User.token``). The native API uses its own id, so each call finds
+    the id by the exact username first.
     """
 
     @classmethod
@@ -51,6 +69,20 @@ class NavidromeClient(RestApiMixin):
 
     #: The characters of a JWT. A token with other characters is not sent.
     _NATIVE_TOKEN_RE = re.compile(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+")
+
+    #: The tokens of the native API of this process, by (URL, password), each
+    #: with the native id of the account. Navidrome limits the logins of one
+    #: address (``AuthRequestLimit``: 5 in 20 seconds by default), so the
+    #: clients share one token and do not log in for each call.
+    _native_sessions: ClassVar[dict[tuple[str, str], tuple[str, str | None]]] = {}
+    #: The token that this client uses.
+    _native_token: str | None = None
+    #: The native id of the account that Wizarr signs in with.
+    _native_account_id: str | None = None
+    #: Secrets in the body of the native API call that runs now.
+    _request_secrets: Collection[str | None] = ()
+    #: True after the note about the download flag is in the log.
+    _download_flag_logged = False
 
     def __init__(self, *args, **kwargs):
         # Provide defaults for legacy compatibility
@@ -225,6 +257,10 @@ class NavidromeClient(RestApiMixin):
     # Navidrome is matched on the username, which is also the stored token.
     _user_key = "username"
 
+    # ------------------------------------------------------------------
+    # Native API
+    # ------------------------------------------------------------------
+
     def _native_login(self) -> str:
         """Log in to the native API and return the token (a JWT).
 
@@ -233,11 +269,33 @@ class NavidromeClient(RestApiMixin):
         if not self.token:
             raise ValueError("API token (password) is required for Navidrome")
 
-        response = self.post(
-            "/auth/login",
-            json={"username": self.ADMIN_USERNAME, "password": self.token},
-            headers={"Content-Type": "application/json"},
-        )
+        try:
+            response = self.post(
+                "/auth/login",
+                json={"username": self.ADMIN_USERNAME, "password": self.token},
+                headers={"Content-Type": "application/json"},
+            )
+        except requests.HTTPError as exc:
+            status = getattr(exc.response, "status_code", None)
+            if status == 401:
+                raise NavidromeLoginError(
+                    "Navidrome refused the password of the account "
+                    f"'{self.ADMIN_USERNAME}'. Enter the current password of this "
+                    "account in the settings of this server in Wizarr."
+                ) from None
+            if status == 429:
+                # Navidrome: AuthRequestLimit, 5 logins in 20 seconds by default.
+                raise NavidromeLoginError(
+                    "Navidrome refused the sign-in of Wizarr: too many logins "
+                    "from this address in a short time (HTTP 429). Try again "
+                    "in one minute."
+                ) from None
+            raise NavidromeLoginError(
+                "Wizarr could not sign in to Navidrome: POST /auth/login gave "
+                f"HTTP {status}. Wizarr manages the users through /auth/login "
+                "and /api of Navidrome. A reverse proxy that passes only /rest "
+                "is not sufficient."
+            ) from None
         payload = response.json()
         if not isinstance(payload, dict):
             raise ValueError("Navidrome login returned an invalid answer")
@@ -246,23 +304,82 @@ class NavidromeClient(RestApiMixin):
         # a bad header value contains the value.
         if not isinstance(token, str) or not self._NATIVE_TOKEN_RE.fullmatch(token):
             raise ValueError("Navidrome login did not return a token")
-        # Only an administrator gets the list of all users.
+        # Only an administrator can list and manage the users.
         if payload.get("isAdmin") is not True:
             raise ValueError(
                 f"The Navidrome account '{self.ADMIN_USERNAME}' is not an administrator"
             )
+        account_id = payload.get("id")
+        self._native_account_id = account_id if isinstance(account_id, str) else None
         return token
 
-    def _native_users(self, token: str) -> list[dict]:
+    def _native_request(
+        self,
+        method: str,
+        path: str,
+        *,
+        json: dict | None = None,
+        secrets_used: Collection[str | None] = (),
+    ) -> requests.Response:
+        """Call the native API as the account that Wizarr signs in with.
+
+        Navidrome answers 401 when the token is no longer valid
+        (server/auth.go, Authenticator). Then the client logs in again one
+        time. A second 401 is raised.
+
+        The password, the token and *secrets_used* are removed from the text
+        of an error.
+        """
+        self._request_secrets = list(secrets_used)
+        key = (self.url or "", self.token or "")
+        try:
+            for renewed in (False, True):
+                session = self._native_sessions.get(key)
+                if session is None:
+                    session = (self._native_login(), self._native_account_id)
+                    self._native_sessions[key] = session
+                token, self._native_account_id = session
+                self._native_token = token
+                try:
+                    return self._request(
+                        method,
+                        path,
+                        json=json,
+                        headers={"x-nd-authorization": f"Bearer {token}"},
+                    )
+                except requests.HTTPError as exc:
+                    if renewed or getattr(exc.response, "status_code", None) != 401:
+                        raise
+                    # Forget this token only: another thread can have a new one.
+                    if self._native_sessions.get(key) == session:
+                        self._native_sessions.pop(key, None)
+        except Exception as exc:
+            self._redact_error(exc)
+            raise
+        finally:
+            self._request_secrets = []
+        raise RuntimeError("Navidrome: no answer")  # pragma: no cover
+
+    def _redact_error(self, exc: Exception) -> None:
+        """Also remove the password, the token and the secrets of the request."""
+        super()._redact_error(exc)
+        self._remove_secrets(
+            exc,
+            [
+                getattr(self, "token", None),
+                self._native_token,
+                *self._request_secrets,
+            ],
+        )
+
+    def _native_users(self) -> list[dict]:
         """Return all users from the native API, or raise.
 
         Navidrome: ``GET /api/user`` (server/nativeapi/native_api.go). Without
         the ``_start`` and ``_end`` parameters there is no limit, so one
         answer has all users. ``X-Total-Count`` is the number of users.
         """
-        response = self.get(
-            "/api/user", headers={"x-nd-authorization": f"Bearer {token}"}
-        )
+        response = self._native_request("GET", "/api/user")
         users = response.json()
         if not isinstance(users, list):
             raise ValueError("Navidrome returned an invalid user list")
@@ -276,6 +393,120 @@ class NavidromeClient(RestApiMixin):
             raise ValueError(f"Navidrome returned {len(users)} of {int(total)} users")
         return users
 
+    def _native_user(self, identifier: str) -> dict | None:
+        """Return the native record of one user, or None.
+
+        *identifier* is the stored key of the user: its exact username. An
+        install that ran the first version of this change (#1491) can have
+        the native id as the key, so an exact id matches too. A username
+        match comes first.
+        """
+        users = self._native_users()
+        for field in ("userName", "id"):
+            for user in users:
+                if user.get(field) == identifier:
+                    return user
+        return None
+
+    @staticmethod
+    def _user_path(record: dict) -> str:
+        """Return the native API path of the user of *record*."""
+        native_id = record.get("id")
+        if not isinstance(native_id, str) or not native_id:
+            raise ValueError("Navidrome returned a user without an id")
+        return f"/api/user/{quote(native_id, safe='')}"
+
+    def _refuse_wizarr_account(self, record: dict, action: str) -> None:
+        """Raise when *record* is the account that Wizarr signs in with.
+
+        Navidrome signs in a username without regard to case
+        (persistence/user_repository.go, FindByUsername), so the name is
+        compared in the same way.
+        """
+        username = record["userName"]
+        if (
+            username.lower() == self.ADMIN_USERNAME.lower()
+            or record.get("id") == self._native_account_id
+        ):
+            raise ValueError(
+                f"Wizarr does not {action} the Navidrome account '{username}': "
+                "it is the account that Wizarr signs in with"
+            )
+
+    def _native_libraries(self) -> dict[int, str] | None:
+        """Return ``{library id: name}``, or None before multi-library support.
+
+        Navidrome: ``GET /api/library`` (server/nativeapi/native_api.go),
+        since v0.58.0. An older server has one library and no such route,
+        so it answers 404.
+        """
+        try:
+            response = self._native_request("GET", "/api/library")
+        except requests.HTTPError as exc:
+            if getattr(exc.response, "status_code", None) == 404:
+                return None
+            raise
+        libraries = response.json()
+        if not isinstance(libraries, list):
+            raise ValueError("Navidrome returned an invalid library list")
+        found: dict[int, str] = {}
+        for library in libraries:
+            library_id = library.get("id") if isinstance(library, dict) else None
+            if not isinstance(library_id, int) or isinstance(library_id, bool):
+                raise ValueError("Navidrome returned an invalid library list")
+            found[library_id] = str(library.get("name") or "")
+        return found
+
+    def _libraries_to_set(
+        self, library_ids: Collection[Any] | None
+    ) -> list[int] | None:
+        """Return the native library ids to give to a user, or None.
+
+        None means "do not set the libraries": no ids were given, or the
+        server has no multi-library support. An id that the server no longer
+        has is left out. It is an error when no id is left: Navidrome does
+        not accept a user without a library, and the default libraries are
+        not the choice of the caller.
+        """
+        if library_ids is None:
+            return None
+        available = self._native_libraries()
+        if available is None:
+            logging.info(
+                "Navidrome: this server has no library API (it is older than "
+                "v0.58.0). It has one library, and each user gets it."
+            )
+            return None
+        wanted = {int(i) for i in library_ids if str(i).isdigit()}
+        found = sorted(wanted & set(available))
+        if not found:
+            raise ValueError(
+                "Navidrome has none of the libraries to give to this user. "
+                "Scan the libraries of this server in Wizarr."
+            )
+        return found
+
+    def _set_native_libraries(self, record: dict, library_ids: list[int]) -> None:
+        """Give the user of *record* exactly *library_ids*, or raise.
+
+        Navidrome: ``PUT /api/user/{id}/library`` with ``libraryIds``
+        (server/nativeapi/library.go). The answer is the new library list
+        of the user.
+        """
+        response = self._native_request(
+            "PUT",
+            f"{self._user_path(record)}/library",
+            json={"libraryIds": library_ids},
+        )
+        saved = response.json()
+        saved_ids = (
+            sorted(lib.get("id") for lib in saved if isinstance(lib, dict))
+            if isinstance(saved, list)
+            else None
+        )
+        if saved_ids != sorted(library_ids):
+            raise ValueError("Navidrome did not set the libraries of the user")
+
     def _fetch_remote_users(self) -> dict[str, dict]:
         """Return all Navidrome users by username, from the native API.
 
@@ -283,17 +514,8 @@ class NavidromeClient(RestApiMixin):
         API fails. Navidrome returns only the calling account for it, and
         ``list_users`` would delete the stored row of each other user.
         """
-        secrets_used = [getattr(self, "token", None)]
-        try:
-            token = self._native_login()
-            secrets_used.append(token)
-            users_data = self._native_users(token)
-        except Exception as exc:
-            self._remove_secrets(exc, secrets_used)
-            raise
-
         users: dict[str, dict] = {}
-        for native in users_data:
+        for native in self._native_users():
             # The stored rows match by the exact username, so keep its case.
             username = native["userName"]
             if username in users:
@@ -303,8 +525,25 @@ class NavidromeClient(RestApiMixin):
                 "username": username,
                 "email": native.get("email") or "",
                 "adminRole": native.get("isAdmin") is True,
+                "libraries": self._library_names(native),
             }
         return users
+
+    @staticmethod
+    def _library_names(native: dict) -> list[str] | None:
+        """Return the library names of a native user. None is "all".
+
+        An administrator has all libraries. A server before v0.58.0 has one
+        library and gives no ``libraries`` field.
+        """
+        libraries = native.get("libraries")
+        if native.get("isAdmin") is True or not isinstance(libraries, list):
+            return None
+        return [
+            lib["name"]
+            for lib in libraries
+            if isinstance(lib, dict) and isinstance(lib.get("name"), str)
+        ]
 
     @staticmethod
     def _remove_secrets(exc: BaseException, secrets_used: list) -> None:
@@ -349,6 +588,20 @@ class NavidromeClient(RestApiMixin):
         user.allow_downloads = permissions.allow_downloads
         user.allow_live_tv = permissions.allow_live_tv
         user.is_admin = permissions.is_admin
+        user.set_accessible_libraries(remote_user.get("libraries"))
+
+    def _log_download_flag(self) -> None:
+        """Note one time that the download flag has no effect on Navidrome.
+
+        Navidrome has no download setting for each user: the server option
+        ``EnableDownloads`` applies to all users.
+        """
+        if not NavidromeClient._download_flag_logged:
+            NavidromeClient._download_flag_logged = True
+            logging.debug(
+                "Navidrome has no download setting for each user. Wizarr "
+                "accepts allow_downloads=False and does not enforce it."
+            )
 
     def create_user(
         self,
@@ -358,52 +611,228 @@ class NavidromeClient(RestApiMixin):
         *,
         is_admin: bool = False,
         allow_downloads: bool = True,
+        library_ids: Collection[Any] | None = None,
     ) -> str:
-        """Create a user and return the username (Navidrome uses username as identifier)."""
-        try:
-            params = {
-                "username": username,
-                "password": password,
-                "email": email,
-                "adminRole": "true" if is_admin else "false",
-                "downloadRole": "true" if allow_downloads else "false",
-                "uploadRole": "false",  # Don't allow uploads by default
-                "playlistRole": "true",  # Allow playlist creation
-                "coverArtRole": "false",  # Don't allow cover art changes
-                "commentRole": "false",  # Don't allow comments
-                "podcastRole": "false",  # Don't allow podcast management
-                "streamRole": "true",  # Allow streaming
-                "jukeboxRole": "false",  # Don't allow jukebox mode
-                "shareRole": "false",  # Don't allow sharing
-            }
+        """Create a user and return the username, the key that Wizarr stores.
 
-            self._subsonic_request("createUser", params)
-            return username
+        *library_ids* are the Navidrome library ids to give to the user.
+        ``None`` keeps the libraries that Navidrome gives to a new user (the
+        libraries with "default for new users"). *allow_downloads* has no
+        effect, see ``_log_download_flag``.
+
+        Raises ``NavidromeUsernameTaken`` when Navidrome has the username.
+        """
+        if is_admin:
+            raise ValueError("Wizarr does not create a Navidrome administrator")
+        if not allow_downloads:
+            self._log_download_flag()
+        try:
+            self._create_native_user(username, password, email, library_ids)
+        except NavidromeUsernameTaken:
+            logging.info("Navidrome: the username %s exists already", username)
+            raise
         except Exception as exc:
             logging.error("Navidrome: failed to create user – %s", exc)
             raise
+        return username
+
+    def _create_native_user(
+        self,
+        username: str,
+        password: str,
+        email: str,
+        library_ids: Collection[Any] | None,
+    ) -> dict:
+        """Create the account and return its native record (``id`` only).
+
+        Navidrome: ``POST /api/user`` (persistence/user_repository.go, Save).
+        The answer is ``{"id": ...}``. A username that exists gives 400 with
+        ``ra.validation.unique``. Navidrome compares usernames without
+        regard to case.
+
+        When the libraries cannot be set, the new account is deleted: it has
+        the default libraries of Navidrome, which can be more than the
+        caller wants to give.
+        """
+        taken = username.lower()
+        if any(user["userName"].lower() == taken for user in self._native_users()):
+            raise NavidromeUsernameTaken(username)
+        # All checks come before the account exists.
+        wanted = self._libraries_to_set(library_ids)
+
+        try:
+            response = self._native_request(
+                "POST",
+                "/api/user",
+                json={
+                    "userName": username,
+                    "name": username,
+                    "email": email or "",
+                    "password": password,
+                    "isAdmin": False,
+                },
+                secrets_used=[password],
+            )
+        except requests.HTTPError as exc:
+            if self._is_username_taken(exc):
+                raise NavidromeUsernameTaken(username) from None
+            raise
+        try:
+            created = response.json()
+        except ValueError:
+            created = None
+        native_id = created.get("id") if isinstance(created, dict) else None
+        if not isinstance(native_id, str) or not native_id:
+            # Without the id there is no safe way to know the new account.
+            raise ValueError("Navidrome did not return the id of the new user")
+        record = {"id": native_id, "userName": username}
+
+        if wanted is not None:
+            try:
+                self._set_native_libraries(record, wanted)
+            except Exception:
+                self._delete_new_account(record)
+                raise
+        return record
+
+    @staticmethod
+    def _is_username_taken(exc: requests.HTTPError) -> bool:
+        """True for the 400 that Navidrome gives for a username that exists."""
+        response = exc.response
+        if response is None or response.status_code != 400:
+            return False
+        try:
+            errors = response.json().get("errors")
+        except (ValueError, AttributeError):
+            return False
+        return (
+            isinstance(errors, dict)
+            and errors.get("userName") == "ra.validation.unique"
+        )
+
+    def _delete_new_account(self, record: dict) -> None:
+        """Delete the account that this client created a moment ago.
+
+        The delete is by the id from the create answer, never by name, so
+        it cannot remove an account that was there before.
+        """
+        try:
+            self._native_request("DELETE", self._user_path(record))
+        except Exception as exc:
+            logging.error(
+                "Navidrome: Wizarr created the account '%s', could not finish "
+                "it, and could not delete it (%s). Delete it in Navidrome.",
+                record["userName"],
+                exc,
+            )
+
+    def _invite_library_ids(self, invitation: Invitation | None) -> list[str] | None:
+        """Return the Navidrome library ids that *invitation* gives.
+
+        An invitation without a library choice for this server gives all
+        libraries that are enabled in Wizarr, as for the other servers.
+        None when Wizarr knows no library of this server.
+        """
+        server_id = getattr(self, "server_id", None)
+        chosen = [
+            lib.external_id
+            for lib in (getattr(invitation, "libraries", None) or [])
+            if lib.server_id == server_id
+        ]
+        if not chosen:
+            chosen = [
+                lib.external_id
+                for lib in Library.query.filter_by(server_id=server_id, enabled=True)
+            ]
+        return chosen or None
+
+    def create_invited_user(
+        self, username: str, password: str, email: str, invitation: Invitation | None
+    ) -> str:
+        """Create the account of an invitee, with the libraries of the invitation.
+
+        Returns the username, the key that Wizarr stores.
+        """
+        return self.create_user(
+            username,
+            password,
+            email,
+            allow_downloads=bool(getattr(invitation, "allow_downloads", False)),
+            library_ids=self._invite_library_ids(invitation),
+        )
 
     def update_user(self, username: str, payload: dict[str, Any]):
-        """Update user with given parameters."""
+        """Change the ``email``, ``name`` or ``password`` of a user.
+
+        Navidrome: ``PUT /api/user/{id}`` replaces the whole record
+        (persistence/user_repository.go, Put): a field that the body does
+        not have becomes empty. So the current record is read first, and all
+        its fields go back with the change. The password changes only when
+        the body has one.
+        """
+        if "is_admin" in payload:
+            raise ValueError(
+                "Wizarr does not change the admin flag of a Navidrome user"
+            )
+        if payload.get("allow_downloads") is False:
+            self._log_download_flag()
+        password = payload.get("password") or None
         try:
-            params = {"username": username}
+            record = self._native_user(username)
+            if record is None:
+                raise LookupError(f"Navidrome has no user '{username}'")
+            self._refuse_wizarr_account(record, "change")
 
-            # Map common payload fields to Subsonic parameters
-            if "password" in payload:
-                params["password"] = payload["password"]
-            if "email" in payload:
-                params["email"] = payload["email"]
-            if "is_admin" in payload:
-                params["adminRole"] = "true" if payload["is_admin"] else "false"
-            if "allow_downloads" in payload:
-                params["downloadRole"] = (
-                    "true" if payload["allow_downloads"] else "false"
-                )
+            # Never send back a secret that an answer could contain.
+            body = {
+                field: value
+                for field, value in record.items()
+                if field not in ("password", "currentPassword")
+            }
+            for field in ("email", "name"):
+                if field in payload:
+                    body[field] = payload[field]
+            if password:
+                body["password"] = password
 
-            self._subsonic_request("updateUser", params)
+            self._native_request(
+                "PUT", self._user_path(record), json=body, secrets_used=[password]
+            )
         except Exception as exc:
             logging.error("Navidrome: failed to update user %s – %s", username, exc)
             raise
+
+    def update_user_libraries(
+        self, _user_identifier: str, _library_names: list[str] | None
+    ) -> bool:
+        """Set the libraries of a user. ``None`` gives all enabled libraries.
+
+        Returns False when the libraries were not set, for example on a
+        server before v0.58.0.
+        """
+        try:
+            record = self._native_user(_user_identifier)
+            if record is None:
+                raise LookupError(f"Navidrome has no user '{_user_identifier}'")
+            self._refuse_wizarr_account(record, "change")
+
+            query = Library.query.filter_by(server_id=getattr(self, "server_id", None))
+            if _library_names is None:
+                query = query.filter_by(enabled=True)
+            else:
+                query = query.filter(Library.name.in_(_library_names))
+            wanted = self._libraries_to_set([lib.external_id for lib in query])
+            if wanted is None:
+                return False
+            self._set_native_libraries(record, wanted)
+            return True
+        except Exception as exc:
+            logging.error(
+                "Navidrome: failed to update the libraries of %s – %s",
+                _user_identifier,
+                exc,
+            )
+            return False
 
     def enable_user(self, user_id: str) -> bool:  # noqa: ARG002
         """Enable a user account on Navidrome.
@@ -446,9 +875,23 @@ class NavidromeClient(RestApiMixin):
             return False
 
     def delete_user(self, username: str):
-        """Delete a user permanently from Navidrome."""
+        """Delete a user permanently from Navidrome.
+
+        Navidrome: ``DELETE /api/user/{id}`` (persistence/user_repository.go,
+        Delete). A user that Navidrome no longer has is not an error.
+        """
         try:
-            self._subsonic_request("deleteUser", {"username": username})
+            record = self._native_user(username)
+            if record is None:
+                logging.info("Navidrome: no user %s on the server to delete", username)
+                return
+            self._refuse_wizarr_account(record, "delete")
+            try:
+                self._native_request("DELETE", self._user_path(record))
+            except requests.HTTPError as exc:
+                # Another request deleted the user after the lookup.
+                if getattr(exc.response, "status_code", None) != 404:
+                    raise
         except Exception as exc:
             logging.error("Navidrome: failed to delete user %s – %s", username, exc)
             raise
@@ -471,33 +914,58 @@ class NavidromeClient(RestApiMixin):
 
     def get_user_details(self, user_identifier: str | int) -> MediaUserDetails:
         """Get detailed user information in standardized format."""
-        username = str(user_identifier)
+        from app.services.media.user_details import UserLibraryAccess
         from app.services.media.utils import (
             LibraryAccessHelper,
-            StandardizedPermissions,
             create_standardized_user_details,
         )
 
-        # Get raw user data from Navidrome API
-        result = self._subsonic_request("getUser", {"username": username})
-        raw_user = result.get("user", {})
+        username = str(user_identifier)
+        raw_user = self._native_user(username)
+        if raw_user is None:
+            raise LookupError(f"Navidrome has no user '{username}'")
 
         # Extract standardized permissions using shared utility
         permissions = StandardizedPermissions.for_navidrome(raw_user)
 
-        # Navidrome gives full access to all libraries
-        library_access = LibraryAccessHelper.create_full_access()
+        if self._library_names(raw_user) is None:
+            library_access = LibraryAccessHelper.create_full_access()
+        else:
+            library_access = [
+                UserLibraryAccess(
+                    library_id=str(lib.get("id")),
+                    library_name=str(lib.get("name") or ""),
+                    has_access=True,
+                )
+                for lib in raw_user["libraries"]
+                if isinstance(lib, dict)
+            ]
 
         return create_standardized_user_details(
             user_id=username,
-            username=raw_user.get("username", username),
+            username=raw_user["userName"],
             email=raw_user.get("email"),
             permissions=permissions,
             library_access=library_access,
-            created_at=None,  # Navidrome doesn't expose creation date
-            last_active=None,  # Navidrome doesn't expose last seen
+            created_at=self._parse_native_time(raw_user.get("createdAt")),
+            last_active=self._parse_native_time(
+                raw_user.get("lastAccessAt") or raw_user.get("lastLoginAt")
+            ),
             is_enabled=True,  # Navidrome doesn't have disabled users concept
         )
+
+    @staticmethod
+    def _parse_native_time(value: Any) -> datetime | None:
+        """Parse a timestamp of the native API. None when there is none."""
+        if not isinstance(value, str) or value.startswith("0001-"):
+            return None
+        try:
+            # Navidrome can give nine digits for the fraction of a second.
+            return datetime.fromisoformat(
+                re.sub(r"(\.\d{6})\d+", r"\1", value.replace("Z", "+00:00"))
+            )
+        except ValueError:
+            return None
 
     def _do_join(
         self,
@@ -530,48 +998,63 @@ class NavidromeClient(RestApiMixin):
         if existing:
             return False, "User or e-mail already exists."
 
+        inv = Invitation.query.filter_by(code=code).first()
         try:
-            inv = Invitation.query.filter_by(code=code).first()
-
-            # Get download permission from invitation
-            allow_downloads = getattr(inv, "allow_downloads", True)
-            if allow_downloads is None:
-                allow_downloads = True
-
-            # Create user on Navidrome
-            user_id = self.create_user(
-                username, password, email=email, allow_downloads=allow_downloads
+            record = self._create_invited_account(username, password, email, inv)
+        except NavidromeUsernameTaken:
+            return False, _("This username is already taken. Choose another username.")
+        except Exception as exc:
+            # The reason is for the admin. The invitee gets no detail of it.
+            logging.error("Navidrome join failed: %s", exc)
+            db.session.rollback()
+            return False, _(
+                "Your account could not be created. Contact the server administrator."
             )
-            if not user_id:
-                return False, "Failed to create user on server"
 
+        try:
             # Calculate expiry
             from app.services.expiry import calculate_user_expiry
 
-            expires = (
-                calculate_user_expiry(inv, getattr(self, "server_id", None))
-                if inv
-                else None
-            )
+            expires = calculate_user_expiry(inv, server_id) if inv else None
 
-            # Store locally
+            # Store locally. The key is the username, as in the user sync.
             local = User(
-                token=user_id,
+                token=username,
                 username=username,
                 email=email,
                 code=code,
                 expires=expires,
                 server_id=server_id,
+                is_admin=False,
+                # Navidrome has no download setting for each user.
+                allow_downloads=True,
             )
             db.session.add(local)
             db.session.commit()
-
-            return True, ""
-
         except Exception as exc:
-            logging.error("Navidrome join failed: %s", exc)
+            logging.error("Navidrome join failed after the account was made: %s", exc)
             db.session.rollback()
-            return False, "Failed to create user"
+            # No row in Wizarr means no expiry: do not keep the account.
+            self._delete_new_account(record)
+            return False, _(
+                "Your account could not be created. Contact the server administrator."
+            )
+
+        return True, ""
+
+    def _create_invited_account(
+        self, username: str, password: str, email: str, invitation: Invitation | None
+    ) -> dict:
+        """As ``create_invited_user``, but return the native record."""
+        if not bool(getattr(invitation, "allow_downloads", False)):
+            self._log_download_flag()
+        try:
+            return self._create_native_user(
+                username, password, email, self._invite_library_ids(invitation)
+            )
+        except NavidromeUsernameTaken:
+            logging.info("Navidrome: the username %s exists already", username)
+            raise
 
     def now_playing(self) -> list[dict]:
         """Return active sessions from Navidrome.
@@ -647,11 +1130,8 @@ class NavidromeClient(RestApiMixin):
 
             # Get user count
             try:
-                result = self._subsonic_request("getUsers")
-                users_data = result.get("users", {}).get("user", [])
-                if isinstance(users_data, dict):
-                    users_data = [users_data]
-                total_users = len(users_data)
+                # The Subsonic getUsers returns only the calling account.
+                total_users = len(self._native_users())
             except Exception as exc:
                 logging.error("Navidrome statistics: failed to fetch users – %s", exc)
                 total_users = 0
