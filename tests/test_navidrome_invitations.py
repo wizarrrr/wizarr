@@ -390,3 +390,49 @@ def test_the_expiry_job_never_deletes_the_wizarr_account(session, server, navidr
 
 def test_the_client_registry_gives_the_navidrome_client(server):
     assert isinstance(service.get_client_for_media_server(server), NavidromeClient)
+
+
+def test_a_join_outside_a_request_gives_the_english_message(
+    app, session, server, navidrome
+):
+    """The message of a failed join needs no request (a script, a job, the API)."""
+    import threading
+
+    from flask import has_request_context
+
+    from app.models import Invitation as Invite
+
+    fake = navidrome()
+    fake.add_user("sam")
+    fake.fail["POST", "/api/user"] = (500, {"error": "database is locked"})
+    session.add(Invite(code="NDNOREQ1", unlimited=True))
+    session.commit()
+    server_id = server.id
+    results = []
+
+    def join_in_a_thread():
+        # A new thread has no request of the test.
+        with app.app_context():
+            results.append(has_request_context())
+            row = db.session.get(MediaServer, server_id)
+            client = NavidromeClient(media_server=row)
+            for name in ("sam", "kim"):
+                results.append(
+                    client._do_join(
+                        name,
+                        INVITEE_PASSWORD,
+                        INVITEE_PASSWORD,
+                        f"{name}@example.com",
+                        "NDNOREQ1",
+                    )
+                )
+
+    thread = threading.Thread(target=join_in_a_thread)
+    thread.start()
+    thread.join(timeout=60)
+
+    assert results == [
+        False,
+        (False, "This username is already taken. Choose another username."),
+        (False, "Your account could not be created. Contact the server administrator."),
+    ]

@@ -336,7 +336,7 @@ def _check_navidrome_native_api(url: str, token: str) -> tuple[bool, str]:
 
     client = NavidromeClient.for_credentials(url, token)
     client.timeout = 10
-    not_admin = _("The Navidrome account 'admin' is not an administrator.")
+    not_admin = False
     try:
         client.check_native_api()
     except NavidromeLoginError as e:
@@ -345,14 +345,15 @@ def _check_navidrome_native_api(url: str, token: str) -> tuple[bool, str]:
             # the ping accepted the password.
             return True, ""
         if e.reason == "not_admin":
-            return False, not_admin
+            not_admin = True
         if e.reason == "password":
             return False, _navidrome_password_refused()
         logging.error("Navidrome check failed: %s", e)
     except req_exc.HTTPError as e:
         status = getattr(e.response, "status_code", None)
         if status == 403:
-            return False, not_admin
+            # Navidrome gives the user list only to an administrator.
+            not_admin = True
         logging.error("Navidrome check failed: GET /api/user → %s", status)
     except req_exc.RequestException as e:
         return handle_connection_error(e, _("Navidrome"))
@@ -360,6 +361,8 @@ def _check_navidrome_native_api(url: str, token: str) -> tuple[bool, str]:
         logging.error("Navidrome check failed: %s", e)
     else:
         return True, ""
+    if not_admin:
+        return False, _("The Navidrome account 'admin' is not an administrator.")
     return False, _(
         "Navidrome answers on /rest, but Wizarr could not sign in on /auth/login. "
         "Wizarr needs /auth/login and /api of Navidrome to manage users. "

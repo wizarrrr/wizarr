@@ -12,7 +12,8 @@ from urllib.parse import quote, urlencode
 
 import requests
 import structlog
-from flask_babel import _
+from flask import has_request_context
+from flask_babel import gettext
 from sqlalchemy import or_
 
 from app.extensions import db
@@ -30,6 +31,26 @@ if TYPE_CHECKING:
     from collections.abc import Collection
 
     from app.services.media.user_details import MediaUserDetails
+
+
+def N_(message: str) -> str:
+    """Mark *message* for the translation catalog. Return it as it is."""
+    return message
+
+
+_USERNAME_TAKEN = N_("This username is already taken. Choose another username.")
+_NOT_CREATED = N_(
+    "Your account could not be created. Contact the server administrator."
+)
+
+
+def _for_invitee(message: str) -> str:
+    """Return *message* in the language of the request, or as it is.
+
+    A join can run without a request (a script, a job). Then there is no
+    language to translate to.
+    """
+    return gettext(message) if has_request_context() else message
 
 
 class NavidromeUsernameTaken(ValueError):
@@ -1234,14 +1255,12 @@ class NavidromeClient(RestApiMixin):
         try:
             record = self._create_invited_account(username, password, email, inv)
         except NavidromeUsernameTaken:
-            return False, _("This username is already taken. Choose another username.")
+            return False, _for_invitee(_USERNAME_TAKEN)
         except Exception as exc:
             # The reason is for the admin. The invitee gets no detail of it.
             logging.error("Navidrome join failed: %s", exc)
             db.session.rollback()
-            return False, _(
-                "Your account could not be created. Contact the server administrator."
-            )
+            return False, _for_invitee(_NOT_CREATED)
 
         try:
             # Calculate expiry
@@ -1268,9 +1287,7 @@ class NavidromeClient(RestApiMixin):
             db.session.rollback()
             # No row in Wizarr means no expiry: do not keep the account.
             self._delete_new_account(record)
-            return False, _(
-                "Your account could not be created. Contact the server administrator."
-            )
+            return False, _for_invitee(_NOT_CREATED)
 
         return True, ""
 

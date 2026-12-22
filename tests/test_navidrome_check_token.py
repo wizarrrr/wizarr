@@ -227,3 +227,21 @@ def test_the_login_limit_of_navidrome_does_not_fail_the_check(app, navidrome):
     navidrome.fail["POST", "/auth/login"] = (429, "Too Many Requests")
 
     assert check_navidrome(URL, PASSWORD) == (True, "")
+
+
+def test_a_good_check_needs_no_request(navidrome):
+    """A translated message is made only for a failure."""
+    from flask import has_request_context
+
+    results = []
+
+    def check_in_a_thread():
+        # A new thread has no request and no app context of the test.
+        results.append(has_request_context())
+        results.append(check_navidrome(URL, PASSWORD))
+
+    thread = threading.Thread(target=check_in_a_thread)
+    thread.start()
+    thread.join(timeout=60)
+
+    assert results == [False, (True, "")]
