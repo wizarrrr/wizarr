@@ -820,6 +820,11 @@ class MediaClient(ABC):
         Returns:
             tuple: (success: bool, message: str)
         """
+        from app.services.password_policy import validate_password
+
+        if errors := validate_password(password):
+            return False, " ".join(errors)
+
         # Call the concrete implementation
         success, message = self._do_join(username, password, confirm, email, code)
 

@@ -9,6 +9,7 @@
   {{ _("Setup Wizarr") }}
 {% endblock title %}
 {% block card %}
+  {% set password_policy = get_password_policy() %}
   {{ progress(1) }}
   {{ step_header(_("Setup Wizarr") , _("Create the account of the first administrator.")) }}
   {# Messages of the form check (validate_on_submit) #}
@@ -18,7 +19,7 @@
         class="mt-6 space-y-4">
     {{ form.hidden_tag() }}
     {{ form_field(form.username, _("Username") , autocomplete="username", attrs={"autocapitalize": "none", "spellcheck": "false"}) }}
-    {{ form_field(form.password, _("Password") , type="password", autocomplete="new-password") }}
+    {{ form_field(form.password, _("Password") , type="password", autocomplete="new-password", help=password_policy.help_text) }}
     {{ form_field(form.confirm, _("Confirm Password") , type="password", autocomplete="new-password") }}
     <div class="flex justify-end pt-4">
       {{ button(_("Create an account") , type="submit", class="w-full sm:w-auto", icon_end="arrow-right") }}

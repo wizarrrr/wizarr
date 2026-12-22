@@ -112,8 +112,8 @@ def test_invitee_sees_the_wizard_after_signup(client, wizard):
                 "code": "WIZARD01",
                 "username": "invitee",
                 "email": "invitee@example.com",
-                "password": "Invitee-Pass1",
-                "confirm_password": "Invitee-Pass1",
+                "password": "Invitee-Password1",
+                "confirm_password": "Invitee-Password1",
             },
         )
     assert signup.status_code == 302

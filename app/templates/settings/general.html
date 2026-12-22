@@ -68,6 +68,23 @@
       </div>
     </div>
   {% endcall %}
+  {% call card(_("Password Policy"), _("Set requirements for passwords created in Wizarr")) %}
+    <div class="space-y-4">
+      {{ field("password_min_length", _("Minimum Length"), type="number", value=form.password_min_length.data, required=True, help=_("Choose a minimum from 8 to 128 characters. Longer passwords are safer; character-type requirements are optional."), error=form.password_min_length.errors|first, attrs={"min": 8, "max": 128, "step": 1}) }}
+      <div class="grid gap-3 sm:grid-cols-2">
+        {{ toggle("password_require_uppercase", _("Require an uppercase letter"), checked=form.password_require_uppercase.data) }}
+        {{ toggle("password_require_lowercase", _("Require a lowercase letter"), checked=form.password_require_lowercase.data) }}
+        {{ toggle("password_require_digit", _("Require a number"), checked=form.password_require_digit.data) }}
+        {{ toggle("password_require_symbol", _("Require a symbol"), checked=form.password_require_symbol.data, help=_("Optional; use one of the symbols listed below.")) }}
+      </div>
+      <p class="text-meta text-fg-muted">
+        {{ _("Allowed symbols:") }} <code>!@#$%^&amp;*()-_=+[]{}:,.?</code>
+      </p>
+      <p class="text-meta text-fg-muted">
+        {{ _("The maximum is 128 characters. This policy applies to passwords managed by Wizarr, including account creation, resets, and administrator password changes. Integration credentials are not affected.") }}
+      </p>
+    </div>
+  {% endcall %}
   <div class="flex flex-wrap items-center justify-between gap-4">
     <p class="text-meta text-fg-muted">
       {{ _("Version") }}

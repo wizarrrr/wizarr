@@ -573,19 +573,20 @@ def reset_user_password(db_id: int, new_password: str) -> bool:
 
     Args:
         db_id: ID of the User row in our database
-        new_password: The new password to set (already validated for length by caller)
+        new_password: The new password to set, checked against Wizarr's policy here
 
     Returns:
-        bool: True if the password was successfully reset on LDAP or media server, False otherwise
+        bool: Whether the password was successfully reset on LDAP or the media server
     """
     user = db.session.get(User, db_id)
     if not user:
         logging.error(f"User with id {db_id} not found")
         return False
 
-    # Basic safeguard – keep consistent with join rules
-    if not (8 <= len(new_password) <= 128):
-        logging.warning("Password does not meet length requirements")
+    from app.services.password_policy import validate_password
+
+    if errors := validate_password(new_password):
+        logging.warning("Password reset rejected by policy: %s", "; ".join(errors))
         return False
 
     ldap_success = False

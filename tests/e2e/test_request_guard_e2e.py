@@ -15,8 +15,8 @@ from tests.conftest import TestConfig
 
 WRONG_CHANGE = {
     "current_password": "wrong",
-    "new_password": "Changed123",
-    "confirm_password": "Changed123",
+    "new_password": "ChangedPassword123",
+    "confirm_password": "ChangedPassword123",
 }
 
 

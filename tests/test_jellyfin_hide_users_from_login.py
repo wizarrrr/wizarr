@@ -142,7 +142,10 @@ def test_password_prompt_sends_the_option(client, session):
     ):
         client.post(
             "/j/HIDEPROMPT/password",
-            data={"password": "password123", "confirm": "password123"},
+            data={
+                "password": "TestPassword123",
+                "confirm": "TestPassword123",
+            },
         )
 
     assert media_client.policy_updates[-1]["IsHidden"] is False

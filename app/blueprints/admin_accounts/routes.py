@@ -21,6 +21,7 @@ from app.extensions import db, limiter
 from app.forms.admin import AdminCreateForm, AdminUpdateForm
 from app.models import AdminAccount, WebAuthnCredential
 from app.services import admin_identity
+from app.services.password_policy import validate_password
 
 admin_accounts_bp = Blueprint("admin_accounts", __name__, url_prefix="/settings/admins")
 
@@ -227,10 +228,10 @@ def change_password():
             error="Current password is incorrect",
         )
 
-    if len(new_password) < 6:
+    if errors := validate_password(new_password):
         return render_template(
             "settings/passkeys/password_result.html",
-            error="New password must be at least 6 characters long",
+            error=errors,
         )
 
     try:

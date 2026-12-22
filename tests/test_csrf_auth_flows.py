@@ -26,7 +26,10 @@ from tests.test_invite_password_step import (
 META_TOKEN = re.compile(r'<meta name="csrf-token" content="([^"]+)"')
 FIELD_TOKEN = re.compile(r'name="csrf_token" value="([^"]+)"')
 RP_CONFIG = ("localhost", "Wizarr", "https://localhost")
-PASSWORD = {"password": "password123", "confirm": "password123"}
+PASSWORD = {
+    "password": "StrongPassword123",
+    "confirm": "StrongPassword123",
+}
 
 
 class CsrfConfig(TestConfig):

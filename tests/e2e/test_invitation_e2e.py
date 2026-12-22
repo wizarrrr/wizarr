@@ -130,8 +130,8 @@ def test_server_rejects_mismatched_passwords(page: Page, live_server, invitation
 
     page.fill("input[name='username']", "testuser")
     page.fill("input[name='email']", "test@example.com")
-    page.fill("input[name='password']", "Password123")
-    page.fill("input[name='confirm_password']", "Different123")
+    page.fill("input[name='password']", "StrongPassword123")
+    page.fill("input[name='confirm_password']", "DifferentPassword123")
     page.click("#submit-btn")
 
     # The form validation runs before the app contacts the media server.

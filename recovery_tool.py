@@ -18,6 +18,7 @@ from app import create_app  # noqa: E402
 from app.extensions import db  # noqa: E402
 from app.models import AdminAccount, Settings, WebAuthnCredential  # noqa: E402
 from app.services import admin_identity  # noqa: E402
+from app.services.password_policy import validate_password  # noqa: E402
 
 
 def print_banner():
@@ -108,8 +109,8 @@ def reset_admin_password():
             print("❌ Passwords do not match.")
             return
 
-        if len(new_password) < 6:
-            print("❌ Password must be at least 6 characters long.")
+        if errors := validate_password(new_password):
+            print("❌ " + " ".join(errors))
             return
 
         selected_admin.set_password(new_password)
@@ -201,8 +202,8 @@ def create_emergency_admin():
         print("❌ Passwords do not match.")
         return
 
-    if len(password) < 6:
-        print("❌ Password must be at least 6 characters long.")
+    if errors := validate_password(password):
+        print("❌ " + " ".join(errors))
         return
 
     try:

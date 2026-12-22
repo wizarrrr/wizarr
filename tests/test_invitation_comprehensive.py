@@ -62,8 +62,8 @@ def _process(code):
     return InvitationManager.process_invitation(
         code=code,
         username="testuser",
-        password="testpass123",
-        confirm_password="testpass123",
+        password="TestPassword123",
+        confirm_password="TestPassword123",
         email="test@example.com",
     )
 

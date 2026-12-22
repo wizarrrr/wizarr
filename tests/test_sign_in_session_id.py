@@ -147,8 +147,8 @@ def test_first_admin_at_setup_gets_a_new_session_id(app, client):
         "/setup/",
         data={
             "username": "firstadmin",
-            "password": "Passw0rd1234",
-            "confirm": "Passw0rd1234",
+            "password": "StrongPassword1234",
+            "confirm": "StrongPassword1234",
         },
     )
 

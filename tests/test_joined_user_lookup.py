@@ -48,7 +48,11 @@ def test_each_person_on_an_unlimited_invite_is_recorded(session, monkeypatch):
 
     for name in ("first", "second"):
         ok, _code, errors = InvitationManager.process_invitation(
-            "SHARED0001", name, "Password1", "Password1", f"{name}@example.com"
+            "SHARED0001",
+            name,
+            "TestPassword123",
+            "TestPassword123",
+            f"{name}@example.com",
         )
         assert ok, errors
 

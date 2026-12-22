@@ -93,7 +93,7 @@
   </div>
 {%- endmacro %}
 {# A WTForms field with the look of components/form.html field(). #}
-{% macro form_field(field, label, type="text", autocomplete=None, placeholder=None, class="", attrs={}) -%}
+{% macro form_field(field, label, type="text", autocomplete=None, placeholder=None, class="", attrs={}, help=None) -%}
   {% set extra = {} %}
   {% for key in ("minlength", "maxlength") %}
     {% set limit = field.render_kw.get(key) if field.render_kw else none %}
@@ -105,7 +105,11 @@
     {% endif %}
   {% endfor %}
   {% set _ = extra.update(attrs) %}
+  {% set error = none %}
+  {% if field.errors %}
+    {% set error = field.errors if type == "password" else field.errors|first %}
+  {% endif %}
   {{ _field(field.name, label, type=type, id=field.id, value=(none if type == "password" else field.data),
-    error=field.errors|first if field.errors else none,
-    autocomplete=autocomplete, required=field.flags.required, placeholder=placeholder, class=class, attrs=extra) }}
+    error=error,
+    autocomplete=autocomplete, required=field.flags.required, placeholder=placeholder, class=class, attrs=extra, help=help) }}
 {%- endmacro %}

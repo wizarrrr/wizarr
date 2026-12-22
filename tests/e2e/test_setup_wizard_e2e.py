@@ -92,8 +92,8 @@ def test_first_admin_goes_through_the_wizard_to_the_dashboard(
     page.goto(f"{setup_url}/setup/")
     expect(page.locator("#setup-progress")).to_contain_text("Step 1 of 5")
     page.fill("input[name='username']", "owner")
-    page.fill("input[name='password']", "Passw0rd1234")
-    page.fill("input[name='confirm']", "Passw0rd1234")
+    page.fill("input[name='password']", "StrongPassw0rd1234")
+    page.fill("input[name='confirm']", "StrongPassw0rd1234")
     page.click("button[type='submit']")
 
     # The passkey offer. The page uses plain HTTP, so the button is off.
@@ -178,8 +178,8 @@ def test_step_2_shows_the_fields_of_the_type_after_back(page: Page, setup_url, s
     """The browser restores the chosen type after Back, after Alpine started."""
     page.goto(f"{setup_url}/setup/")
     page.fill("input[name='username']", "owner")
-    page.fill("input[name='password']", "Passw0rd1234")
-    page.fill("input[name='confirm']", "Passw0rd1234")
+    page.fill("input[name='password']", "StrongPassw0rd1234")
+    page.fill("input[name='confirm']", "StrongPassw0rd1234")
     page.click("button[type='submit']")
     page.wait_for_url("**/setup/passkey")
     page.goto(f"{setup_url}/setup/server")

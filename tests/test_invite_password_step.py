@@ -14,12 +14,22 @@ from unittest.mock import patch
 import pytest
 
 from app.extensions import db
-from app.models import Invitation, Library, MediaServer, User, invitation_servers
+from app.models import (
+    Invitation,
+    Library,
+    MediaServer,
+    Settings,
+    User,
+    invitation_servers,
+)
 from app.services.media import plex as plex_service
 from app.services.media.audiobookshelf import AudiobookshelfClient
 from app.services.media.kavita import KavitaClient
 
-PASSWORD = {"password": "password123", "confirm": "password123"}
+PASSWORD = {
+    "password": "correct horse battery staple",
+    "confirm": "correct horse battery staple",
+}
 BUSY_MESSAGE = b"This invitation is being used right now"
 # The fake_plex fixture replaces threading.Thread. The race tests need a real one.
 RealThread = threading.Thread
@@ -77,6 +87,7 @@ class FakeMediaClient:
 
     def __init__(self):
         self.created = []
+        self.passwords = []
         # Runs one time, inside the next create_user().
         self.during_next_create = None
 
@@ -85,6 +96,7 @@ class FakeMediaClient:
         if hook:
             hook()
         self.created.append(username)
+        self.passwords.append(password)
         return f"uid-{username}"
 
     def get(self, _endpoint):
@@ -168,7 +180,7 @@ def _server_used(invitation, server_type):
 def test_mixed_invite_flow_creates_the_remaining_account(
     client, session, fake_plex, media_client
 ):
-    invitation = _mixed_invite(session, "MIXED1")
+    _mixed_invite(session, "MIXED1")
 
     _plex_step(client, "MIXED1")
     assert client.get("/j/MIXED1/password").status_code == 200
@@ -178,6 +190,57 @@ def test_mixed_invite_flow_creates_the_remaining_account(
     assert response.headers["Location"] == "/wizard/"
     assert media_client.created == ["alice"]
     assert _accounts("jellyfin") == ["alice"]
+
+
+def test_mixed_invite_rejects_password_below_configured_minimum(
+    client, session, fake_plex, media_client
+):
+    invitation = _mixed_invite(session, "MIXPOLICY")
+    session.add(Settings(key="password_min_length", value="30"))
+    session.commit()
+
+    _plex_step(client, "MIXPOLICY")
+    password = "a" * 29
+    response = client.post(
+        f"/j/{invitation.code}/password",
+        data={"password": password, "confirm": password},
+    )
+
+    assert response.status_code == 200
+    assert b"At least 30 characters" in response.data
+    assert b'<ul class="list-disc ps-5">' in response.data
+    assert b"<li>At least 30 characters</li>" in response.data
+    assert b'id="password-help"' not in response.data
+    assert media_client.created == []
+
+
+def test_mixed_invite_generated_password_obeys_custom_policy(
+    client, session, fake_plex, media_client
+):
+    invitation = _mixed_invite(session, "MIXGENER")
+    session.add_all(
+        [
+            Settings(key="password_min_length", value="24"),
+            Settings(key="password_require_uppercase", value="true"),
+            Settings(key="password_require_digit", value="true"),
+            Settings(key="password_require_symbol", value="true"),
+        ]
+    )
+    session.commit()
+
+    _plex_step(client, invitation.code)
+    response = client.post(
+        f"/j/{invitation.code}/password",
+        data={"password": "", "confirm": "", "generate": "true"},
+    )
+
+    assert response.status_code == 302
+    assert len(media_client.passwords) == 1
+    assert len(media_client.passwords[0]) >= 24
+    assert media_client.passwords[0].isupper() is False
+    assert any(char.isupper() for char in media_client.passwords[0])
+    assert any(char.isdigit() for char in media_client.passwords[0])
+    assert any(char in "!@#$%^&*()-_=+[]{}:,.?" for char in media_client.passwords[0])
     jellyfin_user = User.query.join(MediaServer).filter_by(server_type="jellyfin").one()
     assert jellyfin_user.email == "alice@example.com"
     session.refresh(invitation)

@@ -14,6 +14,12 @@ The recovery tool is a command-line utility designed to help administrators rega
 * **Account Listing**: View all admin accounts and their passkey status
 * **Container-Friendly**: Designed to work seamlessly in Docker containers
 
+## Password Policy
+
+Administrators can configure password requirements under **Settings → General → Password Policy**. The default minimum is 15 characters, the maximum is 128 characters, and character-type requirements are optional. The policy is enforced when users create or reset passwords and when administrators create, change, or recover their account passwords. The browser hints are not a substitute for server-side validation.
+
+The recovery tool uses the same configured policy as the web application. If a password is rejected, follow the displayed requirements or adjust the policy in General Settings after signing in.
+
 ## When to Use the Recovery Tool
 
 Use the recovery tool in these situations:
@@ -55,7 +61,7 @@ View all administrators and their current status:
 Change the password for any admin account:
 
 1. Select the admin account from the list
-2. Enter a new password (minimum 6 characters)
+2. Enter a new password that meets the configured password policy
 3. Confirm the password
 4. The password is immediately updated
 
@@ -73,7 +79,7 @@ Delete all passkeys for a specific admin account:
 Create a new admin account with password authentication:
 
 1. Enter a username (must be unique)
-2. Set a password (minimum 6 characters)
+2. Set a password that meets the configured password policy
 3. Confirm the password
 4. New admin account is created immediately
 

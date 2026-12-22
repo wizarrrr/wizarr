@@ -16,6 +16,7 @@ from flask_login import login_required
 from app.services import outbound
 from app.services.expiry import disable_or_delete_user_if_expired
 from app.services.media.service import scan_libraries as scan_media
+from app.services.password_policy import DEFAULT_PASSWORD_SETTINGS
 
 from ...extensions import db
 from ...forms.general import GeneralSettingsForm
@@ -27,9 +28,19 @@ settings_bp = Blueprint("settings", __name__, url_prefix="/settings")
 def _load_settings() -> dict:
     # Load all rows and build a dict
     settings = {s.key: s.value for s in Settings.query.all()}
+    for key, value in DEFAULT_PASSWORD_SETTINGS.items():
+        settings.setdefault(key, value)
 
     # Convert specific boolean fields from strings to booleans
-    boolean_fields = ["allow_downloads", "allow_live_tv", "wizard_acl_enabled"]
+    boolean_fields = [
+        "allow_downloads",
+        "allow_live_tv",
+        "wizard_acl_enabled",
+        "password_require_uppercase",
+        "password_require_lowercase",
+        "password_require_digit",
+        "password_require_symbol",
+    ]
     for field in boolean_fields:
         if field in settings and settings[field] is not None:
             settings[field] = str(settings[field]).lower() == "true"
@@ -44,6 +55,8 @@ def _save_settings(data: dict) -> None:
             # Convert boolean values to "true"/"false" strings
             if isinstance(value, bool):
                 value = "true" if value else "false"
+            elif isinstance(value, int):
+                value = str(value)
 
             setting = Settings.query.filter_by(key=key).first()
             if setting:

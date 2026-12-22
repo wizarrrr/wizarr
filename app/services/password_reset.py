@@ -175,13 +175,15 @@ def use_reset_token(code: str, new_password: str) -> tuple[bool, str]:
     if not token:
         return False, error
 
-    # Validate password length
-    if not (8 <= len(new_password) <= 128):
+    from app.services.password_policy import validate_password
+
+    if errors := validate_password(new_password):
         logger.debug(
-            "[debug    ] Invalid password length: %s chars [app.services.password_reset]",
-            len(new_password),
+            "Rejected password reset for user_id=%s: %s",
+            token.user_id,
+            "; ".join(errors),
         )
-        return False, "Password must be between 8 and 128 characters"
+        return False, " ".join(errors)
 
     try:
         logger.info(

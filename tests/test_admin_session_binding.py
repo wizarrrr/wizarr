@@ -18,7 +18,7 @@ from app.models import AdminAccount, WebAuthnCredential
 from tests.test_ldap_admin_auth import ldap_config, ldap_user  # noqa: F401
 
 PASSWORD = "TestPass123"
-NEW_PASSWORD = "NewPass456"
+NEW_PASSWORD = "NewStrongerPass456"
 REVISION = "20261201_admin_session_token"
 
 

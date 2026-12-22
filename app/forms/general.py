@@ -1,6 +1,12 @@
 from flask_wtf import FlaskForm
-from wtforms import BooleanField, SelectField, StringField
-from wtforms.validators import DataRequired, Optional
+from wtforms import BooleanField, IntegerField, SelectField, StringField
+from wtforms.validators import DataRequired, NumberRange, Optional
+
+from app.services.password_policy import (
+    DEFAULT_MIN_PASSWORD_LENGTH,
+    MAX_PASSWORD_LENGTH,
+    MIN_PASSWORD_LENGTH,
+)
 
 
 class GeneralSettingsForm(FlaskForm):
@@ -23,6 +29,29 @@ class GeneralSettingsForm(FlaskForm):
         default="",
         validators=[Optional()],
     )
+    password_min_length = IntegerField(
+        "Minimum Password Length",
+        default=DEFAULT_MIN_PASSWORD_LENGTH,
+        validators=[
+            DataRequired(),
+            NumberRange(
+                min=MIN_PASSWORD_LENGTH,
+                max=MAX_PASSWORD_LENGTH,
+                message=(
+                    f"Choose a minimum between {MIN_PASSWORD_LENGTH} "
+                    f"and {MAX_PASSWORD_LENGTH} characters."
+                ),
+            ),
+        ],
+    )
+    password_require_uppercase = BooleanField(
+        "Require an uppercase letter", validators=[Optional()]
+    )
+    password_require_lowercase = BooleanField(
+        "Require a lowercase letter", validators=[Optional()]
+    )
+    password_require_digit = BooleanField("Require a number", validators=[Optional()])
+    password_require_symbol = BooleanField("Require a symbol", validators=[Optional()])
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
