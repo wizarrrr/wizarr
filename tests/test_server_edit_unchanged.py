@@ -102,8 +102,14 @@ def test_a_server_without_a_key_is_saved(admin_client, session, checks):
         {"server_url": "http://other.local:4533"},
         {"api_key": "other-key"},
         {"server_type": "jellyfin"},
+        # The route stores the typed values as they are, so each difference
+        # that it would store is a change.
+        {"server_url": " http://media.local:4533 "},
+        {"server_url": "http://media.local:4533/"},
+        {"api_key": "stored-key "},
+        {"server_type": "Navidrome"},
     ],
-    ids=["url", "key", "type"],
+    ids=["url", "key", "type", "url-spaces", "url-slash", "key-space", "type-case"],
 )
 def test_a_change_of_the_connection_is_checked(admin_client, session, checks, change):
     server = _server(session)

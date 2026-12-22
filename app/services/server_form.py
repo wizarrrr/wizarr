@@ -53,12 +53,17 @@ def connection_unchanged(server: MediaServer, data: dict) -> bool:
     check has nothing new to say. For RomM the key comes from the typed
     username and password: the form does not show the stored password, so
     an empty password field is a changed key.
+
+    The values are compared as the edit route stores them, with no change:
+    a space or a slash more in the URL is a new URL, and it is checked. Only
+    a key that is not there and an empty key are the same, because the
+    connection uses an empty key for both.
     """
     typed = dict(data)
     add_romm_token(typed)
     return (
         typed.get("server_type") == server.server_type
-        and (typed.get("server_url") or "").strip() == (server.url or "")
+        and typed.get("server_url") == server.url
         and (typed.get("api_key") or "") == (server.api_key or "")
     )
 
