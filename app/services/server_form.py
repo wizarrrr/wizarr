@@ -45,18 +45,42 @@ def add_romm_token(data: dict) -> None:
         data["api_key"] = base64.b64encode(f"{username}:{password}".encode()).decode()
 
 
-def check_connection(data: dict) -> tuple[bool, str]:
+def connection_unchanged(server: MediaServer, data: dict) -> bool:
+    """True when the form has the stored server type, URL and key of *server*.
+
+    These three decide the connection. With all three unchanged, a save
+    changes only the name, the options or the libraries, and a connection
+    check has nothing new to say. For RomM the key comes from the typed
+    username and password: the form does not show the stored password, so
+    an empty password field is a changed key.
+    """
+    typed = dict(data)
+    add_romm_token(typed)
+    return (
+        typed.get("server_type") == server.server_type
+        and (typed.get("server_url") or "").strip() == (server.url or "")
+        and (typed.get("api_key") or "") == (server.api_key or "")
+    )
+
+
+def check_connection(data: dict, *, connect: bool = True) -> tuple[bool, str]:
     """Check the form, then the connection: (ok, error message).
 
     The external URL comes first, so a bad form makes no request to the
     media server. Pages link to it, so only http and https URLs count. The
     connection check refuses the URLs that the outbound guard refuses
     (app/services/outbound.py).
+
+    With ``connect=False`` only the form is checked. The edit form uses it
+    when the connection did not change (``connection_unchanged``), so that
+    an admin can rename a server that is offline.
     """
     external_url = (data.get("external_url") or "").strip()
     if external_url and not http_url(external_url):
         return False, _("External URL must start with http:// or https://")
     add_romm_token(data)
+    if not connect:
+        return True, ""
     return check_server_connection(
         data["server_type"], data["server_url"], data.get("api_key") or ""
     )

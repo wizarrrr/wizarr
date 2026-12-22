@@ -111,7 +111,10 @@ def edit_server(server_id):
     server = MediaServer.query.get_or_404(server_id)
     if request.method == "POST":
         data = request.form.to_dict()
-        ok, error_msg = server_form.check_connection(data)
+        # A save that does not change the connection needs no connection
+        # check: the admin can rename a server that is offline.
+        unchanged = server_form.connection_unchanged(server, data)
+        ok, error_msg = server_form.check_connection(data, connect=not unchanged)
         if not ok:
             resp = make_response(
                 render_template(
