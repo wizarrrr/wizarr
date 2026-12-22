@@ -1,0 +1,16 @@
+// The site of wizarr.dev, a Cloudflare Worker with static files.
+// Cloudflare builds it from main: root directory "website", no build command,
+// deploy command "npx wrangler deploy".
+{
+  "name": "wizarr-dev",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-22",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Only the video goes through worker.js. All other files are served
+    // directly, which is free and has no request limit.
+    "run_worker_first": ["/assets/media/*.mp4"]
+  }
+}

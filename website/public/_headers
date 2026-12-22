@@ -1,4 +1,4 @@
-# Response headers for Cloudflare Pages. Pages reads this file and does not serve it.
+# Response headers for Cloudflare. It reads this file and does not serve it.
 #
 # All the files of the page come from this site, so the policy allows no other
 # host and no inline script or style. The page makes no fetch: connect-src is
@@ -7,7 +7,7 @@
 # Each file in /assets/media/ has a hash of its content in its name, so a
 # browser can keep it for one year. When you change such a file, give it a new
 # name and change the name in index.html and site.css. The other files (HTML,
-# site.css, site.js, theme.js) keep the default of Pages: the browser asks each
+# site.css, site.js, theme.js) keep the default of Cloudflare: the browser asks each
 # time if the file changed.
 
 /*
