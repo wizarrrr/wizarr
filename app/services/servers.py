@@ -1,3 +1,4 @@
+import contextlib
 import logging
 import re
 
@@ -304,13 +305,62 @@ def check_navidrome(url: str, token: str) -> tuple[bool, str]:
         if subsonic_response.get("status") != "ok":
             # Show only the numeric code, not the message text of the reply.
             code = subsonic_response.get("error", {}).get("code")
+            if code == 40:
+                # Subsonic: "Wrong username or password".
+                return False, _(
+                    "Navidrome refused the password. Wizarr signs in as the "
+                    "Navidrome account 'admin': enter the password of this account."
+                )
             raise ValueError(
                 f"Navidrome API error (code {code if isinstance(code, int) else '?'})"
             )
-
-        return True, ""
     except Exception as e:
         return handle_connection_error(e, _("Navidrome"))
+
+    if not token:
+        return True, ""
+    return _check_navidrome_native_api(url, token)
+
+
+def _check_navidrome_native_api(url: str, token: str) -> tuple[bool, str]:
+    """Check that Wizarr can sign in to the native API of Navidrome.
+
+    Wizarr lists, creates, changes and deletes the Navidrome users through
+    the native API (``/auth/login`` and ``/api``). The Subsonic API under
+    ``/rest`` cannot do that. A reverse proxy that passes only ``/rest``
+    gives a server that answers the ping and cannot take an invitation.
+    """
+    try:
+        resp = outbound.post(
+            f"{url.rstrip('/')}/auth/login",
+            json={"username": "admin", "password": token},
+            timeout=10,
+        )
+    except Exception as e:
+        return handle_connection_error(e, _("Navidrome"))
+
+    status = resp.status_code
+    payload = None
+    if status == 200:
+        # Not JSON: something else than Navidrome answers on this path.
+        with contextlib.suppress(ValueError):
+            payload = resp.json()
+    signed_in = isinstance(payload, dict)
+    if signed_in and payload.get("isAdmin") is True:
+        return True, ""
+    if status == 429:
+        # Navidrome limits the logins of one address (5 in 20 seconds by
+        # default). The limit is on this route, so the route is there, and
+        # the ping accepted the password.
+        return True, ""
+    if signed_in:
+        return False, _("The Navidrome account 'admin' is not an administrator.")
+    logging.error("Navidrome check failed: POST /auth/login → %s", status)
+    return False, _(
+        "Navidrome answers on /rest, but Wizarr could not sign in on /auth/login. "
+        "Wizarr needs /auth/login and /api of Navidrome to manage users. "
+        "If you use a reverse proxy, let it pass these paths."
+    )
 
 
 def check_drop(url: str, token: str) -> tuple[bool, str]:

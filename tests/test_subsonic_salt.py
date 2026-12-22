@@ -48,6 +48,16 @@ class _Ok:
         return {"subsonic-response": {"status": "ok"}}
 
 
+class _LoginOk:
+    """The answer to the sign-in that the check makes after the ping."""
+
+    status_code = 200
+    url = "http://nd.lan/auth/login"
+
+    def json(self):
+        return {"id": "u-1", "isAdmin": True, "token": "a.b.c"}
+
+
 @pytest.fixture
 def ping_params(monkeypatch):
     sent = []
@@ -57,6 +67,7 @@ def ping_params(monkeypatch):
         return _Ok()
 
     monkeypatch.setattr(outbound, "get", fake_get)
+    monkeypatch.setattr(outbound, "post", lambda url, **kwargs: _LoginOk())
     return sent
 
 
