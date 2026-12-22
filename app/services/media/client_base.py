@@ -312,6 +312,8 @@ class MediaClient(ABC):
             return known_users
 
         try:
+            self._prepare_user_match(known_users, remote_users)
+
             # Use the rows that are already loaded, not one query for each
             # remote user. The rows are of this server only, so a user with
             # the same key on another server does not match.
@@ -371,6 +373,16 @@ class MediaClient(ABC):
         row too.
         """
         raise NotImplementedError
+
+    def _prepare_user_match(  # noqa: B027  # an optional hook, not abstract
+        self, known_users: list[User], remote_users: dict[str, Any]
+    ) -> None:
+        """Change the keys of stored rows before ``list_users`` matches them.
+
+        Optional. For a backend whose key changed: give a row with a key of
+        the old form its new key here. The change is part of the sync
+        transaction. Make no remote call here.
+        """
 
     def _user_sync_context(self, remote_users: dict[str, Any]) -> Any:  # noqa: ARG002
         """Return data that ``_apply_remote_user`` needs for all users.

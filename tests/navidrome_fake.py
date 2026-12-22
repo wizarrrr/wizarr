@@ -74,12 +74,15 @@ class FakeNavidrome:
         self.fail: dict[tuple[str, str], object] = {}
         self.calls: list[tuple[str, str, dict]] = []
         self.logins = 0
+        self.created = 0
         self.add_user("admin", password=self.password, is_admin=True)
 
     # ── state ────────────────────────────────────────────────────────────
 
     def add_user(self, username, *, password=None, email="", is_admin=False):
-        user_id = f"nd-{len(self.users) + 1}"
+        # Navidrome never gives the id of a deleted user to a new one.
+        self.created += 1
+        user_id = f"nd-{self.created}"
         self.users[user_id] = {
             **_REPLACED_FIELDS,
             "id": user_id,

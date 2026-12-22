@@ -6,8 +6,8 @@ or delete a Navidrome user. The client now signs in with ``POST /auth/login``
 and manages users through ``/api/user`` with the ``x-nd-authorization``
 header.
 
-Wizarr stores the username of a Navidrome user, not its native id. The client
-finds the native id by the exact username at the time of each call.
+Wizarr stores the native id of a Navidrome user (``User.token``). The tests
+for the key and for the rows of before are in ``test_navidrome_user_key.py``.
 
 The first version of these tests comes from #1491.
 """
@@ -48,6 +48,11 @@ def _client(server):
     return NavidromeClient(media_server=server)
 
 
+def _id(fake, username):
+    """The native id of a user, which is the key that Wizarr stores."""
+    return fake.user(username)["id"]
+
+
 # ─── login and token ─────────────────────────────────────────────────────────
 
 
@@ -71,7 +76,7 @@ def test_the_clients_of_a_server_log_in_one_time(server, navidrome):
 
     for name in ("sam", "kim", "lee", "ann", "joe", "max"):
         _client(server).create_user(name, "Password-1", f"{name}@example.com")
-    _client(server).delete_user("sam")
+    _client(server).delete_user(_id(fake, "sam"))
 
     assert fake.logins == 1
     assert len(fake.users) == 6
@@ -83,7 +88,7 @@ def test_a_new_password_in_wizarr_logs_in_again(session, server, navidrome):
     fake.password = server.api_key = "new-admin-password"
     session.commit()
 
-    _client(server).delete_user("sam")
+    _client(server).delete_user(_id(fake, "sam"))
 
     assert fake.logins == 2
     assert fake.user("sam") is None
@@ -95,7 +100,7 @@ def test_an_expired_token_is_renewed_one_time(server, navidrome):
     client.create_user("sam", "Password-1", "sam@example.com")
     fake.expire_tokens()
 
-    client.update_user("sam", {"email": "new@example.com"})
+    client.update_user(_id(fake, "sam"), {"email": "new@example.com"})
 
     assert fake.logins == 2
     assert fake.user("sam")["email"] == "new@example.com"
@@ -106,7 +111,7 @@ def test_a_second_401_is_raised(server, navidrome):
     fake.fail["GET", "/api/user"] = (401, {"error": "Not authenticated"})
 
     with pytest.raises(requests.HTTPError) as error:
-        _client(server).delete_user("sam")
+        _client(server)._native_users()
 
     assert error.value.response.status_code == 401
     # The first login, and one more after the first 401. Not a third.
@@ -154,8 +159,8 @@ def test_user_management_never_calls_subsonic(server, navidrome):
 
     for call in (
         lambda: client.create_user("sam", "Password-1", "sam@example.com"),
-        lambda: client.update_user("sam", {"email": "new@example.com"}),
-        lambda: client.delete_user("sam"),
+        lambda: client.update_user("nd-2", {"email": "new@example.com"}),
+        lambda: client.delete_user("nd-2"),
     ):
         with pytest.raises(ValueError, match="/auth/login"):
             call()
@@ -171,8 +176,8 @@ def test_create_user_posts_the_native_payload(server, navidrome):
 
     key = _client(server).create_user("sam", "Password-1", "sam@example.com")
 
-    # Wizarr keeps the username as the key of a Navidrome user.
-    assert key == "sam"
+    # Wizarr keeps the native id as the key of a Navidrome user.
+    assert key == _id(fake, "sam")
     (_method, _path, kwargs) = fake.requests_to("POST", "/api/user")[0]
     assert kwargs["json"] == {
         "userName": "sam",
@@ -381,8 +386,7 @@ def test_a_server_before_multi_library_skips_the_libraries(server, navidrome):
         "sam", "Password-1", "sam@example.com", library_ids=["1"]
     )
 
-    assert key == "sam"
-    assert fake.user("sam") is not None
+    assert key == _id(fake, "sam")
     assert not fake.requests_to("PUT")
 
 
@@ -391,11 +395,11 @@ def test_update_user_libraries_sets_the_named_libraries(server, navidrome):
     client = _client(server)
     client.create_user("sam", "Password-1", "sam@example.com")
 
-    assert client.update_user_libraries("sam", ["Second"]) is True
+    assert client.update_user_libraries(_id(fake, "sam"), ["Second"]) is True
     assert fake.libraries_of("sam") == [2]
 
     # None is "all libraries" in Wizarr.
-    assert client.update_user_libraries("sam", None) is True
+    assert client.update_user_libraries(_id(fake, "sam"), None) is True
     assert fake.libraries_of("sam") == [1, 2]
 
 
@@ -404,7 +408,7 @@ def test_update_user_libraries_reports_a_failure(server, navidrome):
     client = _client(server)
     client.create_user("sam", "Password-1", "sam@example.com")
 
-    assert client.update_user_libraries("sam", ["Second"]) is False
+    assert client.update_user_libraries(_id(fake, "sam"), ["Second"]) is False
     assert client.update_user_libraries("ghost", ["Second"]) is False
     assert not fake.requests_to("PUT")
 
@@ -421,7 +425,7 @@ def test_a_password_change_keeps_the_other_fields(server, navidrome):
     fake.users[user_id].update(name="Sam Doe", scrobbleFilter='{"all":[]}')
     before = dict(fake.users[user_id])
 
-    client.update_user("sam", {"password": "Password-2"})
+    client.update_user(_id(fake, "sam"), {"password": "Password-2"})
 
     assert fake.passwords[user_id] == "Password-2"
     assert fake.users[user_id] == before
@@ -435,7 +439,7 @@ def test_update_user_changes_only_the_given_fields(server, navidrome):
     client.create_user("sam", "Password-1", "sam@example.com")
     user_id = fake.user("sam")["id"]
 
-    client.update_user("sam", {"email": "new@example.com"})
+    client.update_user(_id(fake, "sam"), {"email": "new@example.com"})
 
     assert fake.user("sam")["email"] == "new@example.com"
     assert fake.user("sam")["name"] == "sam"
@@ -452,7 +456,7 @@ def test_update_user_never_changes_the_admin_flag(server, navidrome):
     client.create_user("sam", "Password-1", "sam@example.com")
 
     with pytest.raises(ValueError, match="admin"):
-        client.update_user("sam", {"is_admin": True})
+        client.update_user(_id(fake, "sam"), {"is_admin": True})
 
     assert fake.user("sam")["isAdmin"] is False
     assert not fake.requests_to("PUT")
@@ -463,7 +467,9 @@ def test_update_user_accepts_the_download_flag(server, navidrome):
     client = _client(server)
     client.create_user("sam", "Password-1", "sam@example.com")
 
-    client.update_user("sam", {"allow_downloads": False, "email": "new@example.com"})
+    client.update_user(
+        _id(fake, "sam"), {"allow_downloads": False, "email": "new@example.com"}
+    )
 
     assert fake.user("sam")["email"] == "new@example.com"
 
@@ -480,36 +486,27 @@ def test_update_of_an_unknown_user_fails(server, navidrome):
 # ─── delete ──────────────────────────────────────────────────────────────────
 
 
-def test_delete_user_finds_the_native_id_by_the_username(server, navidrome):
+def test_delete_user_deletes_the_account_with_the_id(server, navidrome):
     fake = navidrome()
     user_id = fake.add_user("sam")
     fake.add_user("samuel")
 
-    _client(server).delete_user("sam")
+    _client(server).delete_user(user_id)
 
     assert fake.user("sam") is None
     assert fake.user("samuel") is not None
     assert fake.requests_to("DELETE")[0][1] == f"/api/user/{user_id}"
 
 
-def test_delete_user_matches_the_exact_username(server, navidrome):
+def test_delete_user_does_not_take_a_username(server, navidrome):
+    """Only a stored row from before the id rule has a username as its key."""
     fake = navidrome()
-    fake.add_user("Sam")
+    fake.add_user("sam")
 
     _client(server).delete_user("sam")
 
-    assert fake.user("Sam") is not None
+    assert fake.user("sam") is not None
     assert not fake.requests_to("DELETE")
-
-
-def test_delete_user_accepts_a_stored_native_id(server, navidrome):
-    """An install that ran #1491 has rows with the native id as the key."""
-    fake = navidrome()
-    user_id = fake.add_user("sam")
-
-    _client(server).delete_user(user_id)
-
-    assert fake.user("sam") is None
 
 
 def test_delete_of_a_user_that_navidrome_no_longer_has_is_not_an_error(
@@ -528,7 +525,7 @@ def test_a_failed_delete_is_raised(server, navidrome):
     fake.fail["DELETE", f"/api/user/{user_id}"] = (500, {"error": "locked"})
 
     with pytest.raises(requests.HTTPError):
-        _client(server).delete_user("sam")
+        _client(server).delete_user(_id(fake, "sam"))
 
 
 def test_a_native_id_is_one_path_segment():
@@ -541,12 +538,11 @@ def test_a_native_id_is_one_path_segment():
 # ─── the account that Wizarr signs in with ───────────────────────────────────
 
 
-@pytest.mark.parametrize("identifier", ["admin", "nd-1"])
-def test_the_wizarr_account_is_never_deleted(server, navidrome, identifier):
+def test_the_wizarr_account_is_never_deleted(server, navidrome):
     fake = navidrome()
 
     with pytest.raises(ValueError, match="signs in with"):
-        _client(server).delete_user(identifier)
+        _client(server).delete_user("nd-1")
 
     assert fake.user("admin") is not None
     assert not fake.requests_to("DELETE")
@@ -557,8 +553,8 @@ def test_the_wizarr_account_is_never_changed(server, navidrome):
     client = _client(server)
 
     with pytest.raises(ValueError, match="signs in with"):
-        client.update_user("admin", {"password": "Password-2"})
-    assert client.update_user_libraries("admin", ["Second"]) is False
+        client.update_user("nd-1", {"password": "Password-2"})
+    assert client.update_user_libraries("nd-1", ["Second"]) is False
 
     assert fake.passwords["nd-1"] == PASSWORD
     assert not fake.requests_to("PUT")
@@ -570,7 +566,7 @@ def test_the_wizarr_account_is_protected_with_a_different_case(server, navidrome
     fake.users["nd-1"]["userName"] = "Admin"
 
     with pytest.raises(ValueError, match="signs in with"):
-        _client(server).delete_user("Admin")
+        _client(server).delete_user("nd-1")
 
     assert not fake.requests_to("DELETE")
 
@@ -583,7 +579,7 @@ def test_get_user_details_reads_the_native_record(server, navidrome):
     client = _client(server)
     client.create_user("sam", "Password-1", "sam@example.com", library_ids=["2"])
 
-    details = client.get_user_details("sam")
+    details = client.get_user_details(_id(fake, "sam"))
 
     assert details.username == "sam"
     assert details.email == "sam@example.com"
@@ -614,7 +610,6 @@ def test_a_sync_stores_the_libraries_of_each_user(session, server, navidrome):
     client.list_users()
 
     rows = {row.username: row for row in User.query.filter_by(server_id=server.id)}
-    assert rows["sam"].token == "sam"
     assert rows["sam"].get_accessible_libraries() == ["Second"]
     # An administrator of Navidrome has all libraries.
     assert rows["admin"].accessible_libraries is None
@@ -632,9 +627,9 @@ def test_no_password_and_no_token_in_the_logs(server, navidrome, caplog):
         client.create_user(
             "sam", "Invitee-Password-1", "sam@example.com", library_ids=["2"]
         )
-        client.update_user("sam", {"password": "Invitee-Password-2"})
+        client.update_user(_id(fake, "sam"), {"password": "Invitee-Password-2"})
         fake.expire_tokens()
-        client.delete_user("sam")
+        client.delete_user(_id(fake, "sam"))
 
     assert f"POST {URL}/auth/login" in caplog.text  # the request log did run
     for secret in (PASSWORD, "Invitee-Password-1", "Invitee-Password-2"):
@@ -653,7 +648,7 @@ def test_error_text_has_no_password_and_no_token(server, navidrome, caplog):
     )
 
     with caplog.at_level(logging.DEBUG), pytest.raises(requests.ConnectionError) as e:
-        client.update_user("sam", {"password": "Invitee-Password-2"})
+        client.update_user(_id(fake, "sam"), {"password": "Invitee-Password-2"})
 
     for text in (str(e.value), caplog.text):
         assert PASSWORD not in text

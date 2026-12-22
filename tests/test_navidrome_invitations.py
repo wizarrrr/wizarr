@@ -105,8 +105,8 @@ def test_an_invitation_from_the_sheet_makes_the_account(
     assert account["email"] == "sam@example.com"
     assert fake.passwords[account["id"]] == INVITEE_PASSWORD
     row = _rows(server)["sam"]
-    # The stored key stays the username.
-    assert row.token == "sam"
+    # The stored key is the native id.
+    assert row.token == account["id"]
     assert row.code == "NDONLY01"
     session.refresh(invitation)
     assert invitation.used is True

@@ -74,7 +74,7 @@ def test_the_password_step_makes_the_navidrome_account(
     assert fake.passwords[account["id"]] == INVITEE_PASSWORD
     assert fake.libraries_of("alice") == [2]
     row = _rows(server)["alice"]
-    assert row.token == "alice"
+    assert row.token == account["id"]
     assert row.is_admin is False
     session.refresh(invitation)
     assert invitation.used is True

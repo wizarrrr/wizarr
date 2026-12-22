@@ -191,8 +191,8 @@ def test_sync_stores_all_users_of_the_server(session, server, navidrome):
     assert rows["admin"].is_admin is True
     assert rows["alice"].is_admin is False
     assert rows["alice"].email == "alice@example.com"
-    # A new row keeps the username as its token, as before.
-    assert rows["Bob"].token == "Bob"
+    # A new row has the native id as its token.
+    assert rows["Bob"].token == "u-3"
 
 
 def test_sync_logs_in_and_sends_the_token_in_the_navidrome_header(
@@ -246,7 +246,7 @@ def test_sync_removes_a_user_that_navidrome_no_longer_has(session, server, navid
 
 
 def test_usernames_match_exactly(session, server, navidrome):
-    """The stored rows match by the exact name, so ``Bob`` is not ``bob``."""
+    """A row from before the id rule matches the exact name: ``Bob`` is not ``bob``."""
     _seed(session, server)
     renamed = [*NATIVE_USERS[:2], {**NATIVE_USERS[2], "userName": "bob"}]
     navidrome(users=(200, renamed, {"X-Total-Count": "3"}))
