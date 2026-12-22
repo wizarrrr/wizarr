@@ -75,7 +75,7 @@ body {
 }
 h1, h2, p, ol, ul, dl, dd, figure, pre { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
-img, video { display: block; max-width: 100%; }
+img { display: block; max-width: 100%; }
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 button { font: inherit; color: inherit; cursor: pointer; }
 code { font-family: var(--mono); font-size: .92em; }
@@ -374,17 +374,6 @@ h2 { font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.75rem); line-height: 1.1; lett
 }
 @media (min-width: 1000px) and (max-width: 1180px) { .copy, .step .copy { padding-right: 32px; } }
 
-/* ── Video ──────────────────────────────────────────────── */
-.cinema { color-scheme: dark; margin: 12px; padding: 44px 20px 40px; border-radius: 28px; background: #0a0c10; color: var(--fg); }
-.cinema .in { max-width: 1064px; margin: 0 auto; }
-.cinema .in > p { margin: 12px 0 24px; color: var(--muted); max-width: 40em; }
-.cinema video { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 18px; background: #000; }
-.cinema details { margin-top: 14px; color: var(--muted); }
-.cinema summary { display: list-item; width: fit-content; padding: 10px 0; font-weight: 500; cursor: pointer; }
-.cinema summary:hover { color: var(--fg); }
-.cinema details ol { padding: 6px 0 0 20px; list-style: decimal; max-width: 44em; }
-.cinema details li { padding: 3px 0; }
-
 /* ── After the story ────────────────────────────────────── */
 .wrap { max-width: 1160px; margin: 0 auto; padding: 54px 20px; }
 .wrap + .wrap { padding-top: 0; }
@@ -436,7 +425,6 @@ footer .wrap { padding: 40px 20px 44px; }
 .credits p + p { margin-top: 10px; }
 
 @media (min-width: 700px) {
-  .cinema { padding: 72px 48px 56px; }
   .wrap { padding: 88px 48px; }
   .facts > div { padding: 14px 0; }
   .todo { margin: 26px 0 28px; }
@@ -444,7 +432,6 @@ footer .wrap { padding: 40px 20px 44px; }
   footer .wrap { padding: 56px 48px 60px; }
 }
 @media (min-width: 700px) and (max-width: 999px) {
-  .cinema { padding: 56px 32px 44px; }
   .wrap { padding: 72px 32px; }
   footer .wrap { padding: 48px 32px 52px; }
 }
