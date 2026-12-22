@@ -136,3 +136,61 @@ def test_the_password_step_makes_no_account_when_all_libraries_are_off(
     assert "disabled" not in page
     assert fake.user("alice") is None
     assert _rows(server) == {}
+
+
+def test_a_failed_row_commit_deletes_the_new_navidrome_account(
+    app, admin_client, session, server, plex_server, navidrome, fake_plex, monkeypatch
+):
+    """Without the row, the account has no expiry, and a retry finds the name taken."""
+    from app.blueprints.public import routes
+
+    fake = navidrome()
+    _sheet_invite(admin_client, [plex_server, server], "NDMIXED5")
+    invitee = app.test_client()
+    _plex_step(invitee, "NDMIXED5")
+
+    real_commit = routes.db.session.commit
+    failures = iter([RuntimeError("database is locked")])
+
+    def commit():
+        if fake.user("alice") is not None:
+            for failure in failures:
+                raise failure
+        return real_commit()
+
+    monkeypatch.setattr(routes.db.session, "commit", commit)
+    response = _password_step(invitee, "NDMIXED5")
+
+    assert response.status_code == 200
+    assert "could not create your account on Music" in response.get_data(as_text=True)
+    assert fake.user("alice") is None
+    assert _rows(server) == {}
+
+    # The invitee tries again, and it works: the name is free.
+    response = _password_step(invitee, "NDMIXED5")
+
+    assert response.status_code == 302, response.get_data(as_text=True)
+    assert fake.passwords[fake.user("alice")["id"]] == INVITEE_PASSWORD
+    assert _rows(server)["alice"].token == fake.user("alice")["id"]
+
+
+def test_a_failure_after_the_row_is_stored_keeps_the_account(
+    app, admin_client, session, server, plex_server, navidrome, fake_plex, monkeypatch
+):
+    """The row has the expiry of the account, so the account must stay."""
+    from app.services import invites
+
+    fake = navidrome()
+    _sheet_invite(admin_client, [plex_server, server], "NDMIXED6")
+    invitee = app.test_client()
+    _plex_step(invitee, "NDMIXED6")
+
+    def fail(*_args, **_kwargs):
+        raise RuntimeError("database is locked")
+
+    monkeypatch.setattr(invites, "mark_server_used", fail)
+    _password_step(invitee, "NDMIXED6")
+
+    assert fake.user("alice") is not None
+    assert "alice" in _rows(server)
+    assert not fake.requests_to("DELETE")

@@ -652,6 +652,9 @@ def _create_remaining_accounts(
         if _has_account(invitation, srv, plex_user):
             continue
 
+        # The id of a Navidrome account that has no stored row yet.
+        new_navidrome_id = None
+        client = None
         try:
             client = get_client_for_media_server(srv)
             permissions = _media_permission_flags(invitation, srv)
@@ -690,6 +693,7 @@ def _create_remaining_accounts(
                 # (NavidromeClient._do_join). Navidrome has no download
                 # setting for each user, so the invite flag has no effect.
                 uid = client.create_invited_user(username, pw, email or "", invitation)
+                new_navidrome_id = uid
                 permissions["allow_downloads"] = True
             else:
                 uid = client.create_user(username, pw, email=email)
@@ -712,6 +716,7 @@ def _create_remaining_accounts(
             new_user.allow_camera_upload = permissions["allow_mobile_uploads"]
             db.session.add(new_user)
             db.session.commit()
+            new_navidrome_id = None
 
             invitation.used_by = invitation.used_by or new_user
             mark_server_used(invitation, srv.id, new_user)
@@ -726,6 +731,10 @@ def _create_remaining_accounts(
                 # Plex, so the invitee cannot choose another one here.
                 name_taken = True
             logging.error("Failed to provision user on %s: %s", srv.name, exc)
+            if new_navidrome_id and client is not None:
+                # No row in Wizarr means no expiry, and a retry would find
+                # the username taken: do not keep the account.
+                client.delete_new_account(new_navidrome_id, username)
 
     if failed:
         # No media account was made: remove the directory user that this

@@ -869,6 +869,14 @@ class NavidromeClient(RestApiMixin):
             and errors.get("userName") == "ra.validation.unique"
         )
 
+    def delete_new_account(self, native_id: str, username: str) -> None:
+        """Delete an account that ``create_invited_user`` made a moment ago.
+
+        For a caller that could not store the row of the account. A failed
+        delete is logged for the admin and not raised.
+        """
+        self._delete_new_account({"id": native_id, "userName": username})
+
     def _delete_new_account(self, record: dict) -> None:
         """Delete the account that this client created a moment ago.
 
