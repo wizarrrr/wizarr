@@ -888,9 +888,14 @@ class NavidromeClient(RestApiMixin):
     def _invite_library_ids(self, invitation: Invitation | None) -> list[str] | None:
         """Return the Navidrome library ids that *invitation* gives.
 
-        An invitation without a library choice for this server gives all
-        libraries that are enabled in Wizarr, as for the other servers.
-        None when Wizarr knows no library of this server.
+        - The invitation has libraries of this server: those.
+        - It has none: all libraries of this server that are enabled in
+          Wizarr, as for the other servers.
+        - Wizarr knows libraries of this server and all are disabled: an
+          error. The default libraries of Navidrome are not a choice of the
+          admin, so they are never the answer here.
+        - Wizarr knows no library of this server (no scan yet): None, which
+          keeps the default libraries of Navidrome, with a warning.
         """
         server_id = getattr(self, "server_id", None)
         chosen = [
@@ -898,12 +903,25 @@ class NavidromeClient(RestApiMixin):
             for lib in (getattr(invitation, "libraries", None) or [])
             if lib.server_id == server_id
         ]
-        if not chosen:
-            chosen = [
-                lib.external_id
-                for lib in Library.query.filter_by(server_id=server_id, enabled=True)
-            ]
-        return chosen or None
+        if chosen:
+            return chosen
+
+        known = Library.query.filter_by(server_id=server_id).all()
+        if not known:
+            logging.warning(
+                "Navidrome: Wizarr knows no library of this server, so the new "
+                "user gets the libraries that Navidrome gives to a new user. "
+                "Scan the libraries of this server in Wizarr."
+            )
+            return None
+        enabled = [lib.external_id for lib in known if lib.enabled]
+        if not enabled:
+            raise ValueError(
+                "All libraries of this Navidrome server are disabled in Wizarr, "
+                "so the invitation gives no library. Enable a library of this "
+                "server, or select libraries in the invitation."
+            )
+        return enabled
 
     def create_invited_user(
         self, username: str, password: str, email: str, invitation: Invitation | None

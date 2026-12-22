@@ -150,6 +150,52 @@ def test_a_library_that_is_off_in_wizarr_is_not_given(
     assert fake.libraries_of("sam") == [1]
 
 
+@pytest.mark.parametrize("multi_library", [True, False])
+def test_no_account_when_all_libraries_are_off_in_wizarr(
+    app, admin_client, session, server, navidrome, caplog, multi_library
+):
+    """Never the default libraries of Navidrome, which the admin did not choose."""
+    fake = navidrome(multi_library=multi_library)
+    for library in Library.query.filter_by(server_id=server.id):
+        library.enabled = False
+    session.commit()
+    invitation = _sheet_invite(admin_client, [server], "NDNONE01")
+
+    with caplog.at_level(logging.ERROR):
+        response = _join(app.test_client(), "NDNONE01")
+
+    page = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert NOT_CREATED in page
+    assert "disabled" not in page
+    # The reason is in the log, for the admin.
+    assert "disabled" in caplog.text
+    assert fake.user("sam") is None
+    assert not fake.requests_to("POST", "/api/user")
+    assert _rows(server) == {}
+    session.refresh(invitation)
+    assert invitation.used is False
+
+
+def test_the_navidrome_default_applies_when_wizarr_knows_no_library(
+    app, admin_client, session, server, navidrome, caplog
+):
+    fake = navidrome()
+    Library.query.filter_by(server_id=server.id).delete()
+    session.commit()
+    _sheet_invite(admin_client, [server], "NDNOLIB1")
+
+    with caplog.at_level(logging.WARNING):
+        response = _join(app.test_client(), "NDNOLIB1")
+
+    assert response.status_code == 302, response.get_data(as_text=True)
+    # Library 1 has "default for new users" on the fake, as on a new Navidrome.
+    assert fake.libraries_of("sam") == [1]
+    assert not library_puts(fake)
+    warnings = [r for r in caplog.records if "knows no library" in r.getMessage()]
+    assert [r.levelno for r in warnings] == [logging.WARNING]
+
+
 def test_a_server_before_multi_library_takes_the_invitation(
     app, admin_client, session, server, navidrome
 ):

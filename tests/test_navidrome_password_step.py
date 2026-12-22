@@ -10,7 +10,7 @@ fake server answers as Navidrome does, and Plex is a fake too.
 
 import pytest
 
-from app.models import MediaServer
+from app.models import Library, MediaServer
 from app.services.media import client_base
 from tests.navidrome_fake import FakeNavidrome, library_puts
 from tests.test_invite_password_step import _plex_step
@@ -114,4 +114,25 @@ def test_the_password_step_reports_a_navidrome_failure(
 
     assert response.status_code == 200
     assert "could not create your account on Music" in response.get_data(as_text=True)
+    assert _rows(server) == {}
+
+
+def test_the_password_step_makes_no_account_when_all_libraries_are_off(
+    app, admin_client, session, server, plex_server, navidrome, fake_plex
+):
+    fake = navidrome()
+    for library in Library.query.filter_by(server_id=server.id):
+        library.enabled = False
+    session.commit()
+    _sheet_invite(admin_client, [plex_server, server], "NDMIXED4")
+    invitee = app.test_client()
+
+    _plex_step(invitee, "NDMIXED4")
+    response = _password_step(invitee, "NDMIXED4")
+
+    page = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert "could not create your account on Music" in page
+    assert "disabled" not in page
+    assert fake.user("alice") is None
     assert _rows(server) == {}

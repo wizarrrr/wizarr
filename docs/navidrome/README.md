@@ -29,8 +29,14 @@ Navidrome answers `501 Not Implemented` to the user calls of the Subsonic API, s
 
 - **Account**: the invited user gets a Navidrome account with the username and the password from the invitation form. The account is never an administrator.
 - **Username**: Navidrome compares usernames without regard to case. If the username exists, the invited user must choose a different one. Wizarr does not change the existing account.
-- **Libraries** (Navidrome 0.58.0 or later): the user gets the libraries that you select in the invitation. If you select no library, the user gets all libraries that are enabled in Wizarr. If Wizarr cannot set the libraries, it deletes the new account and the invitation shows an error.
-- **Navidrome before 0.58.0**: these versions have one library, and each user gets it.
+- **Libraries** (Navidrome 0.58.0 or later): Wizarr sets the libraries of the new user.
+  - You select libraries in the invitation: the user gets these libraries.
+  - You select no library: the user gets all libraries of this server that are enabled in Wizarr.
+  - All libraries of this server are disabled in Wizarr: Wizarr creates no account. The invited user sees a general error, and the log of Wizarr gives the reason. Enable a library, or select libraries in the invitation.
+  - Wizarr knows no library of this server (you did not scan the libraries): the user gets the libraries that have "Default for new users" in Navidrome, and the log of Wizarr has a warning. Scan the libraries to prevent this.
+  - A library that Navidrome no longer has is ignored. If no library is left, Wizarr creates no account.
+  - If Wizarr cannot set the libraries, it deletes the new account and the invitation shows an error.
+- **Navidrome before 0.58.0**: these versions have one library, and each user gets it. Wizarr creates no account when this library is disabled in Wizarr.
 - **Downloads**: Navidrome has no download setting for each user. The Navidrome option `EnableDownloads` applies to all users. Wizarr does not show a download switch for Navidrome.
 - **Expiry**: Navidrome cannot disable a user. When the access of a user ends, Wizarr deletes the Navidrome account.
 

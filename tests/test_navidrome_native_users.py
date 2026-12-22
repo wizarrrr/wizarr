@@ -513,6 +513,20 @@ def test_update_user_libraries_sets_the_named_libraries(server, navidrome):
     assert fake.libraries_of("sam") == [1, 2]
 
 
+def test_all_libraries_is_refused_when_all_are_off_in_wizarr(
+    session, server, navidrome
+):
+    fake = navidrome()
+    client = _client(server)
+    sam = client.create_user("sam", "Password-1", "sam@example.com", library_ids=["2"])
+    for library in Library.query.filter_by(server_id=server.id):
+        library.enabled = False
+    session.commit()
+
+    assert client.update_user_libraries(sam, None) is False
+    assert fake.libraries_of("sam") == [2]
+
+
 def test_update_user_libraries_reports_a_failure(server, navidrome):
     fake = navidrome(multi_library=False)
     client = _client(server)
