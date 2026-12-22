@@ -56,9 +56,9 @@ __pycache__/
 # C extensions
 *.so
 
-# Plus template compilation artifacts
-plus/compiled_templates.py
-plus/template_loader.py
+# A local checkout of the private Plus code. It must not come back as a
+# submodule: the site build clones all submodules and fails on a private one.
+/plus/
 
 # Plus compilation backup
 plus_backup/
