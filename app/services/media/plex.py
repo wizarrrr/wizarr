@@ -1315,9 +1315,34 @@ class PlexClient(MediaClient):
         compared without case. An invite gives no row to a person that
         Wizarr does not know.
 
+        A guest who accepts after the sync read the user list and before
+        it reads the invites is on neither. So when a row is still to be
+        pruned, the user list is read from plex.tv one more time.
+
         The moment after the join stored the row and before plex.tv has
         the invite is covered by ``_prune_min_age``.
         """
+        machine_id = self.server.machineIdentifier
+        invited = self._emails_with_pending_invite(machine_id)
+        kept = {key for key in keys if key and key.lower() in invited}
+        if keys - kept:
+            # Not from the cache of ``_find_plex_user``: plexapi asks plex.tv
+            # on each call of users().
+            try:
+                admin_users = self.admin.users()
+            except Exception as e:
+                logging.warning("Plex: failed to read the user list again: %s", e)
+                self._forget_admin_on_error(e)
+                raise
+            listed = {
+                email.lower()
+                for email in self._filter_users_for_server(admin_users, machine_id)
+            }
+            kept |= {key for key in keys if key and key.lower() in listed}
+        return kept
+
+    def _emails_with_pending_invite(self, machine_id: str) -> set[str]:
+        """Return the e-mails, in lower case, that the admin invited here."""
         global _invites_endpoint_gone_logged
         try:
             invites = self.admin.pendingInvites(includeSent=True, includeReceived=False)
@@ -1342,7 +1367,6 @@ class PlexClient(MediaClient):
             self._forget_admin_on_error(e)
             raise
 
-        machine_id = self.server.machineIdentifier
         invited = set()
         for invite in invites:
             email = getattr(invite, "email", None)
@@ -1351,7 +1375,7 @@ class PlexClient(MediaClient):
                 not servers or any(s.machineIdentifier == machine_id for s in servers)
             ):
                 invited.add(email.lower())
-        return {key for key in keys if key and key.lower() in invited}
+        return invited
 
     def _new_user_row(self, remote_user: Any) -> User:
         return User(
