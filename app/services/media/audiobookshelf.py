@@ -800,15 +800,16 @@ class AudiobookshelfClient(RestApiMixin):
             )
 
             # Store locally
-            local = User(
-                token=user_id,
-                username=username,
-                email=email,
-                code=code,
-                expires=expires,
-                server_id=server_id,
+            self.store_joined_user(
+                {
+                    "token": user_id,
+                    "username": username,
+                    "email": email,
+                    "code": code,
+                    "expires": expires,
+                    "server_id": server_id,
+                }
             )
-            db.session.add(local)
             db.session.commit()
 
             return True, ""

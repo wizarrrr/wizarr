@@ -1353,18 +1353,19 @@ class NavidromeClient(RestApiMixin):
             expires = calculate_user_expiry(inv, server_id) if inv else None
 
             # Store locally. The key is the native id, as in the user sync.
-            local = User(
-                token=record["id"],
-                username=username,
-                email=email,
-                code=code,
-                expires=expires,
-                server_id=server_id,
-                is_admin=False,
-                # Navidrome has no download setting for each user.
-                allow_downloads=True,
+            self.store_joined_user(
+                {
+                    "token": record["id"],
+                    "username": username,
+                    "email": email,
+                    "code": code,
+                    "expires": expires,
+                    "server_id": server_id,
+                    "is_admin": False,
+                    # Navidrome has no download setting for each user.
+                    "allow_downloads": True,
+                }
             )
-            db.session.add(local)
             db.session.commit()
         except Exception as exc:
             logging.error("Navidrome join failed after the account was made: %s", exc)

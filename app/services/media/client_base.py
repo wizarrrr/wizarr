@@ -132,6 +132,52 @@ def _traceback_worth_logging(exc: Exception) -> bool:
 # ---------------------------------------------------------------------------
 
 
+def lock_user_rows(server_id: int) -> None:
+    """Take the database write lock, for the user rows of one server.
+
+    The user sync and a join both read the rows and then write. Without a
+    lock, the other one can write between the read and the write. So each of
+    them calls this first and reads after it. The statement changes nothing,
+    but it is a write: SQLite gives the write lock to one connection only, of
+    all threads and all processes, until the commit or the rollback. A
+    different database locks the server row.
+    """
+    servers = MediaServer.__table__
+    db.session.execute(
+        servers.update().where(servers.c.id == server_id).values(name=servers.c.name)
+    )
+
+
+def store_joined_user(user_kwargs: dict, key_column: str = "token") -> User:
+    """Store the row of an account that a join made, and return the row.
+
+    ``key_column`` is the ``_user_key`` of the client of the server.
+
+    A user sync can find the new account before the join stores its row.
+    Then the sync has added a row for it, with no invitation code and no
+    expiry. A second row would be a duplicate, so this gives the values of
+    the join to the row of the sync. The id of the row stays. The caller
+    commits.
+    """
+    server_id = user_kwargs.get("server_id")
+    key = user_kwargs.get(key_column)
+    row = None
+    if server_id and key:
+        lock_user_rows(server_id)
+        row = (
+            User.query.filter_by(server_id=server_id, **{key_column: key})
+            .order_by(User.id)
+            .first()
+        )
+    if row is None:
+        row = User(**user_kwargs)
+        db.session.add(row)
+    else:
+        for name, value in user_kwargs.items():
+            setattr(row, name, value)
+    return row
+
+
 class MediaClient(ABC):
     """Common helper wrapper around third-party media-server SDKs.
 
@@ -257,6 +303,13 @@ class MediaClient(ABC):
         server_id = getattr(self, "server_id", None)
         return db.session.query(User).filter(User.server_id == server_id).all()
 
+    def store_joined_user(self, user_kwargs: dict) -> User:
+        """Store the row of an account that a join made, and return the row.
+
+        See the function ``store_joined_user``. The caller commits.
+        """
+        return store_joined_user(user_kwargs, self._user_key)
+
     def list_users(self) -> list[User]:
         """Sync the users of this server to the database and return them.
 
@@ -271,6 +324,13 @@ class MediaClient(ABC):
         - When the fetch fails, the stored users stay as they are. The call
           counts as a remote error, so the sync throttle tries again.
         - An empty result never prunes (``_skip_prune_on_empty_remote``).
+        - Only a row that was stored before the fetch can be pruned. A join
+          can store its row while the fetch runs, and the fetched list does
+          not have that account yet. The next sync decides about that row.
+        - The first write is ``lock_user_rows``. The rows are read after
+          it, so a join cannot add a row between the read and the commit.
+          A join that comes later finds the row of the sync
+          (``store_joined_user``).
         - A database error rolls back the whole sync.
 
         Do not override this method in a backend. A test in
@@ -283,6 +343,13 @@ class MediaClient(ABC):
             return []
 
         name = type(self).__name__
+        # The ids only: a row that is loaded here is not read again later.
+        ids_before_fetch = {
+            row_id
+            for (row_id,) in db.session.query(User.id).filter(
+                User.server_id == server_id
+            )
+        }
         try:
             remote_users = self._fetch_remote_users()
         except Exception as exc:
@@ -295,9 +362,10 @@ class MediaClient(ABC):
             self.remote_errors += 1
             return self._get_server_users()
 
-        known_users = self._get_server_users()
-        if self._skip_prune_on_empty_remote(not remote_users, known_users):
-            return known_users
+        if not remote_users:
+            known_users = self._get_server_users()
+            if self._skip_prune_on_empty_remote(True, known_users):
+                return known_users
 
         try:
             context = self._user_sync_context(remote_users)
@@ -309,10 +377,13 @@ class MediaClient(ABC):
                 exc_info=_traceback_worth_logging(exc),
             )
             self.remote_errors += 1
-            return known_users
+            return self._get_server_users()
 
         try:
-            known_users = self._prepare_user_match(known_users, remote_users)
+            lock_user_rows(server_id)
+            known_users = self._prepare_user_match(
+                self._get_server_users(), remote_users
+            )
 
             # Use the rows that are already loaded, not one query for each
             # remote user. The rows are of this server only, so a user with
@@ -321,7 +392,7 @@ class MediaClient(ABC):
             for row in known_users:
                 if getattr(row, self._user_key) in remote_users:
                     synced_users.append(row)
-                else:
+                elif row.id in ids_before_fetch:
                     db.session.delete(row)
 
             known_keys = {getattr(row, self._user_key) for row in synced_users}
@@ -384,7 +455,9 @@ class MediaClient(ABC):
         Optional. For a backend whose key changed: give a row with a key of
         the old form its new key here. A row that must not match on its key
         is left out of the result and deleted here. The changes are part of
-        the sync transaction. Make no remote call here.
+        the sync transaction. Make no remote call here. The list can have a
+        row that a join stored during the fetch: do not delete a row only
+        because the server does not have its key.
         """
         return known_users
 
@@ -472,9 +545,7 @@ class MediaClient(ABC):
 
             cleanup_expired_user_by_email(email)
 
-        new_user = User(**user_kwargs)
-        db.session.add(new_user)
-        return new_user
+        return self.store_joined_user(user_kwargs)
 
     @abstractmethod
     def libraries(self):
