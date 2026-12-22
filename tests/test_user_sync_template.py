@@ -272,11 +272,11 @@ def test_kavita_empty_body_is_a_failed_fetch(session):
     assert client.remote_errors == 1
 
 
-def test_navidrome_matches_on_the_username(session):
+def test_navidrome_matches_on_the_native_id(session):
     client, row = _backend(NavidromeClient, session, "navidrome", ["keep", "gone"])
-    # _seed stores the username "old-<token>".
+    # _seed stores the username "old-<token>". Navidrome renamed the first user.
     remote = [
-        {"id": "1", "userName": "old-keep", "email": "keep@example.com"},
+        {"id": "keep", "userName": "renamed", "email": "keep@example.com"},
         {"id": "2", "userName": "new", "isAdmin": True},
     ]
 
@@ -287,8 +287,8 @@ def test_navidrome_matches_on_the_username(session):
         client.list_users()
 
     rows = {u.username: u for u in User.query.filter_by(server_id=row.id).all()}
-    assert set(rows) == {"old-keep", "new"}
-    assert rows["old-keep"].token == "keep"  # the stored row is kept
-    assert rows["old-keep"].email == "keep@example.com"
-    assert rows["new"].token == "new"  # a new row uses the username as token
+    assert set(rows) == {"renamed", "new"}
+    assert rows["renamed"].token == "keep"  # the stored row is kept
+    assert rows["renamed"].email == "keep@example.com"
+    assert rows["new"].token == "2"  # a new row has the native id as token
     assert rows["new"].is_admin is True

@@ -19,6 +19,7 @@
 
 * [Plex](plex/README.md)
   * [Obtain a Plex token](plex/obtain-a-plex-token.md)
+* [Navidrome](navidrome/README.md)
 
 ## Support
 

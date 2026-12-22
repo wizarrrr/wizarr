@@ -312,6 +312,8 @@ class MediaClient(ABC):
             return known_users
 
         try:
+            known_users = self._prepare_user_match(known_users, remote_users)
+
             # Use the rows that are already loaded, not one query for each
             # remote user. The rows are of this server only, so a user with
             # the same key on another server does not match.
@@ -371,6 +373,20 @@ class MediaClient(ABC):
         row too.
         """
         raise NotImplementedError
+
+    def _prepare_user_match(
+        self,
+        known_users: list[User],
+        remote_users: dict[str, Any],  # noqa: ARG002
+    ) -> list[User]:
+        """Return the stored rows that ``list_users`` matches on their key.
+
+        Optional. For a backend whose key changed: give a row with a key of
+        the old form its new key here. A row that must not match on its key
+        is left out of the result and deleted here. The changes are part of
+        the sync transaction. Make no remote call here.
+        """
+        return known_users
 
     def _user_sync_context(self, remote_users: dict[str, Any]) -> Any:  # noqa: ARG002
         """Return data that ``_apply_remote_user`` needs for all users.
@@ -941,11 +957,17 @@ class RestApiMixin(MediaClient):
             return response
         except Exception as e:
             self.remote_errors += 1
-            # Remove the user info, query and fragment of each URL from the
-            # error text before the log line and the raise.
-            outbound.redact_exception(e)
+            self._redact_error(e)
             logging.error("Request failed: %s", e)
             raise
+
+    def _redact_error(self, exc: Exception) -> None:
+        """Remove secrets from the text of *exc* before the log line and the raise.
+
+        This removes the user info, query and fragment of each URL. A
+        backend that sends a secret in another place can remove it here too.
+        """
+        outbound.redact_exception(exc)
 
     # Convenience helpers ------------------------------------------------
 

@@ -57,6 +57,10 @@ def ping_params(monkeypatch):
         return _Ok()
 
     monkeypatch.setattr(outbound, "get", fake_get)
+    # After the ping, the check signs in to the native API.
+    monkeypatch.setattr(
+        "app.services.servers._check_navidrome_native_api", lambda *_args: (True, "")
+    )
     return sent
 
 

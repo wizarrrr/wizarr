@@ -628,11 +628,13 @@ def _create_remaining_accounts(
     # Provision accounts on remaining servers
     from app.services.expiry import calculate_user_expiry
     from app.services.invites import mark_server_used
+    from app.services.media.navidrome import NavidromeUsernameTaken
     from app.services.media.service import get_client_for_media_server
 
     # Calculate expiry will be done per-server to allow server-specific expiry
 
     failed = []
+    name_taken = False
     created = 0
     for srv in servers:
         if srv.server_type not in (
@@ -641,6 +643,7 @@ def _create_remaining_accounts(
             "audiobookshelf",
             "kavita",
             "romm",
+            "navidrome",
         ):
             continue  # unknown server type
 
@@ -649,6 +652,9 @@ def _create_remaining_accounts(
         if _has_account(invitation, srv, plex_user):
             continue
 
+        # The id of a Navidrome account that has no stored row yet.
+        new_navidrome_id = None
+        client = None
         try:
             client = get_client_for_media_server(srv)
             permissions = _media_permission_flags(invitation, srv)
@@ -682,6 +688,13 @@ def _create_remaining_accounts(
                     library_ids=library_ids,
                     allow_downloads=allow_downloads,
                 )
+            elif srv.server_type == "navidrome":
+                # The libraries of the invitation, as a Navidrome-only invite
+                # (NavidromeClient._do_join). Navidrome has no download
+                # setting for each user, so the invite flag has no effect.
+                uid = client.create_invited_user(username, pw, email or "", invitation)
+                new_navidrome_id = uid
+                permissions["allow_downloads"] = True
             else:
                 uid = client.create_user(username, pw, email=email)
 
@@ -703,6 +716,7 @@ def _create_remaining_accounts(
             new_user.allow_camera_upload = permissions["allow_mobile_uploads"]
             db.session.add(new_user)
             db.session.commit()
+            new_navidrome_id = None
 
             invitation.used_by = invitation.used_by or new_user
             mark_server_used(invitation, srv.id, new_user)
@@ -712,7 +726,15 @@ def _create_remaining_accounts(
             failed.append(srv.name)
             import logging
 
+            if isinstance(exc, NavidromeUsernameTaken):
+                # The existing account stays as it is. The name comes from
+                # Plex, so the invitee cannot choose another one here.
+                name_taken = True
             logging.error("Failed to provision user on %s: %s", srv.name, exc)
+            if new_navidrome_id and client is not None:
+                # No row in Wizarr means no expiry, and a retry would find
+                # the username taken: do not keep the account.
+                client.delete_new_account(new_navidrome_id, username)
 
     if failed:
         # No media account was made: remove the directory user that this
@@ -720,16 +742,17 @@ def _create_remaining_accounts(
         if not created and ldap_handler.remove_created_user():
             plex_join.set_flag("ldap_user_created", False)
         # Keep the Plex step, so that the invitee can try again.
-        return _password_page(
-            code,
-            invitation,
-            plex_user,
-            servers,
-            error=_(
+        if name_taken:
+            error = _(
+                "Your Plex username is already used by another account on "
+                "this server. Ask the server admin for help."
+            )
+        else:
+            error = _(
                 "Wizarr could not create your account on %(servers)s. Try again.",
                 servers=", ".join(failed),
-            ),
-        )
+            )
+        return _password_page(code, invitation, plex_user, servers, error=error)
 
     # The Plex step allows one password step only
     plex_join.forget()
