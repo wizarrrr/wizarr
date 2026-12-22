@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import datetime
 import logging
 import os
 import re
@@ -157,7 +158,9 @@ def store_joined_user(user_kwargs: dict, key_column: str = "token") -> User:
     A user sync can find the new account before the join stores its row.
     Then the sync has added a row for it, with no invitation code and no
     expiry. A second row would be a duplicate, so this gives the values of
-    the join to the row of the sync. The id of the row stays.
+    the join to the row of the sync. The id of the row stays. The row gets
+    the values of a new row for ``is_disabled`` and ``created_at``: the
+    account is new and enabled, and the expiry job skips a disabled row.
 
     This takes the database write lock (``lock_user_rows``). The caller
     commits immediately after this call, and makes no remote call between
@@ -177,7 +180,11 @@ def store_joined_user(user_kwargs: dict, key_column: str = "token") -> User:
         row = User(**user_kwargs)
         db.session.add(row)
     else:
-        for name, value in user_kwargs.items():
+        as_new = {
+            "is_disabled": False,
+            "created_at": datetime.datetime.now(datetime.UTC),
+        }
+        for name, value in {**as_new, **user_kwargs}.items():
             setattr(row, name, value)
     return row
 
