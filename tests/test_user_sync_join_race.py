@@ -95,6 +95,9 @@ class _World:
     def make_sync_client(self, server):
         return get_client_for_media_server(server)
 
+    def make_guest_row_old(self):
+        """Only Plex has a minimum age for a row that the sync prunes."""
+
     def guest_rows(self):
         db.session.expire_all()
         column = getattr(User, self.key_column)
@@ -201,6 +204,9 @@ class _PlexWorld(_World):
         self.remote = [self._plex_user("friend@example.com", "friend")]
         self.pending = []
         self.pending_calls = 0
+        self.user_calls = 0
+        self.before_invite = None
+        self.before_pending = None
         self.pending_error = None
         self.before_accept = None
         self.accept_works = True
@@ -221,6 +227,7 @@ class _PlexWorld(_World):
                 self.run()
 
         def invite_user(email, _code, _user_id, _server):
+            world._run("before_invite")
             if all(user.email != email for user in world.remote):
                 world.pending.append(world.invite(email))
 
@@ -270,6 +277,7 @@ class _PlexWorld(_World):
         world = self
 
         def users():
+            world.user_calls += 1
             answer = list(world.remote)
             world._run("during_fetch")
             return answer
@@ -278,6 +286,7 @@ class _PlexWorld(_World):
             # Only the invites that the admin sent are of interest.
             assert (includeSent, includeReceived) == (True, False)
             world.pending_calls += 1
+            world._run("before_pending")
             if world.pending_error:
                 raise world.pending_error
             return list(world.pending)
@@ -289,6 +298,17 @@ class _PlexWorld(_World):
 
     def join(self):
         plex_service.handle_oauth_token(self.app, "guest-oauth-token", CODE)
+
+    def make_guest_row_old(self):
+        """Give the row of the guest an age of 11 minutes.
+
+        The sync does not prune a Plex row of the last 10 minutes.
+        """
+        old = datetime.datetime.now(datetime.UTC) - datetime.timedelta(minutes=11)
+        User.query.filter_by(server_id=self.server_id, email=GUEST_EMAIL).update(
+            {"created_at": old.replace(tzinfo=None)}
+        )
+        db.session.commit()
 
     def key(self):
         return GUEST_EMAIL
@@ -420,6 +440,7 @@ def test_user_deleted_on_the_server_is_pruned(world):
     column = getattr(User, world.key_column)
 
     world.delete_remote_account()
+    world.make_guest_row_old()
     world.sync()
 
     assert (
@@ -444,6 +465,7 @@ def test_row_stored_during_the_fetch_is_pruned_by_the_next_sync(world):
     stored = User.query.filter(User.server_id == world.server_id, column == key[0])
     assert stored.count() == 1
 
+    world.make_guest_row_old()
     world.sync()
 
     db.session.expire_all()
@@ -473,6 +495,52 @@ def test_plex_sync_before_the_invite_is_accepted_keeps_the_row(
 
     # The invite is accepted now. The next sync finds the same row.
     row_id, expires = rows[0].id, rows[0].expires
+    world.sync()
+    rows = world.guest_rows()
+    assert [(r.id, r.code, r.expires) for r in rows] == [(row_id, CODE, expires)]
+
+
+def test_plex_sync_between_the_row_and_the_invite_keeps_the_row(
+    app, client, session, monkeypatch, clear_media_caches
+):
+    """The row is stored. plex.tv has no invite and no user for it yet."""
+    world = _PlexWorld(app, client, monkeypatch)
+    world.sync()
+    synced = []
+    world.before_invite = lambda: synced.append(world.sync())
+
+    world.join()
+
+    assert synced, "the sync did not run between the row and the invite"
+    rows = world.guest_rows()
+    assert len(rows) == 1
+    _assert_row_of_the_join(rows[0])
+    assert _usage_user_ids(world) == [rows[0].id]
+    # The row is new: the sync did not ask plex.tv about it.
+    assert world.pending_calls == 0
+
+
+def test_plex_guest_who_accepts_during_the_sync_keeps_the_row(
+    app, client, session, monkeypatch, clear_media_caches
+):
+    """The guest accepts after the sync read the users and before it reads
+    the invites: the guest is on neither list."""
+    world = _PlexWorld(app, client, monkeypatch)
+    world.sync()
+    world.accept_works = False  # the accept of the join did not arrive
+    world.join()
+    world.make_guest_row_old()
+    (row,) = world.guest_rows()
+    row_id, expires = row.id, row.expires
+    world.user_calls = 0
+    world.before_pending = world.accept  # the guest uses the link in the e-mail
+
+    world.sync()
+
+    rows = world.guest_rows()
+    assert [(r.id, r.code, r.expires) for r in rows] == [(row_id, CODE, expires)]
+    # The user list is read a second time, from plex.tv.
+    assert world.user_calls == 2
     world.sync()
     rows = world.guest_rows()
     assert [(r.id, r.code, r.expires) for r in rows] == [(row_id, CODE, expires)]

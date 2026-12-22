@@ -7,11 +7,15 @@ then. When the guest accepted the invite later (from the e-mail), the sync
 added a row with no expiry, and the access never ended.
 """
 
+import logging
+
 import pytest
 import requests
+from plexapi.exceptions import BadRequest, NotFound
 
 from app.extensions import db
 from app.models import User
+from app.services.media import plex as plex_service
 from tests.test_user_sync_join_race import (
     CODE,
     GUEST_EMAIL,
@@ -29,7 +33,9 @@ def world(app, client, session, monkeypatch, clear_media_caches):
     world.join()
     assert [invite.email for invite in world.pending] == [GUEST_EMAIL]
     assert all(user.email != GUEST_EMAIL for user in world.remote)
-    world.pending_calls = 0
+    # The sync does not prune a Plex row of the last 10 minutes.
+    world.make_guest_row_old()
+    world.pending_calls = world.user_calls = 0
     return world
 
 
@@ -53,7 +59,8 @@ def test_pending_invite_keeps_the_row(world):
     row = _guest(world)
     _assert_row_of_the_join(row)
     assert (row.id, row.expires, row.notes) == (row_id, expires, "pays in March")
-    assert world.pending_calls == 1
+    # One call for the invites. No second read of the user list.
+    assert (world.pending_calls, world.user_calls) == (1, 1)
 
 
 def test_invite_accepted_later_keeps_the_row_and_its_expiry(world):
@@ -77,9 +84,12 @@ def test_cancelled_invite_is_pruned(world):
     assert len(world.guest_rows()) == 1
 
     world.pending.clear()  # the admin cancelled the invite in Plex
+    world.user_calls = 0
     world.sync()
 
     assert world.guest_rows() == []
+    # The sync read the user list a second time before it pruned.
+    assert world.user_calls == 2
     assert len(world.all_rows()) == 1  # the user from before
 
 
@@ -126,8 +136,8 @@ def test_invite_adds_no_row_for_a_person_wizarr_does_not_know(world):
     assert emails == {"friend@example.com", GUEST_EMAIL}
 
 
-def test_pending_list_that_cannot_be_read_prunes_nothing(world, caplog):
-    # This row has no account and no invite: a sync that works prunes it.
+def _add_row_without_account(world):
+    """A row with no account and no invite: a sync that works prunes it."""
     db.session.add(
         User(
             token="None",
@@ -137,26 +147,116 @@ def test_pending_list_that_cannot_be_read_prunes_nothing(world, caplog):
             server_id=world.server_id,
         )
     )
+    db.session.flush()
+    # A row from before the column has no creation time.
+    User.query.filter_by(email="gone@example.com").update({"created_at": None})
     db.session.commit()
+
+
+def _emails(world):
+    return {row.email for row in world.all_rows()}
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        requests.ConnectionError("plex.tv is down"),
+        BadRequest(
+            "(500) internal_server_error; https://plex.tv/api/invites/requested"
+        ),
+    ],
+)
+def test_pending_list_that_cannot_be_read_prunes_nothing(world, caplog, error):
+    _add_row_without_account(world)
     world.remote.append(world._plex_user("new@example.com", "new"))
-    world.pending_error = requests.ConnectionError("plex.tv is down")
+    world.pending_error = error
 
-    # Counted as a remote error, so that the sync throttle tries again.
-    world.sync(remote_errors=1)
+    # The user list was read: this is not a remote error. If it was one, each
+    # view of the Users page would run a full sync.
+    with caplog.at_level(logging.WARNING):
+        world.sync(remote_errors=0)
 
-    emails = {row.email: row.username for row in world.all_rows()}
-    assert set(emails) == {
+    assert _emails(world) == {
         "friend@example.com",
         GUEST_EMAIL,
         "gone@example.com",
         "new@example.com",  # the rest of the sync ran
     }
     assert "pending invites" in caplog.text
+    assert "deletes no user" in caplog.text
 
     world.pending_error = None
     world.sync()
-    emails = {row.email for row in world.all_rows()}
-    assert emails == {"friend@example.com", GUEST_EMAIL, "new@example.com"}
+    assert _emails(world) == {"friend@example.com", GUEST_EMAIL, "new@example.com"}
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        NotFound("(404) not_found; https://plex.tv/api/invites/requested"),
+        BadRequest("(410) gone; https://plex.tv/api/invites/requested"),
+    ],
+)
+def test_retired_invite_endpoint_prunes_as_before(world, caplog, monkeypatch, error):
+    """plex.tv does not have the endpoint any more: no invite can be read."""
+    monkeypatch.setattr(plex_service, "_invites_endpoint_gone_logged", False)
+    _add_row_without_account(world)
+    world.pending_error = error
+
+    with caplog.at_level(logging.WARNING):
+        world.sync(remote_errors=0)
+        assert _emails(world) == {"friend@example.com"}
+        # The next sync has a row to prune again.
+        _add_row_without_account(world)
+        world.sync(remote_errors=0)
+
+    assert _emails(world) == {"friend@example.com"}
+    warnings = [r for r in caplog.records if "pending invites" in r.getMessage()]
+    assert len(warnings) == 1  # one warning, not one for each sync
+
+
+def test_retired_invite_endpoint_keeps_a_guest_on_the_second_user_list(
+    world, monkeypatch
+):
+    monkeypatch.setattr(plex_service, "_invites_endpoint_gone_logged", False)
+    world.pending_error = NotFound("(404) not_found")
+    world.before_pending = world.accept
+
+    world.sync()
+
+    assert len(world.guest_rows()) == 1
+
+
+def test_new_row_is_not_pruned_and_costs_no_call(world):
+    """Less than 10 minutes old: the join can be between row and invite."""
+    world.pending.clear()
+    db.session.execute(
+        db.text(
+            "UPDATE user SET created_at = datetime('now', '-9 minutes') WHERE email = :e"
+        ),
+        {"e": GUEST_EMAIL},
+    )
+    db.session.commit()
+
+    world.sync()
+
+    assert len(world.guest_rows()) == 1
+    assert (world.pending_calls, world.user_calls) == (0, 1)
+
+    # The guest really left: the first sync after the 10 minutes prunes.
+    world.make_guest_row_old()
+    world.sync()
+    assert world.guest_rows() == []
+
+
+def test_row_without_a_creation_time_is_old(world):
+    world.pending.clear()
+    User.query.filter_by(email=GUEST_EMAIL).update({"created_at": None})
+    db.session.commit()
+
+    world.sync()
+
+    assert world.guest_rows() == []
 
 
 def test_no_call_for_the_invites_when_no_row_would_be_pruned(world):
@@ -165,5 +265,5 @@ def test_no_call_for_the_invites_when_no_row_would_be_pruned(world):
 
     world.sync()
 
-    assert world.pending_calls == 0
+    assert (world.pending_calls, world.user_calls) == (0, 1)
     assert len(world.all_rows()) == 3

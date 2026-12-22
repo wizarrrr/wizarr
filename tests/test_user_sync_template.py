@@ -4,6 +4,7 @@ A backend gives only hooks. These tests drive the shared method with a small
 fake backend, so they hold for every server type.
 """
 
+import datetime
 import logging
 from unittest.mock import patch
 
@@ -194,6 +195,131 @@ def test_row_stored_during_the_fetch_is_not_pruned(session, server):
     # The next sync knew the row before its fetch, so it prunes the row.
     client._fetch_remote_users = fetch
     assert {u.token for u in client.list_users()} == {"keep"}
+
+
+def test_row_with_the_id_of_a_deleted_row_is_not_pruned(session, server):
+    """SQLite gives the id of the deleted newest row to the next new row."""
+    _seed(session, server, ["keep", "last"])
+    old_id = User.query.filter_by(token="last").one().id
+    client = FakeClient(server, {"keep": {"name": "Keep"}})
+    fetch = client._fetch_remote_users
+
+    def fetch_then_delete_and_join():
+        remote = fetch()
+        User.query.filter_by(token="last").delete()
+        session.commit()
+        _seed(session, server, ["joined"])
+        return remote
+
+    client._fetch_remote_users = fetch_then_delete_and_join
+
+    users = client.list_users()
+
+    assert {u.token: u.id for u in users} == {
+        "keep": old_id - 1,
+        "joined": old_id,  # the id that the sync read before the fetch
+    }
+
+
+class KeepClient(FakeClient):
+    """A backend that keeps rows the server does not list."""
+
+    keep: tuple = ()
+    keep_error = None
+
+    def _keys_not_to_prune(self, keys):
+        self.calls.append(f"keep:{','.join(sorted(keys))}")
+        if self.keep_error:
+            raise self.keep_error
+        return set(self.keep) & keys
+
+
+KeepClient.__abstractmethods__ = frozenset()
+
+
+def test_backend_can_keep_a_row_that_the_server_does_not_list(session, server):
+    _seed(session, server, ["a", "kept", "gone"])
+    client = KeepClient(server, {"a": {"name": "A"}})
+    client.keep = ("kept",)
+
+    client.list_users()
+
+    assert _tokens(server) == {"a", "kept"}
+    # After the remote calls and before the first write, one time.
+    assert client.calls == ["fetch", "context", "keep:gone,kept"]
+
+    # No row to prune: the backend is not asked.
+    client.calls.clear()
+    client.keep = ()
+    client.remote["kept"] = {"name": "Kept"}
+    client.list_users()
+    assert client.calls == ["fetch", "context"]
+
+
+def test_failed_keep_check_prunes_nothing_and_is_no_remote_error(session, server):
+    _seed(session, server, ["a", "gone"])
+    client = KeepClient(server, {"a": {"name": "A"}, "new": {"name": "New"}})
+    client.keep_error = ConnectionError("the invite list failed")
+
+    users = client.list_users()
+
+    # The rest of the sync ran. The fetch was good, so the throttle applies.
+    assert {u.token: u.username for u in users} == {
+        "a": "A",
+        "gone": "old-gone",
+        "new": "New",
+    }
+    assert client.remote_errors == 0
+
+
+def test_backend_with_a_minimum_age_does_not_prune_a_new_row(session, server):
+    _seed(session, server, ["a", "new", "old", "no-time"])
+    now = datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
+    ages = {"new": 9, "old": 11}
+    for token, minutes in ages.items():
+        User.query.filter_by(token=token).update(
+            {"created_at": now - datetime.timedelta(minutes=minutes)}
+        )
+    User.query.filter_by(token="no-time").update({"created_at": None})
+    session.commit()
+    client = KeepClient(server, {"a": {"name": "A"}})
+    client._prune_min_age = datetime.timedelta(minutes=10)
+
+    client.list_users()
+
+    assert _tokens(server) == {"a", "new"}
+    # The backend is asked only about the rows that are old enough.
+    assert client.calls[-1] == "keep:no-time,old"
+
+    # A new row alone: no row to prune, so no call.
+    client.calls.clear()
+    client.list_users()
+    assert client.calls == ["fetch", "context"]
+
+
+def test_join_enables_a_disabled_row_that_it_takes(session, server):
+    """The expiry job skips a disabled row, so the guest would never expire."""
+    _seed(session, server, ["t1"])
+    old = datetime.datetime(2020, 1, 1)  # noqa: DTZ001
+    User.query.filter_by(token="t1").update({"is_disabled": True, "created_at": old})
+    session.commit()
+    row_id = User.query.filter_by(token="t1").one().id
+
+    row = FakeClient(server).store_joined_user(
+        {
+            "token": "t1",
+            "username": "guest",
+            "email": "g@example.com",
+            "code": "CODE1",
+            "expires": datetime.datetime(2030, 1, 1),  # noqa: DTZ001
+            "server_id": server.id,
+        }
+    )
+    session.commit()
+
+    assert (row.id, row.code, row.is_disabled) == (row_id, "CODE1", False)
+    # The account is new, as the row of a join without a sync before it.
+    assert row.created_at.year >= 2026
 
 
 def test_error_while_storing_rolls_back_the_whole_sync(session, server):
