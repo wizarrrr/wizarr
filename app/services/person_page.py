@@ -97,6 +97,22 @@ def _recent_activity(accounts: list[User], identity_id: int | None) -> list[dict
     return items
 
 
+def _reset_account(accounts: list[User]) -> User | None:
+    """The account that "Reset password" is for: Jellyfin first, then Navidrome.
+
+    Wizarr never changes an administrator of Navidrome, so a reset link for
+    one could not work.
+    """
+    for server_type in ("jellyfin", "navidrome"):
+        for account in accounts:
+            if not account.server or account.server.server_type != server_type:
+                continue
+            if server_type == "navidrome" and account.is_admin:
+                continue
+            return account
+    return None
+
+
 def context(user: User) -> dict:
     """The template context of admin/user.html for *user*."""
     now = datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
@@ -131,9 +147,6 @@ def context(user: User) -> dict:
         "join_date": joined or user.created_at,
         "recent_activity": recent,
         "watching": watching,
-        "reset_account": next(
-            (a for a in accounts if a.server and a.server.server_type == "jellyfin"),
-            None,
-        ),
+        "reset_account": _reset_account(accounts),
         "permission_types": PERMISSION_TYPES,
     }
