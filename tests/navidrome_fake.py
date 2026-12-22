@@ -59,7 +59,9 @@ class FakeNavidrome:
 
     ``multi_library=False`` is a server before v0.58.0. ``fail`` maps
     ``(method, path)`` to a ``(status, body)`` that the fake gives instead
-    of its own answer, or to an exception that it raises.
+    of its own answer, or to an exception that it raises. For a
+    ``(method, path)`` in ``lose_answer`` the fake does the work and then
+    raises a read timeout.
     """
 
     def __init__(self, *, multi_library=True):
@@ -72,6 +74,7 @@ class FakeNavidrome:
         self.user_libraries: dict[str, set[int]] = {}
         self.tokens: set[str] = set()
         self.fail: dict[tuple[str, str], object] = {}
+        self.lose_answer: set[tuple[str, str]] = set()
         self.calls: list[tuple[str, str, dict]] = []
         self.logins = 0
         self.created = 0
@@ -127,6 +130,9 @@ class FakeNavidrome:
         if isinstance(planned, Exception):
             raise planned
         status, body, *headers = planned or self._answer(method, path, kwargs)
+        if (method, path) in self.lose_answer:
+            # Navidrome did the work, and the answer did not arrive.
+            raise requests.ReadTimeout("Read timed out.")
         # The shared session does not raise for a status. The client does.
         return _response(url, status, body, *headers)
 
@@ -258,3 +264,10 @@ class FakeNavidrome:
                 ]
             }
         return 200, {"subsonic-response": answer}
+
+
+def library_puts(fake):
+    """The requests that set the libraries of a user."""
+    return [
+        path for path in fake.paths if path.startswith("PUT") and "/library" in path
+    ]

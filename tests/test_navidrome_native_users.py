@@ -20,7 +20,7 @@ import requests
 from app.models import Library, MediaServer, User
 from app.services.media import client_base
 from app.services.media.navidrome import NavidromeClient, NavidromeUsernameTaken
-from tests.navidrome_fake import CREATED_AT, PASSWORD, URL, FakeNavidrome
+from tests.navidrome_fake import CREATED_AT, PASSWORD, URL, FakeNavidrome, library_puts
 
 
 @pytest.fixture
@@ -179,11 +179,13 @@ def test_create_user_posts_the_native_payload(server, navidrome):
     # Wizarr keeps the native id as the key of a Navidrome user.
     assert key == _id(fake, "sam")
     (_method, _path, kwargs) = fake.requests_to("POST", "/api/user")[0]
-    assert kwargs["json"] == {
+    sent = dict(kwargs["json"])
+    # Not the password of the invitee: see the tests of the last step below.
+    assert sent.pop("password") != "Password-1"
+    assert sent == {
         "userName": "sam",
         "name": "sam",
         "email": "sam@example.com",
-        "password": "Password-1",
         "isAdmin": False,
     }
     assert fake.passwords[fake.user("sam")["id"]] == "Password-1"
@@ -244,7 +246,7 @@ def test_a_username_that_exists_is_refused(server, navidrome, taken):
     assert fake.user("sam") == before
     assert fake.passwords[before["id"]] == "Password-0"
     assert len(fake.users) == 2
-    assert not fake.requests_to("PUT")
+    assert not library_puts(fake)
     assert not fake.requests_to("DELETE")
 
 
@@ -262,15 +264,123 @@ def test_a_username_taken_during_the_create_is_refused(server, navidrome):
     assert not fake.requests_to("DELETE")
 
 
-def test_create_without_an_id_in_the_answer_fails(server, navidrome):
+def test_create_without_an_id_in_the_answer_fails(server, navidrome, caplog):
     fake = navidrome()
     fake.fail["POST", "/api/user"] = (200, {})
 
-    with pytest.raises(ValueError, match="did not return the id"):
+    with (
+        caplog.at_level(logging.ERROR),
+        pytest.raises(ValueError, match="did not return the id"),
+    ):
         _client(server).create_user("sam", "Password-1", "sam@example.com")
 
     # Without the id, Wizarr cannot know which account it made: no delete.
     assert not fake.requests_to("DELETE")
+    assert "Check in Navidrome" in caplog.text
+
+
+# ─── the password comes last ─────────────────────────────────────────────────
+
+
+def test_the_account_gets_the_password_of_the_invitee_as_the_last_step(
+    server, navidrome
+):
+    """Until the libraries are set, nobody knows the password of the account."""
+    fake = navidrome()
+
+    sam = _client(server).create_user(
+        "sam", "Password-1", "sam@example.com", library_ids=["2"]
+    )
+
+    first = fake.requests_to("POST", "/api/user")[0][2]["json"]["password"]
+    assert len(first) >= 32
+    assert fake.paths[-4:] == [
+        "POST /api/user",
+        f"PUT /api/user/{sam}/library",
+        f"GET /api/user/{sam}",
+        f"PUT /api/user/{sam}",
+    ]
+    assert fake.passwords[sam] == "Password-1"
+    assert fake.user("sam")["email"] == "sam@example.com"
+    assert fake.libraries_of("sam") == [2]
+
+
+def test_each_account_starts_with_a_different_password(server, navidrome):
+    fake = navidrome()
+    client = _client(server)
+
+    client.create_user("sam", "Password-1", "sam@example.com")
+    client.create_user("kim", "Password-1", "kim@example.com")
+
+    first, second = (
+        kwargs["json"]["password"]
+        for _method, _path, kwargs in fake.requests_to("POST", "/api/user")
+    )
+    assert first != second
+
+
+@pytest.mark.parametrize("method", ["GET", "PUT"])
+def test_a_failure_of_the_last_step_deletes_the_new_account(server, navidrome, method):
+    fake = navidrome()
+    fake.add_user("kim")
+    original = fake._answer
+
+    def answer(verb, path, kwargs):
+        if verb == method and path == "/api/user/nd-3":
+            return 500, {"error": "database is locked"}
+        return original(verb, path, kwargs)
+
+    fake._answer = answer
+
+    with pytest.raises(requests.HTTPError):
+        _client(server).create_user("sam", "Password-1", "sam@example.com")
+
+    assert fake.user("sam") is None
+    assert fake.user("kim") is not None
+
+
+def test_a_lost_answer_to_the_last_step_deletes_the_new_account(server, navidrome):
+    """The password can be set or not: Wizarr does not know, so no account."""
+    fake = navidrome()
+    fake.lose_answer.add(("PUT", "/api/user/nd-2"))
+
+    with pytest.raises(requests.ReadTimeout):
+        _client(server).create_user("sam", "Password-1", "sam@example.com")
+
+    assert fake.user("sam") is None
+
+
+def test_a_lost_answer_to_the_create_leaves_an_account_that_nobody_can_use(
+    server, navidrome, caplog
+):
+    """Without the id, Wizarr deletes nothing. The admin gets the name to check."""
+    fake = navidrome()
+    fake.lose_answer.add(("POST", "/api/user"))
+
+    with caplog.at_level(logging.ERROR), pytest.raises(requests.ReadTimeout):
+        _client(server).create_user(
+            "sam", "Password-1", "sam@example.com", library_ids=["2"]
+        )
+
+    # Navidrome made the account. It does not have the password of the invitee.
+    account = fake.user("sam")
+    assert account is not None
+    assert fake.passwords[account["id"]] != "Password-1"
+    assert not fake.requests_to("DELETE")
+    assert not library_puts(fake)
+    assert "'sam'" in caplog.text
+    assert "Check in Navidrome" in caplog.text
+    assert fake.passwords[account["id"]] not in caplog.text
+
+
+def test_a_refused_create_does_not_tell_the_admin_to_check(server, navidrome, caplog):
+    fake = navidrome()
+    fake.fail["POST", "/api/user"] = (403, {"error": "Permission denied"})
+
+    with caplog.at_level(logging.ERROR), pytest.raises(requests.HTTPError):
+        _client(server).create_user("sam", "Password-1", "sam@example.com")
+
+    assert "Check in Navidrome" not in caplog.text
 
 
 # ─── libraries ───────────────────────────────────────────────────────────────
@@ -297,7 +407,7 @@ def test_create_user_without_libraries_keeps_the_navidrome_default(server, navid
     _client(server).create_user("sam", "Password-1", "sam@example.com")
 
     assert fake.libraries_of("sam") == [1]
-    assert not fake.requests_to("PUT")
+    assert not library_puts(fake)
 
 
 def test_a_library_that_navidrome_no_longer_has_is_left_out(server, navidrome):
@@ -387,7 +497,7 @@ def test_a_server_before_multi_library_skips_the_libraries(server, navidrome):
     )
 
     assert key == _id(fake, "sam")
-    assert not fake.requests_to("PUT")
+    assert not library_puts(fake)
 
 
 def test_update_user_libraries_sets_the_named_libraries(server, navidrome):
@@ -410,7 +520,7 @@ def test_update_user_libraries_reports_a_failure(server, navidrome):
 
     assert client.update_user_libraries(_id(fake, "sam"), ["Second"]) is False
     assert client.update_user_libraries("ghost", ["Second"]) is False
-    assert not fake.requests_to("PUT")
+    assert not library_puts(fake)
 
 
 # ─── update ──────────────────────────────────────────────────────────────────
@@ -445,7 +555,8 @@ def test_update_user_changes_only_the_given_fields(server, navidrome):
     assert fake.user("sam")["name"] == "sam"
     assert fake.user("sam")["isAdmin"] is False
     assert fake.passwords[user_id] == "Password-1"
-    (_method, _path, kwargs) = fake.requests_to("PUT", f"/api/user/{user_id}")[0]
+    # The first PUT is the last step of the create. The second is the change.
+    (_method, _path, kwargs) = fake.requests_to("PUT", f"/api/user/{user_id}")[1]
     assert "password" not in kwargs["json"]
     assert "currentPassword" not in kwargs["json"]
 
@@ -459,7 +570,7 @@ def test_update_user_never_changes_the_admin_flag(server, navidrome):
         client.update_user(_id(fake, "sam"), {"is_admin": True})
 
     assert fake.user("sam")["isAdmin"] is False
-    assert not fake.requests_to("PUT")
+    assert not library_puts(fake)
 
 
 def test_update_user_accepts_the_download_flag(server, navidrome):
@@ -480,7 +591,7 @@ def test_update_of_an_unknown_user_fails(server, navidrome):
     with pytest.raises(LookupError):
         _client(server).update_user("ghost", {"email": "new@example.com"})
 
-    assert not fake.requests_to("PUT")
+    assert not library_puts(fake)
 
 
 # ─── delete ──────────────────────────────────────────────────────────────────
@@ -557,7 +668,7 @@ def test_the_wizarr_account_is_never_changed(server, navidrome):
     assert client.update_user_libraries("nd-1", ["Second"]) is False
 
     assert fake.passwords["nd-1"] == PASSWORD
-    assert not fake.requests_to("PUT")
+    assert not library_puts(fake)
 
 
 def test_the_wizarr_account_is_protected_with_a_different_case(server, navidrome):
@@ -596,7 +707,7 @@ def test_an_administrator_is_never_changed(server, navidrome):
     assert client.update_user_libraries(boss, ["Second"]) is False
 
     assert fake.passwords[boss] == "Password-0"
-    assert not fake.requests_to("PUT")
+    assert not library_puts(fake)
 
 
 def test_a_record_without_the_admin_flag_is_not_deleted(server, navidrome):

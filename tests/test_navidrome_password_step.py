@@ -12,7 +12,7 @@ import pytest
 
 from app.models import MediaServer
 from app.services.media import client_base
-from tests.navidrome_fake import FakeNavidrome
+from tests.navidrome_fake import FakeNavidrome, library_puts
 from tests.test_invite_password_step import _plex_step
 from tests.test_invite_password_step import fake_plex as fake_plex  # a fixture
 from tests.test_navidrome_invitations import (
@@ -97,7 +97,7 @@ def test_the_password_step_reports_a_plex_name_that_navidrome_has(
     assert fake.user("alice") == before
     assert fake.passwords[before["id"]] == "Password-0"
     assert _rows(server) == {}
-    assert not fake.requests_to("PUT")
+    assert not library_puts(fake)
     assert not fake.requests_to("DELETE")
 
 

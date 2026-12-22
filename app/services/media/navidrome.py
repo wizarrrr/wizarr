@@ -82,6 +82,8 @@ class NavidromeClient(RestApiMixin):
     _native_account_id: str | None = None
     #: Secrets in the body of the native API call that runs now.
     _request_secrets: Collection[str | None] = ()
+    #: The passwords of the account that this client creates now.
+    _create_secrets: Collection[str] = ()
     #: True after the note about the download flag is in the log.
     _download_flag_logged = False
 
@@ -367,6 +369,7 @@ class NavidromeClient(RestApiMixin):
                 getattr(self, "token", None),
                 self._native_token,
                 *self._request_secrets,
+                *self._create_secrets,
             ],
         )
 
@@ -424,8 +427,16 @@ class NavidromeClient(RestApiMixin):
                 (u for u in self._native_users() if u["userName"] == identifier),
                 None,
             )
+        return self._native_user_by_id(identifier)
+
+    def _native_user_by_id(self, native_id: str) -> dict | None:
+        """Return the native record with this id, or None.
+
+        Navidrome: ``GET /api/user/{id}`` gives 404 for an id that it does
+        not have (deluan/rest, controller.go, Get).
+        """
         try:
-            response = self._native_request("GET", self._user_path({"id": identifier}))
+            response = self._native_request("GET", self._user_path({"id": native_id}))
         except requests.HTTPError as exc:
             if getattr(exc.response, "status_code", None) == 404:
                 return None
@@ -433,11 +444,35 @@ class NavidromeClient(RestApiMixin):
         record = response.json()
         if (
             not isinstance(record, dict)
-            or record.get("id") != identifier
+            or record.get("id") != native_id
             or not isinstance(record.get("userName"), str)
         ):
             raise ValueError("Navidrome returned an invalid user")
         return record
+
+    def _put_native_user(
+        self, record: dict, changes: dict[str, Any], password: str | None = None
+    ) -> None:
+        """Write *changes* and, when given, a new password to the user of *record*.
+
+        Navidrome: ``PUT /api/user/{id}`` replaces the whole record
+        (persistence/user_repository.go, Put): a field that the body does
+        not have becomes empty, also ``createdAt``. So all fields of the
+        current record go back with the change. The password changes only
+        when the body has one.
+        """
+        # Never send back a secret that an answer could contain.
+        body = {
+            field: value
+            for field, value in record.items()
+            if field not in ("password", "currentPassword")
+        }
+        body.update(changes)
+        if password:
+            body["password"] = password
+        self._native_request(
+            "PUT", self._user_path(record), json=body, secrets_used=[password]
+        )
 
     @staticmethod
     def _user_path(record: dict) -> str:
@@ -720,10 +755,38 @@ class NavidromeClient(RestApiMixin):
         ``ra.validation.unique``. Navidrome compares usernames without
         regard to case.
 
-        When the libraries cannot be set, the new account is deleted: it has
-        the default libraries of Navidrome, which can be more than the
-        caller wants to give.
+        The steps are in this order, so that an account which Wizarr could
+        not finish is of no use to anyone:
+
+        1. Create the account with a random password that nobody knows.
+        2. Set the libraries. A new account has the default libraries of
+           Navidrome, which can be more than the caller wants to give.
+        3. Set the password of the invitee.
+
+        A failure of step 2 or 3 deletes the account, by its id. When the
+        answer to step 1 does not arrive, there is no id. Then Wizarr
+        deletes nothing, because a delete by name could remove an account
+        of another person, and logs the username for the admin.
         """
+        first_password = secrets.token_urlsafe(32)
+        # No error text of these steps may have one of the two passwords.
+        self._create_secrets = [password, first_password]
+        try:
+            return self._create_native_steps(
+                username, password, first_password, email, library_ids
+            )
+        finally:
+            self._create_secrets = []
+
+    def _create_native_steps(
+        self,
+        username: str,
+        password: str,
+        first_password: str,
+        email: str,
+        library_ids: Collection[Any] | None,
+    ) -> dict:
+        """The steps of ``_create_native_user``."""
         taken = username.lower()
         if any(user["userName"].lower() == taken for user in self._native_users()):
             raise NavidromeUsernameTaken(username)
@@ -738,14 +801,21 @@ class NavidromeClient(RestApiMixin):
                     "userName": username,
                     "name": username,
                     "email": email or "",
-                    "password": password,
+                    "password": first_password,
                     "isAdmin": False,
                 },
-                secrets_used=[password],
+                secrets_used=[first_password],
             )
         except requests.HTTPError as exc:
             if self._is_username_taken(exc):
                 raise NavidromeUsernameTaken(username) from None
+            status = getattr(exc.response, "status_code", None)
+            if status is None or status >= 500:
+                self._log_unknown_create(username, exc)
+            raise
+        except Exception as exc:
+            # No answer: Navidrome can have made the account or not.
+            self._log_unknown_create(username, exc)
             raise
         try:
             created = response.json()
@@ -753,17 +823,36 @@ class NavidromeClient(RestApiMixin):
             created = None
         native_id = created.get("id") if isinstance(created, dict) else None
         if not isinstance(native_id, str) or not native_id:
-            # Without the id there is no safe way to know the new account.
-            raise ValueError("Navidrome did not return the id of the new user")
+            error = ValueError("Navidrome did not return the id of the new user")
+            self._log_unknown_create(username, error)
+            raise error
         record = {"id": native_id, "userName": username}
 
-        if wanted is not None:
-            try:
+        try:
+            if wanted is not None:
                 self._set_native_libraries(record, wanted)
-            except Exception:
-                self._delete_new_account(record)
-                raise
+            current = self._native_user_by_id(native_id)
+            if current is None:
+                raise LookupError(f"Navidrome has no user '{username}'")
+            self._put_native_user(current, {}, password)
+        except Exception:
+            self._delete_new_account(record)
+            raise
         return record
+
+    @staticmethod
+    def _log_unknown_create(username: str, exc: Exception) -> None:
+        """Tell the admin that an account can exist that Wizarr does not know."""
+        logging.error(
+            "Navidrome: Wizarr got no usable answer to the create of the "
+            "account '%s' (%s), so it does not know the id of the account "
+            "and deletes nothing. Check in Navidrome if '%s' exists. If it "
+            "does, delete it: nobody knows its password, and Wizarr has no "
+            "row for it.",
+            username,
+            exc,
+            username,
+        )
 
     @staticmethod
     def _is_username_taken(exc: requests.HTTPError) -> bool:
@@ -834,11 +923,8 @@ class NavidromeClient(RestApiMixin):
     def update_user(self, user_id: str, payload: dict[str, Any]):
         """Change the ``email``, ``name`` or ``password`` of a user.
 
-        Navidrome: ``PUT /api/user/{id}`` replaces the whole record
-        (persistence/user_repository.go, Put): a field that the body does
-        not have becomes empty. So the current record is read first, and all
-        its fields go back with the change. The password changes only when
-        the body has one.
+        The current record is read first, and all its fields go back with
+        the change (see ``_put_native_user``).
         """
         if "is_admin" in payload:
             raise ValueError(
@@ -853,20 +939,14 @@ class NavidromeClient(RestApiMixin):
                 raise LookupError(f"Navidrome has no user '{user_id}'")
             self._refuse_protected_account(record, "change")
 
-            # Never send back a secret that an answer could contain.
-            body = {
-                field: value
-                for field, value in record.items()
-                if field not in ("password", "currentPassword")
-            }
-            for field in ("email", "name"):
-                if field in payload:
-                    body[field] = payload[field]
-            if password:
-                body["password"] = password
-
-            self._native_request(
-                "PUT", self._user_path(record), json=body, secrets_used=[password]
+            self._put_native_user(
+                record,
+                {
+                    field: payload[field]
+                    for field in ("email", "name")
+                    if field in payload
+                },
+                password,
             )
         except Exception as exc:
             logging.error("Navidrome: failed to update user %s – %s", user_id, exc)

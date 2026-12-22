@@ -17,7 +17,7 @@ from app.extensions import db
 from app.models import Invitation, Library, MediaServer, User
 from app.services.media import client_base, service
 from app.services.media.navidrome import NavidromeClient
-from tests.navidrome_fake import PASSWORD, URL, FakeNavidrome
+from tests.navidrome_fake import PASSWORD, URL, FakeNavidrome, library_puts
 
 INVITEE_PASSWORD = "Invitee-Password-1"  # test fixture, not a real credential
 TAKEN = "This username is already taken"
@@ -170,7 +170,7 @@ def test_a_server_before_multi_library_takes_the_invitation(
     assert response.status_code == 302, response.get_data(as_text=True)
     assert fake.user("sam") is not None
     assert "sam" in _rows(server)
-    assert not fake.requests_to("PUT")
+    assert not library_puts(fake)
 
 
 def test_a_library_failure_leaves_no_account(
@@ -214,7 +214,7 @@ def test_a_username_that_exists_on_navidrome_gives_a_clear_message(
     assert fake.user(taken) == before
     assert fake.passwords[before["id"]] == "Password-0"
     assert len(fake.users) == 2
-    assert not fake.requests_to("PUT")
+    assert not library_puts(fake)
     assert not fake.requests_to("DELETE")
     assert _rows(server) == {}
     session.refresh(invitation)
