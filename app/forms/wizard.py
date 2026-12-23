@@ -83,6 +83,8 @@ class WizardBundleForm(FlaskForm):
 
     name = StringField("Name", validators=[DataRequired()])
     description = StringField("Description", validators=[Optional()])
+    # "Public guide": the switch sends "1" when it is on and nothing when off.
+    is_public = BooleanField("Public guide", default=False)
     # optional: Steps selection handled in separate UI; keep form minimal
 
 

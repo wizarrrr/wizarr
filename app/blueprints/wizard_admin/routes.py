@@ -34,6 +34,7 @@ from app.forms.wizard import (
     WizardStepForm,
 )
 from app.models import MediaServer, WizardBundle, WizardBundleStep, WizardStep
+from app.services.wizard_access import wizard_acl_enabled
 from app.services.wizard_export_import import WizardExportImportService
 from app.services.wizard_presets import (
     create_step_from_preset,
@@ -253,7 +254,7 @@ def list_bundles():
     if tmpl == "settings/page.html":
         return redirect(url_for("settings.page") + "#wizard")
 
-    return render_template(tmpl, bundles=bundles)
+    return render_template(tmpl, bundles=bundles, wizard_protected=wizard_acl_enabled())
 
 
 @wizard_admin_bp.route("/create", methods=["GET", "POST"])
@@ -550,7 +551,9 @@ def create_bundle():
 
     if form.validate_on_submit():
         bundle = WizardBundle(
-            name=form.name.data, description=form.description.data or None
+            name=form.name.data,
+            description=form.description.data or None,
+            is_public=bool(form.is_public.data),
         )
         db.session.add(bundle)
         if _commit_or_rollback():
@@ -569,7 +572,9 @@ def create_bundle():
         if request.headers.get("HX-Request")
         else "settings/wizard/bundle_form.html"
     )
-    return render_template(tmpl, form=form, action="create")
+    return render_template(
+        tmpl, form=form, action="create", wizard_protected=wizard_acl_enabled()
+    )
 
 
 @wizard_admin_bp.route("/bundle/<int:bundle_id>/edit", methods=["GET", "POST"])
@@ -583,6 +588,7 @@ def edit_bundle(bundle_id: int):
     if form.validate_on_submit():
         bundle.name = form.name.data
         bundle.description = form.description.data or None
+        bundle.is_public = bool(form.is_public.data)
         if _commit_or_rollback():
             flash(_("Bundle updated"), "success")
 
@@ -599,7 +605,13 @@ def edit_bundle(bundle_id: int):
         if request.headers.get("HX-Request")
         else "settings/wizard/bundle_form.html"
     )
-    return render_template(tmpl, form=form, action="edit", bundle=bundle)
+    return render_template(
+        tmpl,
+        form=form,
+        action="edit",
+        bundle=bundle,
+        wizard_protected=wizard_acl_enabled(),
+    )
 
 
 @wizard_admin_bp.route("/bundle/<int:bundle_id>/delete", methods=["POST"])
