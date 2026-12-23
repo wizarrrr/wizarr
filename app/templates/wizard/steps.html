@@ -10,17 +10,18 @@
 {% from "public/macros.html" import stepper %}
 {# The last step of an invitee opens the next part: the invite page after
    the steps before the invitation, the done page after the others. The
-   admin previews have no last button. #}
+   admin previews and the public guides have no last button. #}
 {% set invitee_flow = phase in ('pre', 'post') and not is_bundle_preview %}
 {% set final_url = completion_url or (url_for('wizard.complete') if invitee_flow else none) %}
 {% set final_label = (completion_label or _('Continue to Invite')) if completion_url else _('Finish') %}
 {% set is_final = final_url and idx == max_idx %}
-{# The URL of the step with the index target. #}
+{# The URL of the step with the index target. bundle_step_endpoint is the
+   admin preview of a bundle or the bundle as a public guide. #}
 {% macro step_url(target) -%}
   {%- if server_type == "combo" -%}
     {{ url_for('wizard.combo', category='pre_invite' if phase == 'pre' else 'post_invite', idx=target) }}
-  {%- elif is_bundle_preview and bundle_id -%}
-    {{ url_for('wizard.bundle_preview', bundle_id=bundle_id, idx=target) }}
+  {%- elif bundle_step_endpoint and bundle_id -%}
+    {{ url_for(bundle_step_endpoint, bundle_id=bundle_id, idx=target) }}
   {%- elif server_type == "bundle" -%}
     {{ url_for('wizard.bundle_view', idx=target) }}
   {%- elif phase == "pre" -%}
