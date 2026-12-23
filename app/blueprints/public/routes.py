@@ -158,7 +158,7 @@ def enter_invite_code():
 
     valid, message = is_invite_valid(code)
     if not valid:
-        return render_template("enter-invite-code.html", code=code, error=message)
+        return render_template("enter-invite-code.html", code=code, error=message), 404
     return redirect(url_for("public.invite", code=code))
 
 
@@ -240,12 +240,15 @@ def join():
 
         server_name = resolve_invitation_server_name(servers)
 
-        return render_template(
-            INVITE_TEMPLATE,
-            join_method="plex",
-            server_name=server_name,
-            code=code,
-            code_error=msg,
+        return (
+            render_template(
+                INVITE_TEMPLATE,
+                join_method="plex",
+                server_name=server_name,
+                code=code,
+                code_error=msg,
+            ),
+            404,
         )
 
     # Get the appropriate server for this invitation
