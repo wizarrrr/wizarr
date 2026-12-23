@@ -15,9 +15,21 @@
   "navidrome": "Navidrome",
   "cwng": "Calibre-Web NextGen"
 } %}
-{% set _logos = {"plex": "plex.svg", "jellyfin": "jellyfin.svg", "emby": "emby.svg", "audiobookshelf": "audiobookshelf.svg"} %}
+{% set _logos = {
+  "plex": "plex.svg",
+  "jellyfin": "jellyfin.svg",
+  "emby": "emby.svg",
+  "audiobookshelf": "audiobookshelf.svg",
+  "cwng": "cwng.svg"
+} %}
 {# Complete class names, so that Tailwind finds them. #}
-{% set _tints = {"plex": "bg-plex/15", "jellyfin": "bg-jellyfin/15", "emby": "bg-emby/15", "audiobookshelf": "bg-abs/15"} %}
+{% set _tints = {
+  "plex": "bg-plex/15",
+  "jellyfin": "bg-jellyfin/15",
+  "emby": "bg-emby/15",
+  "audiobookshelf": "bg-abs/15",
+  "cwng": "bg-cwng/15"
+} %}
 {% set _tile_sizes = {'sm': ('size-10 rounded-lg', 'size-6'), 'md': ('size-12 rounded-xl', 'size-7')} %}
 {# The download page of the apps of each server type ("Get the app"). #}
 {% set app_urls = {

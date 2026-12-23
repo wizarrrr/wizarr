@@ -110,6 +110,8 @@ def test_list_users_skips_hidden_accounts(app, server, cwng, session):
     assert names == {"reader"}
     assert users[0].token == str(reader_id)
     assert users[0].allow_downloads is True
+    assert users[0].cwng_library_mode == "monolibrary"
+    assert users[0].cwng_auto_add_new_books is False
     assert User.query.filter_by(server_id=server.id, username="admin").first() is None
     assert User.query.filter_by(server_id=server.id, username="Guest").first() is None
 

@@ -18,7 +18,9 @@ from app.services.user_email import current_email, editable_email_accounts
 EXPIRING_SOON = datetime.timedelta(days=7)
 RECENT_ACTIVITY_LIMIT = 6
 # Server types that the permission switches support.
-PERMISSION_TYPES = ("plex", "jellyfin", "emby", "audiobookshelf")
+PERMISSION_TYPES = ("plex", "jellyfin", "emby", "audiobookshelf", "cwng")
+# Server types whose person card can send a password-reset link.
+RESET_TYPES = ("jellyfin", "cwng")
 
 
 def _naive(value: datetime.datetime | None) -> datetime.datetime | None:
@@ -116,6 +118,10 @@ def context(user: User) -> dict:
     )
     joined = user.identity.created_at if user.identity else None
     expiries = [a.expires for a in accounts if a.expires]
+    reset_accounts = sorted(
+        (a for a in accounts if a.server and a.server.server_type in RESET_TYPES),
+        key=lambda a: 0 if a.server.server_type == "jellyfin" else 1,
+    )
 
     return {
         "user": user,
@@ -131,9 +137,7 @@ def context(user: User) -> dict:
         "join_date": joined or user.created_at,
         "recent_activity": recent,
         "watching": watching,
-        "reset_account": next(
-            (a for a in accounts if a.server and a.server.server_type == "jellyfin"),
-            None,
-        ),
+        "reset_accounts": reset_accounts,
+        "reset_account": reset_accounts[0] if reset_accounts else None,
         "permission_types": PERMISSION_TYPES,
     }
