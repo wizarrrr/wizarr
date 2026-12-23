@@ -224,7 +224,7 @@ def test_old_link_goes_to_the_guide_only_for_a_public_bundle(
             assert response.status_code == 404
         else:
             assert response.status_code == 302
-            assert response.location == "/settings/#wizard"
+            assert response.location == "/settings/wizard/bundles"
         return
 
     assert PUBLIC_TEXT not in body
@@ -255,6 +255,137 @@ def test_server_route_with_custom_stays_closed(actor, session, bundles, protecte
             body = response.get_data(as_text=True)
             assert PUBLIC_TEXT not in body
             assert PRIVATE_TEXT not in body
+
+
+# ── IDs and indexes that the database cannot store ──────────────────────────
+
+# SQLite stores integers up to 2**63 - 1.
+HUGE_IDS = [2**63 - 1, 2**63, 2**64, 10**30]
+
+
+def _answer(response, bundle_id: int) -> tuple:
+    return (
+        response.status_code,
+        (response.location or "").replace(str(bundle_id), "ID"),
+        _body(response, bundle_id),
+    )
+
+
+@all_actors
+@matrix
+@pytest.mark.parametrize("huge_id", HUGE_IDS)
+@pytest.mark.parametrize("path", ["/wizard/guide/{}/0", "/wizard/bundle-preview/{}/0"])
+def test_huge_id_is_an_id_that_does_not_exist(
+    actor, session, bundles, protected, huge_id, path
+):
+    _protect(session, protected)
+
+    missing = actor.get(path.format(MISSING_ID))
+    huge = actor.get(path.format(huge_id))
+
+    assert huge.status_code in (302, 404)
+    assert _answer(huge, huge_id) == _answer(missing, MISSING_ID)
+
+
+@all_actors
+@pytest.mark.parametrize(
+    "path", ["/wizard/guide/{}/{}", "/wizard/bundle-preview/{}/{}"]
+)
+def test_huge_index_shows_the_last_step_or_stays_closed(actor, session, bundles, path):
+    _protect(session, False)
+
+    public = actor.get(path.format(bundles["public"], 10**30), follow_redirects=True)
+    missing = actor.get(path.format(MISSING_ID, 10**30))
+
+    assert public.status_code == 200
+    assert SECOND_TEXT in public.get_data(as_text=True)
+    assert missing.status_code in (302, 404)
+
+
+# ── The order of the steps, the session ─────────────────────────────────────
+
+
+def test_steps_before_the_invitation_come_first(client, admin_user, session, bundles):
+    """The bundle order is: after, before, after. The guide shows before first."""
+    _protect(session, False)
+    bundle = _add_bundle(
+        session,
+        "Mixed",
+        ["# A\n\nAfter one", "# B\n\nBefore", "# C\n\nAfter two"],
+        is_public=True,
+    )
+    middle = bundle.steps[1].step
+    middle.category = "pre_invite"
+    session.commit()
+    expected = ["Before", "After one", "After two"]
+
+    for index, text_of_step in enumerate(expected):
+        html = client.get(f"/wizard/guide/{bundle.id}/{index}").get_data(as_text=True)
+        assert text_of_step in html
+        assert not any(other in html for other in expected if other != text_of_step)
+
+    with client.session_transaction() as sess:
+        sess["_user_id"] = admin_user.get_id()
+        sess["_fresh"] = True
+    for index, (text_of_step, label) in enumerate(
+        zip(
+            expected,
+            ["Before Invitation", "After Invitation", "After Invitation"],
+            strict=True,
+        )
+    ):
+        response = client.get(
+            f"/wizard/bundle-preview/{bundle.id}/{index}",
+            headers={"HX-Request": "true"},
+        )
+        assert text_of_step in response.get_data(as_text=True)
+        assert label in response.get_data(as_text=True)
+        assert response.headers["X-Wizard-Step-Phase"] == (
+            "pre" if index == 0 else "post"
+        )
+
+
+@pytest.mark.parametrize("htmx", [False, True])
+def test_guide_writes_nothing_into_the_session(client, session, bundles, htmx):
+    """A visitor of a guide must not get the wizard of an invitee."""
+    _protect(session, False)
+    headers = {"HX-Request": "true"} if htmx else {}
+
+    for index in (0, 1):
+        opened = client.get(
+            f"/wizard/guide/{bundles['public']}/{index}", headers=headers
+        )
+        assert opened.status_code == 200
+    client.get(f"/wizard/bundle-preview/{bundles['public']}/0", headers=headers)
+
+    with client.session_transaction() as sess:
+        assert "wizard_bundle_id" not in sess
+        assert "wizard_access" not in sess
+        assert not [key for key in sess if "invite" in key or "wizard" in key]
+    # The wizard of an invitee stays closed for this visitor.
+    assert client.get("/wizard/bundle/0").status_code == 302
+    _protect(session, True)
+    assert client.get("/wizard/jellyfin/0").location == "/wizard/help"
+
+
+def test_admin_sees_why_an_empty_bundle_has_no_preview(admin_client, session, bundles):
+    """The preview of an empty bundle opens the bundle list with the notice."""
+    response = admin_client.get(f"/wizard/bundle-preview/{bundles['empty']}/0")
+
+    assert response.status_code == 302
+    page = admin_client.get(response.location)
+    html = page.get_data(as_text=True)
+    assert page.status_code == 200
+    assert "<html" in html
+    # The Settings page opens on the Wizard entry and loads the bundle list.
+    load = re.search(r'<[^>]*hx-get="/settings/wizard/bundles"[^>]*>', html)
+    assert load and 'hx-trigger="load"' in load.group(0)
+    assert "selected: 'wizard'" in html or "tabs('wizard')" in html
+    bundle_list = admin_client.get(
+        "/settings/wizard/bundles", headers={"HX-Request": "true"}
+    ).get_data(as_text=True)
+    assert "This bundle has no steps to preview." in bundle_list
+    assert "data-public-bundle" in bundle_list
 
 
 # ── The limits of a public bundle ───────────────────────────────────────────
@@ -735,4 +866,81 @@ def test_migration_keeps_each_bundle_private_and_can_go_down(tmp_path):
                 ).scalar()
                 == 0
             )
+    engine.dispose()
+
+
+def _migrated_to_previous(tmp_path):
+    url = f"sqlite:///{tmp_path / 'bundles.db'}"
+    config = _MigrationConfig()
+    config.SQLALCHEMY_DATABASE_URI = url
+    return create_app(config), create_engine(url)  # type: ignore
+
+
+def test_migration_skips_a_column_that_is_there(tmp_path):
+    """A start that stopped after the ALTER TABLE must not fail the next start."""
+    app, engine = _migrated_to_previous(tmp_path)
+    with app.app_context():
+        upgrade(revision=PREVIOUS_REVISION)
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "ALTER TABLE wizard_bundle ADD COLUMN is_public BOOLEAN"
+                    " NOT NULL DEFAULT 0"
+                )
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO wizard_bundle (id, name, is_public) VALUES (1, 'A', 1)"
+                )
+            )
+
+        upgrade(revision=REVISION)
+
+        with engine.begin() as connection:
+            rows = connection.execute(
+                text("SELECT id, is_public FROM wizard_bundle")
+            ).fetchall()
+            assert rows == [(1, 1)]
+            connection.execute(text("ALTER TABLE wizard_bundle DROP COLUMN is_public"))
+
+        # Down without the column changes nothing and does not fail.
+        downgrade(revision=PREVIOUS_REVISION)
+
+        with engine.begin() as connection:
+            assert "is_public" not in _bundle_columns(connection)
+            assert connection.execute(
+                text("SELECT id, name FROM wizard_bundle")
+            ).fetchall() == [(1, "A")]
+    engine.dispose()
+
+
+def test_migration_drops_the_table_that_a_failed_rebuild_left(tmp_path):
+    app, engine = _migrated_to_previous(tmp_path)
+    leftover = "CREATE TABLE _alembic_tmp_wizard_bundle (id INTEGER, junk TEXT)"
+    tables = text(
+        "SELECT COUNT(*) FROM sqlite_master WHERE name = '_alembic_tmp_wizard_bundle'"
+    )
+    with app.app_context():
+        upgrade(revision=PREVIOUS_REVISION)
+        with engine.begin() as connection:
+            connection.execute(text(leftover))
+            connection.execute(
+                text("INSERT INTO wizard_bundle (id, name) VALUES (1, 'A')")
+            )
+
+        upgrade(revision=REVISION)
+
+        with engine.begin() as connection:
+            assert connection.execute(tables).scalar() == 0
+            assert "is_public" in _bundle_columns(connection)
+            connection.execute(text(leftover))
+
+        downgrade(revision=PREVIOUS_REVISION)
+
+        with engine.begin() as connection:
+            assert connection.execute(tables).scalar() == 0
+            assert "is_public" not in _bundle_columns(connection)
+            assert connection.execute(
+                text("SELECT id, name FROM wizard_bundle")
+            ).fetchall() == [(1, "A")]
     engine.dispose()
