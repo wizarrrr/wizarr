@@ -1453,6 +1453,7 @@ def bundle_preview(bundle_id: int, idx: int):
     steps, phases = bundle_steps(bundle_id)
     if not steps:
         flash(_("This bundle has no steps to preview."), "info")
-        return redirect(url_for("settings.page") + "#wizard")
+        # The bundle list shows the notice (settings/wizard/_sub_nav.html).
+        return redirect(url_for("wizard_admin.list_bundles"))
 
     return _serve_bundle_step(bundle_id, idx, steps, phases, public=False)

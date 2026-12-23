@@ -1,12 +1,15 @@
-{# The top of the wizard editor (Settings > Wizard): the errors that the
-   routes flash (for example a failed save), the pill tabs "Default Steps" and
+{# The top of the wizard editor (Settings > Wizard): the errors and the
+   notices that the routes flash (for example a failed save, or a bundle
+   that has no steps to preview), the pill tabs "Default Steps" and
    "Custom Bundles", and the actions of the current tab. is_default: the
    current tab. The forms open in the #step-modal dialog. #}
 {% from "components/alert.html" import alert %}
 {% from "components/button.html" import button %}
-{% with errors = get_flashed_messages(category_filter=["error"]) %}
-  {% if errors %}
-    <div class="space-y-2">{% for message in errors %}{{ alert(message, "danger") }}{% endfor %}</div>
+{% with notices = get_flashed_messages(with_categories=true, category_filter=["error", "info"]) %}
+  {% if notices %}
+    <div class="space-y-2">
+      {% for category, message in notices %}{{ alert(message, "danger" if category == "error" else "info") }}{% endfor %}
+    </div>
   {% endif %}
 {% endwith %}
 <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

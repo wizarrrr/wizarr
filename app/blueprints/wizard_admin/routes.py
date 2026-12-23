@@ -222,6 +222,18 @@ def list_steps():
 @wizard_admin_bp.route("/bundles", methods=["GET"])
 @login_required
 def list_bundles():
+    """The bundle list of the wizard settings (it loads into #tab-body).
+
+    A direct load (no htmx) opens the full Settings page on the Wizard
+    entry, with this list in it. The list then shows the flashed notices.
+    """
+    if not request.headers.get("HX-Request"):
+        return render_template(
+            "settings/index.html",
+            first_tab="wizard",
+            first_tab_url=url_for("wizard_admin.list_bundles"),
+        )
+
     # Clean up orphaned bundle steps before displaying
     orphaned_steps = (
         db.session.query(WizardBundleStep)
@@ -245,16 +257,11 @@ def list_bundles():
 
     bundles = WizardBundle.query.order_by(WizardBundle.id).all()
 
-    tmpl = (
-        "settings/wizard/bundles.html"
-        if request.headers.get("HX-Request")
-        else "settings/page.html"
+    return render_template(
+        "settings/wizard/bundles.html",
+        bundles=bundles,
+        wizard_protected=wizard_acl_enabled(),
     )
-
-    if tmpl == "settings/page.html":
-        return redirect(url_for("settings.page") + "#wizard")
-
-    return render_template(tmpl, bundles=bundles, wizard_protected=wizard_acl_enabled())
 
 
 @wizard_admin_bp.route("/create", methods=["GET", "POST"])
