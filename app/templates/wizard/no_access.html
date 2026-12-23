@@ -28,7 +28,7 @@
       {% for bundle in bundles %}
         <li class="flex items-center gap-3 rounded-card bg-surface-2 p-3">
           <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-surface-3 text-fg-muted">{{ icon('document-text', 'size-6') }}</span>
-          {{ link_button(_("Open %(name)s", name=bundle.name) , url_for('wizard.public_bundle', bundle_id=bundle.id, idx=0) , "secondary", class="flex-1 justify-start text-start", icon_end="arrow-right") }}
+          {{ link_button(_("Open %(name)s", name=bundle.name) , url_for('wizard.public_bundle', bundle_id=bundle.id, idx=0) , "secondary", class="min-w-0 flex-1 justify-start text-start wrap-anywhere [&>span]:min-w-0 [&>svg]:shrink-0", icon_end="arrow-right") }}
         </li>
       {% endfor %}
     </ul>

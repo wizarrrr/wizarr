@@ -27,8 +27,11 @@
       {% set columns = columns + [("other", _("Additional Categories"), _("Steps that use custom categories keep their order here."), "", other_steps)] %}
     {% endif %}
     {% call card() %}
-      <header class="mb-5 flex flex-wrap items-start justify-between gap-3">
-        <div class="min-w-0 flex-1 basis-64">
+      {# From 1280 px (xl) the name and the buttons stay on one line: the
+         texts under the name wrap. On smaller screens the buttons can go
+         under the name. #}
+      <header class="mb-5 flex flex-wrap items-start justify-between gap-3 xl:flex-nowrap">
+        <div class="min-w-0 flex-1 basis-64 xl:basis-0">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h2 class="text-heading font-semibold text-fg">{{ b.name }}</h2>
             {% if b.is_public %}
@@ -42,7 +45,7 @@
             </p>
           {% endif %}
         </div>
-        <div class="-me-2 flex flex-wrap items-center gap-1">
+        <div class="-me-2 flex flex-wrap items-center gap-1 xl:shrink-0 xl:flex-nowrap">
           {{ button(_("Add Step"), "secondary", icon="plus", class="me-1", attrs={
             "hx-get": url_for("wizard_admin.create_step", simple=1, bundle_id=b.id),
             "hx-target": "#step-modal-body",
