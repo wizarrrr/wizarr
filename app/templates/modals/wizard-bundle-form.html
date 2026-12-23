@@ -10,7 +10,7 @@
       hx-target="#step-modal-body"
       hx-swap="innerHTML">
   {{ form.hidden_tag() }}
-  {{ bundle_fields(form) }}
+  {{ bundle_fields(form, wizard_protected) }}
   {% call modal_actions() %}
     {{ button(_("Cancel"), "secondary", attrs={"data-dialog-close": ""}) }}
     {{ button(_("Save"), type="submit") }}
