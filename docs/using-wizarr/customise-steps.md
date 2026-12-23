@@ -81,6 +81,19 @@ When creating an invitation, you can:
 1. **Select a wizard bundle** from the dropdown
 2. **Leave it as "Automatic"** to use the default server-type steps
 
+### Sharing a Bundle as a Public Guide
+
+A bundle is private by default: only an invitee with that bundle and an admin can read its steps.
+
+To share a bundle with everyone, edit the bundle and turn on **Public guide**. The bundle list then shows a **Public** badge and a button that copies the link (`/wizard/guide/<id>/0`).
+
+- Everyone who has the link can read the steps, without an invitation and without an account. Do not put private information in a public bundle.
+- The help page of the wizard (`/wizard/help`) lists each public guide.
+- The link works only when **Protect Wizard Access** (Settings → General) is off. This is the same rule as for the setup guides of the server types.
+- Turn the switch off to close the link at once.
+- An imported bundle is always private. Turn the switch on again after an import.
+- Old links to `/wizard/bundle-preview/<id>/<step>` go to the public guide when the bundle is public. For all other bundles, that address is the preview for admins.
+
 ***
 
 ## 3 · Multi-Server Wizard Flows
