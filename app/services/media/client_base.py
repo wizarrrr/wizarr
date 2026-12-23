@@ -10,11 +10,13 @@
 
 from __future__ import annotations
 
+import datetime
 import logging
 import os
 import re
 import threading
 from abc import ABC, abstractmethod
+from collections.abc import Collection
 from http.cookiejar import DefaultCookiePolicy
 from typing import TYPE_CHECKING, Any
 
@@ -130,6 +132,61 @@ def _traceback_worth_logging(exc: Exception) -> bool:
 # ---------------------------------------------------------------------------
 # Base class
 # ---------------------------------------------------------------------------
+
+
+def lock_user_rows(server_id: int) -> None:
+    """Take the database write lock, for the user rows of one server.
+
+    The user sync and a join both read the rows and then write. Without a
+    lock, the other one can write between the read and the write. So each of
+    them calls this first and reads after it. The statement changes nothing,
+    but it is a write: SQLite gives the write lock to one connection only, of
+    all threads and all processes, until the commit or the rollback. A
+    different database locks the server row.
+    """
+    servers = MediaServer.__table__
+    db.session.execute(
+        servers.update().where(servers.c.id == server_id).values(name=servers.c.name)
+    )
+
+
+def store_joined_user(user_kwargs: dict, key_column: str = "token") -> User:
+    """Store the row of an account that a join made, and return the row.
+
+    ``key_column`` is the ``_user_key`` of the client of the server.
+
+    A user sync can find the new account before the join stores its row.
+    Then the sync has added a row for it, with no invitation code and no
+    expiry. A second row would be a duplicate, so this gives the values of
+    the join to the row of the sync. The id of the row stays. The row gets
+    the values of a new row for ``is_disabled`` and ``created_at``: the
+    account is new and enabled, and the expiry job skips a disabled row.
+
+    This takes the database write lock (``lock_user_rows``). The caller
+    commits immediately after this call, and makes no remote call between
+    the two: all other writers wait until the commit.
+    """
+    server_id = user_kwargs.get("server_id")
+    key = user_kwargs.get(key_column)
+    row = None
+    if server_id and key:
+        lock_user_rows(server_id)
+        row = (
+            User.query.filter_by(server_id=server_id, **{key_column: key})
+            .order_by(User.id)
+            .first()
+        )
+    if row is None:
+        row = User(**user_kwargs)
+        db.session.add(row)
+    else:
+        as_new = {
+            "is_disabled": False,
+            "created_at": datetime.datetime.now(datetime.UTC),
+        }
+        for name, value in {**as_new, **user_kwargs}.items():
+            setattr(row, name, value)
+    return row
 
 
 class MediaClient(ABC):
@@ -257,6 +314,14 @@ class MediaClient(ABC):
         server_id = getattr(self, "server_id", None)
         return db.session.query(User).filter(User.server_id == server_id).all()
 
+    def store_joined_user(self, user_kwargs: dict) -> User:
+        """Store the row of an account that a join made, and return the row.
+
+        See the function ``store_joined_user``. The caller commits
+        immediately after this call, with no remote call between the two.
+        """
+        return store_joined_user(user_kwargs, self._user_key)
+
     def list_users(self) -> list[User]:
         """Sync the users of this server to the database and return them.
 
@@ -271,6 +336,22 @@ class MediaClient(ABC):
         - When the fetch fails, the stored users stay as they are. The call
           counts as a remote error, so the sync throttle tries again.
         - An empty result never prunes (``_skip_prune_on_empty_remote``).
+        - Only a row that was stored before the fetch can be pruned: its
+          id, its key and its creation time are the ones that were read
+          before the fetch. A join can store its row while the fetch runs,
+          and the fetched list does not have that account yet. SQLite can
+          give that row the id of a row that was deleted during the fetch.
+          The next sync decides about that row.
+        - The rows that can be pruned are decided one time, before the
+          backend is asked which of them to keep.
+        - A backend can keep a row that the server does not list
+          (``_keys_not_to_prune``, ``_prune_min_age``). When that check
+          fails, this sync prunes nothing. The fetch was good, so this is
+          not a remote error: the sync throttle applies.
+        - The first write is ``lock_user_rows``. The rows are read after
+          it, so a join cannot add a row between the read and the commit.
+          A join that comes later finds the row of the sync
+          (``store_joined_user``).
         - A database error rolls back the whole sync.
 
         Do not override this method in a backend. A test in
@@ -283,6 +364,12 @@ class MediaClient(ABC):
             return []
 
         name = type(self).__name__
+        # Columns only: a row that is loaded here is not read again later.
+        rows_before_fetch = (
+            db.session.query(User.id, getattr(User, self._user_key), User.created_at)
+            .filter(User.server_id == server_id)
+            .all()
+        )
         try:
             remote_users = self._fetch_remote_users()
         except Exception as exc:
@@ -295,9 +382,10 @@ class MediaClient(ABC):
             self.remote_errors += 1
             return self._get_server_users()
 
-        known_users = self._get_server_users()
-        if self._skip_prune_on_empty_remote(not remote_users, known_users):
-            return known_users
+        if not remote_users:
+            known_users = self._get_server_users()
+            if self._skip_prune_on_empty_remote(True, known_users):
+                return known_users
 
         try:
             context = self._user_sync_context(remote_users)
@@ -309,9 +397,49 @@ class MediaClient(ABC):
                 exc_info=_traceback_worth_logging(exc),
             )
             self.remote_errors += 1
-            return known_users
+            return self._get_server_users()
+
+        # Decide here, one time, which rows can be pruned. A second test of
+        # the age after the check below would give a different answer for a
+        # row that got old enough in that time, and the backend was not
+        # asked about that row.
+        prunable = {
+            row_id: (key, created_at)
+            for row_id, key, created_at in rows_before_fetch
+            if key not in remote_users and not self._too_new_to_prune(created_at)
+        }
+        # Ask the backend only when a row can be pruned: a sync where all
+        # rows are on the list makes no extra remote call.
+        can_prune = True
+        kept_keys: Collection[str] = ()
+        not_listed = {key for key, _ in prunable.values()}
+        if not_listed:
+            try:
+                kept_keys = self._keys_not_to_prune(not_listed)
+            except Exception as exc:
+                logging.warning(
+                    "%s: failed to check the users to prune: %s. "
+                    "This sync deletes no user.",
+                    name,
+                    exc,
+                    exc_info=_traceback_worth_logging(exc),
+                )
+                can_prune = False
 
         try:
+            lock_user_rows(server_id)
+            known_users = self._get_server_users()
+            # A row with an id from before the fetch and a different key is
+            # a new row. A join that took the row gave it a new creation
+            # time. Compare here: the next step can change a key.
+            to_prune = {
+                row.id
+                for row in known_users
+                if can_prune
+                and prunable.get(row.id)
+                == (getattr(row, self._user_key), row.created_at)
+                and getattr(row, self._user_key) not in kept_keys
+            }
             known_users = self._prepare_user_match(known_users, remote_users)
 
             # Use the rows that are already loaded, not one query for each
@@ -319,9 +447,10 @@ class MediaClient(ABC):
             # the same key on another server does not match.
             synced_users: list[User] = []
             for row in known_users:
-                if getattr(row, self._user_key) in remote_users:
+                key = getattr(row, self._user_key)
+                if key in remote_users:
                     synced_users.append(row)
-                else:
+                elif row.id in to_prune:
                     db.session.delete(row)
 
             known_keys = {getattr(row, self._user_key) for row in synced_users}
@@ -384,9 +513,36 @@ class MediaClient(ABC):
         Optional. For a backend whose key changed: give a row with a key of
         the old form its new key here. A row that must not match on its key
         is left out of the result and deleted here. The changes are part of
-        the sync transaction. Make no remote call here.
+        the sync transaction. Make no remote call here. The list can have a
+        row that a join stored during the fetch: do not delete a row only
+        because the server does not have its key.
         """
         return known_users
+
+    # ``list_users`` does not prune a row that is newer than this. For a
+    # backend whose join stores the row before the server has the account.
+    # A row with no ``created_at`` is old.
+    _prune_min_age: datetime.timedelta | None = None
+
+    def _too_new_to_prune(self, created_at: datetime.datetime | None) -> bool:
+        if self._prune_min_age is None or created_at is None:
+            return False
+        # The column has no time zone. All writers store UTC.
+        if created_at.tzinfo is None:
+            created_at = created_at.replace(tzinfo=datetime.UTC)
+        return datetime.datetime.now(datetime.UTC) - created_at < self._prune_min_age
+
+    def _keys_not_to_prune(self, keys: set[str]) -> Collection[str]:  # noqa: ARG002
+        """Return the keys of ``keys`` whose rows ``list_users`` must keep.
+
+        Optional. ``keys`` are the keys of stored rows that the server does
+        not list, so ``list_users`` is about to delete these rows. It calls
+        this only when there is such a row, after the other remote calls
+        and before the first database write. A remote call is permitted
+        here. Raise when the answer is not known: then the sync deletes no
+        row. It does not count as a remote error.
+        """
+        return ()
 
     def _user_sync_context(self, remote_users: dict[str, Any]) -> Any:  # noqa: ARG002
         """Return data that ``_apply_remote_user`` needs for all users.
@@ -472,9 +628,7 @@ class MediaClient(ABC):
 
             cleanup_expired_user_by_email(email)
 
-        new_user = User(**user_kwargs)
-        db.session.add(new_user)
-        return new_user
+        return self.store_joined_user(user_kwargs)
 
     @abstractmethod
     def libraries(self):

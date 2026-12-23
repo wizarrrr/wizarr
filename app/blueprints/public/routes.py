@@ -628,6 +628,7 @@ def _create_remaining_accounts(
     # Provision accounts on remaining servers
     from app.services.expiry import calculate_user_expiry
     from app.services.invites import mark_server_used
+    from app.services.media.client_base import CLIENTS, store_joined_user
     from app.services.media.navidrome import NavidromeUsernameTaken
     from app.services.media.service import get_client_for_media_server
 
@@ -702,19 +703,23 @@ def _create_remaining_accounts(
             user_expires = calculate_user_expiry(invitation, srv.id)
 
             # store local DB row with proper expiry
-            new_user = User()
-            new_user.username = username
-            new_user.email = email
-            new_user.token = uid
-            new_user.code = code
-            new_user.server_id = srv.id
-            new_user.expires = user_expires  # Set expiry based on invitation duration (server-specific)
-            new_user.is_ldap_user = is_ldap_user
-            new_user.is_admin = False
-            new_user.allow_downloads = permissions["allow_downloads"]
-            new_user.allow_live_tv = permissions["allow_live_tv"]
-            new_user.allow_camera_upload = permissions["allow_mobile_uploads"]
-            db.session.add(new_user)
+            new_user = store_joined_user(
+                {
+                    "username": username,
+                    "email": email,
+                    "token": uid,
+                    "code": code,
+                    "server_id": srv.id,
+                    # The expiry of the invitation, for this server
+                    "expires": user_expires,
+                    "is_ldap_user": is_ldap_user,
+                    "is_admin": False,
+                    "allow_downloads": permissions["allow_downloads"],
+                    "allow_live_tv": permissions["allow_live_tv"],
+                    "allow_camera_upload": permissions["allow_mobile_uploads"],
+                },
+                CLIENTS[srv.server_type]._user_key,
+            )
             db.session.commit()
             new_navidrome_id = None
 

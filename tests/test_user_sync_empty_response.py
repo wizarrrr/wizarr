@@ -11,6 +11,7 @@ from unittest.mock import Mock, PropertyMock, patch
 
 import pytest
 
+from app.extensions import db
 from app.models import MediaServer, User
 from app.services.media.client_base import CLIENTS, MediaClient
 from app.services.media.jellyfin import JellyfinClient
@@ -71,6 +72,7 @@ def _plex_remote(remote):
         patch.object(PlexClient, "_sync_user_permissions", return_value=None),
     ):
         admin.return_value.users.return_value = list(remote.values())
+        admin.return_value.pendingInvites.return_value = []
         yield
 
 
@@ -78,6 +80,9 @@ def test_genuine_removal_still_prunes(session):
     """A non-empty remote set must still drop users that are no longer shared."""
     server = _make_server(session, "plex")
     _seed(session, server, ["keep", "gone"])
+    # The sync does not prune a Plex row of the last 10 minutes.
+    session.execute(db.text("UPDATE user SET created_at = '2026-01-01 00:00:00'"))
+    session.commit()
 
     with _plex_remote({"keep@example.com": Mock(title="keep")}):
         _client(PlexClient, server).list_users()
