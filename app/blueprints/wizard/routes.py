@@ -32,6 +32,7 @@ from app.services.invite_code_manager import InviteCodeManager
 from app.services.ombi_client import run_all_importers
 from app.services.wizard_access import (
     bundle_steps,
+    get_bundle,
     public_bundle_steps,
     public_wizard_bundles,
     public_wizard_guides,
@@ -1446,7 +1447,7 @@ def bundle_preview(bundle_id: int, idx: int):
             )
         return login_manager.unauthorized()
 
-    if db.session.get(WizardBundle, bundle_id) is None:
+    if get_bundle(bundle_id) is None:
         current_app.logger.warning(f"Bundle {bundle_id} not found for preview")
         abort(404)
 

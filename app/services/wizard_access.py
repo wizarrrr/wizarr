@@ -49,12 +49,30 @@ def public_wizard_guides() -> list[WizardGuide]:
     return list(guides.values())
 
 
+# The largest ID that the database can store (a signed 64-bit integer).
+_MAX_ID = 2**63 - 1
+
+
+def get_bundle(bundle_id: int) -> WizardBundle | None:
+    """Return the bundle with this ID, or None.
+
+    The ID comes from the URL. An ID that the database cannot store is an
+    ID that does not exist: without this check, the query stops with an
+    integer overflow (a 500).
+    """
+    if not 0 < bundle_id <= _MAX_ID:
+        return None
+    return db.session.get(WizardBundle, bundle_id)
+
+
 def bundle_steps(bundle_id: int) -> tuple[list[WizardStep], list[str]]:
     """Return the steps of a bundle and the phase ("pre" or "post") of each.
 
     The steps before the invitation come first. A row without its step and
     a bundle that does not exist give no steps.
     """
+    if get_bundle(bundle_id) is None:
+        return [], []
     rows = (
         WizardBundleStep.query.filter_by(bundle_id=bundle_id)
         .options(joinedload(WizardBundleStep.step))  # type: ignore[arg-type]
@@ -83,7 +101,7 @@ def public_bundle_steps(
     """
     if not for_admin and wizard_acl_enabled():
         return None
-    bundle = db.session.get(WizardBundle, bundle_id)
+    bundle = get_bundle(bundle_id)
     if bundle is None or not bundle.is_public:
         return None
     steps, phases = bundle_steps(bundle_id)
