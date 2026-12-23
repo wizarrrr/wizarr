@@ -286,6 +286,29 @@ translates them. Put `x-cloak` on elements that start hidden.
 - Layout uses logical properties (`ms-`, `pe-`, `start-`, `text-start`), so
   RTL languages (he, fa) work. `<html>` has `lang` and `dir`.
 
+## Emails
+
+The emails (`app/templates/email/`, sent by `app/services/email.py`) look like
+the public pages: `layout.html` is the card, `macros.html` has the button and
+the details. Mail clients know much less CSS than browsers:
+
+- The inline styles are the phone layout in the light theme, and must be
+  enough alone: some clients drop the `<style>` elements, which add the wide
+  layout (from 480 px) and the dark theme.
+- Use tables, not flex or grid. Before you use a CSS property, look it up on
+  caniemail.com (Gmail and Outlook are the strict ones).
+- The colours are copies of the tokens in `style.css`
+  (`tests/test_user_email_notifications.py` compares them). An element with a
+  colour also has the class of its token, for the dark theme.
+- Images are PNG files, only with `inline_image('img/...')`: the email then
+  carries the file. Clients block SVG files, and Wizarr often has no public
+  address. `scripts/render_email_images.py` makes the files in
+  `static/img/email/`. The email must also be clear without its images.
+- There is no request, so no `url_for()`. Never show the internal `url` of a
+  server; `server_url` is its public address.
+- Each email has a text version (`.txt`) with the same content.
+- Check an email at 320 px, with a long username and address, in both themes.
+
 ## Accessibility and mobile
 
 - Mobile first: write the phone layout, then add `sm:`, `md:`, `lg:`.

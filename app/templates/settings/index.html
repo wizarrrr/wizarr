@@ -18,6 +18,7 @@
       ("general", url_for('settings.general_settings'), _("General"), "cog"),
       ("wizard", url_for('wizard_admin.list_steps'), _("Wizard"), "sparkles"),
       ("alerts", url_for('notify.list_agents'), _("Alerts"), "bell"),
+      ("mailing", url_for('settings.mailing_settings'), _("Mailing"), "envelope"),
     ]),
     (_("Connections"), [
       ("connections", url_for('connections.list_connections'), _("Connections"), "link"),

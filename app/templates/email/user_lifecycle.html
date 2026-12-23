@@ -1,0 +1,127 @@
+{# The account of a user is active, expired or deleted (services/email.py). #}
+{% extends "email/layout.html" %}
+{% from "email/macros.html" import button, colors, fact %}
+{% from "public/macros.html" import app_urls, server_label %}
+{% block title %}{{ content.headline }}{% endblock title %}
+{% block preview %}{{ content.summary }}{% endblock preview %}
+{% block card %}
+  {% set logo = server_type if server_type in ["plex", "jellyfin", "emby", "audiobookshelf"] else "default" %}
+  {# Our own link, so that mail clients do not make a blue one. A long address breaks before the "@". #}
+  {% set address %}
+    <a href="mailto:{{ user.email }}"
+       class="text-fg"
+       style="color:{{ colors.fg }};
+              text-decoration:none">{{ user.email|replace("@", "<wbr>@"|safe) }}</a>
+  {% endset %}
+  <img class="status"
+       src="{{ inline_image('img/email/status-' ~ content.status ~ '.png') }}"
+       width="64"
+       height="64"
+       alt=""
+       style="display:block;
+              width:64px;
+              height:64px;
+              margin:0 auto;
+              border:0">
+  <p align="center"
+     class="plain-links text-fg-muted"
+     style="margin:16px 0 0;
+            font-size:16px;
+            line-height:24px;
+            color:{{ colors.fg_muted }};
+            word-break:break-word">{{ _("Hello {username},").format(username=user.username) }}</p>
+  {# The no-break space keeps two words on the last line: Gmail has no text-wrap. #}
+  <h1 align="center"
+      class="text-fg"
+      style="margin:4px 0 0;
+             font-size:28px;
+             line-height:34px;
+             font-weight:700;
+             letter-spacing:-.5px;
+             color:{{ colors.fg }};
+             text-wrap:balance">{{ content.headline.rsplit(' ', 1)|join("\u00a0") }}</h1>
+  <p align="center"
+     class="text-fg-muted"
+     style="max-width:300px;
+            margin:8px auto 0;
+            font-size:16px;
+            line-height:24px;
+            color:{{ colors.fg_muted }};
+            text-wrap:pretty">{{ content.note }}</p>
+  <table role="presentation"
+         width="100%"
+         cellpadding="0"
+         cellspacing="0"
+         border="0"
+         style="margin-top:24px">
+    <tr>
+      <td class="panel plain-links bg-surface-2"
+          style="padding:16px;
+                 background-color:{{ colors.surface_2 }};
+                 border-radius:16px">
+        <table role="presentation"
+               width="100%"
+               cellpadding="0"
+               cellspacing="0"
+               border="0">
+          <tr>
+            <td width="48" valign="middle">
+              <img src="{{ inline_image('img/email/server-' ~ logo ~ '.png') }}"
+                   width="48"
+                   height="48"
+                   alt=""
+                   style="display:block;
+                          width:48px;
+                          height:48px;
+                          border:0">
+            </td>
+            <td valign="middle" style="padding-left:12px;">
+              <p class="text-fg"
+                 style="margin:0;
+                        font-size:18px;
+                        line-height:24px;
+                        font-weight:700;
+                        color:{{ colors.fg }};
+                        word-break:break-word">{{ server_name }}</p>
+              {% if server_type %}
+                <p class="text-fg-muted"
+                   style="margin:0;
+                          font-size:14px;
+                          line-height:20px;
+                          color:{{ colors.fg_muted }}">{{ server_label(server_type) }}</p>
+              {% endif %}
+            </td>
+          </tr>
+        </table>
+        <table role="presentation"
+               width="100%"
+               cellpadding="0"
+               cellspacing="0"
+               border="0"
+               class="border-line"
+               style="margin-top:16px;
+                      border-top:1px solid {{ colors.surface_4 }}">
+          <tr>
+            <td valign="top">{{ fact(_("Username"), user.username) }}</td>
+            {% if expires_at %}
+              <td valign="top"
+                  style="padding-left:16px;
+                         white-space:nowrap">{{ fact(_("Expiry Date"), expires_at|localized_date) }}</td>
+            {% endif %}
+          </tr>
+          <tr>
+            <td colspan="2">{{ fact(_("Email"), address) }}</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+  {% if content.status == "activated" %}
+    {% if server_url %}
+      {{ button(_("Open %(server_type)s", server_type=server_label(server_type)), server_url) }}
+    {% endif %}
+    {% if app_urls.get(server_type) %}
+      {{ button(_("Get the app"), app_urls[server_type], "secondary", margin="8px" if server_url else "24px") }}
+    {% endif %}
+  {% endif %}
+{% endblock card %}

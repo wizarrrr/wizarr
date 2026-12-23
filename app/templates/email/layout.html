@@ -1,0 +1,138 @@
+{# Layout of the emails: the card of the public pages (public/layout.html), in
+   the CSS that mail clients know. See "Emails" in docs/ui-conventions.md.
+   The inline styles are the phone layout in the light theme, because some
+   clients drop the style elements. These add the wide layout and the dark
+   theme. They are separate, because Gmail drops a whole element for one rule
+   that it does not know. #}
+{% from "email/macros.html" import colors %}
+<!DOCTYPE html>
+<html lang="{{ html_lang }}" dir="{{ html_dir }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
+    <meta name="format-detection"
+          content="telephone=no, date=no, address=no, email=no, url=no">
+    <title>
+      {% block title %}
+      {% endblock title %}
+    </title>
+    <!--[if mso]>
+    <style>table, td, p, h1, a { font-family: 'Segoe UI', Arial, sans-serif !important; }</style>
+    <![endif]-->
+    <style>
+      .plain-links a { color: inherit !important; text-decoration: none !important; }
+      @media (min-width: 480px) {
+        .page { padding: 48px 16px !important; }
+        .card { padding: 56px 32px 32px !important; }
+        .panel { padding: 20px !important; }
+      }
+    </style>
+    <style>
+      :root { color-scheme: light dark; supported-color-schemes: light dark; }
+      @media (prefers-color-scheme: dark) {
+        .bg-canvas { background-color: #0a0c10 !important; }
+        .bg-surface { background-color: #12151b !important; }
+        .bg-surface-2 { background-color: #1a1e26 !important; }
+        .bg-surface-3 { background-color: #232833 !important; }
+        .border-surface-3 { border-color: #232833 !important; }
+        .border-line { border-color: #2c3240 !important; }
+        .text-fg { color: #eef0f4 !important; }
+        .text-fg-muted { color: #a7afbe !important; }
+        .status { filter: brightness(1.35); }
+        .shadow-overlay { box-shadow: 0 32px 64px -16px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .06) !important; }
+      }
+    </style>
+  </head>
+  <body class="bg-canvas"
+        style="margin:0;
+               padding:0;
+               background-color:{{ colors.canvas }};
+               -webkit-text-size-adjust:100%">
+    <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">
+      {% block preview %}
+      {% endblock preview %}
+    </div>
+    <table role="presentation"
+           width="100%"
+           cellpadding="0"
+           cellspacing="0"
+           border="0"
+           class="bg-canvas"
+           style="background-color:{{ colors.canvas }}">
+      <tr>
+        <td align="center"
+            class="page"
+            style="padding:24px 12px;
+                   font-family:-apple-system,BlinkMacSystemFont,Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif">
+          <!--[if mso]><table role="presentation" width="440" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+          <table role="presentation"
+                 width="100%"
+                 cellpadding="0"
+                 cellspacing="0"
+                 border="0"
+                 style="max-width:440px">
+            <tr>
+              <td align="center">
+                {# The logo tile is 72 px high but takes 36 px, so that it is half over the card:
+                   Gmail has no negative margins. The opacity puts it in front of the card. #}
+                <div style="max-height:36px;opacity:.999;">
+                  <table role="presentation"
+                         align="center"
+                         cellpadding="0"
+                         cellspacing="0"
+                         border="0">
+                    <tr>
+                      <td align="center"
+                          valign="middle"
+                          width="70"
+                          height="70"
+                          class="bg-surface border-surface-3 shadow-overlay"
+                          style="width:70px;
+                                 height:70px;
+                                 background-color:{{ colors.surface }};
+                                 border:1px solid {{ colors.surface_3 }};
+                                 border-radius:24px;
+                                 box-shadow:0 24px 48px -12px rgba(16,19,26,.22),0 2px 6px rgba(16,19,26,.06)">
+                        <img src="{{ inline_image('img/pwa-icons/icon-144x144.png') }}"
+                             width="48"
+                             height="48"
+                             alt="Wizarr"
+                             style="display:block;
+                                    width:48px;
+                                    height:48px;
+                                    border:0">
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="card bg-surface shadow-overlay"
+                  style="padding:56px 20px 24px;
+                         background-color:{{ colors.surface }};
+                         border-radius:24px;
+                         box-shadow:0 24px 48px -12px rgba(16,19,26,.22),0 2px 6px rgba(16,19,26,.06)">
+                {% block card %}
+                {% endblock card %}
+              </td>
+            </tr>
+            <tr>
+              <td align="center"
+                  class="plain-links text-fg-muted"
+                  style="padding:20px 16px 0;
+                         font-size:14px;
+                         line-height:20px;
+                         color:{{ colors.fg_muted }}">
+                {{ _("Sent by Wizarr on {sent_at}.").format(sent_at=sent_at|localized_date) }}
+              </td>
+            </tr>
+          </table>
+          <!--[if mso]></td></tr></table><![endif]-->
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
