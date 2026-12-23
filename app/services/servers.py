@@ -412,3 +412,52 @@ def check_drop(url: str, token: str) -> tuple[bool, str]:
         return False, f"Drop API error: {e.response.status_code}"
     except Exception as e:
         return handle_connection_error(e, _("Drop"))
+
+
+def check_cwng(url: str, token: str) -> tuple[bool, str]:
+    """Check a Calibre-Web NextGen server with a service token.
+
+    ``GET /api/v1/admin/users`` needs a CWNG v4.1.87+ service token
+    (``cwng_st_...``). A wrong or revoked token answers 401. Upstream
+    Calibre-Web and Calibre-Web-Automated have no such endpoint.
+    """
+    try:
+        if not token or not token.startswith("cwng_st_"):
+            return False, _(
+                "Enter a Calibre-Web NextGen service token "
+                "(starts with cwng_st_). Create one in CWNG under "
+                "Admin → Service tokens. This needs CWNG v4.1.87 or later."
+            )
+
+        headers = {
+            "Accept": "application/json",
+            "Authorization": f"Bearer {token}",
+        }
+        response = outbound.get(
+            f"{url.rstrip('/')}/api/v1/admin/users", headers=headers, timeout=10
+        )
+        if response.status_code == 200:
+            payload = response.json()
+            if not isinstance(payload, dict) or not isinstance(
+                payload.get("items"), list
+            ):
+                return False, _(
+                    "The server did not answer as Calibre-Web NextGen. "
+                    "Check the URL, and use CWNG v4.1.87 or later."
+                )
+            return True, ""
+        if response.status_code in (401, 403):
+            return False, _("Invalid or revoked Calibre-Web NextGen service token.")
+        if response.status_code == 404:
+            return False, _(
+                "Calibre-Web NextGen user API not found. Use CWNG v4.1.87 "
+                "or later; upstream Calibre-Web is not supported."
+            )
+        response.raise_for_status()
+        return True, ""
+    except req_exc.ConnectionError:
+        return False, _("Could not connect to Calibre-Web NextGen.")
+    except req_exc.Timeout:
+        return False, _("Connection to Calibre-Web NextGen timed out.")
+    except Exception as e:
+        return handle_connection_error(e, _("Calibre-Web NextGen"))

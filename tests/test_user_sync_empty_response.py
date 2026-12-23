@@ -114,6 +114,25 @@ def _empty_http(client):
     yield
 
 
+class _EmptyCwngResp:
+    """A successful CWNG user list with no reader accounts."""
+
+    status_code = 200
+    text = '{"items": []}'
+
+    def json(self):
+        return {"items": []}
+
+    def raise_for_status(self):
+        return None
+
+
+@contextmanager
+def _empty_cwng(client):
+    client.get = lambda *args, **kwargs: _EmptyCwngResp()
+    yield
+
+
 @contextmanager
 def _empty_navidrome(client):
     """Navidrome lists users over its native API, after a login."""
@@ -143,6 +162,7 @@ EMPTY_REMOTE = {
     "romm": _empty_http,
     "drop": _empty_http,
     "navidrome": _empty_navidrome,
+    "cwng": _empty_cwng,
 }
 
 

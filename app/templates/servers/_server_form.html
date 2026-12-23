@@ -52,6 +52,9 @@
   {{ field("external_url", _("External URL (Optional)"), value=typed.external_url, id="external_url", placeholder=None if edit else "https://media.example.com") }}
   <div id="api-key-div" x-show="type !== 'romm'">
     {{ field("api_key", _("API Key"), value=typed.api_key, id="api_key", autocomplete="off") }}
+    <p class="mt-2 text-meta text-fg-muted" x-show="type === 'cwng'" x-cloak>
+      {{ _("Paste a Calibre-Web NextGen service token (starts with cwng_st_). Create it in CWNG under Admin → Service tokens. Needs CWNG v4.1.87 or later.") }}
+    </p>
   </div>
   <div id="romm-options" class="space-y-5" x-show="type === 'romm'" x-cloak>
     {{ field("server_username", _("RomM Username"), value=typed.server_username, id="server_username", autocomplete="off", placeholder="admin") }}
@@ -60,9 +63,9 @@
   </div>
   <div id="media-server-options"
        class="divide-y divide-line rounded-card bg-surface-2 px-4"
-       x-show="['plex', 'jellyfin', 'emby', 'audiobookshelf', 'komga'].includes(type)">
+       x-show="['plex', 'jellyfin', 'emby', 'audiobookshelf', 'komga', 'cwng'].includes(type)">
     {{ switch("allow_downloads", _("Allow Downloads"), typed.allow_downloads) }}
-    {{ switch("allow_live_tv", _("Allow Live TV"), typed.allow_live_tv, "!['audiobookshelf', 'komga'].includes(type)") }}
+    {{ switch("allow_live_tv", _("Allow Live TV"), typed.allow_live_tv, "!['audiobookshelf', 'komga', 'cwng'].includes(type)") }}
     {{ switch("allow_mobile_uploads", _("Allow Mobile Uploads"), typed.allow_mobile_uploads, "['plex', 'emby'].includes(type)") }}
     {{ switch("hide_users_from_login", _("Hide new users from login screens"), typed.hide_users_from_login if (values or edit) else True, "type === 'jellyfin'") }}
   </div>

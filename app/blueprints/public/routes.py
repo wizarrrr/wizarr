@@ -644,6 +644,7 @@ def _create_remaining_accounts(
             "kavita",
             "romm",
             "navidrome",
+            "cwng",
         ):
             continue  # unknown server type
 
@@ -686,6 +687,14 @@ def _create_remaining_accounts(
                     pw,
                     email=email or "",
                     library_ids=library_ids,
+                    allow_downloads=allow_downloads,
+                )
+            elif srv.server_type == "cwng":
+                allow_downloads = permissions["allow_downloads"]
+                uid = client.create_user(
+                    username,
+                    pw,
+                    email=email or "",
                     allow_downloads=allow_downloads,
                 )
             elif srv.server_type == "navidrome":

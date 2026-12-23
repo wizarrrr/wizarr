@@ -27,7 +27,8 @@
   "komga": "http://192.168.1.10:25600",
   "kavita": "http://192.168.1.10:5000",
   "navidrome": "http://192.168.1.10:4533",
-  "drop": "http://192.168.1.10:3000"
+  "drop": "http://192.168.1.10:3000",
+  "cwng": "http://192.168.1.10:8083"
 } %}
 {% block title %}
   {{ _("Connect your media server") }}
@@ -88,6 +89,9 @@
         <div id="setup-api-key"
              x-show="type && type !== 'plex' && type !== 'romm'">
           {{ field("api_key", _("API Key") , value=typed.api_key, id="api_key", autocomplete="off", attrs={":disabled": "type === 'plex' || type === 'romm'", "spellcheck": "false"}) }}
+          <p class="text-meta text-fg-muted" x-show="type === 'cwng'" x-cloak>
+            {{ _("Paste a Calibre-Web NextGen service token (starts with cwng_st_). Create it in CWNG under Admin → Service tokens. Needs CWNG v4.1.87 or later.") }}
+          </p>
         </div>
         <div id="setup-romm-credentials"
              class="space-y-5"
@@ -99,9 +103,9 @@
         {{ field("external_url", _("External URL (Optional)") , value=typed.external_url, id="external_url", placeholder="https://media.example.com", help=_("The public address of the server. Invited users open it when they are done.") , attrs={"inputmode": "url", "autocapitalize": "none", "spellcheck": "false"}) }}
         {{ field("server_name", _("Name") , value=typed.server_name, id="server_name", help=_("Invited users see this name. Leave it empty to use the server type.")) }}
         <div class="divide-y divide-line rounded-card bg-surface-2 px-4"
-             x-show="['plex', 'jellyfin', 'emby', 'audiobookshelf', 'komga'].includes(type)">
+             x-show="['plex', 'jellyfin', 'emby', 'audiobookshelf', 'komga', 'cwng'].includes(type)">
           {{ toggle("allow_downloads", _("Allow Downloads") , checked=typed.allow_downloads, value="true", id="allow_downloads") }}
-          <div x-show="!['audiobookshelf', 'komga'].includes(type)">
+          <div x-show="!['audiobookshelf', 'komga', 'cwng'].includes(type)">
             {{ toggle("allow_live_tv", _("Allow Live TV") , checked=typed.allow_live_tv, value="true", id="allow_live_tv") }}
           </div>
           <div x-show="['plex', 'emby'].includes(type)">

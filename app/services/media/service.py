@@ -238,6 +238,11 @@ _SERVER_TYPE_ORDER = (
     "kavita",
 )
 
+# Product names that ``str.title()`` would misspell.
+_SERVER_TYPE_LABELS = {
+    "cwng": "Calibre-Web NextGen",
+}
+
 
 def server_type_choices(current: str | None = None) -> list[tuple[str, str]]:
     """Return ``(server_type, label)`` pairs for every registered media client.
@@ -250,7 +255,7 @@ def server_type_choices(current: str | None = None) -> list[tuple[str, str]]:
     names += sorted(n for n in CLIENTS if n not in _SERVER_TYPE_ORDER)
     if current and current not in names:
         names.insert(0, current)
-    return [(name, name.title()) for name in names]
+    return [(name, _SERVER_TYPE_LABELS.get(name, name.title())) for name in names]
 
 
 def check_server_connection(server_type: str, url: str, token: str) -> tuple[bool, str]:

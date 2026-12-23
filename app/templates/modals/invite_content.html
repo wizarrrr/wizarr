@@ -68,35 +68,39 @@
                   {{ toggle("allow_downloads", _("Allow Downloads"), checked=s.allow_downloads, value="true", id="allow_downloads_" ~ s.id) }}
                   {{ toggle("allow_live_tv", _("Allow Live TV Access"), checked=s.allow_live_tv, value="true", id="allow_live_tv_" ~ s.id) }}
                   {{ toggle("allow_mobile_uploads", _("Allow Mobile Uploads"), checked=s.allow_mobile_uploads, value="true", id="allow_mobile_uploads_" ~ s.id) }}
-                {% elif s.server_type in ["audiobookshelf", "komga"] %}
+                {% elif s.server_type in ["audiobookshelf", "komga", "cwng"] %}
                   {{ toggle("allow_downloads", _("Allow Downloads"), checked=s.allow_downloads, value="true", id="allow_downloads_" ~ s.id) }}
                 {% endif %}
                 {# The libraries and the Plex filters of a server that is not
-                   selected must not go with the form: the fieldset disables them. #}
-                <fieldset class="space-y-3 pt-2" :disabled="!has('{{ s.id }}')">
-                  <div x-data="disclosure">
-                    <button id="libBtn{{ s.id }}"
-                            type="button"
-                            class="btn btn-secondary group w-full justify-between"
-                            aria-controls="libMenu{{ s.id }}"
-                            :aria-expanded="String(open)"
-                            @click="toggle()"
-                            hx-post="/invite/scan-libraries"
-                            hx-vals='{"server_ids":"{{ s.id }}"}'
-                            hx-target="#libMenu{{ s.id }} .dropdown-content"
-                            hx-swap="innerHTML"
-                            hx-trigger="click[!isLibraryDropdownLoaded('libMenu{{ s.id }}')]">
-                      <span>{{ _("Select Libraries") }}</span>
-                      <span class="transition-transform group-aria-expanded:rotate-180">{{ icon("chevron-down") }}</span>
-                    </button>
-                    <div id="libMenu{{ s.id }}" class="mt-3" x-show="open" x-cloak>
-                      <div class="dropdown-content text-meta text-fg-muted" aria-live="polite">{{ _("Loading…") }}</div>
+                   selected must not go with the form: the fieldset disables them.
+                   CWNG has no library mapping for a service token. #}
+                {% if s.server_type != "cwng" %}
+                  <fieldset class="space-y-3 pt-2" :disabled="!has('{{ s.id }}')">
+                    <div x-data="disclosure">
+                      <button id="libBtn{{ s.id }}"
+                              type="button"
+                              class="btn btn-secondary group w-full justify-between"
+                              aria-controls="libMenu{{ s.id }}"
+                              :aria-expanded="String(open)"
+                              @click="toggle()"
+                              hx-post="/invite/scan-libraries"
+                              hx-vals='{"server_ids":"{{ s.id }}"}'
+                              hx-target="#libMenu{{ s.id }} .dropdown-content"
+                              hx-swap="innerHTML"
+                              hx-trigger="click[!isLibraryDropdownLoaded('libMenu{{ s.id }}')]">
+                        <span>{{ _("Select Libraries") }}</span>
+                        <span class="transition-transform group-aria-expanded:rotate-180">{{ icon("chevron-down") }}</span>
+                      </button>
+                      <div id="libMenu{{ s.id }}" class="mt-3" x-show="open" x-cloak>
+                        <div class="dropdown-content text-meta text-fg-muted"
+                             aria-live="polite">{{ _("Loading…") }}</div>
+                      </div>
                     </div>
-                  </div>
-                  {% if s.server_type == "plex" %}
-                    {% include "partials/plex_restrictions_fields.html" %}
-                  {% endif %}
-                </fieldset>
+                    {% if s.server_type == "plex" %}
+                      {% include "partials/plex_restrictions_fields.html" %}
+                    {% endif %}
+                  </fieldset>
+                {% endif %}
               </div>
             </div>
           {% else %}
