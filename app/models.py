@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from flask_login import UserMixin
+from sqlalchemy.orm import validates
 
 from .extensions import db
 
@@ -319,6 +320,12 @@ def _new_session_token() -> str:
     return secrets.token_hex(16)
 
 
+def _latest_whats_new() -> str | None:
+    from app.services import whats_new
+
+    return whats_new.latest_id()
+
+
 class AdminAccount(db.Model, UserMixin):
     """Dedicated model for administrator accounts.
 
@@ -345,6 +352,11 @@ class AdminAccount(db.Model, UserMixin):
     # Part of the session identity (see get_id). A new token ends the other
     # sessions and remember cookies of the account. (2026-12)
     session_token = db.Column(db.String, nullable=True, default=_new_session_token)
+
+    # The last "What's new" edition that the admin closed
+    # (app/services/whats_new.py). The accounts from before the column have
+    # NULL and see the latest edition. A new account starts at it. (2026-12)
+    whats_new_seen = db.Column(db.String, nullable=True, default=_latest_whats_new)
 
     # ── helpers ────────────────────────────────────────────────────────────
     def set_password(self, raw_password: str):
@@ -892,6 +904,14 @@ class ActivitySession(db.Model):
         db.Index("ix_activity_session_updated_at", "updated_at"),
     )
 
+    @validates("artwork_url", "thumbnail_url")
+    def _validate_image_url(self, _key: str, url: str | None) -> str | None:
+        # These URLs are stored without credentials. The image proxy adds the
+        # credential of the media server at fetch time.
+        from app.services.image_proxy import ImageProxyService
+
+        return ImageProxyService.strip_stored_url(url, self.server_id)
+
     def get_transcoding_info(self) -> dict[str, Any]:
         if not self.transcoding_info:
             return {}
@@ -937,6 +957,10 @@ class ActivitySession(db.Model):
         return None
 
     def to_dict(self) -> dict[str, Any]:
+        # The image URLs are shown without credentials, also when a row that
+        # the migration did not change has one.
+        from app.services.image_proxy import ImageProxyService
+
         return {
             "id": self.id,
             "server_id": self.server_id,
@@ -958,8 +982,12 @@ class ActivitySession(db.Model):
             "player_version": self.player_version,
             "transcoding_info": self.get_transcoding_info(),
             "metadata": self.get_metadata(),
-            "artwork_url": self.artwork_url,
-            "thumbnail_url": self.thumbnail_url,
+            "artwork_url": ImageProxyService.strip_stored_url(
+                self.artwork_url, self.server_id
+            ),
+            "thumbnail_url": ImageProxyService.strip_stored_url(
+                self.thumbnail_url, self.server_id
+            ),
             "duration_minutes": self.duration_minutes,
             "display_duration_seconds": self.display_duration_seconds,
             "is_active": self.is_active,

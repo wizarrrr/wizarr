@@ -4,11 +4,11 @@ description: Welcome to the Wizarr Documentation
 
 # Introduction
 
-Wizarr is a automatic user invitation system for Plex, Jellyfin and Emby. Create a unique link and share it to a user and they will automatically be invited to your media Server! They will even be guided to download the client and instructions on how to use your requests software!
+Wizarr is a automatic user invitation system for Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita, RomM, Navidrome and Drop. Create a unique link and share it to a user and they will automatically be invited to your media Server! They will even be guided to download the client and instructions on how to use your requests software!
 
 ### Features
 
-* Automatic Invitation to your Media Server (Plex, Jellyfin, Emby...)
+* Automatic Invitation to your Media Server (Plex, Jellyfin, Emby, Navidrome...)
 * Secured invitation environment
 * Plug and Play SSO Support\*
 * Multi-tiered Invitations

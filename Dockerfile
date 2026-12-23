@@ -41,11 +41,14 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 RUN uv run --frozen --no-dev pybabel compile --use-fuzzy -d app/translations
 
 # Ensure static directories exist and build static assets.
-# Then remove node_modules: the runtime image does not need it, and Flask
-# would serve it under /static/node_modules/.
+# Then remove node_modules and the build inputs: the runtime image does not
+# need them, and Flask would serve them under /static/ (package-lock.json
+# gives the exact version of each frontend dependency).
 RUN mkdir -p app/static/js app/static/css \
     && DOCKER_BUILD=true npm --prefix app/static/ run build \
-    && rm -rf app/static/node_modules
+    && rm -rf app/static/node_modules \
+    && rm -rf app/static/package.json app/static/package-lock.json \
+        app/static/copy-assets.js app/static/watch-tailwind.sh app/static/src
 
 # ─── Stage 3: Runtime ─────────────────────────────────────────────────────
 FROM ghcr.io/astral-sh/uv:python3.13-alpine

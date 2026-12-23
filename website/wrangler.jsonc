@@ -1,0 +1,12 @@
+// The site of wizarr.dev: static files on Cloudflare Workers, without a script.
+// Cloudflare builds it from main: root directory "website", no build command,
+// deploy command "npx wrangler deploy".
+// The build fails when the repo has a private git submodule.
+{
+  "name": "wizarr-dev",
+  "compatibility_date": "2026-12-22",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}

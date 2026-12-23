@@ -1,0 +1,201 @@
+{# The illustrations of the "What's new" cards (app/services/whats_new.py):
+   small drawings of the new pages, from the tokens only. They have no text,
+   so they need no translation; they change with the theme and turn in
+   right-to-left languages. They are decorative: the card text says the same.
+   Usage: {{ visual(card.visual) }}. #}
+{% from "components/icon.html" import icon %}
+{# A line of text. #}
+{% macro _line(width, tone="bg-surface-4") -%}
+  <span class="block h-1.5 shrink-0 rounded-full {{ tone }} {{ width }}"></span>
+{%- endmacro %}
+{% macro _frame(class="") -%}
+  <div class="relative h-44 overflow-hidden rounded-card border border-line bg-canvas {{ class }}">{{ caller() }}</div>
+{%- endmacro %}
+{% macro _home() -%}
+  {% call _frame("flex") %}
+    <div class="flex w-1/4 shrink-0 flex-col gap-1 border-e border-line bg-surface p-2">
+      <div class="mb-1.5 flex items-center gap-1.5 px-1">
+        <span class="size-2.5 rounded-sm bg-accent"></span>
+        {{ _line('w-7', 'bg-fg-subtle') }}
+      </div>
+      <div class="relative flex h-4 items-center gap-1.5 rounded-sm bg-surface-3 px-1.5 before:absolute before:inset-y-1 before:-start-2 before:w-0.5 before:rounded-e-full before:bg-accent">
+        <span class="size-1.5 rounded-sm bg-accent"></span>
+        {{ _line('w-7', 'bg-fg-subtle') }}
+      </div>
+      {% for width in ["w-8", "w-6", "w-7", "w-6"] %}
+        <div class="flex h-4 items-center gap-1.5 px-1.5">
+          <span class="size-1.5 rounded-sm bg-surface-4"></span>
+          {{ _line(width) }}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="flex min-w-0 flex-1 flex-col gap-2 p-2.5">
+      {{ _line('w-16', 'bg-fg-subtle') }}
+      <div class="rounded-control bg-surface p-2 shadow-card">
+        <div class="mb-1.5 flex items-center gap-1.5">
+          <span class="size-2 rounded-full bg-accent"></span>
+          {{ _line('w-12', 'bg-fg-subtle') }}
+          <span class="ms-auto h-2.5 w-4 rounded-full bg-accent-soft"></span>
+        </div>
+        {% for dot, width in [("bg-danger", "w-16"), ("bg-warning-dot", "w-20"), ("bg-success-dot", "w-12")] %}
+          <div class="flex items-center gap-1.5 border-t border-line py-1">
+            <span class="size-1.5 shrink-0 rounded-full {{ dot }}"></span>
+            {{ _line(width) }}
+            <span class="ms-auto h-2 w-6 shrink-0 rounded-full bg-surface-3"></span>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="grid flex-1 grid-cols-4 gap-1.5">
+        {% for tint in ["bg-plex/25", "bg-jellyfin/25", "bg-emby/25", "bg-abs/25"] %}
+          <div class="relative overflow-hidden rounded-sm {{ tint }}">
+            <span class="absolute inset-x-1 bottom-1 h-0.5 rounded-full bg-surface-4"></span>
+            {% if loop.first %}<span class="absolute start-1 bottom-1 h-0.5 w-1/2 rounded-full bg-accent"></span>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endcall %}
+{%- endmacro %}
+{% macro _people() -%}
+  {% call _frame("p-2.5") %}
+    <div class="flex items-center gap-1">
+      <span class="h-3.5 w-12 rounded-full bg-fg"></span>
+      <span class="h-3.5 w-14 rounded-full bg-surface-3"></span>
+      <span class="h-3.5 w-10 rounded-full bg-surface-3"></span>
+    </div>
+    <div class="mt-2 w-3/5 space-y-1">
+      {% for avatar, width, dot in [("bg-jellyfin/40", "w-14", "bg-success-dot"), ("bg-accent-soft", "w-12", "bg-success-dot"), ("bg-plex/40", "w-16", "bg-warning-dot"), ("bg-emby/40", "w-10", "bg-success-dot")] %}
+        <div class="flex items-center gap-1.5 rounded-sm px-1.5 py-1 {{ 'bg-surface-3' if loop.index == 2 else 'bg-surface' }}">
+          <span class="size-4 shrink-0 rounded-full {{ avatar }}"></span>
+          <span class="min-w-0 flex-1 space-y-0.5">
+            {{ _line(width, "bg-fg-subtle") }}
+            {{ _line("w-8") }}
+          </span>
+          <span class="size-1.5 shrink-0 rounded-full {{ dot }}"></span>
+        </div>
+      {% endfor %}
+    </div>
+    {# The person page, open from the second row. #}
+    <div class="absolute inset-y-3 end-2.5 w-[44%] rounded-control bg-surface p-2.5 shadow-overlay">
+      <div class="flex items-center gap-2">
+        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft">
+          <span class="size-3 rounded-full bg-accent"></span>
+        </span>
+        <span class="min-w-0 flex-1 space-y-1">
+          {{ _line('w-14', 'bg-fg-subtle') }}
+          {{ _line("w-9") }}
+        </span>
+      </div>
+      <div class="mt-2.5 space-y-1.5 border-t border-line pt-2">
+        {% for logo, width in [("bg-plex", "w-12"), ("bg-jellyfin", "w-10"), ("bg-abs", "w-14")] %}
+          <div class="flex items-center gap-1.5">
+            <span class="size-3 shrink-0 rounded-sm {{ logo }}"></span>
+            {{ _line(width) }}
+            <span class="ms-auto size-1.5 shrink-0 rounded-full bg-success-dot"></span>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="mt-2.5 flex gap-1">
+        <span class="h-3 w-9 rounded-full bg-success-soft"></span>
+        <span class="h-3 w-7 rounded-full bg-surface-3"></span>
+      </div>
+    </div>
+  {% endcall %}
+{%- endmacro %}
+{% macro _invite() -%}
+  {% call _frame() %}
+    <div class="space-y-1.5 p-2.5">
+      {{ _line('w-14', 'bg-fg-subtle') }}
+      {% for width in ["w-20", "w-16", "w-24", "w-12"] %}
+        <div class="flex items-center gap-1.5 rounded-sm bg-surface px-1.5 py-1.5">
+          <span class="size-3 rounded-full bg-surface-3"></span>
+          {{ _line(width) }}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="absolute inset-0 bg-scrim"></div>
+    {# The side panel, with the live preview of the invitation. #}
+    <div class="absolute inset-y-0 end-0 flex w-[64%] flex-col gap-2 rounded-s-card bg-surface p-2.5 shadow-overlay">
+      <div class="flex items-center gap-1.5">
+        {{ _line('w-14', 'bg-fg-subtle') }}
+        <span class="ms-auto size-2.5 rounded-sm bg-surface-3"></span>
+      </div>
+      <div class="space-y-1">
+        {{ _line("w-8") }}
+        <span class="block h-4 rounded-sm border border-field-line bg-field"></span>
+      </div>
+      <div class="flex gap-1">
+        {% for selected in [False, True, False, False] %}
+          <span class="grid h-3.5 flex-1 place-items-center rounded-full {{ 'bg-fg' if selected else 'bg-surface-3' }}"></span>
+        {% endfor %}
+      </div>
+      <div class="relative flex flex-1 flex-col items-center justify-center gap-1.5 rounded-control border border-line bg-canvas">
+        <span class="absolute start-1.5 top-1.5 flex items-center gap-1">
+          <span class="size-1.5 rounded-full bg-success-dot"></span>
+          {{ _line("w-5") }}
+        </span>
+        <span class="flex gap-1">
+          <span class="h-6 w-4 rounded-sm bg-plex/35"></span>
+          <span class="h-6 w-4 rounded-sm bg-jellyfin/35"></span>
+          <span class="h-6 w-4 rounded-sm bg-emby/35"></span>
+        </span>
+        {{ _line('w-16', 'bg-fg-subtle') }}
+        <span class="h-3 w-14 rounded-full bg-accent-fill"></span>
+      </div>
+    </div>
+  {% endcall %}
+{%- endmacro %}
+{% macro _servers() -%}
+  {% call _frame("grid grid-cols-2 gap-2 p-2.5") %}
+    <div class="space-y-1.5">
+      {{ _line('w-12', 'bg-fg-subtle') }}
+      {% for logo, width in [("bg-plex", "w-12"), ("bg-jellyfin", "w-9"), ("bg-emby", "w-11"), ("bg-abs", "w-8")] %}
+        <div class="flex items-center gap-1.5 rounded-sm bg-surface p-1.5 shadow-card">
+          <span class="size-4 shrink-0 rounded-sm {{ logo }}"></span>
+          <span class="min-w-0 flex-1 space-y-0.5">
+            {{ _line(width, "bg-fg-subtle") }}
+            {{ _line("w-6") }}
+          </span>
+          <span class="size-1.5 shrink-0 rounded-full {{ 'bg-warning-dot' if loop.index == 3 else 'bg-success-dot' }}"></span>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="space-y-1.5">
+      {{ _line('w-10', 'bg-fg-subtle') }}
+      {% for rows in [[True, False], [True, True, False]] %}
+        <div class="space-y-1.5 rounded-sm bg-surface p-1.5 shadow-card">
+          {{ _line('w-9', 'bg-fg-subtle') }}
+          {% for on in rows %}
+            <div class="flex items-center gap-1.5">
+              {{ _line("w-10") }}
+              <span class="ms-auto flex h-2.5 w-4 shrink-0 items-center rounded-full p-px {{ 'justify-end bg-accent-fill' if on else 'bg-surface-4' }}">
+                <span class="size-2 rounded-full bg-on-accent"></span>
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  {% endcall %}
+{%- endmacro %}
+{% macro _unchanged() -%}
+  {% call _frame("flex flex-col items-center justify-center gap-4 p-3") %}
+    <div class="flex h-7 w-4/5 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 shadow-card">
+      <span class="text-fg-subtle">{{ icon('link', 'size-3.5') }}</span>
+      {{ _line("w-20") }}
+      <span class="ms-auto text-success">{{ icon('check-circle', 'size-4') }}</span>
+    </div>
+    <div class="flex gap-3">
+      {% for name in ["users", "ticket", "cog"] %}
+        <span class="relative grid size-12 place-items-center rounded-control bg-surface text-fg-muted shadow-card">
+          {{ icon(name, "size-6") }}
+          <span class="absolute -end-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-success-soft text-success">{{ icon('check', 'size-3') }}</span>
+        </span>
+      {% endfor %}
+    </div>
+  {% endcall %}
+{%- endmacro %}
+{% set _visuals = {"home": _home, "people": _people, "invite": _invite, "servers": _servers, "unchanged": _unchanged} %}
+{% macro visual(name) -%}
+  {{ _visuals[name]() }}
+{%- endmacro %}

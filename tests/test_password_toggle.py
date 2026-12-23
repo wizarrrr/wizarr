@@ -9,7 +9,7 @@ from app.forms.join import JoinForm
 from app.forms.setup import AdminAccountForm
 
 TOGGLE = re.compile(
-    r'<button type="button"\s+data-password-toggle\s+'
+    r'<button type="button"\s+(?:class="[^"]*"\s+)?data-password-toggle\s+'
     r'aria-controls="(?P<field>[^"]+)"\s+'
     r'aria-pressed="false"\s+'
     r'aria-label="Show password"'
@@ -20,13 +20,8 @@ TOGGLE = re.compile(
     ("template", "make_context", "field_ids"),
     [
         (
-            "welcome-jellyfin.html",
+            "invite.html",
             lambda: {"form": JoinForm(), "server_type": "jellyfin"},
-            ["password", "confirm_password"],
-        ),
-        (
-            "hybrid-password-form.html",
-            lambda: {"form": JoinForm(), "code": "ABC123"},
             ["password", "confirm_password"],
         ),
         (

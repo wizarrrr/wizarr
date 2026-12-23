@@ -95,7 +95,7 @@ def test_edit_route_clears_the_image_proxy_headers(app, admin_client, monkeypatc
     assert server_id in ImageProxyService._server_header_cache
 
     monkeypatch.setattr(
-        "app.blueprints.media_servers.routes.check_server_connection",
+        "app.services.server_form.check_server_connection",
         lambda *_args: (True, ""),
     )
     response = admin_client.post(

@@ -1,218 +1,32 @@
-<!-- Connection Form Modal -->
-<div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50"
-     id="connection-modal-backdrop">
-  <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-2/3 lg:w-1/2 xl:w-2/5 shadow-lg rounded-md bg-white dark:bg-gray-800 dark:border-gray-700">
-    <!-- Modal Header -->
-    <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
-      <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
-        {% if action == "create" %}
-          {{ _("Add New Connection") }}
-        {% else %}
-          {{ _("Edit Connection") }}
-        {% endif %}
-      </h3>
-      <button type="button"
-              class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white"
-              onclick="document.getElementById('connection-modal-backdrop').remove()">
-        <svg class="w-3 h-3" fill="none" viewBox="0 0 14 14">
-          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
-        </svg>
-        <span class="sr-only">{{ _("Close modal") }}</span>
-      </button>
-    </div>
-    <!-- Modal Body -->
-    <div class="p-4 md:p-5">
-      <form method="post"
-            {% if action == 'create' %}
-              hx-post="{{ url_for('connections.create_connection') }}"
-            {% else %}
-              hx-post="{{ url_for('connections.edit_connection', connection_id=connection.id) }}"
-            {% endif %}
-            hx-target="#tab-body"
-            hx-swap="innerHTML"
-            class="space-y-4">
-        {{ form.hidden_tag() }}
-        <!-- Connection Type -->
-        <div>
-          {{ form.connection_type.label(class="block mb-2 text-sm font-medium text-gray-900 dark:text-white") }}
-          {{ form.connection_type(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary dark:focus:border-primary", **{"hx-get": url_for("connections.create_connection") , "hx-target": "closest .relative", "hx-swap": "outerHTML", "hx-trigger": "change", "hx-include": "[name='connection_type']"}) }}
-          {% if form.connection_type.errors %}
-            <div class="mt-1 text-sm text-red-600 dark:text-red-400">
-              {% for error in form.connection_type.errors %}<p>{{ error }}</p>{% endfor %}
-            </div>
-          {% endif %}
-        </div>
-        <!-- Connection Name -->
-        <div>
-          {{ form.name.label(class="block mb-2 text-sm font-medium text-gray-900 dark:text-white") }}
-          {{ form.name(class="text-sm rounded-lg block w-full p-2.5 bg-gray-50 border border-gray-300 text-gray-900 focus:ring-primary focus:border-primary dark:bg-gray-600 dark:border-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary dark:focus:border-primary") }}
-          {% if form.name.errors %}
-            <div class="mt-1 text-sm text-red-600 dark:text-red-400">
-              {% for error in form.name.errors %}<p>{{ error }}</p>{% endfor %}
-            </div>
-          {% endif %}
-        </div>
-        <!-- Media Server -->
-        <div>
-          {{ form.media_server_id.label(class="block mb-2 text-sm font-medium text-gray-900 dark:text-white") }}
-          {{ form.media_server_id(class="text-sm rounded-lg block w-full p-2.5 bg-gray-50 border border-gray-300 text-gray-900 focus:ring-primary focus:border-primary dark:bg-gray-600 dark:border-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary dark:focus:border-primary") }}
-          {% if form.media_server_id.errors %}
-            <div class="mt-1 text-sm text-red-600 dark:text-red-400">
-              {% for error in form.media_server_id.errors %}<p>{{ error }}</p>{% endfor %}
-            </div>
-          {% endif %}
-        </div>
-        {% if form.connection_type.data == "overseerr" %}
-          <!-- Seerr Info Section -->
-          <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 border border-gray-200 dark:border-gray-600">
-            <div class="flex items-start">
-              <svg class="w-5 h-5 text-blue-500 mt-0.5 mr-3 flex-shrink-0"
-                   fill="currentColor"
-                   viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd">
-                </path>
-              </svg>
-              <div>
-                <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">{{ _("Seerr Information") }}</h4>
-                <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
-                  {{ _("Seerr creates an account the first time someone signs in, so by default an invited user has no account there until they visit and log in themselves. Overseerr and Jellyseerr, which merged into Seerr, work the same way.") }}
-                </p>
-                <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-md p-3">
-                  <p class="text-sm text-blue-800 dark:text-blue-200">
-                    {{ _("Set the Service URL and turn on account creation below, and Wizarr signs them in during the invite so their account exists before they arrive. This uses the service's own sign-in route rather than an API key, so it needs 'Enable New Plex Sign-In' under its Settings → Users.") }}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- URL -->
-          <div>
-            {{ form.url.label(class="block mb-2 text-sm font-medium text-gray-900 dark:text-white") }}
-            {{ form.url(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary dark:focus:border-primary", placeholder="https://requests.example.com") }}
-            {% if form.url.errors %}
-              <div class="mt-1 text-sm text-red-600 dark:text-red-400">
-                {% for error in form.url.errors %}<p>{{ error }}</p>{% endfor %}
-              </div>
-            {% endif %}
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              {{ _("Must be https if the service has CSRF protection enabled, which sets its cookies Secure.") }}
-            </p>
-          </div>
-        {% else %}
-          <!-- URL -->
-          <div>
-            {{ form.url.label(class="block mb-2 text-sm font-medium text-gray-900 dark:text-white") }}
-            {{ form.url(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary dark:focus:border-primary", placeholder="https://service.example.com") }}
-            {% if form.url.errors %}
-              <div class="mt-1 text-sm text-red-600 dark:text-red-400">
-                {% for error in form.url.errors %}<p>{{ error }}</p>{% endfor %}
-              </div>
-            {% endif %}
-          </div>
-          <!-- API Key -->
-          <div>
-            {{ form.api_key.label(class="block mb-2 text-sm font-medium text-gray-900 dark:text-white") }}
-            <div class="relative">
-              {{ form.api_key(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 pr-10 dark:bg-gray-600 dark:border-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary dark:focus:border-primary", type="password", placeholder="Enter API key") }}
-              <button type="button"
-                      class="absolute inset-y-0 right-0 pr-3 flex items-center"
-                      onclick="togglePassword(this)">
-                <svg class="w-4 h-4 text-gray-500 dark:text-gray-400"
-                     fill="none"
-                     stroke="currentColor"
-                     viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
-                  </path>
-                </svg>
-              </button>
-            </div>
-            {% if form.api_key.errors %}
-              <div class="mt-1 text-sm text-red-600 dark:text-red-400">
-                {% for error in form.api_key.errors %}<p>{{ error }}</p>{% endfor %}
-              </div>
-            {% endif %}
-          </div>
-        {% endif %}
-        {% if form.connection_type.data == "overseerr" %}
-          <!-- Create accounts for invited users; only the Seerr client acts on this flag -->
-          <div>
-            <div class="flex items-center">
-              {{ form.provision_plex_users(class="w-4 h-4 text-primary bg-gray-50 border-gray-300 rounded focus:ring-primary dark:bg-gray-700 dark:border-gray-600") }}
-              {{ form.provision_plex_users.label(class="ml-2 text-sm font-medium text-gray-900 dark:text-white") }}
-            </div>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ form.provision_plex_users.description }}</p>
-          </div>
-          <!-- Turn on watchlist syncing for those accounts -->
-          <div>
-            <div class="flex items-center">
-              {{ form.enable_watchlist_sync(class="w-4 h-4 text-primary bg-gray-50 border-gray-300 rounded focus:ring-primary dark:bg-gray-700 dark:border-gray-600") }}
-              {{ form.enable_watchlist_sync.label(class="ml-2 text-sm font-medium text-gray-900 dark:text-white") }}
-            </div>
-            {% if form.enable_watchlist_sync.errors %}
-              <div class="mt-1 text-sm text-red-600 dark:text-red-400">
-                {% for error in form.enable_watchlist_sync.errors %}<p>{{ error }}</p>{% endfor %}
-              </div>
-            {% endif %}
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ form.enable_watchlist_sync.description }}</p>
-          </div>
-        {% endif %}
-        <!-- Test Result Area -->
-        <div id="test-result-area" class="mt-4"></div>
-        <!-- Test Spinner -->
-        <div id="test-spinner" class="htmx-indicator mt-4 p-4 text-center">
-          <div class="inline-flex items-center">
-            <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-blue-500"
-                 xmlns="http://www.w3.org/2000/svg"
-                 fill="none"
-                 viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-              </path>
-            </svg>
-            {{ _("Testing connection...") }}
-          </div>
-        </div>
-        <!-- Modal Footer -->
-        <div class="flex items-center p-4 md:p-5 border-t border-gray-200 rounded-b dark:border-gray-600">
-          <button type="submit"
-                  class="text-white bg-primary hover:bg-primary-dark focus:ring-4 focus:outline-none focus:ring-primary font-medium rounded-lg text-sm px-5 py-2.5 text-center">
-            {% if action == "create" %}
-              {{ _("Create Connection") }}
-            {% else %}
-              {{ _("Update Connection") }}
-            {% endif %}
-          </button>
-          <button type="button"
-                  class="py-2.5 px-5 ms-3 text-sm font-medium text-blue-700 focus:outline-none bg-blue-50 rounded-lg border border-blue-200 hover:bg-blue-100 focus:z-10 focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-700 dark:bg-blue-900 dark:text-blue-400 dark:border-blue-600 dark:hover:text-white dark:hover:bg-blue-800"
-                  hx-post="{{ url_for('connections.test_connection') }}"
-                  hx-target="#test-result-area"
-                  hx-include="form"
-                  hx-indicator="#test-spinner">{{ _("Test Connection") }}</button>
-          <button type="button"
-                  class="py-2.5 px-5 ms-3 text-sm font-medium text-gray-900 focus:outline-none bg-white rounded-lg border border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700"
-                  onclick="document.getElementById('connection-modal-backdrop').remove()">{{ _("Cancel") }}</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-<script>
-    function togglePassword(button) {
-        const input = button.parentElement.querySelector('input');
-        const icon = button.querySelector('svg');
-
-        if (input.type === 'password') {
-            input.type = 'text';
-            icon.innerHTML = `
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"></path>
-    `;
-        } else {
-            input.type = 'password';
-            icon.innerHTML = `
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-    `;
-        }
-    }
-</script>
+{#- The body of the "Add New Connection" and "Edit Connection" dialogs
+    (settings/connections.html loads it into #create-connection-body or
+    #edit-connection-body). The form posts into the same body; on success
+    the route sends the list to #tab-body. -#}
+{% from "components/alert.html" import alert %}
+{% from "components/button.html" import button %}
+{% from "components/form.html" import form as html_form %}
+{% from "components/icon.html" import icon %}
+{% from "components/modal.html" import modal_actions %}
+{% from "settings/connections/_fields.html" import connection_fields %}
+{% if action == "create" %}
+  {% set form_url = url_for('connections.create_connection') %}
+{% else %}
+  {% set form_url = url_for('connections.edit_connection', connection_id=connection.id) %}
+{% endif %}
+{% set body = "#" ~ action ~ "-connection-body" %}
+{% call html_form(form_url, class="space-y-4", attrs={"hx-post": form_url, "hx-target": body, "hx-swap": "innerHTML", "hx-disabled-elt": "find button[type='submit']"}) %}
+  {# The route flashes the reason when the connection test fails. #}
+  {% for message in get_flashed_messages(category_filter=["error"]) %}{{ alert(message, "danger") }}{% endfor %}
+  {{ connection_fields(form, action, type_attrs={"hx-get": form_url, "hx-target": body, "hx-swap": "innerHTML", "hx-trigger": "change"}) }}
+  <div id="{{ action }}-connection-test-result" aria-live="polite"></div>
+  <p id="{{ action }}-connection-test-spinner"
+     class="htmx-indicator flex items-center gap-2 text-meta text-fg-muted">
+    <span class="animate-spin">{{ icon("arrow-path") }}</span>
+    {{ _("Testing connection...") }}
+  </p>
+  {% call modal_actions() %}
+    {{ button(_("Cancel"), "secondary", attrs={"data-dialog-close": ""}) }}
+    {{ button(_("Test Connection"), "secondary", icon="bolt", attrs={"hx-post": url_for('connections.test_connection'), "hx-target": "#" ~ action ~ "-connection-test-result", "hx-include": "closest form", "hx-indicator": "#" ~ action ~ "-connection-test-spinner"}) }}
+    {{ button(_("Create Connection") if action == "create" else _("Update Connection"), type="submit") }}
+  {% endcall %}
+{% endcall %}

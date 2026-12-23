@@ -46,7 +46,7 @@ class WizardWidget:
             return f'\n\n<div class="widget-container">\n{html_content}\n</div>\n\n'
         except Exception:
             # Fail gracefully in wizard context
-            return f'\n\n<div class="text-sm text-gray-500 italic">Widget "{self.name}" temporarily unavailable</div>\n\n'
+            return f'\n\n<div class="text-meta text-fg-muted italic">Widget "{self.name}" temporarily unavailable</div>\n\n'
 
     def get_data(self, _server_type: str, **_kwargs) -> dict[str, Any]:
         """Override this method to provide data for the widget."""
@@ -99,8 +99,8 @@ class RecentlyAddedMediaWidget(WizardWidget):
             </div>
 
             {% else %}
-            <div class="text-center py-8 text-gray-500 dark:text-gray-400">
-                <svg class="w-12 h-12 mx-auto mb-2 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+            <div class="text-center py-8 text-fg-muted">
+                <svg class="w-12 h-12 mx-auto mb-2 text-fg-muted" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
                 </svg>
                 <p class="text-sm">{{ _("No recent content available") }}</p>
@@ -317,9 +317,9 @@ class ButtonWidget(WizardWidget):
 
             # Generate button HTML
             return f'''
-<div class="flex justify-center w-full my-6">
+<div class="not-prose mt-6 mb-6 flex w-full justify-center">
 <div class="inline-flex">
-    <a href="{escaped_url}" class="inline-flex items-center px-6 py-3 text-base font-medium text-white bg-primary rounded-lg hover:bg-primary-hover focus:ring-4 focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary dark:focus:ring-primary-800 transition-colors duration-200" style="text-decoration: none;" target="_blank" rel="noopener noreferrer">
+    <a href="{escaped_url}" class="btn btn-primary" style="text-decoration: none;" target="_blank" rel="noopener noreferrer">
         {escaped_text}
     </a>
 </div>
@@ -328,7 +328,7 @@ class ButtonWidget(WizardWidget):
 
         except Exception:
             logging.debug("Cannot render wizard button.", exc_info=True)
-            return '\n\n<div class="text-sm text-gray-500 italic">Button unavailable</div>\n\n'
+            return '\n\n<div class="text-meta text-fg-muted italic">Button unavailable</div>\n\n'
 
 
 # Widget registry
@@ -363,8 +363,9 @@ def process_card_delimiters(content: str) -> str:
             )
 
             # Wrap in card styling with extra bottom margin for spacing between cards
-            return f"""<div class="card-widget my-6 mb-8 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 p-5 sm:p-6">
-    <div class="prose prose-sm dark:prose-invert max-w-none">
+            # The step around the card has the prose styles and colours.
+            return f"""<div class="card-widget mt-6 mb-8 rounded-card bg-surface-2 p-5 sm:p-6">
+    <div>
         {html_content}
     </div>
 </div>"""

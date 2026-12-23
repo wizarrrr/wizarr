@@ -117,7 +117,9 @@ def test_modal_post_saves_email(admin_client, app, servers):
     with app.app_context():
         user_id = _user(servers["jellyfin"], "jf_post", "empty").id
 
-    modal = admin_client.get(f"/user/{user_id}").get_data(as_text=True)
+    modal = admin_client.get(
+        f"/user/{user_id}", headers={"HX-Request": "true"}
+    ).get_data(as_text=True)
     assert 'name="email"' in modal
 
     resp = admin_client.post(f"/user/{user_id}", data={"email": "post@example.com"})
@@ -144,6 +146,8 @@ def test_modal_has_no_email_field_for_plex_only_user(admin_client, app, servers)
     with app.app_context():
         user_id = _user(servers["plex"], "plex_only", "plex@example.com").id
 
-    modal = admin_client.get(f"/user/{user_id}").get_data(as_text=True)
+    modal = admin_client.get(
+        f"/user/{user_id}", headers={"HX-Request": "true"}
+    ).get_data(as_text=True)
 
     assert 'name="email"' not in modal

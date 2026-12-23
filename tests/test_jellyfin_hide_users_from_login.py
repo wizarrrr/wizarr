@@ -163,7 +163,7 @@ def _hide_checked(html: str) -> bool:
 
 def _connection_check(ok: bool):
     return patch(
-        "app.blueprints.media_servers.routes.check_server_connection",
+        "app.services.server_form.check_server_connection",
         return_value=(ok, "" if ok else "Connection refused"),
     )
 

@@ -1,359 +1,127 @@
-<section class="py-8">
-  <div class="container px-4 mx-auto animate__animated animate__fadeIn animate__faster">
-    <!-- Expiring This Week Section -->
-    {# The expired-users history is in the "All Expired Users" section below. #}
-    {% if expiring_users and expiring_users|length > 0 %}
-      <div class="p-4 mb-6">
-        <div class="bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700 p-6">
-          <div class="flex items-center justify-between mb-4">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <span class="text-2xl">⏰</span>
-              </div>
-              <div class="ml-3">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Expiring This Week</h3>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Users whose access will expire within 7 days</p>
-              </div>
-            </div>
-            <div class="text-right">
-              <div class="text-2xl font-bold text-gray-900 dark:text-white">{{ expiring_users|length }}</div>
-              <div class="text-xs text-gray-500 dark:text-gray-400">users</div>
-            </div>
-          </div>
-          <!-- Render expiring users directly in template -->
-          <div class="space-y-3 max-h-80 overflow-y-auto pr-1">
+{#- People > Members (GET /users). The table loads from /users/table and
+    loads again on the refreshUserTable event; js/pages/people.js has the
+    selection of the bulk actions. -#}
+{% extends "admin/_people.html" %}
+{% from "components/button.html" import button %}
+{% from "components/icon.html" import icon %}
+{% block people_tab %}members{% endblock people_tab %}
+{% block people_actions %}
+  {# Manual sync: always gets fresh data from the media servers #}
+  {{ button(_("Sync"), "secondary", icon="arrow-path", attrs={"id": "sync_users_btn", "hx-post": "/hx/users/sync?force=1", "hx-include": "#server_filter", "hx-swap": "none", "hx-disabled-elt": "this", "title": _("Sync users from media servers")}) }}
+{% endblock people_actions %}
+{% block people_body %}
+  <div class="space-y-4" x-data="memberSelection">
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {% if expiring_users %}
+        <section class="rounded-card bg-warning-soft p-4 sm:col-span-2"
+                 aria-labelledby="expiring-soon-title">
+          <h2 id="expiring-soon-title" class="text-meta font-semibold text-warning">
+            {{ _("Expiring soon") }}
+            <span class="sr-only">: {{ ngettext("%(num)d user expiring within the next week", "%(num)d users expiring within the next week", expiring_users|length) }}</span>
+          </h2>
+          <ul class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-body text-fg">
             {% for item in expiring_users %}
-              <div class="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-lg dark:bg-gray-700 dark:border-gray-600">
-                <!-- Left side: User info with avatar -->
-                <div class="flex items-center space-x-3">
-                  <!-- Avatar -->
-                  <div class="flex-shrink-0 w-8 h-8 bg-gray-100 dark:bg-gray-600 rounded-full flex items-center justify-center">
-                    <span class="text-xs font-medium text-gray-600 dark:text-gray-300">
-                      {% if item.user.identity and item.user.identity.primary_username %}
-                        {{ item.user.identity.primary_username[0]|upper }}
-                      {% else %}
-                        {{ item.user.username[0]|upper }}
-                      {% endif %}
-                    </span>
-                  </div>
-                  <!-- User details -->
-                  <div>
-                    <div class="text-sm font-medium text-gray-900 dark:text-white">
-                      {% if item.user.identity and item.user.identity.primary_username %}
-                        {{ item.user.identity.primary_username }}
-                      {% else %}
-                        {{ item.user.username }}
-                      {% endif %}
-                    </div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">
-                      Expires {{ item.user.expires|local_date("%Y-%m-%d %H:%M") if item.user.expires else 'Never' }}
-                    </div>
-                  </div>
-                </div>
-                <!-- Right side: Days left badge -->
-                <div class="flex items-center space-x-2">
-                  <!-- Server badge (optional, small) -->
-                  {% if item.user.server %}
-                    <span class="hidden sm:inline-flex items-center bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded dark:bg-gray-700 dark:text-gray-300">
-                      {{ item.user.server.server_type }}
-                    </span>
-                  {% endif %}
-                  <!-- Days left with urgency color -->
-                  <span class="inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded
-                               {% if item.urgency == 'critical' %}
-                                 bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300
-                               {% elif item.urgency == 'urgent' %}
-                                 bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300
-                               {% else %}
-                                 bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300
-                               {% endif %}">
-                    {{ item.days_left|int }} day
-                    {% if item.days_left != 1 %}s{% endif %}
-                  </span>
-                </div>
-              </div>
+              {% set u = item.user %}
+              <li>
+                <a href="#user/{{ u.id }}"
+                   hx-get="/user/{{ u.id }}"
+                   hx-target="#content"
+                   hx-swap="innerHTML scroll:#main:top"
+                   hx-push-url="#user/{{ u.id }}"
+                   class="rounded-sm underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+                  {{- u.identity.nickname if u.identity and u.identity.nickname else u.username -}}
+                </a>
+                <span class="text-fg-muted"
+                      title="{{ u.expires|localized_date }}">{{ ngettext("%(num)d day", "%(num)d days", item.days_left|int) }}</span>
+              </li>
             {% endfor %}
-          </div>
-          <!-- Summary info -->
-          <div class="mt-3 text-xs text-gray-500 dark:text-gray-400 text-center">
-            {{ expiring_users|length }} user
-            {% if expiring_users|length != 1 %}s{% endif %}
-            expiring within the next week
-            {% if expiring_users|length > 5 %}- scroll to view all{% endif %}
-          </div>
-        </div>
-      </div>
-    {% endif %}
-    <!-- Filters -->
-    <div class="p-4 mb-6 flex flex-col md:flex-row md:items-center gap-4">
-      <div class="flex-1 flex gap-4 flex-col sm:flex-row">
-        <select id="server_filter"
-                name="server"
-                class="w-full sm:w-56 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                hx-get="/users/table"
-                hx-target="#user_table"
-                hx-swap="outerHTML"
-                hx-include="#server_filter,#search_query,#order_sel">
-          <option value="">All Servers</option>
-          {% for s in servers %}<option value="{{ s.id }}">{{ s.name }} ({{ s.server_type }})</option>{% endfor %}
-        </select>
-        <input id="search_query"
-               name="q"
-               type="text"
-               placeholder="Search users…"
-               class="flex-1 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-               hx-get="/users/table"
-               hx-trigger="keyup changed delay:300ms"
-               hx-target="#user_table"
-               hx-swap="outerHTML"
-               hx-include="#server_filter,#search_query,#order_sel" />
-        <select id="order_sel"
-                name="order"
-                class="w-full sm:w-56 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                hx-get="/users/table"
-                hx-target="#user_table"
-                hx-swap="outerHTML"
-                hx-include="#server_filter,#search_query,#order_sel">
-          <option value="name_asc">Name ⬆︎</option>
-          <option value="name_desc">Name ⬇︎</option>
-          <option value="invited_asc">Invited ⬆︎</option>
-          <option value="invited_desc">Invited ⬇︎</option>
-          <option value="expires_asc">Expires ⬆︎</option>
-          <option value="expires_desc">Expires ⬇︎</option>
-        </select>
-        <!-- Manual sync: always gets fresh data from the media servers -->
-        <button type="button"
-                id="sync_users_btn"
-                hx-post="/hx/users/sync?force=1"
-                hx-include="#server_filter"
-                hx-swap="none"
-                hx-disabled-elt="this"
-                title="{{ _('Sync users from media servers') }}"
-                class="inline-flex items-center justify-center gap-2 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg hover:bg-gray-100 focus:ring-primary focus:border-primary p-2.5 disabled:opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:hover:bg-gray-600">
-          <svg class="w-4 h-4"
-               aria-hidden="true"
-               fill="none"
-               stroke="currentColor"
-               stroke-width="2"
-               viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span>{{ _("Sync") }}</span>
-        </button>
-      </div>
-      <div id="link-bar" class="hidden flex gap-2">
-        <button hx-post="/users/link"
-                hx-include=".link-check:checked"
-                hx-swap="none"
-                class="text-white bg-primary hover:bg-primary_hover focus:ring-4 focus:outline-none focus:ring-primary_hover font-medium rounded-lg text-sm px-3 py-2">
-          {{ _("Link") }}
-        </button>
-        <button hx-post="/users/unlink"
-                hx-include=".link-check:checked"
-                hx-swap="none"
-                class="text-white bg-secondary hover:bg-secondary_hover focus:ring-4 focus:outline-none focus:ring-secondary_hover font-medium rounded-lg text-sm px-3 py-2">
-          {{ _("Unlink") }}
-        </button>
-        <button hx-post="/users/bulk-delete"
-                hx-include=".link-check:checked"
-                hx-swap="none"
-                class="text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-3 py-2">
-          {{ _("Delete") }}
-        </button>
+          </ul>
+        </section>
+      {% endif %}
+      <div class="rounded-card bg-surface p-4 shadow-card">
+        <p class="text-meta text-fg-muted">{{ _("Members") }}</p>
+        <p class="text-title font-bold text-fg tabular-nums">{{ counts.members }}</p>
       </div>
     </div>
-    <!-- HTMX removes the "from:body" listener when this element leaves the page. -->
-    <!-- #users_page keeps the current page when the table refreshes. -->
+    <div class="flex flex-col gap-3 sm:flex-row">
+      <div class="relative flex-1">
+        <label for="search_query" class="sr-only">{{ _("Search users...") }}</label>
+        <span class="pointer-events-none absolute inset-y-0 start-3.5 flex items-center text-fg-subtle">{{ icon("magnifying-glass") }}</span>
+        <input id="search_query"
+               name="q"
+               type="search"
+               autocomplete="off"
+               placeholder="{{ _('Search users...') }}"
+               class="field ps-11"
+               hx-get="/users/table"
+               hx-trigger="input changed delay:300ms, search"
+               hx-target="#user_table"
+               hx-swap="outerHTML"
+               hx-include="#server_filter,#search_query,#order_sel">
+      </div>
+      <label for="server_filter" class="sr-only">{{ _("Server") }}</label>
+      <select id="server_filter"
+              name="server"
+              class="field sm:w-56"
+              hx-get="/users/table"
+              hx-target="#user_table"
+              hx-swap="outerHTML"
+              hx-include="#server_filter,#search_query,#order_sel">
+        <option value="">{{ _("All Servers") }}</option>
+        {% for s in servers %}<option value="{{ s.id }}">{{ s.name }} ({{ s.server_type|title }})</option>{% endfor %}
+      </select>
+      <label for="order_sel" class="sr-only">{{ _("Sort by") }}</label>
+      <select id="order_sel"
+              name="order"
+              class="field sm:w-56"
+              hx-get="/users/table"
+              hx-target="#user_table"
+              hx-swap="outerHTML"
+              hx-include="#server_filter,#search_query,#order_sel">
+        <option value="name_asc">{{ _("Name (A-Z)") }}</option>
+        <option value="name_desc">{{ _("Name (Z-A)") }}</option>
+        <option value="invited_asc">{{ _("Invited (oldest first)") }}</option>
+        <option value="invited_desc">{{ _("Invited (newest first)") }}</option>
+        <option value="expires_asc">{{ _("Expires (soonest first)") }}</option>
+        <option value="expires_desc">{{ _("Expires (latest first)") }}</option>
+      </select>
+    </div>
+    <div id="link-bar"
+         class="flex flex-wrap items-center gap-2 rounded-card bg-surface-3 p-2 ps-4"
+         x-show="count"
+         x-cloak>
+      <p class="me-auto text-body font-medium text-fg" aria-live="polite">
+        {{ _("Selected") }}: <span class="tabular-nums" x-text="count"></span>
+      </p>
+      {{ button(_("Link"), "secondary", icon="link", attrs={"hx-post": "/users/link", "hx-include": ".link-check:checked", "hx-swap": "none", ":disabled": "count < 2", "title": _("Link the selected accounts to one person")}) }}
+      {{ button(_("Unlink"), "secondary", attrs={"hx-post": "/users/unlink", "hx-include": ".link-check:checked", "hx-swap": "none"}) }}
+      {{ button(_("Delete"), "danger", icon="trash", attrs={"hx-post": "/users/bulk-delete", "hx-include": ".link-check:checked", "hx-swap": "none", "hx-confirm": _("Delete the selected users from their media servers? This cannot be undone."), "data-confirm-dialog": "", "data-confirm-label": _("Delete")}) }}
+    </div>
+    <p id="error_message"
+       hidden
+       class="text-body text-danger"
+       role="alert"
+       data-rate-limit="{{ _('Plex API request limit reached. Please try again later.') }}"
+       data-error="{{ _('An error occurred. Please try again later.') }}"></p>
+    {# HTMX removes the "from:body" listener when this element leaves the page.
+       #users_page keeps the current page when the table refreshes. #}
     <div hx-get="/users/table"
          hx-trigger="load, refreshUserTable from:body"
          hx-target="#user_table"
          hx-swap="outerHTML settle:0ms"
-         hx-include="#server_filter,#search_query,#order_sel,#users_page"
-         class="p-4 mb-6 overflow-x-auto">
-      <!-- Hidden element: sync users if the last sync is old -->
+         hx-include="#server_filter,#search_query,#order_sel,#users_page">
+      {# Sync users if the last sync is old #}
       <div hx-post="/hx/users/sync"
            hx-trigger="load delay:2s"
            hx-include="#server_filter"
            hx-swap="none"></div>
-      <div class="relative sm:rounded-lg">
-        <div class="hidden flex px-5 py-5 items-center justify-between pb-4 bg-white dark:bg-gray-900">
-          <div>
-            <select disabled
-                    id="action"
-                    class="hidden bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-              <option selected>Action (currently unavailable)</option>
-              <option>Delete</option>
-            </select>
-          </div>
-          <label for="table-search" class="sr-only">Search</label>
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-              <svg class="w-5 h-5 text-gray-500 dark:text-gray-400"
-                   aria-hidden="true"
-                   fill="currentColor"
-                   viewBox="0 0 20 20"
-                   xmlns="http://www.w3.org/2000/svg">
-                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd">
-                </path>
-              </svg>
-            </div>
-            <input type="text"
-                   id="table-search-users"
-                   class="hidden block p-2 pl-10 text-sm text-gray-900 border border-gray-300 rounded-lg w-80 bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                   placeholder="Search for users">
-          </div>
-        </div>
-        <div id="user_table">
-          <p id="error_message" class="hidden text-center dark:text-white"></p>
-          <div id="loader" class="text-center" role="status">
-            <svg aria-hidden="true"
-                 class="inline w-10 h-10 mr-2 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600"
-                 viewBox="0 0 100 101"
-                 fill="none"
-                 xmlns="http://www.w3.org/2000/svg">
-              <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z" fill="currentColor" />
-              <path d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z" fill="currentFill" />
-            </svg>
-            <span class="sr-only">Loading...</span>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- All Expired Users Section -->
-    <div class="p-4 mb-6">
-      <div class="bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700 p-6">
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex items-center">
-            <div class="flex-shrink-0">
-              <span class="text-2xl">📚</span>
-            </div>
-            <div class="ml-3">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">All Expired Users</h3>
-              <p class="text-sm text-gray-600 dark:text-gray-400">
-                Complete history of users whose access has expired and been deleted
-              </p>
-            </div>
-          </div>
-        </div>
-        <div hx-get="/expired-users/table"
-             hx-trigger="load"
-             hx-target="#expired_users_table"
-             hx-swap="outerHTML"
-             id="expired_users_table">
-          <div class="text-center py-8">
-            <svg aria-hidden="true"
-                 class="inline w-8 h-8 mr-2 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600"
-                 viewBox="0 0 100 101"
-                 fill="none"
-                 xmlns="http://www.w3.org/2000/svg">
-              <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z" fill="currentColor" />
-              <path d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z" fill="currentFill" />
-            </svg>
-            <span class="text-gray-500 dark:text-gray-400">Loading expired users history...</span>
-          </div>
+      <div id="user_table">
+        <div class="card flex min-h-40 items-center justify-center" role="status">
+          <span class="size-6 animate-spin rounded-full border-2 border-surface-4 border-t-fg-muted"
+                aria-hidden="true"></span>
+          <span class="sr-only">{{ _("Loading…") }}</span>
         </div>
       </div>
     </div>
   </div>
-</section>
-<div id="modal"
-     class="hidden fixed inset-0 z-50 overflow-y-auto"
-     aria-labelledby="modal-title"
-     role="dialog"
-     aria-modal="true">
-  <div class="fixed inset-0 modal-backdrop transition-opacity"
-       style="z-index: 0 !important"></div>
-  <div class="flex min-h-full items-center justify-center p-4"
-       style="position: relative;
-              z-index: 10 !important">
-    <div id="modal-user"></div>
-  </div>
-</div>
-<script>
-    // HTMX navigation keeps the document, and runs this script again on each
-    // visit. Function declarations can run again with no problem. Listeners
-    // must be added one time only, so a flag on window guards them.
-    // The user table refresh does not use a listener here: the table wrapper
-    // has hx-trigger="refreshUserTable from:body".
-
-    function closeModal() {
-        const modalElement = document.getElementById('modal');
-        const modalUserElement = document.getElementById('modal-user');
-
-        if (modalElement) {
-            modalElement.classList.add('hidden');
-        }
-
-        if (modalUserElement) {
-            // Clear all content and event listeners
-            modalUserElement.innerHTML = '';
-        }
-    }
-
-    // Show the selection style on the selected user cards
-    function updateCardSelection() {
-        document.querySelectorAll('.link-check').forEach(checkbox => {
-            const card = document.querySelector(`.user-card[data-user-id="${checkbox.value}"]`);
-            if (!card) return;
-            if (checkbox.checked) {
-                card.classList.add('!border-primary', 'ring-2', 'ring-primary');
-                card.classList.remove('border-gray-200', 'dark:border-gray-700');
-            } else {
-                card.classList.remove('!border-primary', 'ring-2', 'ring-primary');
-                card.classList.add('border-gray-200', 'dark:border-gray-700');
-            }
-        });
-    }
-
-    // Show the bulk action bar only when one or more cards are selected
-    function updateLinkBar() {
-        const linkBar = document.getElementById('link-bar');
-        if (!linkBar) return;
-        const any = document.querySelectorAll('.link-check:checked').length >= 1;
-        linkBar.classList.toggle('hidden', !any);
-    }
-
-    if (!window.wizarrUsersPageListeners) {
-        window.wizarrUsersPageListeners = true;
-
-        document.body.addEventListener("htmx:responseError", (event) => {
-            const errorMessage = document.getElementById("error_message");
-            if (!errorMessage) return;
-            errorMessage.classList.remove("hidden");
-            if (event.detail.xhr.status == 429) {
-                errorMessage.innerHTML = "Plex API request limit reached. Please try again later.";
-            } else {
-                errorMessage.innerHTML = "An error occurred. Please try again later.";
-            }
-        });
-
-        // Close the modal when a response sends the closeModal trigger.
-        // Do this after the request (not on the closeModal event), because
-        // HTMX sends the HX-Trigger events in sequence on the request element.
-        // If the modal closes first, the element leaves the page and a
-        // refreshUserTable event after it does not get to the body.
-        document.body.addEventListener('htmx:afterRequest', function(event) {
-            const triggers = event.detail.xhr && event.detail.xhr.getResponseHeader('HX-Trigger');
-            if (triggers && triggers.includes('closeModal')) {
-                closeModal();
-            }
-        });
-
-        document.addEventListener('change', e => {
-            if (e.target.classList.contains('link-check')) {
-                updateLinkBar();
-                updateCardSelection();
-            }
-        });
-
-        document.body.addEventListener('htmx:afterSwap', function(event) {
-            // Show the modal overlay only when the new content is in place
-            if (event.detail.target && event.detail.target.id === 'modal-user') {
-                const modalElement = document.getElementById('modal');
-                if (modalElement) modalElement.classList.remove('hidden');
-            }
-            // A new table has no selected cards, so update the action bar
-            updateLinkBar();
-        });
-    }
-</script>
+{% endblock people_body %}

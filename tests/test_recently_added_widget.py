@@ -9,6 +9,7 @@ from app.models import Library, MediaServer
 from app.services.media.audiobookshelf import AudiobookshelfClient
 from app.services.media.jellyfin import JellyfinClient
 from app.services.media.komga import KomgaClient
+from app.services.media.navidrome import NavidromeClient
 from app.services.media.plex import PlexClient
 from app.services.media.utils import library_name_selected, newest_first
 from app.services.wizard_widgets import (
@@ -260,6 +261,113 @@ def test_komga_keeps_only_books_from_selected_libraries(monkeypatch):
     assert "size=100" in get.call_args.args[0]
 
 
+# ─── Navidrome ──────────────────────────────────────────────────────────────
+
+
+def _album(name, created, cover=True):
+    album = {"id": name, "name": name, "artist": "Band", "year": 2024}
+    album["created"] = created
+    if cover:
+        album["coverArt"] = f"al-{name}"
+    return album
+
+
+def _navidrome_client(monkeypatch, folders):
+    """A Navidrome client whose getAlbumList2 answers come from *folders*.
+
+    *folders* maps a music folder ID to its name and albums. Each request is
+    recorded as ``(endpoint, params)``.
+    """
+    calls = []
+
+    def subsonic_request(endpoint, params=None):
+        calls.append((endpoint, params))
+        if endpoint == "getMusicFolders":
+            raise AssertionError("use libraries()")
+        folder = params.get("musicFolderId")
+        albums = [
+            album
+            for folder_id, (_, folder_albums) in folders.items()
+            if folder in (None, folder_id)
+            for album in folder_albums
+        ]
+        albums.sort(key=lambda album: album["created"], reverse=True)
+        return {"albumList2": {"album": albums[: int(params["size"])]}}
+
+    client = _fake_client(
+        NavidromeClient,
+        monkeypatch,
+        url="http://navidrome.local",
+        token="secret",
+        _subsonic_request=subsonic_request,
+        libraries=lambda: {fid: name for fid, (name, _) in folders.items()},
+        generate_image_proxy_url=lambda url: f"/image-proxy?{url}",
+    )
+    return client, calls
+
+
+def test_navidrome_recent_items_are_the_newest_albums(monkeypatch):
+    client, calls = _navidrome_client(
+        monkeypatch,
+        {
+            "1": ("Music", [_album("Old", "2024-01-01T00:00:00Z")]),
+            "2": ("Live", [_album("New", "2024-06-01T00:00:00Z", cover=False)]),
+        },
+    )
+
+    items = client.get_recent_items(limit=6)
+
+    # No library filter: one request for all folders.
+    assert calls == [("getAlbumList2", {"type": "newest", "size": "6"})]
+    assert [item["title"] for item in items] == ["New \u2013 Band", "Old \u2013 Band"]
+    new, old = items
+    assert new["thumb"] == ""
+    assert old["thumb"].startswith("/image-proxy?http://navidrome.local/rest/")
+    assert "getCoverArt?" in old["thumb"]
+    assert "id=al-Old" in old["thumb"]
+    assert old["type"] == "album"
+    assert old["year"] == "2024"
+
+
+def test_navidrome_recent_items_use_only_selected_libraries(monkeypatch):
+    client, calls = _navidrome_client(
+        monkeypatch,
+        {
+            "1": ("Music", [_album("M1", "2024-01-01T00:00:00Z")]),
+            "2": ("Live", [_album("L1", "2024-03-01T00:00:00Z")]),
+            "3": ("Spoken", [_album("S1", "2024-09-01T00:00:00Z")]),
+        },
+    )
+
+    items = client.get_recent_items(limit=6, library_names={"music", "LIVE"})
+
+    assert sorted(params["musicFolderId"] for _, params in calls) == ["1", "2"]
+    assert [item["title"] for item in items] == ["L1 \u2013 Band", "M1 \u2013 Band"]
+
+
+def test_navidrome_recent_items_with_no_matching_library(monkeypatch):
+    client, calls = _navidrome_client(
+        monkeypatch, {"1": ("Music", [_album("M1", "2024-01-01T00:00:00Z")])}
+    )
+
+    assert client.get_recent_items(limit=6, library_names={"Movies"}) == []
+    assert calls == []
+
+
+def test_navidrome_recent_items_failure_gives_an_empty_list(monkeypatch):
+    def fail(endpoint, params=None):
+        raise ConnectionError("navidrome is down")
+
+    client = _fake_client(
+        NavidromeClient,
+        monkeypatch,
+        url="http://navidrome.local",
+        _subsonic_request=fail,
+    )
+
+    assert client.get_recent_items(limit=6) == []
+
+
 # ─── Widget ─────────────────────────────────────────────────────────────────
 
 
@@ -319,12 +427,14 @@ def test_widget_passes_libraries_and_limit_to_the_client(session):
 
 
 def test_wizard_step_editor_offers_libraries_argument():
-    template = (
+    # The "Add..." buttons of the step editor take the snippet from the page JS.
+    page_js = (
         Path(__file__).parents[1]
         / "app"
-        / "templates"
-        / "modals"
-        / "wizard-step-form.html"
+        / "static"
+        / "js"
+        / "pages"
+        / "wizard-admin.js"
     ).read_text(encoding="utf-8")
 
-    assert 'widget:recently_added_media libraries="" limit=6' in template
+    assert 'widget:recently_added_media libraries="" limit=6' in page_js

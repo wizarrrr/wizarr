@@ -1,0 +1,7 @@
+{# The htmx dialog example of the components demo page. #}
+{% from "components/button.html" import button %}
+{% from "components/modal.html" import modal_actions %}
+<p class="text-body text-fg-muted" data-demo-loaded>htmx loaded this content into the dialog and opened it.</p>
+{% call modal_actions() %}
+  {{ button("Close", "secondary", attrs={"data-dialog-close": ""}) }}
+{% endcall %}

@@ -150,5 +150,5 @@ def test_bad_invite_code_shows_the_error(
     page.goto(f"{live_server.url()}/j/{code}")
 
     expect(page.locator("h1")).to_have_text("Invalid Invitation")
-    expect(page.locator("p.text-red-600")).to_have_text(error)
+    expect(page.locator("#invite-error")).to_have_text(error)
     expect(page.locator("form")).to_have_count(0)

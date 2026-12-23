@@ -1,0 +1,6 @@
+{# The page modules of the admin sections. They load one time with the
+   shell, before htmx loads a section (docs/ui-conventions.md, "Page JS"). #}
+{% for name in ["admin-shell", "home", "people", "person", "invite-sheet", "settings-notifications", "profile", "activity-dashboard", "activity-history", "wizard-admin"] %}
+  <script type="module"
+          src="{{ url_for('static', filename='js/pages/' ~ name ~ '.js', v=app_version) }}"></script>
+{% endfor %}

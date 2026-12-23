@@ -22,9 +22,17 @@ class ServerResponseError(Exception):
 
 # Handle connection errors for both Plex and Jellyfin servers.
 def handle_connection_error(e: Exception, server_type: str) -> tuple[bool, str]:
+    # Remove the user info, query and fragment of each URL from the error
+    # text before the log lines and the message.
+    outbound.redact_exception(e)
     if isinstance(e, ServerResponseError):
         error_msg = str(e)
-        logging.error("%s check failed: %s → %s", server_type, e.url, e.status_code)
+        logging.error(
+            "%s check failed: %s → %s",
+            server_type,
+            outbound.redact_urls(str(e.url)),
+            e.status_code,
+        )
     elif isinstance(e, PlexApiException):
         # plexapi puts the body of the reply in the message. Show only the
         # status code, so that the admin never sees the body of a reply.
@@ -255,7 +263,7 @@ def check_navidrome(url: str, token: str) -> tuple[bool, str]:
     """
     try:
         import hashlib
-        import random
+        import secrets
         import string
 
         # Build Subsonic API authentication parameters
@@ -267,11 +275,14 @@ def check_navidrome(url: str, token: str) -> tuple[bool, str]:
         }
 
         if token:
-            # Generate random salt for secure authentication
-            salt = "".join(random.choices(string.ascii_letters + string.digits, k=6))
+            # A new salt for each request, from a CSPRNG so that it does not repeat
+            salt = "".join(
+                secrets.choice(string.ascii_letters + string.digits) for _ in range(16)
+            )
 
-            # Create SHA-256 hash of password + salt (prefer strong hash if supported by Navidrome/Subsonic API)
-            token_hash = hashlib.sha256((token + salt).encode()).hexdigest()
+            # The Subsonic token is md5(password + salt). Navidrome accepts no
+            # other hash and answers error 40 for any password if it gets one.
+            token_hash = hashlib.md5((token + salt).encode()).hexdigest()  # noqa: S324  # Required by Subsonic API specification
 
             params.update(
                 {
@@ -293,13 +304,77 @@ def check_navidrome(url: str, token: str) -> tuple[bool, str]:
         if subsonic_response.get("status") != "ok":
             # Show only the numeric code, not the message text of the reply.
             code = subsonic_response.get("error", {}).get("code")
+            if code == 40:
+                # Subsonic: "Wrong username or password".
+                return False, _navidrome_password_refused()
             raise ValueError(
                 f"Navidrome API error (code {code if isinstance(code, int) else '?'})"
             )
-
-        return True, ""
     except Exception as e:
         return handle_connection_error(e, _("Navidrome"))
+
+    if not token:
+        return True, ""
+    return _check_navidrome_native_api(url, token)
+
+
+def _check_navidrome_native_api(url: str, token: str) -> tuple[bool, str]:
+    """Check that Wizarr can sign in to the native API of Navidrome.
+
+    Wizarr lists, creates, changes and deletes the Navidrome users through
+    the native API (``/auth/login`` and ``/api``). The Subsonic API under
+    ``/rest`` cannot do that. A reverse proxy that passes only ``/rest``
+    gives a server that answers the ping and cannot take an invitation.
+
+    The check uses the token that the Navidrome clients of this process
+    share, and logs in only when there is none. Navidrome allows 5 logins
+    in 20 seconds from one address, and the Servers page runs this check
+    each time it opens: a login for each check used up the limit, and then
+    an invitation failed.
+    """
+    from app.services.media.navidrome import NavidromeClient, NavidromeLoginError
+
+    client = NavidromeClient.for_credentials(url, token)
+    client.timeout = 10
+    not_admin = False
+    try:
+        client.check_native_api()
+    except NavidromeLoginError as e:
+        if e.reason == "limit":
+            # The limit is on the login route, so the route is there, and
+            # the ping accepted the password.
+            return True, ""
+        if e.reason == "not_admin":
+            not_admin = True
+        if e.reason == "password":
+            return False, _navidrome_password_refused()
+        logging.error("Navidrome check failed: %s", e)
+    except req_exc.HTTPError as e:
+        status = getattr(e.response, "status_code", None)
+        if status == 403:
+            # Navidrome gives the user list only to an administrator.
+            not_admin = True
+        logging.error("Navidrome check failed: GET /api/user → %s", status)
+    except req_exc.RequestException as e:
+        return handle_connection_error(e, _("Navidrome"))
+    except ValueError as e:
+        logging.error("Navidrome check failed: %s", e)
+    else:
+        return True, ""
+    if not_admin:
+        return False, _("The Navidrome account 'admin' is not an administrator.")
+    return False, _(
+        "Navidrome answers on /rest, but Wizarr could not sign in on /auth/login. "
+        "Wizarr needs /auth/login and /api of Navidrome to manage users. "
+        "If you use a reverse proxy, let it pass these paths."
+    )
+
+
+def _navidrome_password_refused() -> str:
+    return _(
+        "Navidrome refused the password. Wizarr signs in as the "
+        "Navidrome account 'admin': enter the password of this account."
+    )
 
 
 def check_drop(url: str, token: str) -> tuple[bool, str]:

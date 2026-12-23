@@ -19,6 +19,8 @@ from flask_babel import gettext as _
 from app.extensions import db, limiter
 from app.models import Invitation, MediaServer, Settings, User, invitation_servers
 from app.services import plex_join
+from app.services.invitation_flow.summary import InviteSummary
+from app.services.invitation_flow.workflows import INVITE_TEMPLATE
 from app.services.invites import (
     claim_invitation,
     is_invite_valid,
@@ -165,7 +167,8 @@ def _plex_login_error(code: str, message: str, status: int = 200):
     name_setting = Settings.query.filter_by(key="server_name").first()
     return (
         render_template(
-            "user-plex-login.html",
+            INVITE_TEMPLATE,
+            join_method="plex",
             server_name=name_setting.value if name_setting else None,
             code=code,
             code_error=message,
@@ -238,7 +241,11 @@ def join():
         server_name = resolve_invitation_server_name(servers)
 
         return render_template(
-            "user-plex-login.html", server_name=server_name, code=code, code_error=msg
+            INVITE_TEMPLATE,
+            join_method="plex",
+            server_name=server_name,
+            code=code,
+            code_error=msg,
         )
 
     # Get the appropriate server for this invitation
@@ -349,7 +356,6 @@ def join():
         "komga",
     ):
         from app.forms.join import JoinForm
-        from app.services.invitation_flow.workflows import _get_server_colors
 
         # Get server name for the invitation using the new resolver if available
         try:
@@ -371,15 +377,13 @@ def join():
 
         form = JoinForm()
         form.code.data = code
-        colors = _get_server_colors(server_type)
         return render_template(
-            "welcome-jellyfin.html",
+            INVITE_TEMPLATE,
+            join_method="form",
             code=code,
             server_type=server_type,
             server_name=server_name,
-            gradient_start=colors["gradient_start"],
-            gradient_end=colors["gradient_end"],
-            shadow_color=colors["shadow_color"],
+            invite=InviteSummary(invitation, servers) if invitation else None,
             form=form,
         )
 
@@ -534,6 +538,24 @@ def _password_step(
     return (invitation, plex_user, servers), None
 
 
+def _password_page(
+    code: str,
+    invitation: Invitation,
+    plex_user: User,
+    servers: list[MediaServer],
+    error: str | None = None,
+) -> str:
+    """The password step: the Plex row is done, the other servers wait."""
+    return render_template(
+        "choose-password.html",
+        code=code,
+        invitation=invitation,
+        plex_user=plex_user,
+        servers=servers,
+        error=error,
+    )
+
+
 def _create_remaining_accounts(
     code: str,
     invitation: Invitation,
@@ -565,9 +587,11 @@ def _create_remaining_accounts(
                 code=code,
                 username=username,
             )
-            return render_template(
-                "choose-password.html",
-                code=code,
+            return _password_page(
+                code,
+                invitation,
+                plex_user,
+                servers,
                 error=_(
                     "Your Plex username is already used by another account on "
                     "this server. Ask the server admin for help."
@@ -589,9 +613,11 @@ def _create_remaining_accounts(
                 username=username,
                 error=ldap_result,
             )
-            return render_template(
-                "choose-password.html",
-                code=code,
+            return _password_page(
+                code,
+                invitation,
+                plex_user,
+                servers,
                 error=_(
                     "Your account could not be created. Contact the server "
                     "administrator."
@@ -602,14 +628,24 @@ def _create_remaining_accounts(
     # Provision accounts on remaining servers
     from app.services.expiry import calculate_user_expiry
     from app.services.invites import mark_server_used
+    from app.services.media.client_base import CLIENTS, store_joined_user
+    from app.services.media.navidrome import NavidromeUsernameTaken
     from app.services.media.service import get_client_for_media_server
 
     # Calculate expiry will be done per-server to allow server-specific expiry
 
     failed = []
+    name_taken = False
     created = 0
     for srv in servers:
-        if srv.server_type not in ("jellyfin", "emby", "audiobookshelf", "romm"):
+        if srv.server_type not in (
+            "jellyfin",
+            "emby",
+            "audiobookshelf",
+            "kavita",
+            "romm",
+            "navidrome",
+        ):
             continue  # unknown server type
 
         # Check again just before the account is created: on an unlimited
@@ -617,6 +653,9 @@ def _create_remaining_accounts(
         if _has_account(invitation, srv, plex_user):
             continue
 
+        # The id of a Navidrome account that has no stored row yet.
+        new_navidrome_id = None
+        client = None
         try:
             client = get_client_for_media_server(srv)
             permissions = _media_permission_flags(invitation, srv)
@@ -625,29 +664,64 @@ def _create_remaining_accounts(
                 permissions = _apply_safe_media_user_policy(
                     client, uid, invitation, srv
                 )
+            elif srv.server_type == "audiobookshelf":
+                allow_downloads = permissions["allow_downloads"]
+                uid = client.create_user(
+                    username, pw, email=email, allow_downloads=allow_downloads
+                )
+                client.apply_invite_libraries(uid, invitation, allow_downloads)
+            elif srv.server_type == "kavita":
+                # Same library selection and Download role as a Kavita-only
+                # invite (KavitaClient._do_join): unset means downloads allowed
+                library_ids = [
+                    lib.external_id
+                    for lib in (invitation.libraries or [])
+                    if lib.server_id == srv.id
+                ]
+                allow_downloads = getattr(invitation, "allow_downloads", True)
+                if allow_downloads is None:
+                    allow_downloads = True
+                permissions["allow_downloads"] = allow_downloads
+                uid = client.create_user(
+                    username,
+                    pw,
+                    email=email or "",
+                    library_ids=library_ids,
+                    allow_downloads=allow_downloads,
+                )
+            elif srv.server_type == "navidrome":
+                # The libraries of the invitation, as a Navidrome-only invite
+                # (NavidromeClient._do_join). Navidrome has no download
+                # setting for each user, so the invite flag has no effect.
+                uid = client.create_invited_user(username, pw, email or "", invitation)
+                new_navidrome_id = uid
+                permissions["allow_downloads"] = True
             else:
                 uid = client.create_user(username, pw, email=email)
-
-            # set library permissions (simplified: full access)
 
             # Calculate server-specific expiry for this user
             user_expires = calculate_user_expiry(invitation, srv.id)
 
             # store local DB row with proper expiry
-            new_user = User()
-            new_user.username = username
-            new_user.email = email
-            new_user.token = uid
-            new_user.code = code
-            new_user.server_id = srv.id
-            new_user.expires = user_expires  # Set expiry based on invitation duration (server-specific)
-            new_user.is_ldap_user = is_ldap_user
-            new_user.is_admin = False
-            new_user.allow_downloads = permissions["allow_downloads"]
-            new_user.allow_live_tv = permissions["allow_live_tv"]
-            new_user.allow_camera_upload = permissions["allow_mobile_uploads"]
-            db.session.add(new_user)
+            new_user = store_joined_user(
+                {
+                    "username": username,
+                    "email": email,
+                    "token": uid,
+                    "code": code,
+                    "server_id": srv.id,
+                    # The expiry of the invitation, for this server
+                    "expires": user_expires,
+                    "is_ldap_user": is_ldap_user,
+                    "is_admin": False,
+                    "allow_downloads": permissions["allow_downloads"],
+                    "allow_live_tv": permissions["allow_live_tv"],
+                    "allow_camera_upload": permissions["allow_mobile_uploads"],
+                },
+                CLIENTS[srv.server_type]._user_key,
+            )
             db.session.commit()
+            new_navidrome_id = None
 
             invitation.used_by = invitation.used_by or new_user
             mark_server_used(invitation, srv.id, new_user)
@@ -657,7 +731,15 @@ def _create_remaining_accounts(
             failed.append(srv.name)
             import logging
 
+            if isinstance(exc, NavidromeUsernameTaken):
+                # The existing account stays as it is. The name comes from
+                # Plex, so the invitee cannot choose another one here.
+                name_taken = True
             logging.error("Failed to provision user on %s: %s", srv.name, exc)
+            if new_navidrome_id and client is not None:
+                # No row in Wizarr means no expiry, and a retry would find
+                # the username taken: do not keep the account.
+                client.delete_new_account(new_navidrome_id, username)
 
     if failed:
         # No media account was made: remove the directory user that this
@@ -665,14 +747,17 @@ def _create_remaining_accounts(
         if not created and ldap_handler.remove_created_user():
             plex_join.set_flag("ldap_user_created", False)
         # Keep the Plex step, so that the invitee can try again.
-        return render_template(
-            "choose-password.html",
-            code=code,
-            error=_(
+        if name_taken:
+            error = _(
+                "Your Plex username is already used by another account on "
+                "this server. Ask the server admin for help."
+            )
+        else:
+            error = _(
                 "Wizarr could not create your account on %(servers)s. Try again.",
                 servers=", ".join(failed),
-            ),
-        )
+            )
+        return _password_page(code, invitation, plex_user, servers, error=error)
 
     # The Plex step allows one password step only
     plex_join.forget()
@@ -698,9 +783,11 @@ def password_prompt(code):
         pw = request.form.get("password") or ""
         confirm = request.form.get("confirm") or ""
         if pw != confirm or len(pw) < 8:
-            return render_template(
-                "choose-password.html",
-                code=code,
+            return _password_page(
+                code,
+                invitation,
+                plex_user,
+                servers,
                 error="Passwords do not match or too short (8 chars).",
             )
 
@@ -733,7 +820,7 @@ def password_prompt(code):
             release_invitation(invitation, server_ids, claim)
 
     # GET request – show form
-    return render_template("choose-password.html", code=code)
+    return _password_page(code, invitation, plex_user, servers)
 
 
 # Proxied images are posters and artwork, which seldom change. A long browser
@@ -789,6 +876,8 @@ def image_proxy():
 
         # Prepare headers for authenticated requests (cached per server)
         headers = ImageProxyService.get_server_headers(server_id, url).copy()
+        # Navidrome takes its credential in the query, signed again per fetch
+        params = ImageProxyService.get_server_params(server_id, url)
 
         # Fetch the image using a pooled session to reuse TCP/TLS handshakes.
         # Artwork endpoints return the image directly, so redirects are not
@@ -799,6 +888,7 @@ def image_proxy():
         with session.get(
             url,
             headers=headers,
+            params=params,
             timeout=(5, 15),
             allow_redirects=False,
             stream=True,

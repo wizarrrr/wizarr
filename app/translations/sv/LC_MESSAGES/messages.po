@@ -7,9 +7,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-08 14:26+0000\n"
-"PO-Revision-Date: 2026-08-12 21:00+0000\n"
-"Last-Translator: Noah <contact@bruck.is>\n"
+"POT-Creation-Date: 2026-12-23 10:00+0000\n"
+"PO-Revision-Date: 2026-12-21 18:58+0000\n"
+"Last-Translator: Daniel Nylander "
+"<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/wizarr/wizarr-"
 "universal/sv/>\n"
 "Language: sv\n"
@@ -17,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.9.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 "Generated-By: Babel 2.17.0\n"
 
 msgid "Failed to load settings"
@@ -48,14 +49,15 @@ msgid "Failed to export activity data"
 msgstr "Misslyckades att exportera aktivitetsdata"
 
 msgid "enabled"
-msgstr ""
+msgstr "aktiverad"
 
 msgid "disabled"
-msgstr ""
+msgstr "inaktiverad"
 
 #, python-brace-format
 msgid "Activity tracking is {state}. The change can take up to 15 seconds."
 msgstr ""
+"Aktivitetsspårning är {state}. Förändringen kan ta upp till 15 sekunder."
 
 msgid "Monitoring restarted"
 msgstr "Övervakning omstartad"
@@ -126,8 +128,386 @@ msgstr "Kan inte ta bort ett job som fortfarande kör eller är i kön."
 msgid "An internal error has occurred."
 msgstr "Ett internt fel har uppstått."
 
+msgid "Unable to load activity data"
+msgstr "Kan inte ladda aktivitetsdata"
+
+msgid "No activity found"
+msgstr "Ingen aktivitet hittades"
+
+msgid "No media sessions found for the selected period"
+msgstr "Inga mediesessioner hittades för den valda perioden"
+
+msgid "User"
+msgstr "Användare"
+
+msgid "Server"
+msgstr "Server"
+
+msgid "Media"
+msgstr "Medier"
+
+msgid "Playback"
+msgstr "Uppspelning"
+
+msgid "Device"
+msgstr "Enhet"
+
+msgid "Duration"
+msgstr "Varaktighet"
+
+msgid "Started"
+msgstr "Börjad"
+
+msgid "Activity"
+msgstr "Verksamhet"
+
 msgid "Unknown"
 msgstr "Okänd"
+
+msgid "View session details"
+msgstr "Visa sessionsuppgifter"
+
+msgid "Unknown Device"
+msgstr "Okänd enhet"
+
+msgid "Live"
+msgstr "Levande"
+
+msgid "N/A"
+msgstr "Ej tillämpligt"
+
+#, python-format
+msgid "Showing %(start)d to %(end)d of %(num)d session"
+msgid_plural "Showing %(start)d to %(end)d of %(num)d sessions"
+msgstr[0] "Visar %(start)d till %(end)d för %(num)d session"
+msgstr[1] "Showing %(start)d to %(end)d of %(num)d sessions"
+
+msgid "Queued"
+msgstr "I kö"
+
+msgid "Running"
+msgstr "Kör"
+
+msgid "Completed"
+msgstr "Slutförd"
+
+msgid "Failed"
+msgstr "Misslyckades"
+
+msgid "Unknown Server"
+msgstr "Okänd server"
+
+msgid "Range"
+msgstr "Räckvidd"
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d dag"
+msgstr[1] "%(num)d days"
+
+msgid "Limit"
+msgstr "Obegränsad"
+
+msgid "Unlimited"
+msgstr "Obegränsad"
+
+msgid "Finished"
+msgstr "Färdig"
+
+msgid "Processed"
+msgstr "Bearbetad"
+
+msgid "Stored"
+msgstr "Förvaras"
+
+msgid "Remove this import job?"
+msgstr "Ta bort det här importjobbet?"
+
+msgid "Remove job"
+msgstr "Ta bort jobb"
+
+msgid "Import progress"
+msgstr "Importförlopp"
+
+msgid "Import in progress…"
+msgstr "Import pågår…"
+
+msgid "No historical import jobs yet."
+msgstr "Inga historiska importjobb än."
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Audio"
+msgstr "Ljud"
+
+msgid "Resolution"
+msgstr "Upplösning"
+
+msgid "Container"
+msgstr "Behållare"
+
+msgid "Raw stream payload"
+msgstr "Nyttolast från råström"
+
+msgid "Close"
+msgstr "Stäng"
+
+msgid "Total Sessions"
+msgstr "Sammanlagda sessioner"
+
+msgid "Active Users"
+msgstr "Aktiva användare"
+
+msgid "Total Stream Time"
+msgstr "Total strömtid"
+
+msgid "Avg Session Length"
+msgstr "Snitt sessionslängd"
+
+msgid "Activity Over Time"
+msgstr "Aktivitet över tid"
+
+msgid "Media Type Distribution"
+msgstr "Distribution av medietyp"
+
+msgid "Streaming Time Distribution (24h)"
+msgstr "Strömma tidsfördelningen (24 timmar)"
+
+msgid "Activity by Day of Week"
+msgstr "Aktivitet per veckodag"
+
+msgid "Most Streamed Content"
+msgstr "Mest strömmat innehåll"
+
+#, python-format
+msgid "%(num)d play"
+msgid_plural "%(num)d plays"
+msgstr[0] "%(num)d spel"
+msgstr[1] "%(num)d plays"
+
+msgid "No content data available"
+msgstr "Inga innehållsdata tillgängliga"
+
+msgid "Most Active Users"
+msgstr "De flesta aktiva användare"
+
+#, python-format
+msgid "%(num)d session"
+msgid_plural "%(num)d sessions"
+msgstr[0] "%(num)d session"
+msgstr[1] "%(num)d sessions"
+
+#, python-format
+msgid "%(duration)s streamed"
+msgstr "%(duration)s strömmad"
+
+msgid "No user data available"
+msgstr "Inga användaruppgifter tillgängliga"
+
+msgid "Server Activity"
+msgstr "Serveraktivitet"
+
+msgid "Sessions"
+msgstr "Sessioner"
+
+msgid "Users"
+msgstr "Användare"
+
+msgid "Stream Time"
+msgstr "Strömningstid"
+
+msgid "No server data available"
+msgstr "Inga serverdata tillgängliga"
+
+msgid "All Servers"
+msgstr "Alla servrar"
+
+msgid "Search by username..."
+msgstr "Sök efter användarnamn..."
+
+msgid "Media type"
+msgstr "Medietyp"
+
+msgid "All Media Types"
+msgstr "Alla medietyper"
+
+msgid "Movies"
+msgstr "Filmer"
+
+msgid "TV Episodes"
+msgstr "TV - avsnitt"
+
+msgid "Music"
+msgstr "Musik"
+
+msgid "Audiobooks"
+msgstr "Ljudböcker"
+
+msgid "Sort by"
+msgstr "Sortera efter"
+
+msgid "Start Time · Newest first"
+msgstr "Starttid · Nyaste först"
+
+msgid "Start Time · Oldest first"
+msgstr "Starttid · De äldsta först"
+
+msgid "User · A → Z"
+msgstr "Användaren · A → Z"
+
+msgid "User · Z → A"
+msgstr "Användaren · Z → A"
+
+msgid "Playback · Transcoding first"
+msgstr "Uppspelning · Omkodning först"
+
+msgid "Playback · Direct play first"
+msgstr "Uppspelning · Direktspel först"
+
+msgid "Refresh"
+msgstr "Uppdatera"
+
+msgid "Refresh activity list"
+msgstr "Uppdatera aktivitetslista"
+
+msgid "Updates ready. Select Refresh to show them."
+msgstr "Uppdateringar klara. Välj Uppdatera för att visa dem."
+
+msgid "Loading activity data..."
+msgstr "Laddar aktivitetsdata..."
+
+msgid "Session Details"
+msgstr "Sessionsdetaljer"
+
+msgid "Monitor media playback activity and statistics"
+msgstr "Övervaka medieuppspelning och statistik"
+
+msgid "Time range"
+msgstr "Tidsintervall"
+
+msgid "Last 24 hours"
+msgstr "Senaste 24 timmar"
+
+msgid "Last 7 days"
+msgstr "De senaste 7 dagarna"
+
+msgid "Last 30 days"
+msgstr "De senaste 30 dagarna"
+
+msgid "Last year"
+msgstr "Förra året"
+
+msgid "All time"
+msgstr "Hela tiden"
+
+msgid "Dashboard"
+msgstr "Dashboard"
+
+msgid "History"
+msgstr "Bakgrund"
+
+msgid "Activity Tracking"
+msgstr "Aktivitetsspårning"
+
+msgid "Control background playback tracking for all media servers"
+msgstr "Styr bakgrundsuppspelning spårning för alla mediaservrar"
+
+msgid "Track playback activity"
+msgstr "Uppspelning av spår"
+
+msgid ""
+"Turn this off to stop background server checks and activity history updates. "
+"Existing activity data stays available."
+msgstr ""
+"Stäng av den här för att stoppa bakgrundsserverkontroller och uppdateringar "
+"av aktivitetshistorik. Befintliga aktivitetsdata förblir tillgängliga."
+
+msgid "Apply"
+msgstr "Tillämpa"
+
+msgid "Data Management"
+msgstr "Hantering av uppgifter"
+
+msgid ""
+"Cleanup live telemetry and import historical sessions from connected servers"
+msgstr ""
+"Rensa levande telemetri och importera historiska sessioner från anslutna "
+"servrar"
+
+msgid "Live Activity Data"
+msgstr "Uppgifter om aktivitet i realtid"
+
+msgid "Remove all current monitoring records."
+msgstr "Ta bort alla aktuella övervakningsposter."
+
+msgid ""
+"Are you sure you want to delete all activity monitoring data? This action "
+"cannot be undone."
+msgstr ""
+"Är du säker på att du vill ta bort alla aktivitetsövervakningsdata? Åtgärden "
+"kan inte ångras."
+
+msgid "Delete Live Data"
+msgstr "Ta bort realtidsdata"
+
+msgid "Historical Data Import"
+msgstr "Historisk uppgiftsimport"
+
+msgid ""
+"Fetch watched history from Plex, Jellyfin, Emby, or AudiobookShelf to enrich "
+"analytics and dashboards"
+msgstr ""
+"Hämta tittat på historia från Plex, Jellyfin, Emby, eller AudiobookShelf för "
+"att berika analys och instrumentpaneler"
+
+msgid "Select a server..."
+msgstr "Välj en server..."
+
+msgid "Compatible Servers"
+msgstr "Kompatibla servrar"
+
+msgid "Import Range (days)"
+msgstr "Importintervall (dagar)"
+
+msgid "Choose how many days of history to fetch (1–365)"
+msgstr "Välj hur många dagar historia att hämta (1–365)"
+
+msgid "Result Limit (optional)"
+msgstr "Resultatgräns (frivillig uppgift)"
+
+msgid "Leave empty for unlimited"
+msgstr "Lämna tom för obegränsad"
+
+msgid ""
+"Default is unlimited – set a number to restrict how many entries are imported"
+msgstr ""
+"Standard är obegränsad – ange ett nummer för att begränsa hur många poster "
+"som importeras"
+
+msgid "Import Historical Data"
+msgstr "Importera historiska uppgifter"
+
+msgid "Importing..."
+msgstr "Importerar..."
+
+msgid ""
+"No verified Plex, Jellyfin, Emby, or AudiobookShelf servers available. Add "
+"and verify a server to enable historical imports."
+msgstr ""
+"Inga verifierade Plex-, Jellyfin-, Emby- eller AudiobookShelf-servrar "
+"tillgängliga. Lägg till och verifiera en server för att aktivera historisk "
+"import."
+
+msgid "Import Jobs"
+msgstr "Importera jobb"
+
+msgid "Track queued, running, and recently completed imports"
+msgstr "Spår köad, körd och nyligen avslutad import"
+
+msgid "Loading recent jobs..."
+msgstr "Laddar de senaste jobben..."
 
 msgid "Never"
 msgstr "Aldrig"
@@ -140,350 +520,368 @@ msgid "in %(n)d d"
 msgstr "om %(n)d d"
 
 msgid "in 1 d"
-msgstr ""
+msgstr "om 1 dag"
 
 #, python-format
 msgid "in %(n)d h"
-msgstr ""
+msgstr "om %(n)d tim"
 
 #, python-format
 msgid "in %(n)d m"
-msgstr ""
+msgstr "om %(n)d min"
 
 msgid "soon"
-msgstr ""
+msgstr "snart"
 
 msgid "Enter a valid email address, or leave the field empty."
-msgstr ""
+msgstr "Ange en giltig e-postadress, eller lämna fältet tomt."
 
-#, fuzzy
 msgid "Admin created"
-msgstr "Skapad"
+msgstr "Administratör skapad"
 
 msgid "Admin updated"
-msgstr ""
+msgstr "Administratör uppdaterad"
 
 msgid "You cannot delete the last admin account."
-msgstr ""
+msgstr "Du kan inte ta bort det senaste admin-kontot."
 
 msgid ""
 "Other data, such as API keys, still belongs to this admin account. Remove it "
 "first, then delete the account."
 msgstr ""
+"Andra data, såsom API-nycklar, tillhör fortfarande det här admin-kontot. Ta "
+"bort det först och ta sedan bort kontot."
 
 #, python-brace-format
 msgid "All passkeys for {} have been reset"
-msgstr ""
+msgstr "Alla lösenordsnycklar för {} har återställts"
 
 #, python-brace-format
 msgid "Failed to reset passkeys for {}"
-msgstr ""
+msgstr "Det gick inte att återställa lösenordsnycklar för {}"
 
 msgid ""
 "No admin account found. Please set up a proper admin account before creating "
 "API keys."
 msgstr ""
+"Inget administratörskonto hittades. Ställ in ett riktigt administratörskonto "
+"innan du skapar API-nycklar."
 
 msgid "Failed to create API key due to a database error."
-msgstr ""
+msgstr "Misslyckades skapa API- nyckel på grund av ett databasfel."
 
 msgid ""
 "API key created successfully. Please copy it now as it won't be shown again."
 msgstr ""
+"API- nyckel skapad med lyckat resultat. Kopiera den nu eftersom den inte "
+"visas igen."
 
 msgid "API key deleted successfully"
-msgstr ""
+msgstr "API- nyckel borttagen med lyckat resultat"
 
-#, fuzzy
 msgid "LDAP authentication is not enabled"
-msgstr "Notifierings Agenter"
+msgstr "LDAP- behörighetskontroll är inte aktiverad"
 
-#, fuzzy
 msgid "LDAP admin authentication is not allowed"
-msgstr "Notifierings Agenter"
+msgstr "LDAP-administratörsautentisering är inte tillåten"
 
 msgid ""
 "LDAP admin sign-in needs an admin group. Set the Admin Group DN in the LDAP "
 "settings."
 msgstr ""
+"LDAP admin inloggning behöver en administratörsgrupp. Ställ in Admin Group "
+"DN i LDAP-inställningarna."
 
 msgid "Invalid LDAP credentials"
-msgstr ""
+msgstr "Ogiltiga LDAP- referenser"
 
 msgid "User DN not found in LDAP response"
-msgstr ""
+msgstr "Användare DN hittades inte i LDAP- svaret"
 
 msgid "User is not authorized as an administrator"
+msgstr "Användaren är inte auktoriserad som administratör"
+
+msgid ""
+"The directory entry has no username. Check the username attribute in the "
+"LDAP settings."
 msgstr ""
+"Katalogposten har inget användarnamn. Kontrollera egenskapen användarnamn i "
+"LDAP- inställningarna."
 
 msgid "Passkey required"
-msgstr ""
+msgstr "Nyckelnyckel krävs"
 
 msgid "Login successful"
-msgstr ""
+msgstr "Inloggning lyckades"
 
-#, fuzzy
 msgid "LDAP authentication failed"
-msgstr "Notifierings Agenter"
+msgstr "LDAP- behörighetskontroll misslyckades"
 
 msgid "Sign in through Cloudflare Access to reach the admin pages."
-msgstr ""
+msgstr "Logga in via Cloudflare Access för att nå administratörssidorna."
 
 msgid "Invalid username or password"
 msgstr "Felaktigt användarnamn eller lösenord"
 
-#, fuzzy
 msgid "Authentication failed"
-msgstr "Notifierings Agenter"
+msgstr "Behörighetskontroll misslyckades"
 
 msgid "Connection type is required"
-msgstr ""
+msgstr "Anslutningstyp krävs"
 
 #, python-format
 msgid "Connection test failed: %(message)s"
-msgstr ""
+msgstr "Anslutningstest misslyckades: %(message)s"
 
 msgid "Connection test successful!"
-msgstr ""
+msgstr "Anslutningstest lyckades!"
 
 msgid "Unknown connection type"
-msgstr ""
+msgstr "Okänd anslutningstyp"
 
 msgid "Connection created successfully!"
-msgstr ""
+msgstr "Anslutning skapad med lyckat resultat!"
 
 msgid "Connection updated successfully!"
-msgstr ""
+msgstr "Anslutningen uppdaterad med lyckat resultat!"
 
 msgid "Connection deleted successfully!"
-msgstr ""
+msgstr "Anslutning borttagen med lyckat resultat!"
 
 msgid "Please refresh the page and try again (CSRF token expired)"
-msgstr ""
+msgstr "Uppdatera sidan och försök igen (CSRF token utgången)"
 
 #, python-format
 msgid "Invalid form data: %(errors)s"
-msgstr ""
+msgstr "Ogiltig formulärdata: %(errors)s"
 
 msgid ""
 "There was an issue setting up your access. Please contact your server admin."
 msgstr ""
+"Det fanns ett problem med att ställa in din åtkomst. Kontakta "
+"serveradministratören."
 
 msgid "This invitation has already been used."
-msgstr ""
+msgstr "Denna inbjudan har redan använts."
 
 msgid "This invitation is being used right now. Try again later."
-msgstr ""
+msgstr "Denna inbjudan används just nu. Försök igen senare."
 
 msgid ""
 "Your Plex username is already used by another account on this server. Ask "
 "the server admin for help."
 msgstr ""
+"Ditt Plex- användarnamn används redan av ett annat konto på servern. Be "
+"serverns administratör om hjälp."
 
 msgid "Your account could not be created. Contact the server administrator."
-msgstr ""
+msgstr "Ditt konto kunde inte skapas. Kontakta serveradministratören."
 
 #, python-format
 msgid "Wizarr could not create your account on %(servers)s. Try again."
-msgstr ""
-
-msgid "Settings saved successfully!"
-msgstr ""
+msgstr "Wizarr kunde inte skapa ditt konto på %(servers)s. Försök igen."
 
 msgid "Server URL"
 msgstr "Server adress"
 
 msgid "API Key"
-msgstr ""
+msgstr "API-nyckel"
 
-#, fuzzy
 msgid "Username/Password"
-msgstr "Felaktigt användarnamn eller lösenord"
+msgstr "Användarnamn/lösenord"
 
 #, python-brace-format
 msgid "Missing required fields: {fields}"
-msgstr ""
+msgstr "Saknade obligatoriska fält: {fields}"
 
 msgid "Error"
-msgstr ""
+msgstr "Fel"
 
 msgid "Library scan failed"
 msgstr "Bibliotek hittades inte"
 
-#, python-brace-format
-msgid "Successfully cleaned {count} expired user(s)."
-msgstr ""
+msgid "Settings saved successfully!"
+msgstr "Inställningar sparade framgångsrikt!"
+
+#, python-format
+msgid "Successfully cleaned %(num)d expired user."
+msgid_plural "Successfully cleaned %(num)d expired users."
+msgstr[0] "Rengörs framgångsrikt %(num)d utgången användare."
+msgstr[1] "Successfully cleaned %(num)d expired users."
 
 msgid "No expired users found to clean."
-msgstr ""
-
-msgid ""
-"Are you sure you want to clean all expired users? This action cannot be "
-"undone."
-msgstr ""
-
-#, fuzzy
-msgid "Clean Expired Users"
-msgstr "Löper ut"
+msgstr "Inga utgångna användare hittades för att rengöra."
 
 #, python-brace-format
 msgid "Failed to clean expired users: {error}"
-msgstr ""
+msgstr "Misslyckades rengöra utgångna användare: {error}"
 
 msgid "LDAP configuration saved successfully"
-msgstr ""
+msgstr "LDAP- inställningar sparade med lyckat resultat"
 
 msgid "LDAP not configured or disabled"
-msgstr ""
+msgstr "LDAP inte konfigurerad eller inaktiverad"
 
 msgid "No groups found in LDAP"
-msgstr ""
+msgstr "Inga grupper hittades i LDAP"
 
 msgid "LDAP is not configured"
-msgstr ""
+msgstr "LDAP är inte inställd"
 
 #, python-format
 msgid "Failed to list LDAP users: %(error)s"
-msgstr ""
+msgstr "Misslyckades lista LDAP- användare: %(error)s"
 
 msgid ""
 "This Wizarr instance has no admin account. On the server, run the recovery "
 "tool and choose option 4 to create one."
 msgstr ""
+"Den här Wizarr- instansen har inget administratörskonto. På servern kör du "
+"återställningsverktyget och väljer alternativ 4 för att skapa ett."
 
 msgid "Admin account created – welcome!"
-msgstr ""
+msgstr "Administratörskonto skapat – välkommen!"
+
+msgid "Server Type"
+msgstr "Servertyp"
+
+msgid "Choose at least one library."
+msgstr "Välj minst ett bibliotek."
 
 msgid ""
 "Your invitation has expired or is no longer valid. Please request a new "
 "invitation."
 msgstr ""
+"Din inbjudan har gått ut eller är inte längre giltig. Begär en ny inbjudan."
 
 msgid "Error Loading Step"
-msgstr ""
+msgstr "Fel vid laddning av steg"
 
 msgid ""
 "This step could not be loaded. Please contact the administrator or skip to "
 "the next step."
 msgstr ""
+"Steget kunde inte laddas. Kontakta administratören eller hoppa över till "
+"nästa steg."
 
-#, fuzzy
 msgid "Invalid or expired invitation"
-msgstr "Ogiltig Inbjudan"
+msgstr "Ogiltig eller avbruten inbjudan"
 
 msgid ""
 "No media servers are configured. Please contact the administrator to set up "
 "a media server."
 msgstr ""
+"Inga medieservrar är inställda. Kontakta administratören för att ställa in "
+"en medieserver."
 
 msgid "Unable to load wizard steps. Proceeding to invitation acceptance."
-msgstr ""
+msgstr "Kan inte ladda guide steg. Fortsätter till inbjudan acceptans."
 
-#, fuzzy
 msgid "Continue to Invite"
-msgstr "Snabbinbjudning"
+msgstr "Fortsätt att bjuda in"
 
 msgid ""
 "Unable to load wizard steps. Setup complete! Welcome to your media server."
 msgstr ""
-
-msgid "Setup complete! Welcome to your media server."
-msgstr ""
+"Kunde inte ladda guiden steg. Ställ in komplett! Välkommen till din "
+"mediaserver."
 
 msgid "Unable to load wizard configuration. Please try again."
-msgstr ""
+msgstr "Kunde inte ladda guidens inställning. Försök igen."
 
 msgid "Unable to load wizard bundle. Please try again."
-msgstr ""
+msgstr "Kan inte ladda trollkarlspaketet. Försök igen."
 
 msgid "Unable to load wizard steps. Please try again."
-msgstr ""
+msgstr "Kan inte ladda guidesteg. Försök igen."
 
 msgid "This bundle has no steps to preview."
-msgstr ""
+msgstr "Detta paket har inga steg att förhandsgranska."
 
 msgid ""
 "Cannot save the change because it conflicts with other wizard data. Refresh "
 "the page and try again."
 msgstr ""
+"Kan inte spara ändringen eftersom den stämmer överens med andra guidedata. "
+"Uppdatera sidan och försök igen."
 
-#, python-brace-format
-msgid "Cleaned up {} orphaned step(s)"
-msgstr ""
+#, python-format
+msgid "Cleaned up %(num)d orphaned step"
+msgid_plural "Cleaned up %(num)d orphaned steps"
+msgstr[0] "Rensat %(num)d föräldralöst steg"
+msgstr[1] "Cleaned up %(num)d orphaned steps"
 
-#, fuzzy
 msgid "Step created"
-msgstr "Skapad"
+msgstr "Steg skapat"
 
 msgid "Preset step created successfully"
-msgstr ""
+msgstr "Förinställd steg skapad med lyckat resultat"
 
 #, python-brace-format
 msgid "Error creating preset: {}"
-msgstr ""
+msgstr "Fel när förinställning skulle skapas: {}"
 
 msgid "Step updated"
-msgstr ""
+msgstr "Steg uppdaterat"
 
-#, fuzzy
 msgid "Step deleted"
-msgstr "Ta bort"
+msgstr "Steget raderat"
 
-#, fuzzy
 msgid "Bundle created"
-msgstr "Skapad"
+msgstr "Bundel skapad"
 
 msgid "Bundle updated"
-msgstr ""
+msgstr "Paket uppdaterat"
 
-#, fuzzy
 msgid "Bundle deleted"
-msgstr "Ta bort"
+msgstr "Bundel borttagen"
 
 msgid "Steps added"
-msgstr ""
+msgstr "Steg tillagda"
 
 msgid "Orphaned step removed"
-msgstr ""
+msgstr "Övergivna steg bort"
 
 #, python-brace-format
 msgid "No steps found for server type: {}"
-msgstr ""
+msgstr "Inga steg hittades för servertyp: {}"
 
 #, python-brace-format
 msgid "Export failed: {}"
-msgstr ""
+msgstr "Export misslyckades: {}"
 
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Successfully imported {} items"
-msgstr "Skapandet av en inbjudan lyckades!"
+msgstr "Importerade {}- objekt med lyckat resultat"
 
 #, python-brace-format
 msgid " and updated {} existing items"
-msgstr ""
+msgstr " och uppdaterade {} befintliga objekt"
 
 #, python-brace-format
 msgid "Import failed: {}"
-msgstr ""
+msgstr "Import misslyckades: {}"
 
 msgid "Invalid JSON file"
-msgstr ""
+msgstr "Ogiltig JSON-fil"
 
 #, python-brace-format
 msgid "Reset {} steps for {} (deleted {}, imported {})"
-msgstr ""
+msgstr "Återställ {} steg för {} (utgår {}, importerade {} )"
 
 #, python-brace-format
 msgid "Failed to reset steps: {}"
-msgstr ""
+msgstr "Misslyckades återställa steg: {}"
 
 msgid "Password must be at least 8 characters."
-msgstr ""
+msgstr "Lösenordet måste vara minst 8 tecken."
 
 msgid ""
 "Password must contain at least one uppercase letter, one lowercase letter, "
 "and one number."
 msgstr ""
+"Lösenordet måste innehålla minst en stor bokstav, en liten bokstav och ett "
+"nummer."
 
 msgid "Username"
 msgstr "Användarnamn"
@@ -494,981 +892,307 @@ msgstr "Lösenord"
 msgid "Confirm password"
 msgstr "Bekräfta lösenord"
 
-#, fuzzy
 msgid "Passwords must match."
-msgstr "Lösenord"
+msgstr "Lösenord måste stämma."
 
-#, fuzzy
 msgid "New Password"
-msgstr "Lösenord"
+msgstr "Nytt lösenord"
 
-#, fuzzy
 msgid "Please confirm the new password."
-msgstr "Lösenord"
+msgstr "Bekräfta det nya lösenordet."
 
 #, python-format
 msgid ""
 "This LDAP filter is not valid. Enter one complete filter in parentheses, for "
 "example %(example)s."
 msgstr ""
+"Detta LDAP- filter är inte giltigt. Skriv in ett komplett filter i "
+"parenteser, till exempel %(example)s."
 
 msgid "User Sync Filter"
-msgstr ""
+msgstr "Användarsynkroniseringsfilter"
 
 msgid "Choose an admin group to allow admin login via LDAP."
 msgstr ""
-
-#, fuzzy
-msgid "Server Type"
-msgstr "Server"
-
-#, fuzzy
-msgid "Server Name"
-msgstr "Användarnamn"
-
-#, fuzzy
-msgid "RomM Username"
-msgstr "Användarnamn"
-
-#, fuzzy
-msgid "RomM Password"
-msgstr "Lösenord"
-
-msgid "Libraries"
-msgstr "Bibliotek"
-
-msgid "Allow Downloads"
-msgstr "Tillåt nedladdningar"
-
-msgid "Allow Live TV"
-msgstr ""
-
-msgid "Seerr/Ombi URL"
-msgstr ""
-
-#, fuzzy
-msgid "Ombi API Key"
-msgstr "Ta bort"
-
-msgid "Discord ID"
-msgstr ""
-
-msgid "External URL"
-msgstr ""
+"Välj en administratörsgrupp för att tillåta administratörsinloggning via "
+"LDAP."
 
 msgid ""
 "This page is out of date or your session expired. Reload the page and try "
 "again."
 msgstr ""
+"Den här sidan är inaktuell eller din session gick ut. Ladda om sidan och "
+"försök igen."
 
 #, python-format
 msgid "Too many attempts. Wait %(seconds)s seconds and try again."
-msgstr ""
+msgstr "För många försök. Vänta %(seconds)s sekunder och försök igen."
 
 msgid ""
 "Wizarr does not connect to link-local or cloud metadata addresses "
 "(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
 "address or the host name of the server."
 msgstr ""
+"Wizarr ansluter inte till länklokala eller molnmetadataadresser "
+"(169.254.x.x, fe80::/10, fd00:ec2:254, 100.100.100.200). Använd LAN-adressen "
+"eller serverns värdnamn."
 
 msgid "The URL is not valid."
-msgstr ""
+msgstr "Webbadressen är inte giltig."
 
 msgid "The URL must start with http:// or https://."
-msgstr ""
+msgstr "Webbadressen måste börja med http:// eller https://."
 
 msgid "The URL must include a host name or an IP address."
-msgstr ""
+msgstr "Webbadressen måste innehålla ett värdnamn eller en IP-adress."
 
 msgid ""
 "The server redirected to a different host or port. Wizarr does not follow "
 "it. Enter the address that the server redirects to."
 msgstr ""
+"Servern omdirigeras till en annan värddator eller port. Wizarr följer den "
+"inte. Skriv in adressen som servern omdirigerar till."
+
+msgid "External URL must start with http:// or https://"
+msgstr "Extern webbadress måste börja med http:// eller https://"
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
-msgstr ""
+msgstr "Servern returnerade statuskod %(status_code)s"
 
 #, python-format
 msgid "%(server_type)s server returned an error: %(error)s"
-msgstr ""
+msgstr "%(server_type)s- servern returnerade ett fel: %(error)s"
 
 #, python-format
 msgid ""
 "Could not connect to the %(server_type)s server. Please check if the server "
 "is running and the URL is correct."
 msgstr ""
+"Kunde inte ansluta till %(server_type)s- servern. Kontrollera om servern kör "
+"och webbadressen är korrekt."
 
 #, python-format
 msgid ""
 "Connection to %(server_type)s server timed out. Please check if the server "
 "is running and accessible."
 msgstr ""
+"Anslutning till %(server_type)s- servern har gått ut. Kontrollera om servern "
+"körs och är tillgänglig."
 
 #, python-format
 msgid ""
 "An error occurred while connecting to the %(server_type)s server: %(error)s"
 msgstr ""
+"Ett fel uppstod vid anslutning till %(server_type)s- servern: %(error)s"
 
 #, python-format
 msgid ""
 "An unexpected error occurred while connecting to the %(server_type)s server: "
 "%(error)s"
 msgstr ""
+"Ett oväntat fel uppstod vid anslutning till %(server_type)s- servern: "
+"%(error)s"
 
 msgid "Plex"
-msgstr ""
+msgstr "Plex"
 
 msgid "Jellyfin"
-msgstr ""
+msgstr "Övriga rot- och knölgrönsaker utom sockerbetor"
 
 msgid "Emby"
-msgstr ""
+msgstr "Emby"
 
 msgid "Audiobookshelf"
-msgstr ""
+msgstr "Ljudbokshylla"
 
 msgid "RomM"
 msgstr ""
+"För närvarande finns det en risk för att det finns en risk för allvarlig "
+"störning i den inre marknaden."
 
 msgid "Komga"
-msgstr ""
+msgstr "Komga"
 
 msgid "Kavita"
-msgstr ""
+msgstr "Kavita"
 
 msgid "Navidrome"
+msgstr "Navidrome (Navidrome)"
+
+msgid "The Navidrome account 'admin' is not an administrator."
+msgstr ""
+
+msgid ""
+"Navidrome answers on /rest, but Wizarr could not sign in on /auth/login. "
+"Wizarr needs /auth/login and /api of Navidrome to manage users. If you use a "
+"reverse proxy, let it pass these paths."
+msgstr ""
+
+msgid ""
+"Navidrome refused the password. Wizarr signs in as the Navidrome account "
+"'admin': enter the password of this account."
 msgstr ""
 
 msgid "Invalid API token, or the token does not have the 'user:read' ACL."
-msgstr ""
+msgstr "Ogiltig API- token, eller token inte har \"user:read\" ACL."
 
 msgid "Could not connect to Drop server."
-msgstr ""
+msgstr "Kunde inte ansluta till Drop- servern."
 
 msgid "Connection to Drop server timed out."
-msgstr ""
+msgstr "Anslutning till Drop server har gått ut."
 
 msgid "Drop API not found. Check the server URL."
-msgstr ""
+msgstr "Släpp API hittades inte. Kontrollera serverns webbadress."
 
 msgid "Drop"
+msgstr "Släpp"
+
+msgid "Welcome to the new Wizarr"
+msgstr "Välkommen till den nya Wizarr"
+
+msgid "Wizarr has a new look. Here is what changed."
+msgstr "Wizarr har ett nytt utseende."
+
+msgid "Home and Needs you"
+msgstr "Hem och behöver dig"
+
+msgid ""
+"Home starts with Needs you, a list of the items that need your attention."
 msgstr ""
+"Hem börjar med Needs du, en lista över de objekt som behöver din "
+"uppmärksamhet."
+
+msgid "People"
+msgstr "Människor"
+
+msgid ""
+"People shows users and invitations together, and each person has one page "
+"with all their details."
+msgstr ""
+"Människor visar användare och inbjudningar tillsammans, och varje person har "
+"en sida med alla sina detaljer."
+
+msgid "New invitations"
+msgstr "Nya inbjudningar"
+
+msgid ""
+"Create invitations in a side panel, with a live preview of what your guest "
+"sees."
+msgstr ""
+"Skapa inbjudningar i en sidopanel, med en live förhandsvisning av vad din "
+"gäst ser."
+
+msgid "Servers and Settings"
+msgstr "Serverer och inställningar"
+
+msgid "Servers have their own page, and Settings are now in groups."
+msgstr "Servers har sin egen sida, och Inställningar är nu i grupper."
+
+msgid "Everything you had still works"
+msgstr "Allt du hade fungerar fortfarande."
+
+msgid ""
+"Your users, invitations and settings did not change, and old links still "
+"open the right page."
+msgstr ""
+"Dina användare, inbjudningar och inställningar ändrades inte, och gamla "
+"länkar fortfarande öppna rätt sida."
 
 #, python-brace-format
 msgid "No default steps found for server type: {}"
-msgstr ""
+msgstr "Inga standardsteg hittades för servertyp: {}"
 
 msgid "This username is already taken. Choose another username."
-msgstr ""
+msgstr "Användarnamnet är redan upptaget. Välj ett annat användarnamn."
 
 msgid "Please correct the highlighted fields."
-msgstr ""
+msgstr "Rätta de markerade fälten."
 
 msgid "Admin"
 msgstr "Administratör"
+
+msgid "Home"
+msgstr "Hem"
+
+msgid "Servers"
+msgstr "Serverer"
+
+msgid "Settings"
+msgstr "Inställningar"
+
+msgid "Skip to content"
+msgstr "Hoppa till innehåll"
+
+msgid "Menu"
+msgstr "Menyn"
+
+msgid "New Invite"
+msgstr "Ny inbjudan"
+
+msgid "Main menu"
+msgstr "Huvudmeny"
+
+msgid "Sections"
+msgstr "Avdelningar"
+
+msgid "support development"
+msgstr "stöd till utveckling"
+
+#, python-format
+msgid "If you like Wizarr, please %(support)s."
+msgstr "Om du gillar Wizarr, vänligen %(support)s."
+
+msgid "Thank you"
+msgstr "Tack."
+
+msgid "Account"
+msgstr "Konto"
+
+msgid "Profile"
+msgstr "Profil"
+
+msgid "What's new"
+msgstr "Vad är nytt?"
+
+msgid "Logout"
+msgstr "Logga ut"
+
+msgid "Dark mode"
+msgstr "Mörkt läge"
+
+msgid "Duplicate admin accounts"
+msgstr "Duplicera administratörskonton"
+
+msgid ""
+"These admin accounts have the same name or the same LDAP entry. Each line is "
+"one person. Delete the accounts that are not in use in Settings > Admins."
+msgstr ""
+"Dessa administratörskonton har samma namn eller samma LDAP- post. Varje rad "
+"är en person. Ta bort konton som inte används i Inställningar > Admins."
 
 msgid ""
 "Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS is "
 "off. The rate limits then count all visitors together. Set "
 "TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
 msgstr ""
+"Wizarr tar emot förfrågningar via en omvänd proxy, men TRUST_PROXY_HEADERS "
+"är avstängd. Hastighetsgränserna räknar sedan alla besökare tillsammans. "
+"Ställ in TRUST_PROXY_HEADERS=true när endast proxyn kan nå Wizarr."
+
+msgid ""
+"The proxy uses HTTPS, but Wizarr sends the sign-in cookies without the "
+"Secure attribute."
+msgstr ""
+"Proxyn använder HTTPS, men Wizarr skickar inloggningscookies utan egenskapen "
+"Secure."
 
 msgid "Read more"
-msgstr ""
+msgstr "Läs mer"
 
-msgid "Close"
-msgstr ""
-
-msgid "Profile"
-msgstr ""
-
-msgid "Logout"
-msgstr ""
-
-msgid "Complete your access"
-msgstr ""
-
-msgid "Choose a password for the remaining servers"
-msgstr ""
-
-#, fuzzy
-msgid "Confirm Password"
-msgstr "Lösenord"
-
-msgid "Generate a strong random password instead"
-msgstr ""
-
-msgid "Continue"
-msgstr ""
-
-#, fuzzy
-msgid "Invitation Code"
-msgstr "Inbjudningskod"
-
-#, fuzzy
-msgid "Wizarr"
-msgstr "Konfigurera Wizarr"
-
-#, fuzzy
-msgid "Enter Code to Continue"
-msgstr "Inbjudningskod"
-
-#, fuzzy
-msgid "Enter your code"
-msgstr "Inbjudningskod"
-
-msgid "Complete your account setup for local servers"
-msgstr ""
-
-msgid "Complete Your Account Setup"
-msgstr ""
-
-msgid "Plex Authentication Complete!"
-msgstr ""
-
-msgid "Now please set a password for your local server accounts."
-msgstr ""
-
-#, fuzzy
-msgid "Local Servers"
-msgstr "Server"
-
-msgid "Set Password for Local Servers"
-msgstr ""
-
-msgid "Error!"
-msgstr ""
-
-#, fuzzy
-msgid "Your username"
-msgstr "Användarnamn"
-
-msgid "Email Address"
-msgstr ""
-
-msgid "your.email@example.com"
-msgstr ""
-
-#, fuzzy
-msgid "Your password"
-msgstr "Lösenord"
-
-msgid "Confirm your password"
-msgstr ""
-
-msgid "I agree to the"
-msgstr ""
-
-msgid "Terms and Conditions"
-msgstr ""
-
-msgid "Complete Setup"
-msgstr ""
-
-#, fuzzy
-msgid "Setting up..."
-msgstr "Inställningar"
-
-msgid "What happens next?"
-msgstr ""
-
-msgid "Your Plex account is already set up and ready to use"
-msgstr ""
-
-msgid "This password will be used to create accounts on your local servers"
-msgstr ""
-
-msgid "You'll be redirected to the setup wizard to complete configuration"
-msgstr ""
-
-msgid "Only want to use Plex?"
-msgstr ""
-
-msgid "Skip local servers"
-msgstr ""
-
-#, fuzzy
-msgid "Password too short"
-msgstr "Lösenord"
-
-msgid "Password strength: Medium"
-msgstr ""
-
-msgid "Password strength: Strong"
-msgstr ""
-
-msgid "Passwords do not match"
-msgstr ""
-
-msgid "Invalid Invitation"
-msgstr "Ogiltig Inbjudan"
-
-msgid ""
-"This invitation link is no longer valid. Please request a new invitation."
-msgstr ""
-
-msgid "Two-Factor Authentication"
-msgstr ""
-
-msgid "Login"
-msgstr "Logga in"
-
-msgid "This is the administrator login page."
-msgstr ""
-
-msgid "Go to your media server instead"
-msgstr ""
-
-#, python-brace-format
-msgid "Welcome back, {}!"
-msgstr ""
-
-msgid "Please authenticate with your passkey to complete login."
-msgstr ""
-
-#, fuzzy
-msgid "Authentication Method"
-msgstr "Notifierings Agenter"
-
-#, fuzzy
-msgid "Local Account"
-msgstr "Skapa ett konto"
-
-msgid "LDAP"
-msgstr ""
-
-msgid "Remember me"
-msgstr "Kom ihåg mig"
-
-msgid "Sign in"
-msgstr "Logga in"
-
-msgid "Authenticate with Passkey"
-msgstr ""
-
-msgid "Back to Login"
-msgstr ""
-
-msgid "Or"
-msgstr ""
-
-msgid "Sign in with Passkey"
-msgstr ""
-
-msgid "Authenticating..."
-msgstr ""
-
-msgid "Failed to complete 2FA login"
-msgstr ""
-
-msgid "Passkey authentication failed. Please try again or use your password."
-msgstr ""
-
-#, fuzzy
-msgid "Password Reset Error"
-msgstr "Lösenord"
-
-msgid "Error:"
-msgstr ""
-
-msgid "This password reset link is invalid."
-msgstr ""
-
-msgid "This password reset link has already been used."
-msgstr ""
-
-msgid "This password reset link has expired."
-msgstr ""
-
-msgid "This password reset link is malformed."
-msgstr ""
-
-msgid "This password reset link is no longer valid."
-msgstr ""
-
-msgid ""
-"Please contact your server administrator to request a new password reset "
-"link."
-msgstr ""
-
-msgid "Code:"
-msgstr ""
-
-msgid "Common reasons for this error:"
-msgstr ""
-
-msgid "The link has already been used"
-msgstr ""
-
-msgid "The link has expired (24 hour limit)"
-msgstr ""
-
-msgid "The link was not copied correctly"
-msgstr ""
-
-#, fuzzy
-msgid "Reset Your Password"
-msgstr "Lösenord"
-
-#, fuzzy
-msgid "Choose a new password"
-msgstr "Lösenord"
-
-#, fuzzy
-msgid "For user:"
-msgstr "Home användare"
-
-msgid "This link expires on"
-msgstr ""
-
-msgid "Enter new password (8-128 characters)"
-msgstr ""
-
-#, fuzzy
-msgid "Confirm new password"
-msgstr "Lösenord"
-
-#, fuzzy
-msgid "Password must be:"
-msgstr "Lösenord"
-
-msgid "Between 8 and 128 characters"
-msgstr ""
-
-msgid "Match the confirmation"
-msgstr ""
-
-#, fuzzy
-msgid "Reset Password"
-msgstr "Lösenord"
-
-msgid "Password Reset Successful!"
-msgstr ""
-
-#, fuzzy
-msgid "The password for"
-msgstr "Lösenord"
-
-msgid "has been successfully reset."
-msgstr ""
-
-msgid "You can now use your new password to log in to your media server."
-msgstr ""
-
-msgid "What's next?"
-msgstr ""
-
-msgid "Log in to your media server with your username and new password."
-msgstr ""
-
-msgid "Signing you in"
-msgstr ""
-
-msgid "Finishing up with Plex. This only takes a moment."
-msgstr ""
-
-msgid "Back to your invitation"
-msgstr ""
-
-msgid "Nothing to finish"
-msgstr ""
-
-msgid "Open your invitation link again to sign in with Plex."
-msgstr ""
-
-msgid "All set"
-msgstr ""
-
-msgid "Taking you to the next step..."
-msgstr ""
-
-msgid "Sign-in failed"
-msgstr ""
-
-msgid "That took too long"
-msgstr ""
-
-msgid "We did not hear back from Plex. Please try signing in again."
-msgstr ""
-
-msgid "Administrator"
-msgstr ""
-
-msgid "Change your account password for security."
-msgstr ""
-
-#, fuzzy
-msgid "Current Password"
-msgstr "Lösenord"
-
-msgid "Confirm New Password"
-msgstr ""
-
-#, fuzzy
-msgid "Change Password"
-msgstr "Lösenord"
-
-#, python-format
-msgid "You've been invited to join the %(name)s server!"
-msgstr "Du har blivit inbjuden till %(name)s!"
-
-msgid "You've been invited!"
-msgstr ""
-
-#, fuzzy
-msgid "To join"
-msgstr "Gå med"
-
-msgid "Join the ultimate media server experience."
-msgstr ""
-
-#, fuzzy
-msgid "Join Server"
-msgstr "Ta del av Plex-servern"
-
-msgid "Secure invitation system powered by Wizarr"
-msgstr ""
-
-msgid "Pop-up blocked. Allow pop-ups for this site and try again."
-msgstr ""
-
-msgid "Sign-in cancelled. Hit Join Server to try again."
-msgstr ""
-
-msgid "Plex sign-in failed. Try again, or contact your server admin."
-msgstr ""
-
-msgid "Invite User"
-msgstr "Bjud in Användare"
-
-msgid "Accept Invitation"
-msgstr "Acceptera inbjudan"
-
-msgid "Get ready to join the magic"
-msgstr ""
-
-#, fuzzy
-msgid "Create Account"
-msgstr "Skapa ett konto"
-
-#, fuzzy
-msgid "Set up your magical account"
-msgstr "Skapa ett konto"
-
-msgid "Enter your username"
-msgstr ""
-
-msgid "Email"
-msgstr "Epost"
-
-msgid "Enter your email"
-msgstr ""
-
-#, fuzzy
-msgid "Create a password"
-msgstr "Skapa ett konto"
-
-msgid "Invite Code"
-msgstr "Inbjudningskod"
-
-#, fuzzy
-msgid "Enter invite code"
-msgstr "Inbjudningskod"
-
-#, fuzzy
-msgid "Creating account..."
-msgstr "Skapa ett konto"
-
-msgid "Latest Accepted Invites"
-msgstr ""
-
-msgid "Recently joined"
-msgstr ""
-
-msgid "Showing"
-msgstr ""
-
-msgid "of"
-msgstr ""
-
-#, fuzzy
-msgid "Prev"
-msgstr "Föregående"
-
-msgid "Page"
-msgstr ""
-
-msgid "Next"
-msgstr "Nästa"
-
-msgid "No recent invitations accepted"
-msgstr ""
-
-msgid "Accepted invitations will appear here"
-msgstr ""
-
-msgid "Dashboard"
-msgstr ""
-
-#, fuzzy
-msgid "New Invite"
-msgstr "Snabbinbjudning"
-
-msgid "Now Playing"
-msgstr ""
-
-msgid "Invitations"
-msgstr "Inbjudningar"
-
-msgid "Library Breakdown"
-msgstr ""
-
-#, fuzzy
-msgid "Per Server"
-msgstr "Server"
-
-#, fuzzy
-msgid "No libraries found"
-msgstr "Sök efter bibliotek"
-
-msgid "Configure your media servers to see library statistics"
-msgstr ""
-
-#, fuzzy
-msgid "Failed to load libraries"
-msgstr "Sök efter bibliotek"
-
-msgid "Unknown error occurred"
-msgstr ""
-
-msgid "Unable to load now playing"
-msgstr ""
-
-msgid "There was an error connecting to your media servers"
-msgstr ""
-
-msgid "No one is streaming"
-msgstr ""
-
-msgid "No active media sessions found across your servers"
-msgstr ""
-
-msgid "Recently Added"
-msgstr ""
-
-msgid "Showing latest 10 items"
-msgstr ""
-
-msgid "No recent content found"
-msgstr ""
-
-msgid "Add some content to your media servers to see it here"
-msgstr ""
-
-msgid "Failed to load recent content"
-msgstr ""
-
-#, fuzzy
-msgid "Server Health"
-msgstr "Serverinställningar"
-
-#, fuzzy
-msgid "Online"
-msgstr "Gå med"
-
-msgid "Offline"
-msgstr ""
-
-#, fuzzy
-msgid "Active"
-msgstr "Spara"
-
-msgid "Transcoding"
-msgstr ""
-
-msgid "Users"
-msgstr "Användare"
-
-msgid "Active Sessions"
-msgstr ""
-
-msgid "Server is currently unreachable"
-msgstr ""
-
-#, fuzzy
-msgid "servers online"
-msgstr "Serverinställningar"
-
-#, fuzzy
-msgid "server(s) need attention"
-msgstr "Serverinställningar"
-
-msgid "No servers configured"
-msgstr ""
-
-msgid "Add media servers to monitor their health"
-msgstr ""
-
-msgid "Failed to load server health"
-msgstr ""
-
-#, fuzzy
-msgid "Server Overview"
-msgstr "Serverinställningar"
-
-msgid "Items"
-msgstr ""
-
-msgid "Server Breakdown"
-msgstr ""
-
-msgid "No active servers found"
-msgstr ""
-
-msgid "Failed to load statistics"
-msgstr ""
-
-msgid "User Details"
-msgstr ""
-
-#, fuzzy
-msgid "Joined"
-msgstr "Gå med"
-
-msgid "Account Details"
-msgstr ""
-
-msgid "Expires"
-msgstr "Löper ut"
-
-#, fuzzy
-msgid "All libraries"
-msgstr "Bibliotek"
-
-#, fuzzy
-msgid "Permissions"
-msgstr "Åtkomst nekad."
-
-#, fuzzy
-msgid "Downloads"
-msgstr "Tillåt nedladdningar"
-
-msgid "Live TV"
-msgstr ""
-
-msgid "Camera Upload"
-msgstr ""
-
-msgid "Basic Access"
-msgstr ""
-
-#, fuzzy
-msgid "Edit User"
-msgstr "Server"
-
-msgid "Close modal"
-msgstr ""
-
-msgid "Update"
-msgstr ""
-
-msgid ""
-"Wizarr keeps this address for the Jellyfin, Emby and local accounts of this "
-"user. Wizarr does not send it to the media server."
-msgstr ""
-
-msgid "Tabs"
-msgstr ""
-
-msgid "Local"
-msgstr ""
-
-msgid "Notes"
-msgstr ""
-
-#, fuzzy
-msgid "Permission Management"
-msgstr "Användarnamn"
-
-msgid "Toggle downloads permission"
-msgstr ""
-
-msgid "Toggle live TV permission"
-msgstr ""
-
-#, fuzzy
-msgid "Allow Camera Upload"
-msgstr "Tillåt nedladdningar"
-
-msgid "Toggle camera upload permission"
-msgstr ""
-
-#, fuzzy
-msgid "Library Access"
-msgstr "Bibliotek"
-
-#, fuzzy
-msgid "No libraries available"
-msgstr "Sök efter bibliotek"
-
-msgid "Scan libraries from the invitation page to enable library restrictions"
-msgstr ""
-
-msgid "Click to toggle library access. Updates save automatically."
-msgstr ""
-
-#, fuzzy
-msgid "Expiry Management"
-msgstr "Användarnamn"
-
-#, fuzzy
-msgid "Expiry date"
-msgstr "Löper ut"
-
-#, fuzzy
-msgid "Current expiry"
-msgstr "Ändra utgångstid"
-
-#, fuzzy
-msgid "No expiry set"
-msgstr "Löper ut"
-
-#, fuzzy
-msgid "User notes"
-msgstr "Användare"
-
-msgid "Add notes about this user..."
-msgstr ""
-
-msgid "Update Notes"
-msgstr ""
-
-msgid "Sync users from media servers"
-msgstr ""
-
-msgid "Sync"
-msgstr ""
-
-#, fuzzy
-msgid "Link"
-msgstr "Logga in"
-
-msgid "Unlink"
-msgstr ""
-
-msgid "Delete"
-msgstr "Ta bort"
-
-#, python-brace-format
-msgid "Passkeys for {}"
-msgstr ""
-
-msgid "Created"
-msgstr "Skapad"
-
-#, fuzzy
-msgid "Last used"
-msgstr "Använd"
-
-msgid "Reset All Passkeys"
-msgstr ""
-
-msgid "No passkeys registered for this user."
-msgstr ""
-
-msgid "Are you sure you want to delete this passkey?"
-msgstr ""
-
-msgid "Failed to delete passkey"
-msgstr ""
-
-msgid "An error occurred while deleting the passkey"
-msgstr ""
-
-#, python-brace-format
-msgid "Are you sure you want to reset ALL passkeys for {}?"
-msgstr ""
-
-msgid "This action cannot be undone."
-msgstr ""
-
-msgid "All passkeys have been reset"
-msgstr ""
-
-msgid "Failed to reset passkeys"
-msgstr ""
-
-msgid "An error occurred while resetting passkeys"
-msgstr ""
-
-msgid "Add New Passkey"
-msgstr ""
-
-#, fuzzy
-msgid "Passkey Name"
-msgstr "Användarnamn"
-
-msgid "e.g., My iPhone, Work Laptop"
-msgstr ""
-
-msgid "Cancel"
-msgstr "Avbryt"
-
-#, fuzzy
-msgid "Create Passkey"
-msgstr "Lägg till Agent"
-
-msgid "Added"
-msgstr ""
-
-msgid "No passkeys registered"
-msgstr ""
-
-msgid "Add your first passkey for enhanced security"
-msgstr ""
-
-msgid "Passkeys"
-msgstr ""
-
-msgid "Passkeys require HTTPS connection"
-msgstr ""
-
-msgid "Add Passkey"
-msgstr ""
-
-msgid "To use passkeys, please access this page over HTTPS."
-msgstr ""
-
-msgid "Manage your passkeys for passwordless authentication."
-msgstr ""
-
-msgid "Loading passkeys..."
-msgstr ""
-
-msgid "Creating passkey for"
-msgstr ""
-
-msgid "Please follow your device's prompts to complete setup"
-msgstr ""
-
-msgid "Failed to register passkey"
-msgstr ""
-
-msgid "Failed to complete passkey registration"
-msgstr ""
-
-msgid "Request refused."
-msgstr ""
-
-msgid "Go back"
-msgstr ""
-
-msgid "Permission denied."
-msgstr "Åtkomst nekad."
-
-msgid "You are attempting to do something you shouldn't be doing..."
-msgstr "Du försöker göra något som du inte borde göra..."
+msgid "A new update is available!"
+msgstr "En ny uppdatering är tillgänglig!"
 
 msgid "Something's missing."
 msgstr "Något saknas."
@@ -1476,223 +1200,592 @@ msgstr "Något saknas."
 msgid "Sorry, we can't find that page. It doesn't seem to exist!"
 msgstr "Ledsen, vi kan inte hitta den sidan. Den verkar inte finnas!"
 
-msgid "Slow down."
-msgstr ""
+msgid "Please copy this link manually:"
+msgstr "Kopiera denna länk manuellt:"
 
-msgid "Internal Server Error."
-msgstr "Internt serverfel."
+msgid "Complete your access"
+msgstr "Fullborda din åtkomst"
 
-msgid " Something has gone wrong. Please try again later."
-msgstr " Något har gått fel. Vänligen försök igen senare."
+#, python-format
+msgid "This invitation gives you %(num)d server."
+msgid_plural "This invitation gives you %(num)d servers."
+msgstr[0] "Den här inbjudan ger dig %(num)d-servern."
+msgstr[1] "This invitation gives you %(num)d servers."
 
-msgid "Add steps to bundle"
-msgstr ""
-
-#, fuzzy
-msgid "Untitled"
-msgstr "Obegränsad"
-
-msgid "All steps are already included."
-msgstr ""
-
-msgid "Add"
-msgstr ""
-
-msgid "Add New Connection"
-msgstr ""
-
-msgid "Edit Connection"
-msgstr ""
-
-msgid "Seerr Information"
-msgstr ""
-
-msgid ""
-"Seerr creates an account the first time someone signs in, so by default an "
-"invited user has no account there until they visit and log in themselves. "
-"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
-msgstr ""
-
-msgid ""
-"Set the Service URL and turn on account creation below, and Wizarr signs "
-"them in during the invite so their account exists before they arrive. This "
-"uses the service's own sign-in route rather than an API key, so it needs "
-"'Enable New Plex Sign-In' under its Settings → Users."
-msgstr ""
-
-msgid ""
-"Must be https if the service has CSRF protection enabled, which sets its "
-"cookies Secure."
-msgstr ""
-
-msgid "Testing connection..."
-msgstr ""
-
-#, fuzzy
-msgid "Create Connection"
-msgstr "Skapa inbjudan"
-
-msgid "Update Connection"
-msgstr ""
-
-msgid "Test Connection"
-msgstr ""
-
-msgid "Add Administrator"
-msgstr ""
-
-#, fuzzy
-msgid "API Key Created"
-msgstr "Skapad"
-
-#, fuzzy
-msgid "Create API Key"
-msgstr "Lägg till Agent"
-
-msgid "API Key Created Successfully"
-msgstr ""
-
-msgid ""
-"Your API key has been created. Please copy it now as it will not be shown "
-"again."
-msgstr ""
-
-#, fuzzy
-msgid "Copy to clipboard"
-msgstr "Länken har kopierats till urklipp!"
-
-#, fuzzy
-msgid "Name:"
-msgstr "Användarnamn"
+#, python-format
+msgid "Signed in with Plex as %(username)s"
+msgstr "Logga in med Plex som %(username)s"
 
 msgid "Done"
-msgstr ""
+msgstr "Utfärdat"
 
-msgid "API Key Name"
-msgstr ""
+msgid "Choose a password for the remaining servers"
+msgstr "Välj ett lösenord för de återstående servrarna"
 
-msgid "Enter a descriptive name to help you identify this API key later."
-msgstr ""
+msgid "Create a password"
+msgstr "Skapa ett lösenord"
 
-msgid "New Agent"
-msgstr "Ny agent"
+msgid "Confirm Password"
+msgstr "Bekräfta lösenord"
 
-msgid "User Key"
-msgstr ""
+msgid "Confirm your password"
+msgstr "Bekräfta ditt lösenord"
 
-msgid "API Token"
-msgstr ""
+msgid "Generate a strong random password instead"
+msgstr "Skapa ett starkt slumpmässigt lösenord istället"
 
-#, fuzzy
-msgid "Channel ID"
-msgstr "Avbryt"
+msgid "Continue"
+msgstr "Fortsätt"
 
-msgid "Bot Token"
-msgstr ""
-
-#, fuzzy
-msgid "Chat ID"
-msgstr "Avbryt"
-
-#, fuzzy
-msgid "Username (optional)"
-msgstr "(valfritt)"
-
-msgid "Password (optional)"
-msgstr "Lösenord(valfritt)"
-
-msgid "Agent URL"
-msgstr ""
-
-#, fuzzy
-msgid "Notification Events"
-msgstr "Notifierings Agenter"
-
-#, fuzzy
-msgid "User Joined"
-msgstr "Gå med"
-
-msgid "Update Available"
-msgstr ""
-
-msgid "Test & Create Agent"
-msgstr "Testa & Skapa Agent"
-
-#, fuzzy
-msgid "Add Server"
-msgstr "Server"
-
-msgid "Hide new users from login screens"
-msgstr ""
-
-msgid "Test & Add"
-msgstr ""
-
-msgid "Edit Administrator"
-msgstr ""
-
-#, fuzzy
-msgid "New Password (optional)"
-msgstr "Lösenord(valfritt)"
-
-msgid "Save"
-msgstr "Spara"
-
-#, fuzzy
-msgid "Edit Identity"
-msgstr "Ändra utgångstid"
-
-msgid "Nickname"
-msgstr ""
-
-#, fuzzy
-msgid "Edit Agent"
-msgstr "Ny agent"
-
-msgid "Name"
-msgstr "Användarnamn"
-
-#, fuzzy
-msgid "Notification Service"
-msgstr "Notifierings Agenter"
-
-#, fuzzy
-msgid "Test & Save Changes"
-msgstr "Testa & Skapa Agent"
-
-#, fuzzy
-msgid "Edit Server"
-msgstr "Server"
-
-#, fuzzy
-msgid "Loading…"
-msgstr "Logga in"
-
-msgid "Please select at least one server for the invitation."
-msgstr ""
-
-msgid "Create Invitation"
-msgstr "Skapa inbjudan"
-
-#, fuzzy
-msgid "Invitation Created"
-msgstr "Inbjudningar"
-
-msgid "Invite Code String"
+msgid "Invitation Code"
 msgstr "Inbjudningskod"
 
-#, fuzzy
-msgid "optional"
-msgstr "(valfritt)"
+msgid "Enter Code to Continue"
+msgstr "Ange kod som ska fortsätta"
 
-msgid "E.g. XMFGEJIKNQ"
-msgstr ""
+msgid "Type the code from your invitation."
+msgstr "Skriv koden från din inbjudan."
 
-msgid "Expiration"
+msgid "Enter your code"
+msgstr "Ange din kod"
+
+msgid "Invalid Invitation"
+msgstr "Ogiltig Inbjudan"
+
+msgid ""
+"This invitation link is no longer valid. Please request a new invitation."
+msgstr "Den här inbjudningslänken är inte längre giltig. Begär en ny inbjudan."
+
+msgid "Ask the person who invited you for a new invitation."
+msgstr "Fråga personen som bjöd in dig till en ny inbjudan."
+
+msgid "Accept Invitation"
+msgstr "Acceptera inbjudan"
+
+#, python-format
+msgid "You've been invited to join the %(name)s server!"
+msgstr "Du har blivit inbjuden till %(name)s!"
+
+msgid "You've been invited!"
+msgstr "Du har blivit inbjuden!"
+
+msgid "Join the ultimate media server experience."
+msgstr "Gå med i den ultimata medieserverupplevelsen."
+
+msgid "To join"
+msgstr "Att gå med"
+
+msgid "Libraries"
+msgstr "Bibliotek"
+
+#, python-format
+msgid "and %(num)d more"
+msgid_plural "and %(num)d more"
+msgstr[0] "och %(num)d mer"
+msgstr[1] "och %(num)d mer"
+
+msgid "Expires"
 msgstr "Löper ut"
 
-msgid "1 day"
-msgstr "1 dag"
+msgid "Pop-up blocked. Allow pop-ups for this site and try again."
+msgstr "Pop-up blockeras. Tillåt pop-ups för denna webbplats och försök igen."
+
+msgid "Sign-in cancelled. Hit Join Server to try again."
+msgstr "Inloggning inställd. Tryck på Gå Server för att försöka igen."
+
+msgid "Plex sign-in failed. Try again, or contact your server admin."
+msgstr ""
+"Inloggning med Plex misslyckades. Försök igen, eller kontakta "
+"serveradministratören."
+
+msgid "Join Server"
+msgstr "Gå med i servern"
+
+msgid "Previous"
+msgstr "Föregående"
+
+msgid "Create Account"
+msgstr "Skapa konto"
+
+msgid "Set up your magical account"
+msgstr "Ställ in ditt magiska konto"
+
+msgid "Creating account..."
+msgstr "Skapar konto..."
+
+msgid "Enter your username"
+msgstr "Ange ditt användarnamn"
+
+msgid "Email"
+msgstr "Epost"
+
+msgid "Enter your email"
+msgstr "Ange din e- post"
+
+msgid "Invite Code"
+msgstr "Inbjudningskod"
+
+msgid "Enter invite code"
+msgstr "Ange inbjudningskod"
+
+msgid "Login"
+msgstr "Logga in"
+
+msgid "Two-Factor Authentication"
+msgstr "Två-Factor behörighetskontroll"
+
+msgid "This is the administrator login page."
+msgstr "Detta är administratörens inloggningssida."
+
+msgid "Go to your media server instead"
+msgstr "Gå till din mediaserver istället"
+
+msgid "Please authenticate with your passkey to complete login."
+msgstr "Vänligen autentisera med din nyckel för att slutföra inloggningen."
+
+#, python-brace-format
+msgid "Welcome back, {}!"
+msgstr "Välkommen tillbaka, {}!"
+
+msgid "Authentication Method"
+msgstr "Behörighetskontrollmetod"
+
+msgid "Local Account"
+msgstr "Lokalt konto"
+
+msgid "LDAP"
+msgstr "LDAP"
+
+msgid "Remember me"
+msgstr "Kom ihåg mig"
+
+msgid "Sign in"
+msgstr "Logga in"
+
+msgid "Authenticating..."
+msgstr "Behörighetskontroll..."
+
+msgid "Failed to complete 2FA login"
+msgstr "Misslyckades fylla i inloggning för 2FA"
+
+msgid "Passkey authentication failed. Please try again or use your password."
+msgstr ""
+"Lösenordsautentisering misslyckades. Försök igen eller använd ditt lösenord."
+
+msgid "Authenticate with Passkey"
+msgstr "Behörighetskontrollera med nyckel"
+
+msgid "Back to Login"
+msgstr "Tillbaka till inloggning"
+
+msgid "Or"
+msgstr "Eller hur?"
+
+msgid "Sign in with Passkey"
+msgstr "Logga in med NyckelKey"
+
+msgid "Do you want to sign out?"
+msgstr "Vill du skriva ut dig?"
+
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgid "Password Reset Error"
+msgstr "Fel vid lösenordsåterställning"
+
+msgid "This password reset link is invalid."
+msgstr "Den här länken till lösenordsåterställning är ogiltig."
+
+msgid "This password reset link has already been used."
+msgstr "Denna lösenordsåterställningslänk har redan använts."
+
+msgid "This password reset link has expired."
+msgstr "Denna lösenordsåterställningslänk har gått ut."
+
+msgid "This password reset link is malformed."
+msgstr "Denna lösenordsåterställningslänk är missbildad."
+
+msgid "This password reset link is no longer valid."
+msgstr "Den här länken med lösenordsåterställning är inte längre giltig."
+
+msgid ""
+"Please contact your server administrator to request a new password reset "
+"link."
+msgstr ""
+"Kontakta din serveradministratör för att begära en ny länk för att "
+"återställa lösenordet."
+
+msgid "Code:"
+msgstr "Kod för kod:"
+
+msgid "Common reasons for this error:"
+msgstr "Vanliga skäl till detta fel:"
+
+msgid "The link has already been used"
+msgstr "Länken har redan använts"
+
+msgid "The link has expired (24 hour limit)"
+msgstr "Länken har gått ut (24 timmars gräns)"
+
+msgid "The link was not copied correctly"
+msgstr "Länken kopierades inte korrekt"
+
+msgid "Reset Your Password"
+msgstr "Återställ ditt lösenord"
+
+msgid "Choose a new password"
+msgstr "Välj ett nytt lösenord"
+
+msgid "For user:"
+msgstr "För användare:"
+
+msgid "This link expires on"
+msgstr "Denna länk går ut på"
+
+msgid "Enter new password (8-128 characters)"
+msgstr "Ange nytt lösenord (8-128 tecken)"
+
+msgid "Between 8 and 128 characters"
+msgstr "Mellan 8 och 128 tecken"
+
+msgid "Confirm new password"
+msgstr "Bekräfta nytt lösenord"
+
+msgid "Match the confirmation"
+msgstr "Matcha bekräftelsen"
+
+msgid "Reset Password"
+msgstr "Återställ lösenord"
+
+msgid "Password Reset Successful!"
+msgstr "Lösenord Återställ framgångsrikt!"
+
+msgid "The password for"
+msgstr "Lösenordet för"
+
+msgid "has been successfully reset."
+msgstr "har framgångsrikt återställts."
+
+msgid "You can now use your new password to log in to your media server."
+msgstr ""
+"Du kan nu använda ditt nya lösenord för att logga in på din mediaserver."
+
+msgid "Log in to your media server with your username and new password."
+msgstr "Logga in på din mediaserver med ditt användarnamn och nya lösenord."
+
+msgid "What's next?"
+msgstr "Vad händer nu?"
+
+msgid "Signing you in"
+msgstr "Jag skriver in dig."
+
+msgid "Nothing to finish"
+msgstr "Inget att avsluta"
+
+msgid "Open your invitation link again to sign in with Plex."
+msgstr "Öppna din inbjudan länk igen för att logga in med Plex."
+
+msgid "All set"
+msgstr "Alla inställda"
+
+msgid "Taking you to the next step..."
+msgstr "Tar dig till nästa steg..."
+
+msgid "Sign-in failed"
+msgstr "Inloggning misslyckades"
+
+msgid "That took too long"
+msgstr "Det tog för lång tid."
+
+msgid "We did not hear back from Plex. Please try signing in again."
+msgstr "Vi hörde inte av oss från Plex. Försök logga in igen."
+
+msgid "Finishing up with Plex. This only takes a moment."
+msgstr "Det tar bara ett ögonblick att avsluta med Plex."
+
+msgid "Back to your invitation"
+msgstr "Tillbaka till din inbjudan"
+
+msgid "Administrator"
+msgstr "Handläggare"
+
+msgid "Change your account password for security."
+msgstr "Ändra ditt konto lösenord för säkerhet."
+
+msgid "Current Password"
+msgstr "Nuvarande lösenord"
+
+msgid "Confirm New Password"
+msgstr "Bekräfta nytt lösenord"
+
+msgid "Change Password"
+msgstr "Ändra lösenord"
+
+msgid "Members"
+msgstr "Medlemmar"
+
+msgid "Invitations"
+msgstr "Inbjudningar"
+
+msgid "Everyone who can watch, and the invitations on the way."
+msgstr "Alla som kan titta, och inbjudningarna på vägen."
+
+msgid "Latest Accepted Invites"
+msgstr "Senaste accepterade inbjudningar"
+
+msgid "Recently joined"
+msgstr "Nyligen ansluten"
+
+#, python-format
+msgid "Showing %(start)d-%(end)d of %(total)d"
+msgstr "Visar %(start)d - %(end)d %(total)d"
+
+msgid "Prev"
+msgstr "Föregående"
+
+msgid "Next"
+msgstr "Nästa"
+
+msgid "No recent invitations accepted"
+msgstr "Inga nya inbjudningar accepterade"
+
+msgid "Accepted invitations will appear here"
+msgstr "Godkända inbjudningar visas här"
+
+msgid "Loading expired users history..."
+msgstr "Laddar utgången användarhistorik..."
+
+msgid "Now Playing"
+msgstr "Spelar nu"
+
+msgid "Loading…"
+msgstr "Läser in…"
+
+msgid "Delete invite"
+msgstr "Ta bort inbjudan"
+
+msgid "Needs you"
+msgstr "Behöver dig"
+
+msgid "Finish setup"
+msgstr "Avsluta inställning"
+
+msgid "Connect your media server to invite people."
+msgstr "Anslut din medieserver för att bjuda in människor."
+
+msgid "Server is currently unreachable"
+msgstr "Servern är för närvarande oåtkomlig"
+
+msgid "Admins"
+msgstr "Administratörer"
+
+msgid "Reverse proxy"
+msgstr "Omvänd proxy"
+
+#, python-format
+msgid "%(num)d user expiring within the next week"
+msgid_plural "%(num)d users expiring within the next week"
+msgstr[0] "%(num)d-användare som löper ut inom nästa vecka"
+msgstr[1] "%(num)d users expiring within the next week"
+
+#, python-format
+msgid "%(num)d invitation ends soon without use"
+msgid_plural "%(num)d invitations end soon without use"
+msgstr[0] "%(num)d-inbjudan avslutas snart utan användning"
+msgstr[1] "%(num)d invitations end soon without use"
+
+#, python-format
+msgid "%(num)d invitation expired this week without use"
+msgid_plural "%(num)d invitations expired this week without use"
+msgstr[0] "%(num)d-inbjudan löpte ut denna vecka utan användning"
+msgstr[1] "%(num)d invitations expired this week without use"
+
+msgid "Update Wizarr to get the new features and fixes."
+msgstr "Uppdatera Wizarr för att få de nya funktionerna och rättningar."
+
+msgid "Unable to load now playing"
+msgstr "Kan inte ladda nu spela"
+
+msgid "There was an error connecting to your media servers"
+msgstr "Det var ett fel att ansluta till dina mediaservrar"
+
+msgid "No one is streaming"
+msgstr "Ingen streamar."
+
+msgid "No active media sessions found across your servers"
+msgstr "Inga aktiva mediesessioner hittades på dina servrar"
+
+msgid "Transcode"
+msgstr "Kod för kod"
+
+msgid "Direct Play"
+msgstr "Direktspel"
+
+msgid "Direct Stream"
+msgstr "Direktström"
+
+msgid "Details"
+msgstr "Detaljer"
+
+msgid "Playing"
+msgstr "Spelande"
+
+msgid "Paused"
+msgstr "Pausad"
+
+msgid "Progress"
+msgstr "Förlopp"
+
+msgid "Title"
+msgstr "Avdelning"
+
+msgid "Client"
+msgstr "Kund"
+
+msgid "State"
+msgstr "Tillstånd"
+
+msgid "Audio Codec"
+msgstr "Ljudkod"
+
+msgid "Bitrate"
+msgstr "Bitrat"
+
+msgid "Format"
+msgstr "Format"
+
+msgid "File Size"
+msgstr "Filstorlek"
+
+msgid "Files"
+msgstr "Filer"
+
+#, python-format
+msgid "%(current)d of %(total)d"
+msgstr "%(current)d för %(total)d"
+
+msgid "Current File"
+msgstr "Nuvarande fil"
+
+msgid "Video Codec"
+msgstr "Videokod"
+
+msgid "Stream Type"
+msgstr "Strömtyp"
+
+msgid "Transcoding Speed"
+msgstr "Omkodningshastighet"
+
+msgid "Session ID"
+msgstr "Sessions- id"
+
+msgid "Position"
+msgstr "Tjänsteställning"
+
+msgid "Server Health"
+msgstr "Serverhälsa"
+
+#, python-format
+msgid "%(online)d of %(num)d server online"
+msgid_plural "%(online)d of %(num)d servers online"
+msgstr[0] "%(online)d %(num)d-server online"
+msgstr[1] "%(online)d of %(num)d servers online"
+
+msgid "Online"
+msgstr "På nätet"
+
+msgid "Offline"
+msgstr "Avstängning"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Transcoding"
+msgstr "Omkodning"
+
+#, python-format
+msgid "%(num)d server needs attention"
+msgid_plural "%(num)d servers need attention"
+msgstr[0] "%(num)d- servern behöver uppmärksammas"
+msgstr[1] "%(num)d servers need attention"
+
+msgid "No servers configured"
+msgstr "Inga servrar inställda"
+
+msgid "Add media servers to monitor their health"
+msgstr "Lägg till medieservrar för att övervaka deras hälsa"
+
+msgid "Add a server"
+msgstr "Lägg till en server"
+
+msgid "Failed to load server health"
+msgstr "Misslyckades ladda serverhälsa"
+
+msgid "Unknown error occurred"
+msgstr "Okänt fel uppstod"
+
+msgid "Expiring soon"
+msgstr "Utgår snart"
+
+msgid "Disabled"
+msgstr "Inaktiverad"
+
+msgid "Edit nickname"
+msgstr "Redigera smeknamn"
+
+#, python-format
+msgid "Watching %(title)s"
+msgstr "Tittar på %(title)s"
+
+msgid "Reset password"
+msgstr "Återställ lösenord"
+
+msgid "Recent activity"
+msgstr "Senaste verksamheten"
+
+msgid "No activity yet"
+msgstr "Ingen aktivitet ännu"
+
+msgid "What this person watches shows here."
+msgstr "Vad denna person tittar på visar här."
+
+msgid "Account Details"
+msgstr "Kontouppgifter"
+
+msgid "Local"
+msgstr "Lokalt"
+
+msgid "Allow Downloads"
+msgstr "Tillåt nedladdningar"
+
+msgid "Allow Live TV"
+msgstr "Tillåt live-TV"
+
+msgid "Allow Camera Upload"
+msgstr "Tillåt kamerauppladdning"
+
+msgid "Library Access"
+msgstr "Biblioteksåtkomst"
+
+msgid "Click to toggle library access. Updates save automatically."
+msgstr ""
+"Klicka för att växla biblioteksåtkomst. Uppdateringar sparas automatiskt."
+
+msgid "No libraries available"
+msgstr "Inga bibliotek tillgängliga"
+
+msgid "Update"
+msgstr "Uppdatera"
+
+msgid ""
+"Wizarr keeps this address for the Jellyfin, Emby and local accounts of this "
+"user. Wizarr does not send it to the media server."
+msgstr ""
+"Wizarr behåller den här adressen för användarens Jellyfin, Emby och lokala "
+"konton. Wizarr skickar den inte till medieservern."
+
+msgid "Expiry Management"
+msgstr "Hantering av utlöpande verksamhet"
 
 msgid "1 week"
 msgstr "1 vecka"
@@ -1700,83 +1793,341 @@ msgstr "1 vecka"
 msgid "1 month"
 msgstr "1 månad"
 
+msgid "Expiry date"
+msgstr "Sista giltighetsdag"
+
+msgid "Notes"
+msgstr "Anmärkningar"
+
+msgid "User notes"
+msgstr "Användaranteckningar"
+
+msgid "Add notes about this user..."
+msgstr "Lägg till anteckningar om den här användaren..."
+
+msgid "Update Notes"
+msgstr "Uppdatera anteckningar"
+
+msgid "Invitation"
+msgstr "Inbjudan"
+
+msgid "Joined"
+msgstr "Förenade"
+
 msgid "Wizard bundle"
-msgstr ""
+msgstr "Trollkarlspaket"
 
-msgid "Automatic"
-msgstr ""
+msgid "Delete"
+msgstr "Ta bort"
 
-#, fuzzy
+msgid "Remove user"
+msgstr "Ta bort användare"
+
+msgid "Sync"
+msgstr "Synkronisera"
+
+msgid "Sync users from media servers"
+msgstr "Synkronisera användare från mediaservrar"
+
+msgid "Search users..."
+msgstr "Sök på användare..."
+
+msgid "Name (A-Z)"
+msgstr "Namn (A–Z)"
+
+msgid "Name (Z-A)"
+msgstr "Namn (Z-A)"
+
+msgid "Invited (oldest first)"
+msgstr "Inbjuden (gammal först)"
+
+msgid "Invited (newest first)"
+msgstr "Inbjuden (nyaste först)"
+
+msgid "Expires (soonest first)"
+msgstr "Utgår (snarast först)"
+
+msgid "Expires (latest first)"
+msgstr "Sista giltighetsdag (senast)"
+
+msgid "Selected"
+msgstr "Markerade"
+
+msgid "Link"
+msgstr "Länk"
+
+msgid "Link the selected accounts to one person"
+msgstr "Länka markerade konton till en person"
+
+msgid "Unlink"
+msgstr "Avlänka"
+
+msgid ""
+"Delete the selected users from their media servers? This cannot be undone."
+msgstr ""
+"Ta bort de markerade användarna från deras mediaservrar? Det här kan inte "
+"ångras."
+
+msgid "Plex API request limit reached. Please try again later."
+msgstr "Gräns för Plex API- begäran nås. Försök igen senare."
+
+msgid "An error occurred. Please try again later."
+msgstr "Ett fel uppstod. Försök igen senare."
+
+msgid "Used"
+msgstr "Använd"
+
+msgid "Show password"
+msgstr "Visa lösenord"
+
+msgid "Request refused."
+msgstr "Begäran avslås."
+
+msgid "Go back"
+msgstr "Gå tillbaka"
+
+msgid "Permission denied."
+msgstr "Åtkomst nekad."
+
+msgid "You are attempting to do something you shouldn't be doing..."
+msgstr "Du försöker göra något som du inte borde göra..."
+
+msgid "Slow down."
+msgstr "Sakta ner."
+
+msgid "Internal Server Error."
+msgstr "Internt serverfel."
+
+msgid " Something has gone wrong. Please try again later."
+msgstr " Något har gått fel. Vänligen försök igen senare."
+
+msgid "Name"
+msgstr "Användarnamn"
+
+msgid "e.g. My Agent"
+msgstr "Till exempel min agent."
+
+msgid "Notification Service"
+msgstr "Anmälningstjänst"
+
+msgid "Choose a service"
+msgstr "Välj en tjänst"
+
+msgid "User Key"
+msgstr "Användarnyckel"
+
+msgid "API Token"
+msgstr "API- token"
+
+msgid "Channel ID"
+msgstr "Kanal- ID"
+
+msgid "Bot Token"
+msgstr "Bot-token"
+
+msgid "Chat ID"
+msgstr "Chatt- ID"
+
+msgid "Username (optional)"
+msgstr "Användarnamn (frivilligt)"
+
+msgid "Password (optional)"
+msgstr "Lösenord(valfritt)"
+
+msgid "Agent URL"
+msgstr "Agentwebbadress"
+
+msgid "Notification Events"
+msgstr "Anmälningshändelser"
+
+msgid "User Joined"
+msgstr "Användare förenade"
+
+msgid "Update Available"
+msgstr "Uppdatera tillgänglig"
+
+msgid "Add steps to bundle"
+msgstr "Lägg till steg i bunten"
+
+msgid "Untitled"
+msgstr "Namnlös"
+
+msgid "All steps are already included."
+msgstr "Alla steg är redan inkluderade."
+
+msgid "Add"
+msgstr "Lägg till"
+
+msgid "Testing connection..."
+msgstr "Testar anslutning..."
+
+msgid "Test Connection"
+msgstr "Provningsanslutning"
+
+msgid "Create Connection"
+msgstr "Skapa anslutning"
+
+msgid "Update Connection"
+msgstr "Uppdatera anslutning"
+
+msgid ""
+"Your API key has been created. Please copy it now as it will not be shown "
+"again."
+msgstr ""
+"Din API- nyckel har skapats. Kopiera den nu eftersom den inte visas igen."
+
+msgid "API Key Created Successfully"
+msgstr "API-nyckel skapad framgångsrikt"
+
+msgid "Name:"
+msgstr "Beteckning:"
+
+msgid "Copy to clipboard"
+msgstr "Kopiera till klippbordet"
+
+msgid "Copied!"
+msgstr "Kopierad!"
+
+msgid "API Key Name"
+msgstr "API- nyckelnamn"
+
+msgid "Enter a descriptive name for this API key"
+msgstr "Skriv in ett beskrivande namn för denna API- nyckel"
+
+msgid "Enter a descriptive name to help you identify this API key later."
+msgstr ""
+"Ange ett beskrivande namn för att hjälpa dig att identifiera denna API-"
+"nyckel senare."
+
+msgid "Create API Key"
+msgstr "Skapa API- nyckel"
+
+msgid "Test & Create Agent"
+msgstr "Testa & Skapa Agent"
+
+msgid "Add Server"
+msgstr "Lägg till server"
+
+msgid "Test & Add"
+msgstr "Testa och lägg till"
+
+msgid "New Password (optional)"
+msgstr "Nytt lösenord (valfritt)"
+
+msgid "Save"
+msgstr "Spara"
+
+msgid "Nickname"
+msgstr "Smeknamn"
+
+msgid "Wizarr shows this name instead of the user name."
+msgstr "Wizarr visar detta namn istället för användarnamnet."
+
+msgid "Test & Save Changes"
+msgstr "Testa och spara ändringar"
+
+msgid "Edit Server"
+msgstr "Redigera server"
+
+msgid "1 day"
+msgstr "1 dag"
+
+msgid "Expires in 1 day"
+msgstr "Utgår på 1 dag"
+
+msgid "Expires in 1 week"
+msgstr "Utgår om 1 vecka"
+
+msgid "Expires in 1 month"
+msgstr "Utgår inom 1 månad"
+
+msgid "Never expires"
+msgstr "Upphör aldrig att gälla"
+
+msgid "Create Invitation"
+msgstr "Skapa inbjudan"
+
+msgid "Invitation Created"
+msgstr "Inbjudan skapad"
+
 msgid "Target servers"
-msgstr "Server"
+msgstr "Målservrar"
 
 msgid "Invite to Plex Home"
 msgstr "Bjud in till Plex Home"
 
 msgid "Allow Live TV Access"
-msgstr ""
+msgstr "Tillåt tillgång till live-TV"
 
-#, fuzzy
 msgid "Allow Mobile Uploads"
-msgstr "Tillåt nedladdningar"
+msgstr "Tillåt mobiluppladdningar"
 
 msgid "Max Active Sessions"
-msgstr ""
+msgstr "Max aktiva sessioner"
 
 msgid "simultaneous devices"
-msgstr ""
+msgstr "samtidiga anordningar"
 
 msgid ""
 "Number of devices that can stream simultaneously. Set to 0 for unlimited."
 msgstr ""
+"Antal enheter som kan strömma samtidigt. Ställ in till 0 för obegränsat "
+"antal enheter."
 
-#, fuzzy
 msgid "Select Libraries"
-msgstr "Bibliotek"
+msgstr "Välj bibliotek"
+
+msgid "Add a media server first."
+msgstr "Lägg till en mediaserver först."
+
+msgid "Please select at least one server for the invitation."
+msgstr "Välj minst en server för inbjudan."
+
+msgid "Expiration"
+msgstr "Löper ut"
+
+msgid "Automatic"
+msgstr "Automatisk"
+
+msgid "Preview"
+msgstr "Förhandsvisning"
 
 msgid "Advanced Options"
 msgstr "Avancerade inställningar"
 
-#, fuzzy
-msgid "Invite Settings"
+msgid "Invite Code String"
 msgstr "Inbjudningskod"
+
+msgid "optional"
+msgstr "valfritt"
+
+msgid "E.g. XMFGEJIKNQ"
+msgstr "T.ex. XMFGEJIKNQ"
 
 msgid "Unlimited Usages"
 msgstr "Obegränsad användning"
 
-msgid "Duration"
-msgstr "Varaktighet"
-
-#, fuzzy
 msgid "in days"
-msgstr "(inom dagar)"
+msgstr "i dagar"
 
-#, fuzzy
 msgid ""
 "When set, invited user(s) will be removed from the Plex server after a "
 "number of days. (1-999)"
 msgstr ""
-"När satt kommer inbjuden användare bli borttagen från Plex servern efter \n"
-"                                        antal\n"
-"                                        dagar. (1-999)"
+"När den är inställd kommer inbjudna användare att tas bort från Plex-servern "
+"efter ett antal dagar. (1-999)"
 
-#, fuzzy
-msgid "LDAP Integration"
-msgstr "Skapa inbjudan"
-
-#, fuzzy
 msgid "Create LDAP User"
-msgstr "Lägg till Agent"
+msgstr "Skapa LDAP- användare"
 
 msgid "Automatically create an LDAP user when this invitation is accepted"
-msgstr ""
+msgstr "Skapa automatiskt en LDAP-användare när denna inbjudan accepteras"
 
 msgid "Successfully generated an Invitation!"
 msgstr "Skapandet av en inbjudan lyckades!"
 
-#, fuzzy
 msgid "Invitation Link"
-msgstr "Inbjudningar"
+msgstr "Inbjudningslänk"
 
 msgid "Copy"
 msgstr "Kopiera"
@@ -1784,1512 +2135,2130 @@ msgstr "Kopiera"
 msgid "Link has been copied to clipboard!"
 msgstr "Länken har kopierats till urklipp!"
 
-#, fuzzy
 msgid "Create Another"
-msgstr "Skapa ett konto"
+msgstr "Skapa en annan"
 
-#, fuzzy
-msgid "Password Reset Link"
-msgstr "Lösenord(valfritt)"
-
-msgid "Generate Password Reset Link"
-msgstr ""
-
-#, fuzzy
 msgid "Password reset link for"
-msgstr "Lösenord"
+msgstr "Länk till lösenordsåterställning för"
 
-#, fuzzy
 msgid "Link expires:"
-msgstr "Löper ut"
+msgstr "Länken upphör att gälla:"
 
 msgid "Reset Link (Click to copy)"
-msgstr ""
+msgstr "Återställ länk (Klicka för att kopiera)"
 
 msgid ""
 "Send this link to the user. They can use it once to reset their password."
 msgstr ""
+"Skicka denna länk till användaren. De kan använda den en gång för att "
+"återställa sitt lösenord."
 
 msgid "Reset Code"
-msgstr ""
+msgstr "Återställ kod"
 
-#, fuzzy
 msgid "Security Notes:"
-msgstr "Användare"
+msgstr "Säkerhetsanteckningar:"
 
 msgid "This link can only be used once"
-msgstr ""
+msgstr "Denna länk kan endast användas en gång"
 
 msgid "It expires in 24 hours"
-msgstr ""
+msgstr "Det går ut om 24 timmar."
 
 msgid "Send it securely (email, message, etc.)"
-msgstr ""
+msgstr "Skicka den säkert (e-post, meddelande, etc.)"
 
 msgid "Generate a secure password reset link for"
-msgstr ""
-
-#, fuzzy
-msgid "Generate Reset Link"
-msgstr "Serverinställningar"
+msgstr "Skapa en säker lösenordsåterställningslänk för"
 
 msgid "The link will be valid for 24 hours and can only be used once."
-msgstr ""
+msgstr "Länken gäller i 24 timmar och kan endast användas en gång."
 
-#, fuzzy
-msgid "Copy Link"
-msgstr "Logga in"
+msgid "Generate Reset Link"
+msgstr "Skapa återställ länk"
 
-#, fuzzy
-msgid "Copied!"
-msgstr "Gå med"
+msgid "New Wizard Bundle"
+msgstr "Ny Trollkarlsbund"
 
-#, fuzzy
-msgid "Reset link copied to clipboard!"
-msgstr "Länken har kopierats till urklipp!"
-
-msgid "Please manually copy the link"
-msgstr ""
+msgid "Edit Wizard Bundle"
+msgstr "Redigera guidens paket"
 
 msgid "Import Wizard Steps"
-msgstr ""
+msgstr "Importera guidesteg"
 
-msgid "Click to upload"
+msgid ""
+"This will permanently replace all existing wizard configuration (steps and "
+"bundles). Are you sure you want to continue?"
 msgstr ""
+"Det här ersätter permanent alla befintliga guidekonfigurationer (steg och "
+"paket). Är du säker på att du vill fortsätta?"
 
-msgid "or drag and drop"
-msgstr ""
+msgid "Import Steps"
+msgstr "Importera steg"
 
 msgid "JSON files only"
-msgstr ""
-
-#, fuzzy
-msgid "Import Options"
-msgstr "Lösenord(valfritt)"
+msgstr "Endast JSON- filer"
 
 msgid ""
 "When checked, existing steps will be replaced. When unchecked, imported "
 "steps will be merged with existing ones."
 msgstr ""
-
-msgid "Important Notice"
-msgstr ""
+"Om markerad, ersätts befintliga steg. Om avmarkerade, kommer importerade "
+"steg att sammanfogas med befintliga."
 
 msgid ""
 "This action will modify your wizard steps configuration. Make sure to backup "
 "your current steps before importing if you want to preserve them."
 msgstr ""
+"Åtgärden ändrar guidens steginställning. Se till att säkerhetskopiera dina "
+"nuvarande steg innan du importerar om du vill bevara dem."
 
-msgid "Import Steps"
-msgstr ""
+msgid "Important Notice"
+msgstr "Viktigt meddelande"
 
 msgid "Add Preset Wizard Step"
-msgstr ""
+msgstr "Lägg till förinställt steg i guiden"
 
-msgid "Choose when this step should be shown to users"
-msgstr ""
-
-msgid "Your Discord server ID"
-msgstr ""
-
-msgid "URL to your Seerr/Ombi instance"
-msgstr ""
-
-#, fuzzy
 msgid "Create Step"
-msgstr "Lägg till Agent"
+msgstr "Skapa steg"
 
-msgid "Add..."
-msgstr ""
+msgid "New Step"
+msgstr "Nytt steg"
 
-msgid "Widgets"
-msgstr ""
+msgid "Edit Step"
+msgstr "Redigera steg"
 
-msgid "Recently Added Media"
-msgstr ""
+msgid "Add a new wizard step"
+msgstr "Lägg till ett nytt guidesteg"
 
-msgid "Show recent content"
-msgstr ""
+msgid "Edit Wizard Step"
+msgstr "Redigera guidens steg"
 
-msgid "Collection Media"
-msgstr ""
+msgid "Created"
+msgstr "Skapad"
 
-msgid "Show media from a Plex collection"
-msgstr ""
+msgid "Last used"
+msgstr "Senast använd"
 
-msgid "Button"
-msgstr ""
+msgid "Never used"
+msgstr "Har aldrig använts"
 
-msgid "Add a clickable link button"
-msgstr ""
-
-#, fuzzy
-msgid "Elements"
-msgstr "Lägg till Agent"
-
-msgid "Card"
-msgstr ""
-
-msgid "Add a styled content card"
-msgstr ""
-
-#, fuzzy
 msgid "Delete API Key"
-msgstr "Ta bort"
+msgstr "Ta bort API- nyckel"
+
+msgid ""
+"Are you sure you want to delete this API key? This action cannot be undone."
+msgstr ""
+"Är du säker på att du vill ta bort den här API-nyckeln? Den här åtgärden kan "
+"inte ångras."
 
 msgid "No API keys"
-msgstr ""
+msgstr "Inga API- nycklar"
 
 msgid "Get started by creating a new API key."
-msgstr ""
+msgstr "Kom igång med att skapa en ny API-nyckel."
 
 msgid "Content Restrictions"
-msgstr ""
+msgstr "Innehållsbegränsningar"
 
 msgid ""
 "Plex hides content from the invited user with these filters. Separate values "
 "with commas. Leave a field empty for no filter. Requires Plex Pass."
 msgstr ""
-
-msgid "Movies"
-msgstr ""
+"Plex döljer innehåll från den inbjudna användaren med dessa filter. Separata "
+"värden med kommatecken. Lämna ett fält tomt för inget filter. Kräver Plex "
+"Pass."
 
 msgid "E.g. G, PG, PG-13"
-msgstr ""
+msgstr "T.ex. G, PG, PG-13"
 
 msgid "E.g. R, NC-17"
-msgstr ""
+msgstr "T.ex. R, NC-17"
 
 msgid "TV Shows"
-msgstr ""
+msgstr "TV-program"
 
 msgid "E.g. TV-Y, TV-G"
-msgstr ""
+msgstr "T.ex. TV-Y, TV-G"
 
 msgid "E.g. TV-MA"
-msgstr ""
-
-msgid "Music"
-msgstr ""
+msgstr "T.ex. TV-MA"
 
 msgid "Exclude labels"
-msgstr ""
+msgstr "Uteslut etiketter"
 
 msgid "E.g. private"
-msgstr ""
+msgstr "Till exempel privat"
 
 msgid "Allow only labels"
-msgstr ""
+msgstr "Tillåt bara etiketter"
 
 msgid "E.g. kids"
-msgstr ""
+msgstr "T.ex. barn"
 
 msgid "Allow only ratings"
-msgstr ""
+msgstr "Tillåt endast betyg"
 
 msgid "Exclude ratings"
+msgstr "Uteslut betyg"
+
+msgid "This page is open in an in-app browser"
+msgstr "Denna sida är öppen i en i-app webbläsare"
+
+msgid "For the best result, open this page in your default browser."
+msgstr "För bästa resultat, öppna denna sida i din standardwebbläsare."
+
+msgid ""
+"Tap the Safari icon or the Share button at the bottom of the screen, then "
+"select \"Open in Safari\"."
 msgstr ""
+"Tryck på Safari-ikonen eller knappen Dela längst ner på skärmen och välj "
+"sedan \"Öppna i Safari\"."
 
-#, fuzzy
-msgid "Media Servers"
-msgstr "Server"
+msgid "Open in browser"
+msgstr "Öppna i webbläsaren"
 
-msgid "Type"
-msgstr ""
+msgid "Secure invitation system powered by Wizarr"
+msgstr "Säkert inbjudningssystem som drivs av Wizarr"
 
-msgid "URL"
-msgstr ""
+msgid "Setup"
+msgstr "Ställ in"
 
-msgid "Verified"
-msgstr ""
+msgid "Connected"
+msgstr "Ansluten"
 
-msgid "Actions"
-msgstr "Inbjudan"
+msgid "Connection Error"
+msgstr "Anslutningsfel"
 
-msgid "Edit"
-msgstr ""
+msgid "E.g. My Plex"
+msgstr "T.ex. min Plex"
 
-msgid "Delete this server?"
-msgstr ""
+msgid "URL (Internal)"
+msgstr "Webbadress (intern)"
 
-msgid "No servers configured yet."
-msgstr ""
+msgid "External URL (Optional)"
+msgstr "Extern webbadress (valfri)"
 
-#, fuzzy
+msgid "RomM Username"
+msgstr "RomM- användarnamn"
+
+msgid "RomM Password"
+msgstr "RomM lösenord"
+
+msgid "Hide new users from login screens"
+msgstr "Dölj nya användare från inloggningsskärmar"
+
+msgid "Scan Libraries"
+msgstr "Skanna bibliotek"
+
+msgid "Scanning..."
+msgstr "Söker..."
+
 msgid "Administrators"
-msgstr "Inbjudningar"
+msgstr "Handläggare"
+
+msgid "Manage administrator accounts"
+msgstr "Hantera administratörskonton"
+
+msgid "Add Admin"
+msgstr "Lägg till administratör"
 
 msgid "Manage Passkeys"
-msgstr ""
+msgstr "Hantera tangenter"
+
+msgid "Edit Administrator"
+msgstr "Redigera administratör"
+
+#, python-format
+msgid "Are you sure you want to delete %(name)s?"
+msgstr "Är du säker på att du vill ta bort %(name)s?"
 
 msgid "No administrators yet."
-msgstr ""
+msgstr "Inga administratörer än."
 
-#, fuzzy
-msgid "Add Admin"
-msgstr "Administratör"
+msgid "Add Administrator"
+msgstr "Lägg till administratör"
 
 msgid "API Keys"
-msgstr ""
+msgstr "API- nycklar"
+
+msgid "Manage API keys for accessing Wizarr programmatically"
+msgstr "Hantera API-tangenter för att komma åt Wizarr programmatiskt"
 
 msgid "Connections"
-msgstr ""
+msgstr "Anslutningar"
 
 msgid "Manage external service connections for automated user invitations"
 msgstr ""
+"Hantera externa serviceanslutningar för automatiserade användarinbjudningar"
 
-#, fuzzy
 msgid "Add Connection"
-msgstr "Avancerade inställningar"
-
-msgid "Connection Name"
-msgstr ""
-
-#, fuzzy
-msgid "Media Server"
-msgstr "Server"
+msgstr "Lägg till anslutning"
 
 msgid "Seerr"
-msgstr ""
+msgstr "Seerr"
 
 msgid "Seerr (Info)"
-msgstr ""
+msgstr "Seerr (Info)"
 
 msgid "Ombi"
-msgstr ""
+msgstr "Ombi"
 
 msgid "Audiobookrequest"
-msgstr ""
+msgstr "Begäran om ljudbok"
 
 msgid "Auto-import enabled"
-msgstr ""
+msgstr "Automatisk import aktiverad"
+
+msgid "Edit"
+msgstr "Redigera"
 
 msgid "Are you sure you want to delete this connection?"
-msgstr ""
+msgstr "Är du säker på att du vill ta bort den här anslutningen?"
 
 msgid "No connections configured"
-msgstr ""
+msgstr "Inga anslutningar inställda"
 
 msgid ""
 "Connect your external services to automate user invitations when invites are "
 "created for specific media servers."
 msgstr ""
+"Anslut dina externa tjänster för att automatisera användarinbjudningar när "
+"inbjudningar skapas för specifika medieservrar."
 
 msgid "Add Your First Connection"
-msgstr ""
+msgstr "Lägg till din första anslutning"
 
-#, fuzzy
-msgid "General Settings"
-msgstr "Serverinställningar"
+msgid "Add New Connection"
+msgstr "Lägg till ny anslutning"
 
-msgid "Configure your application's basic settings and preferences"
-msgstr ""
+msgid "Edit Connection"
+msgstr "Redigera anslutning"
 
-#, fuzzy
-msgid "Version"
-msgstr "Åtkomst nekad."
+msgid "Delete User"
+msgstr "Ta bort användare"
+
+msgid "Disable User (if supported)"
+msgstr "Inaktivera användare (om den stöds)"
+
+msgid "First server (default)"
+msgstr "Första servern (standard)"
+
+msgid "The server the invite is for"
+msgstr "Servern inbjudan är för"
 
 msgid "Display"
-msgstr ""
+msgstr "Skärm"
 
 msgid "Configure how your application appears to users"
-msgstr ""
+msgstr "Anpassa hur ditt program visas för användare"
+
+msgid "Display Name"
+msgstr "Visa namn"
+
+msgid "Join Page Posters"
+msgstr "Gå med i sidaffischer"
 
 msgid ""
 "Which server's posters fill the background of the public join page. 'The "
 "server the invite is for' shows nothing without a valid invite."
 msgstr ""
+"Vilken servers affischer fyller bakgrunden till den offentliga sidan. ' "
+"Servern inbjudan är för' visar ingenting utan en giltig inbjudan."
 
 msgid "Access Control"
-msgstr ""
+msgstr "Åtkomstkontroll"
 
 msgid "Manage user access and permissions"
-msgstr ""
+msgstr "Hantera användaråtkomst och behörigheter"
+
+msgid "Protect Wizard Access"
+msgstr "Skydda åtkomst till guiden"
 
 msgid "Control access to the wizard setup process"
-msgstr ""
+msgstr "Styr åtkomst till guidens inställningsprocess"
 
-#, fuzzy
 msgid "User Management"
-msgstr "Användarnamn"
+msgstr "Användarhantering"
 
 msgid "Configure how users are managed when invitations expire"
-msgstr ""
+msgstr "Anpassa hur användare hanteras när inbjudningar går ut"
 
-#, fuzzy
+msgid "Expiry Action"
+msgstr "Åtgärd som upphör att gälla"
+
+msgid "Choose what happens to users when their invitation expires"
+msgstr "Välj vad som händer med användarna när deras inbjudan går ut"
+
 msgid "Server Capabilities"
-msgstr "Serverinställningar"
+msgstr "Serverkapacitet"
 
 msgid "Supports Disable:"
-msgstr ""
+msgstr "Stöder inaktivera:"
 
-#, fuzzy
 msgid "Delete Only:"
-msgstr "Lägg till Agent"
+msgstr "Ta bara bort:"
 
 msgid ""
 "If 'Disable User' is selected but the server does not support it, the user "
 "will be deleted instead."
 msgstr ""
+"Om \"Inaktivera användare\" väljs, men servern inte stöder det, tas "
+"användaren bort istället."
 
-msgid "Choose what happens to users when their invitation expires"
-msgstr ""
+msgid "Clean Expired Users"
+msgstr "Rensa utdrivna användare"
 
 msgid "Immediately process all expired users based on the expiry action above"
 msgstr ""
+"Omedelbart behandla alla utgångna användare baserat på ovanstående åtgärd "
+"vid giltighetstidens utgång"
 
-msgid "API Key Management"
+msgid ""
+"Are you sure you want to clean all expired users? This action cannot be "
+"undone."
 msgstr ""
+"Är du säker på att du vill rengöra alla utgångna användare? Åtgärden kan "
+"inte göras ogjord."
 
-msgid "Manage API keys for accessing Wizarr programmatically"
-msgstr ""
+msgid "Version"
+msgstr "Översättning"
 
-msgid "Your API Keys"
-msgstr ""
-
-msgid "Create and manage API keys for external applications"
-msgstr ""
-
-msgid "Loading API keys..."
-msgstr ""
-
-#, fuzzy
 msgid "Save Settings"
-msgstr "Serverinställningar"
+msgstr "Spara inställningar"
 
-msgid "Settings"
-msgstr "Inställningar"
-
-msgid "Manage your application settings and preferences"
-msgstr ""
+msgid "Wizarr"
+msgstr "Wizarr"
 
 msgid "General"
-msgstr ""
-
-msgid "Alerts"
-msgstr ""
-
-#, fuzzy
-msgid "Servers"
-msgstr "Server"
-
-#, fuzzy
-msgid "Activity"
-msgstr "Spara"
-
-#, fuzzy
-msgid "Admins"
-msgstr "Administratör"
+msgstr "Allmänt"
 
 msgid "Wizard"
-msgstr ""
+msgstr "Guide"
 
-#, fuzzy
+msgid "Alerts"
+msgstr "Registreringar"
+
+msgid "Access"
+msgstr "Tillgänglighet"
+
 msgid "Audit"
-msgstr "Administratör"
+msgstr "Revision"
 
-#, fuzzy
+msgid "Manage your application settings and preferences"
+msgstr "Hantera dina programinställningar och inställningar"
+
 msgid "LDAP Settings"
-msgstr "Serverinställningar"
-
-#, fuzzy
-msgid "Experimental"
-msgstr "Lägg till Agent"
+msgstr "LDAP- inställningar"
 
 msgid "Configure LDAP for user authentication and management"
-msgstr ""
+msgstr "Anpassa LDAP för användarautentisering och användarhantering"
+
+msgid "Experimental"
+msgstr "Experimentellt"
 
 msgid "Enable LDAP"
-msgstr ""
+msgstr "Aktivera LDAP"
 
 msgid "Turn on LDAP integration"
-msgstr ""
+msgstr "Aktivera LDAP- integration"
 
-#, fuzzy
 msgid "Connection"
-msgstr "Avancerade inställningar"
+msgstr "Anslutning"
 
-#, fuzzy
 msgid "LDAP server connection"
-msgstr "Skapa inbjudan"
+msgstr "LDAP- serveranslutning"
+
+msgid "LDAP Server URL"
+msgstr "LDAP- serverns webbadress"
 
 msgid "e.g., ldap://server:3890 or ldaps://server:6360"
-msgstr ""
+msgstr "t.ex., ldap://server:3890 eller ldaps://server:6360"
 
-#, fuzzy
 msgid "Use TLS"
-msgstr "Användare"
+msgstr "Använd TLS"
 
 msgid "Verify Cert"
-msgstr ""
+msgstr "Verifiera certifikat"
+
+msgid "Service Account DN"
+msgstr "Tjänstekonto DN"
+
+msgid "Service Account Password"
+msgstr "Lösenord för servicekonto"
 
 msgid "Encrypted before storage"
-msgstr ""
+msgstr "Krypterad före lagring"
 
-#, fuzzy
 msgid "User & Group Settings"
-msgstr "Serverinställningar"
+msgstr "Användar- och gruppinställningar"
 
 msgid "Where to find users and groups"
-msgstr ""
+msgstr "Var hittar man användare och grupper"
+
+msgid "User Base DN"
+msgstr "Användarbas DN"
 
 msgid ""
 "Optional. User sync imports only the users that match this filter and the "
 "user object class. Login does not use this filter."
 msgstr ""
+"Tillval. Användaren synkroniserar importerar endast användare som matchar "
+"detta filter och användarens objektklass. Inloggning använder inte detta "
+"filter."
+
+msgid "Group Base DN"
+msgstr "Gruppbas DN"
 
 msgid "Optional - only needed for admin group restriction"
-msgstr ""
+msgstr "Valfritt - behövs endast för administratör gruppbegränsning"
 
 msgid "Sync Groups"
-msgstr ""
+msgstr "Synkronisera grupper"
 
 msgid "Sync LDAP groups to populate admin group selection"
-msgstr ""
+msgstr "Synkronisera LDAP- grupper för att fylla i val av administratörsgrupp"
 
-#, fuzzy
 msgid "Advanced Settings"
-msgstr "Serverinställningar"
+msgstr "Avancerade inställningar"
 
 msgid ""
 "Defaults are optimized for LLDAP. Only change if using a different LDAP "
 "server."
 msgstr ""
+"Standarder är optimerade för LLDAP. Ändra bara om du använder en annan LDAP-"
+"server."
+
+msgid "User Search Filter"
+msgstr "Sökfilter för användare"
+
+msgid "Username Attribute"
+msgstr "Användarnamnattribut"
+
+msgid "Email Attribute"
+msgstr "E- postattribut"
+
+msgid "User Object Class"
+msgstr "Användarobjektklass"
+
+msgid "Group Object Class"
+msgstr "Gruppobjektklass"
+
+msgid "Group Member Attribute"
+msgstr "Gruppmedlemsattribute"
 
 msgid "Manage all users - both LDAP and local authentication"
-msgstr ""
-
-msgid "Sync from LDAP"
-msgstr ""
+msgstr "Hantera alla användare - både LDAP och lokal autentisering"
 
 msgid ""
 "Users can authenticate via LDAP or locally. Sync automatically imports new "
 "users from LDAP."
 msgstr ""
+"Användare kan autentisera via LDAP eller lokalt. Synkronisera importerar "
+"automatiskt nya användare från LDAP."
 
-#, fuzzy
+msgid "Sync from LDAP"
+msgstr "Synkronisera från LDAP"
+
 msgid "Admin Authentication"
-msgstr "Notifierings Agenter"
+msgstr "Behörighetskontroll för Admin"
 
 msgid "Allow administrators to log in using LDAP"
-msgstr ""
+msgstr "Tillåt administratörer att logga in med LDAP"
 
 msgid "Allow Admin Login via LDAP"
-msgstr ""
+msgstr "Tillåt Admin- inloggning via LDAP"
 
 msgid "Enable admin login using LDAP credentials"
-msgstr ""
+msgstr "Aktivera admin- inloggning med LDAP- referenser"
+
+msgid "Admin Group DN"
+msgstr "Administratörsgrupp DN"
 
 msgid ""
 "Required for admin login via LDAP: only members of this LDAP group can sign "
 "in as admins"
 msgstr ""
+"Krävs för admin-inloggning via LDAP: endast medlemmar i denna LDAP-grupp kan "
+"logga in som administratörer"
 
 msgid "Notification Agents"
 msgstr "Notifierings Agenter"
 
 msgid "Configure notification services to alert you about important events"
-msgstr ""
+msgstr "Konfigurera anmälningstjänster för att varna dig om viktiga händelser"
 
-#, fuzzy
 msgid "Add Agent"
-msgstr "Ny agent"
+msgstr "Lägg till agent"
 
-#, fuzzy
 msgid "Edit agent"
-msgstr "Ny agent"
+msgstr "Redigera agent"
 
-msgid "Are you sure you want to delete"
-msgstr ""
-
-#, fuzzy
 msgid "Delete agent"
-msgstr "Lägg till Agent"
+msgstr "Ta bort agent"
 
 msgid "Status"
-msgstr ""
+msgstr "Status"
 
-#, fuzzy
 msgid "Events"
-msgstr "Server"
+msgstr "Evenemang"
 
-#, fuzzy
 msgid "No notification agents"
-msgstr "Notifierings Agenter"
+msgstr "Inga anmälningsombud"
 
 msgid "Get started by creating your first notification agent"
-msgstr ""
+msgstr "Kom igång med att skapa din första meddelandeagent"
 
-#, fuzzy
+msgid "New Agent"
+msgstr "Ny agent"
+
+msgid "Edit Agent"
+msgstr "Redigera agent"
+
+#, python-format
+msgid "%(num)d server"
+msgid_plural "%(num)d servers"
+msgstr[0] "%(num)d- server"
+msgstr[1] "%(num)d servers"
+
+msgid "Verified"
+msgstr "Verifierad"
+
 msgid "Unverified"
-msgstr "Obegränsad"
+msgstr "Okontrollerad"
 
 msgid "Checking..."
-msgstr ""
+msgstr "Kollar..."
 
-msgid "Create a new external service connection for automated user invitations"
-msgstr ""
+msgid "External URL"
+msgstr "Extern webbadress"
 
-msgid "Update the connection settings"
+#, python-format
+msgid ""
+"Delete the server %(name)s? Its users, libraries and activity are deleted "
+"too."
 msgstr ""
+"Ta bort servern %(name)s? Dess användare, bibliotek och aktivitet tas också "
+"bort."
+
+msgid "Connection Type"
+msgstr "Anslutningstyp"
 
 msgid "Select the type of connection to configure"
-msgstr ""
+msgstr "Välj typ av anslutning för att anpassa"
+
+msgid "Connection Name"
+msgstr "Anslutningsnamn"
 
 msgid "A friendly name to identify this connection"
-msgstr ""
+msgstr "Ett vänligt namn för att identifiera denna anslutning"
+
+msgid "Media Server"
+msgstr "Mediaserver"
 
 msgid "Which media server should trigger invitations to this external service"
+msgstr "Vilken mediaserver ska utlösa inbjudningar till denna externa tjänst"
+
+msgid "Seerr Information"
+msgstr "Seerrinformation"
+
+msgid ""
+"Seerr creates an account the first time someone signs in, so by default an "
+"invited user has no account there until they visit and log in themselves. "
+"Overseerr and Jellyseerr, which merged into Seerr, work the same way."
 msgstr ""
+"Seerr skapar ett konto första gången någon loggar in, så som standard har en "
+"inbjuden användare inget konto där förrän de besöker och loggar in sig "
+"själva. Overseerr och Jellyserer, som gick samman till Seerr, fungerar på "
+"samma sätt."
 
 msgid "To have Wizarr create the account instead:"
-msgstr ""
+msgstr "Att få Wizarr att skapa kontot istället:"
 
 msgid "Set the Service URL below"
-msgstr ""
+msgstr "Ställ in tjänstens webbadress nedan"
 
 msgid "Turn on account creation below"
-msgstr ""
+msgstr "Aktivera kontoskapandet nedan"
 
 msgid "In the service, enable Settings → Users → 'Enable New Plex Sign-In'"
 msgstr ""
+"Aktivera Inställningar → Användare → Aktivera ny Plex- inloggning i tjänsten"
 
 msgid ""
 "This uses the service's own sign-in route, so there is no API key to "
 "configure."
 msgstr ""
+"Detta använder tjänstens egen inloggningsväg, så det finns ingen API-nyckel "
+"att konfigurera."
+
+msgid "Service URL"
+msgstr "Servicewebbadress"
+
+msgid ""
+"Must be https if the service has CSRF protection enabled, which sets its "
+"cookies Secure."
+msgstr ""
+"Måste vara https om tjänsten har CSRF-skydd aktiverat, vilket sätter dess "
+"cookies Secure."
 
 msgid "The full URL to your external service instance"
-msgstr ""
+msgstr "Den fullständiga webbadressen till din externa serviceinstans"
 
 msgid "API key from your external service settings"
-msgstr ""
+msgstr "API-nyckel från dina externa serviceinställningar"
 
-#, fuzzy
+msgid "Create a new external service connection for automated user invitations"
+msgstr ""
+"Skapa en ny extern serviceanslutning för automatiserade användarinbjudningar"
+
+msgid "Update the connection settings"
+msgstr "Uppdatera anslutningsinställningarna"
+
+#, python-brace-format
+msgid "Passkeys for {}"
+msgstr "Nyckelnycklar för {}"
+
+msgid "Reset All Passkeys"
+msgstr "Återställ alla tangenter"
+
+#, python-brace-format
+msgid "Are you sure you want to reset ALL passkeys for {}?"
+msgstr "Är du säker på att du vill återställa alla lösenord för {}?"
+
+msgid "This action cannot be undone."
+msgstr "Denna åtgärd kan inte upphävas."
+
+msgid "No passkeys registered for this user."
+msgstr "Inga nycklar registrerade för den här användaren."
+
+msgid "Passkey Name"
+msgstr "Nyckelnamn"
+
+msgid "e.g., My iPhone, Work Laptop"
+msgstr "t.ex., Min iPhone, Arbetsdator"
+
+msgid "Create Passkey"
+msgstr "Skapa nyckel"
+
+msgid "Try again"
+msgstr "Försök igen."
+
+msgid "Added"
+msgstr "Tillagd"
+
+msgid "Are you sure you want to delete this passkey?"
+msgstr "Är du säker på att du vill ta bort denna nyckel?"
+
+msgid "No passkeys registered"
+msgstr "Inga passerkort registrerade"
+
+msgid "Add your first passkey for enhanced security"
+msgstr "Lägg till din första nyckel för ökad säkerhet"
+
+msgid "Passkeys"
+msgstr "Nyckelnycklar"
+
+msgid "Manage your passkeys for passwordless authentication."
+msgstr "Hantera dina lösenord för lösenordslös autentisering."
+
+msgid "To use passkeys, please access this page over HTTPS."
+msgstr "För att använda nyckeltal, vänligen gå in på den här sidan via HTTPS."
+
+msgid "Passkeys require HTTPS connection"
+msgstr "Nyckeltangenter kräver HTTPS- anslutning"
+
+msgid "Loading passkeys..."
+msgstr "Laddar nyckel..."
+
+msgid "Add Passkey"
+msgstr "Lägg till nyckel"
+
+msgid "Add New Passkey"
+msgstr "Lägg till ny nyckel"
+
+msgid "WebAuthn not supported in this browser"
+msgstr "WebAuthn stöds inte i den här webbläsaren"
+
+msgid "Failed to register passkey"
+msgstr "Misslyckades registrera nyckel"
+
+msgid "Failed to complete passkey registration"
+msgstr "Misslyckades fylla i nyckelregistrering"
+
+msgid "Creating passkey for"
+msgstr "Skapa nyckel för"
+
+msgid "Please follow your device's prompts to complete setup"
+msgstr "Följ enhetens uppmaningar att slutföra installationen"
+
+msgid "Drag to reorder"
+msgstr "Dra för att ändra ordning"
+
+msgid "Requires interaction"
+msgstr "Kräver interaktion"
+
+msgid "Edit step"
+msgstr "Redigera steg"
+
+msgid "Delete step"
+msgstr "Ta bort steg"
+
+msgid "Are you sure you want to delete this step?"
+msgstr "Är du säker på att du vill ta bort detta steg?"
+
+msgid "Markdown"
+msgstr "Markering"
+
+msgid "Add..."
+msgstr "Lägg till..."
+
+msgid "Recently Added Media"
+msgstr "Nyligen tillagd media"
+
+msgid "Show recent content"
+msgstr "Visa aktuellt innehåll"
+
+msgid "Collection Media"
+msgstr "Insamlingsmedia"
+
+msgid "Show media from a Plex collection"
+msgstr "Visa media från en Plex-samling"
+
+msgid "Button"
+msgstr "Knapp"
+
+msgid "Add a clickable link button"
+msgstr "Lägg till en klickbar länkknapp"
+
+msgid "Card"
+msgstr "Kort"
+
+msgid "Add a styled content card"
+msgstr "Lägg till ett formaterat innehållskort"
+
+msgid "Before Invite Acceptance"
+msgstr "Innan man bjuder in till accept"
+
+msgid "After Invite Acceptance"
+msgstr "Efter inbjudan att ta emot"
+
+msgid "Category"
+msgstr "Tillämpningsområde"
+
+msgid "Choose when this step should be shown to users"
+msgstr "Välj när det här steget ska visas för användare"
+
+msgid "Require User Interaction"
+msgstr "Kräv användarinteraktion"
+
+msgid ""
+"Block the user continuing, until they click a button or link in this step."
+msgstr ""
+"Blockera användaren fortsätter, tills de klickar på en knapp eller länk i "
+"detta steg."
+
+msgid "Description"
+msgstr "Beskrivning"
+
+msgid "Preset"
+msgstr "Förinställd"
+
+msgid "Discord Server ID"
+msgstr "Discord Server ID"
+
+msgid "Your Discord server ID"
+msgstr "Ditt Discord- server- id"
+
+msgid "Seerr/Ombi URL"
+msgstr "Seerr/Ombi URL"
+
+msgid "URL to your Seerr/Ombi instance"
+msgstr "Webbadress till din Seerr/Ombi instans"
+
+msgid "JSON File"
+msgstr "JSON- fil"
+
+msgid "Click to upload"
+msgstr "Klicka för att ladda upp"
+
+msgid "or drag and drop"
+msgstr "eller dra och släpp"
+
+msgid "Replace Existing"
+msgstr "Ersätt befintlig"
+
 msgid "Default Steps"
-msgstr "Standard"
+msgstr "Förvalda steg"
 
 msgid "Custom Bundles"
-msgstr ""
+msgstr "Anpassade paket"
 
 msgid "Import"
-msgstr ""
-
-msgid "Import Configuration"
-msgstr ""
-
-msgid "Import steps or bundles from JSON file"
-msgstr ""
-
-#, fuzzy
-msgid "Create"
-msgstr "Skapad"
-
-msgid "Add a new wizard step"
-msgstr ""
-
-#, fuzzy
-msgid "Add Step to Bundle"
-msgstr "Skapad"
-
-msgid "No bundles available yet"
-msgstr ""
+msgstr "Importera"
 
 msgid "Add Preset"
-msgstr ""
+msgstr "Lägg till förinställning"
 
-msgid "Create step from template"
-msgstr ""
-
-#, fuzzy
 msgid "Create Bundle"
-msgstr "Skapad"
+msgstr "Skapa bundel"
 
-msgid "Create a collection of steps"
-msgstr ""
+msgid "Create Wizard Bundle"
+msgstr "Skapa guidepaket"
 
-msgid "No bundles found."
-msgstr ""
+msgid "Steps shown to users before they accept the invitation"
+msgstr "Steg som visas för användare innan de accepterar inbjudan"
+
+msgid "No pre-invite steps configured"
+msgstr "Inga förinbjudna steg inställda"
+
+msgid "Steps shown to users after they accept the invitation"
+msgstr "Steg visas för användare efter att de accepterar inbjudan"
+
+msgid "No post-invite steps configured"
+msgstr "Inga steg efter inbjudan inställda"
+
+msgid "Additional Categories"
+msgstr "Ytterligare kategorier"
+
+msgid "Steps that use custom categories keep their order here."
+msgstr "Steg som använder anpassade kategorier behåller sin beställning här."
+
+msgid "Add Step"
+msgstr "Lägg till steg"
 
 msgid "Preview Wizard"
-msgstr ""
+msgstr "Förhandsgranskningsguide"
 
 #, python-format
 msgid "Export %(bundle_name)s Bundle"
-msgstr ""
+msgstr "Exportera %(bundle_name)s-paket"
+
+msgid "Edit bundle"
+msgstr "Redigera bunt"
+
+msgid "Delete bundle"
+msgstr "Ta bort bunt"
 
 msgid "Are you sure you want to delete this bundle?"
-msgstr ""
+msgstr "Är du säker på att du vill ta bort det här paketet?"
 
-msgid "Before Invite Acceptance"
-msgstr ""
-
-msgid "Steps shown to users before they accept the invitation"
-msgstr ""
-
-msgid "Are you sure you want to delete this step?"
-msgstr ""
-
-msgid "No pre-invite steps configured"
-msgstr ""
-
-#, fuzzy
-msgid "After Invite Acceptance"
-msgstr "Inbjudningskod"
-
-msgid "Steps shown to users after they accept the invitation"
-msgstr ""
-
-msgid "No post-invite steps configured"
-msgstr ""
-
-msgid "Additional Categories"
-msgstr ""
-
-msgid "Steps that use custom categories keep their order here."
-msgstr ""
-
-#, fuzzy
 msgid "Orphaned Steps"
-msgstr "Ändra utgångstid"
+msgstr "Övergivna steg"
 
 msgid ""
 "These entries no longer have an associated step. Remove them to keep the "
 "bundle tidy."
 msgstr ""
+"Dessa poster har inte längre ett tillhörande steg. Ta bort dem för att hålla "
+"bunten snyggt."
 
 msgid "Step deleted (orphaned)"
-msgstr ""
-
-msgid "Are you sure you want to remove this orphaned step?"
-msgstr ""
+msgstr "Steget raderat (övergiven)"
 
 msgid "Remove orphaned step"
-msgstr ""
+msgstr "Ta bort föräldralöst steg"
 
-#, fuzzy
-msgid "Preview"
-msgstr "Föregående"
+msgid "Are you sure you want to remove this orphaned step?"
+msgstr "Är du säker på att du vill ta bort detta föräldralösa steg?"
+
+msgid "Remove"
+msgstr "Ta bort"
+
+msgid "No bundles found."
+msgstr "Inga buntar hittades."
+
+msgid "Wizard Steps"
+msgstr "Trollkarlssteg"
+
+msgid "Create Wizard Step"
+msgstr "Skapa guiden steg"
 
 msgid "Import Wizard Configuration"
-msgstr ""
+msgstr "Inställning av importguide"
 
 msgid ""
 "Import wizard steps or bundles from a JSON file to quickly set up or restore "
 "your wizard configuration."
 msgstr ""
+"Importera guide steg eller buntar från en JSON-fil för att snabbt ställa in "
+"eller återställa guiden konfiguration."
+
+msgid "Import Configuration"
+msgstr "Importinställning"
 
 msgid "Select JSON File"
-msgstr ""
+msgstr "Välj JSON- fil"
 
 msgid "Steps or Bundle JSON files only (MAX. 10MB)"
-msgstr ""
+msgstr "Steg eller Bundle JSON filer endast (MAX. 10MB)"
 
 msgid ""
 "When checked, all existing wizard steps and bundles will be removed and "
 "replaced with the imported configuration. When unchecked, imported items "
 "will be added alongside existing ones."
 msgstr ""
+"Om markerad, tas alla befintliga steg i guiden och paket bort och ersätts "
+"med den importerade inställningen. När de inte markeras, läggs importerade "
+"objekt till vid sidan av befintliga."
 
 msgid "Important: Backup Recommended"
-msgstr ""
+msgstr "Viktigt: Säkerhetskopiering rekommenderas"
 
 msgid ""
 "This action will modify your wizard configuration. Consider the following:"
-msgstr ""
+msgstr "Åtgärden ändrar guidens inställning. Betrakta följande:"
 
 msgid "Export your current steps and bundles first as a backup"
-msgstr ""
+msgstr "Exportera dina nuvarande steg och buntar först som en säkerhetskopia"
 
 msgid "Imported steps will use the file's step ordering and server types"
 msgstr ""
+"Importerade steg kommer att använda filens steg beställning och servertyper"
 
 msgid "Imported bundles will preserve their step associations and ordering"
 msgstr ""
+"Importerade buntar kommer att bevara sina steg föreningar och beställning"
 
 msgid ""
 "If replacing existing configuration, all current steps and bundles will be "
 "permanently removed"
 msgstr ""
+"Om den befintliga konfigurationen ersätts kommer alla aktuella steg och "
+"paket att tas bort permanent"
 
 msgid "Invalid or malformed JSON files will be rejected"
-msgstr ""
+msgstr "Ogiltiga eller missbildade JSON-filer kommer att avvisas"
 
 msgid "Expected JSON Format"
-msgstr ""
+msgstr "Förväntade JSON- format"
 
 msgid "The JSON file can contain steps or bundles:"
-msgstr ""
+msgstr "JSON- filen kan innehålla steg eller buntar:"
 
 msgid "For steps export:"
-msgstr ""
+msgstr "För exportsteg:"
 
 msgid "For bundle export:"
-msgstr ""
+msgstr "För paketexport:"
 
 msgid "Back to Steps"
-msgstr ""
+msgstr "Tillbaka till steg"
 
-msgid "Please select a JSON file to import."
-msgstr ""
+#, python-format
+msgid "Export %(server)s Steps"
+msgstr "Exportera %(server)s steg"
 
-msgid "Please select a valid JSON file."
-msgstr ""
-
-msgid ""
-"This will permanently replace all existing wizard configuration (steps and "
-"bundles). Are you sure you want to continue?"
-msgstr ""
-
-msgid "Wizard Steps"
-msgstr ""
-
-msgid "Manage your wizard steps and bundles for user onboarding"
-msgstr ""
-
-msgid "No wizard steps found"
-msgstr ""
-
-msgid "Get started by creating your first wizard step"
-msgstr ""
-
-msgid "Server"
-msgstr "Server"
-
-msgid "steps configured"
-msgstr ""
-
-#, fuzzy
-msgid "Untitled Step"
-msgstr "Obegränsad användning"
-
-msgid "Step"
-msgstr ""
-
-#, fuzzy
-msgid "Edit step"
-msgstr "Ändra utgångstid"
-
-#, fuzzy
-msgid "Delete step"
-msgstr "Ta bort"
-
-msgid "No steps found."
-msgstr ""
+#, python-format
+msgid "Reset %(server)s Steps to Defaults"
+msgstr "Återställ %(server)s steg till förval"
 
 #, python-format
 msgid ""
 "Are you sure you want to reset all steps for %(server)s to defaults? This "
 "will delete all custom steps and reimport the default ones."
 msgstr ""
+"Är du säker på att du vill återställa alla steg för %(server)s till "
+"standardvärden? Det tar bort alla egna steg och återimporterar "
+"standardstegen."
+
+msgid "Reset"
+msgstr "Återställ"
+
+msgid "No wizard steps found"
+msgstr "Inga guidesteg hittades"
+
+msgid "Get started by creating your first wizard step"
+msgstr "Kom igång med att skapa din första guide steg"
 
 #, python-format
-msgid "Reset %(server)s Steps to Defaults"
-msgstr ""
+msgid "Step %(num)d of %(total)d"
+msgstr "Steg %(num)d för %(total)d"
 
-#, python-format
-msgid "Export %(server)s Steps"
-msgstr ""
+msgid "Do this later"
+msgstr "Gör det senare."
 
 msgid "Setup Wizarr"
 msgstr "Konfigurera Wizarr"
 
+msgid "Create the account of the first administrator."
+msgstr "Skapa kontot för den första administratören."
+
 msgid "Create an account"
 msgstr "Skapa ett konto"
 
-msgid "Pagination"
+msgid "Wizarr is ready"
+msgstr "Wizarr är redo."
+
+msgid "Setup is almost done"
+msgstr "Inställningen är nästan klar"
+
+msgid "You can change all of this later on the dashboard."
+msgstr "Du kan ändra allt detta senare på instrumentbrädan."
+
+msgid "Admin account"
+msgstr "Administratörskonto"
+
+msgid "Media server"
+msgstr "Mediaserver"
+
+msgid "Connect"
+msgstr "Anslut"
+
+msgid "No server yet. Invitations need a media server."
+msgstr "Ingen server ännu. Inbjudningar behöver en mediaserver."
+
+msgid "Choose"
+msgstr "Välj"
+
+#, python-format
+msgid "%(num)d library in new invitations"
+msgid_plural "%(num)d libraries in new invitations"
+msgstr[0] "%(num)d bibliotek i nya inbjudningar"
+msgstr[1] "%(num)d libraries in new invitations"
+
+msgid "New invitations give all libraries of the server."
+msgstr "Nya inbjudningar ger alla bibliotek på servern."
+
+msgid "Create"
+msgstr "Skapa"
+
+msgid "No invitation yet."
+msgstr "Ingen inbjudan än."
+
+msgid "Go to dashboard"
+msgstr "Gå till instrumentpanelen"
+
+msgid ""
+"Send this link to the person you invite. You can make more invitations on "
+"the dashboard."
 msgstr ""
+"Skicka denna länk till den person du bjuder in. Du kan göra fler "
+"inbjudningar på instrumentpanelen."
+
+msgid "First invitation"
+msgstr "Första inbjudan"
+
+msgid "Make a link to invite people to your server."
+msgstr "Gör en länk för att bjuda in folk till din server."
+
+msgid "After this time, nobody can use the link."
+msgstr "Efter den här tiden kan ingen använda länken."
+
+msgid "Off: one person can use the link. On: any number of people can use it."
+msgstr "Av: en person kan använda länken. På: alla personer kan använda den."
+
+msgid ""
+"Choose the libraries that new invitations give. You can change the libraries "
+"of each invitation later."
+msgstr ""
+"Välj bibliotek som nya inbjudningar ger. Du kan ändra biblioteken för varje "
+"inbjudan senare."
+
+msgid "Save and continue"
+msgstr "Spara och fortsätt"
+
+msgid "Add a passkey now"
+msgstr "Lägg till en nyckel nu"
+
+msgid ""
+"With a passkey, you sign in with your fingerprint, your face or the PIN of "
+"your device. You can also add one later in your profile."
+msgstr ""
+"Med en nyckel loggar du in med ditt fingeravtryck, ditt ansikte eller PIN-"
+"koden på din enhet. Du kan också lägga till en senare i din profil."
+
+msgid "Connect your media server"
+msgstr "Anslut din medieserver"
+
+msgid "Wizarr makes the accounts of your invited users on this server."
+msgstr "Wizarr gör konton för dina inbjudna användare på denna server."
+
+msgid "To add more servers, open Servers on the dashboard."
+msgstr "För att lägga till fler servrar, öppna servrar på instrumentbrädan."
+
+msgid ""
+"The address that Wizarr uses to reach the server, often on your local "
+"network."
+msgstr ""
+"Adressen som Wizarr använder för att nå servern, ofta på ditt lokala nätverk."
+
+msgid "Sign in with Plex"
+msgstr "Logga in med Plex"
+
+msgid "Sign-in cancelled."
+msgstr "Inloggning inställd."
+
+msgid "Plex sign-in failed. Try again, or paste the token."
+msgstr ""
+"Inloggning till Plex misslyckades. Försök igen, eller klistra in token."
+
+msgid "Signed in. The Plex token is in the field."
+msgstr "- Plex-symbolen är på fältet."
+
+msgid "Plex token"
+msgstr "Plex- token"
+
+msgid "Sign in with Plex to fill in the token, or paste it."
+msgstr "Logga in med Plex för att fylla i token eller klistra in den."
+
+msgid ""
+"The public address of the server. Invited users open it when they are done."
+msgstr ""
+"Serverns offentliga adress. Inbjudna användare öppnar den när den är klar."
+
+msgid "Invited users see this name. Leave it empty to use the server type."
+msgstr ""
+"Inbjudna användare ser detta namn. Lämna det tomt för att använda "
+"servertypen."
+
+msgid "Pagination"
+msgstr "Paginering"
+
+msgid "Unknown User"
+msgstr "Okänd användare"
+
+msgid "Deleted"
+msgstr "Utgår"
 
 msgid "Show more"
+msgstr "Visa mer"
+
+#, python-format
+msgid "Error loading expired users: %(error)s"
+msgstr "Fel vid laddning av utgångna användare: %(error)s"
+
+msgid "No expired users found"
+msgstr "Inga utgångna användare hittades"
+
+msgid "Users deleted due to expiry will appear here for historical tracking"
 msgstr ""
+"Användare som tagits bort på grund av utgångsdatum visas här för historisk "
+"spårning"
 
-msgid "Unlimited"
-msgstr "Obegränsad"
+#, python-format
+msgid "%(num)d expired user in total"
+msgid_plural "%(num)d expired users in total"
+msgstr[0] "%(num)d utgången användare totalt"
+msgstr[1] "%(num)d expired users in total"
 
-msgid "There are currently no invitations."
-msgstr "Det finns inga inbjudningar."
+msgid "Users are automatically deleted when their access expires"
+msgstr "Användarna raderas automatiskt när deras åtkomst går ut"
 
-#, fuzzy
+#, python-format
+msgid "Error loading expiring users: %(error)s"
+msgstr "Fel vid laddning av expirerande användare: %(error)s"
+
+msgid "No users expiring this week"
+msgstr "Inga användare som löper ut denna vecka"
+
 msgid "Used by"
-msgstr "Använd"
+msgstr "Används av"
 
-msgid "Used"
-msgstr "Använd"
-
-#, fuzzy
-msgid "Not used yet"
-msgstr "Använd"
-
-#, fuzzy
 msgid "Bundle"
-msgstr "Skapad"
-
-msgid "days"
-msgstr "dagar"
+msgstr "Bundel"
 
 msgid "Default"
 msgstr "Standard"
 
-msgid "Copy invite link"
-msgstr ""
+msgid "Not used yet"
+msgstr "Ej använt ännu"
 
-#, fuzzy
-msgid "Delete invite"
-msgstr "Ta bort"
+msgid "Copy Link"
+msgstr "Kopiera länk"
 
-msgid "There are currently no users."
-msgstr "Det finns för närvarande inga användare."
+msgid "There are currently no invitations."
+msgstr "Det finns inga inbjudningar."
 
-msgid "Edit nickname"
-msgstr ""
+#, python-format
+msgid "Select %(name)s"
+msgstr "Välj %(name)s"
 
 msgid "Home User"
 msgstr "Hemma användare"
 
-#, fuzzy
-msgid "Invited"
-msgstr "Inbjudningskod"
+#, python-format
+msgid "Open %(name)s"
+msgstr "Öppna %(name)s"
 
-msgid "Disabled"
-msgstr ""
-
-msgid "Downloads enabled"
-msgstr ""
-
-msgid "Live TV enabled"
-msgstr ""
-
-#, fuzzy
 msgid "View details"
-msgstr "Inbjudningar"
+msgstr "Visa detaljer"
 
-#, fuzzy
-msgid "Edit user"
-msgstr "Server"
+msgid "There are currently no users."
+msgstr "Det finns för närvarande inga användare."
 
-#, fuzzy
-msgid "Reset password"
-msgstr "Lösenord"
+msgid "Show me"
+msgstr "Visa mig"
 
-#, fuzzy
-msgid "Remove user"
-msgstr "Home användare"
+msgid "Release notes"
+msgstr "Utgivningsfakta"
+
+msgid "Got it"
+msgstr "Uppfattat."
+
+msgid "Before Invitation"
+msgstr "Före inbjudan"
+
+msgid "After Invitation"
+msgstr "Efter inbjudan"
+
+msgid "You're all set"
+msgstr "Du är redo."
+
+msgid "Setup complete! Welcome to your media server."
+msgstr "Setup färdig! Välkommen till din mediaserver."
+
+#, python-format
+msgid "Open %(server_type)s"
+msgstr "Öppna %(server_type)s"
+
+msgid "Get the app"
+msgstr "Hämta appen"
+
+msgid "Open the app of your media server and sign in."
+msgstr "Öppna appen på din mediaserver och logga in."
+
+msgid "You can close this page."
+msgstr "Du kan stänga den här sidan."
 
 msgid "Setup Guide"
-msgstr ""
+msgstr "Inställningsguide"
 
 msgid "Select your server to open its setup guide."
-msgstr ""
+msgstr "Välj din server för att öppna dess inställningsguide."
 
 #, python-format
 msgid "Open the setup guide for %(name)s"
-msgstr ""
+msgstr "Öppna inställningsguiden för %(name)s"
 
 msgid ""
 "This page is for invited users. Open the link from your invitation to start."
 msgstr ""
+"Den här sidan är till för inbjudna användare. Öppna länken från din inbjudan "
+"till start."
 
 msgid ""
 "If you already accepted your invitation, ask the server administrator for "
 "help."
 msgstr ""
+"Om du redan har tackat ja till din inbjudan, be serveradministratören om "
+"hjälp."
 
-#, fuzzy
-msgid "Before Invitation"
-msgstr "Skapa inbjudan"
-
-#, fuzzy
-msgid "After Invitation"
-msgstr "Skapa inbjudan"
-
-msgid "Previous"
-msgstr "Föregående"
+msgid "Finish"
+msgstr "Avsluta"
 
 msgid "Click the link in this step to be able to continue"
-msgstr ""
+msgstr "Klicka på länken i detta steg för att kunna fortsätta"
 
 msgid "What is Audiobookshelf?"
-msgstr ""
+msgstr "Vad är Audiobookshälf?"
 
 msgid "Welcome to Our Audiobookshelf Server"
-msgstr ""
+msgstr "Välkommen till vår Audiobookshälfserver"
 
 msgid ""
 "Great news — you now have access to our **audiobook & podcast library** "
 "through Audiobookshelf!"
 msgstr ""
+"Stora nyheter – du har nu tillgång till vårt **audiobook & podcast "
+"bibliotek** via Audiobookshälf!"
 
 msgid ""
 "Audiobookshelf is a self-hosted audiobook and podcast server that lets "
 "people share their audio collections with friends and family. If you're "
 "here, it means you've been invited to join ours — welcome!"
 msgstr ""
+"Audiobookshelf är en självhostad ljudbok och podcast-server som låter folk "
+"dela sina ljudsamlingar med vänner och familj. Om du är här betyder det att "
+"du har blivit inbjuden att gå med i vår – välkommen!"
 
 msgid "What You'll Get"
-msgstr ""
+msgstr "Vad du ska få"
 
 msgid "Access to our constantly updated audiobooks and podcasts"
-msgstr ""
+msgstr "Tillgång till våra ständigt uppdaterade ljudböcker och podcasts"
 
 msgid "Listen on-demand or download for offline listening"
-msgstr ""
+msgstr "Lyssna på begäran eller ladda ner för offline-lyssnande"
 
 msgid "Track your progress across all devices"
-msgstr ""
+msgstr "Spåra dina framsteg över alla enheter"
 
 msgid "Download Audiobookshelf Clients"
-msgstr ""
+msgstr "Ladda ner Audiobookshälf-klienter"
 
 msgid ""
 "Audiobookshelf has many clients from which you can listen to our audiobooks!"
-msgstr ""
+msgstr "Audiobookshälf har många kunder som du kan lyssna på våra ljudböcker!"
 
 msgid "Listen Anywhere"
-msgstr ""
+msgstr "Lyssna överallt."
 
 msgid ""
 "Audiobookshelf works almost everywhere — install the app on your favourite "
 "devices:"
 msgstr ""
+"Audiobookshelf fungerar nästan överallt — installera appen på dina "
+"favoritenheter:"
 
 msgid "Web App"
-msgstr ""
+msgstr "Webbapp"
 
 msgid "Tips for the best experience"
-msgstr ""
+msgstr "Tips för bästa upplevelse"
 
 msgid "Get the best listening experience"
-msgstr ""
+msgstr "Få den bästa lyssnande upplevelsen"
 
 msgid ""
 "Audiobookshelf offers great features, but here's how to make sure you get "
 "the best experience:"
 msgstr ""
+"Audiobookshälf erbjuder bra funktioner, men här är hur du kan se till att du "
+"får den bästa upplevelsen:"
 
 msgid "Download for offline listening"
-msgstr ""
+msgstr "Ladda ner för offline-lyssnande"
 
 msgid "Tap any audiobook → Download to enjoy without internet"
-msgstr ""
+msgstr "Knacka på någon ljudbok → Ladda ner för att njuta utan internet"
 
 msgid "Adjust playback speed"
-msgstr ""
+msgstr "Justera uppspelningshastigheten"
 
 msgid "Player controls → set speed from 0.5x to 3x"
-msgstr ""
+msgstr "Spelarkontroller → Ställ in hastighet från 0.5x till 3x"
 
 msgid "Enable sleep timer"
-msgstr ""
+msgstr "Aktivera sömntimer"
 
 msgid "Perfect for bedtime listening — auto-stops playback"
-msgstr ""
+msgstr "Perfekt för sängliggande lyssnande — automatiskt stopp uppspelning"
 
 msgid "Happy listening!"
-msgstr ""
+msgstr "Glada lyssnare!"
 
 msgid "Go to Audiobookshelf"
-msgstr ""
+msgstr "Gå till Audiobookshälf"
 
 msgid "What is Emby?"
-msgstr ""
+msgstr "Vad är Emby?"
 
 msgid "Welcome to Our Emby Server"
-msgstr ""
+msgstr "Välkommen till vår Emby Server"
 
 msgid "Great news — you now have access to our **media library** through Emby!"
 msgstr ""
+"Bra nyheter – du har nu tillgång till vårt **mediabibliotek** genom Emby!"
 
 msgid ""
 "Emby is a powerful media server that lets people share their film and TV "
 "libraries with friends and family. If you're here, it means you've been "
 "invited to join ours — welcome!"
 msgstr ""
+"Emby är en kraftfull mediaserver som låter människor dela sina film- och TV-"
+"bibliotek med vänner och familj. Om du är här betyder det att du har blivit "
+"inbjuden att gå med i vår – välkommen!"
 
 msgid "Access to our constantly updated list of movies and shows"
-msgstr ""
+msgstr "Tillgång till vår ständigt uppdaterade lista över filmer och shower"
 
 msgid "Watch on-demand or download for offline viewing"
-msgstr ""
+msgstr "Titta på begäran eller ladda ner för offline visning"
 
 msgid "Personalised watchlists & recommendations"
-msgstr ""
+msgstr "Personliga bevakningslistor och rekommendationer"
 
 msgid "Download Emby Clients"
-msgstr ""
+msgstr "Ladda ner Emby Clients"
 
 msgid "Emby has many clients from which you can view our media!"
-msgstr ""
+msgstr "Emby har många kunder som du kan se våra medier från!"
 
 msgid "Watch Anywhere"
-msgstr ""
+msgstr "Se upp var som helst"
 
 msgid ""
 "Emby works almost everywhere — install the app on your favourite devices:"
 msgstr ""
+"Emby fungerar nästan överallt — installera appen på dina favoritenheter:"
 
 msgid "Mobile"
-msgstr ""
+msgstr "Mobilt"
 
 msgid "iOS & Android phones/tablets"
-msgstr ""
+msgstr "iOS & Android-telefoner/surfplattor"
 
 msgid "Desktop"
-msgstr ""
+msgstr "Skrivbord"
 
 msgid "Windows, macOS, Linux"
-msgstr ""
+msgstr "Windows, macOS, Linux"
 
 msgid "Smart TVs & Streaming Devices"
-msgstr ""
+msgstr "Smarta TV-apparater och streamingenheter"
 
 msgid "Apple TV, Fire TV, Roku, Chromecast, Android TV"
-msgstr ""
+msgstr "Apple TV, Brand TV, Roku, Chromecast, Android TV"
 
 msgid "Consoles"
-msgstr ""
+msgstr "Konsoler"
 
 msgid "PlayStation & Xbox"
-msgstr ""
+msgstr "PlayStation och Xbox"
 
 msgid "Watch instantly in your browser"
-msgstr ""
+msgstr "Titta direkt i din webbläsare"
 
 msgid "⬇️ Download Emby Clients"
-msgstr ""
+msgstr "Ladda ner Emby Clients"
 
 msgid "Get the best quality"
-msgstr ""
+msgstr "Få den bästa kvaliteten"
 
 msgid ""
 "Emby offers great quality, but here's how to make sure you get the best "
 "experience:"
 msgstr ""
+"Emby erbjuder bra kvalitet, men här är hur du kan se till att du får den "
+"bästa upplevelsen:"
 
 msgid "Force original quality"
-msgstr ""
+msgstr "Tvinga originalkvaliteten"
 
 msgid "Settings → Playback → set"
-msgstr ""
+msgstr "Inställningar → Uppspelning → set"
 
 msgid "to"
-msgstr ""
+msgstr "till"
 
 msgid "Maximum"
-msgstr ""
+msgstr "Högst"
 
 msgid "Enable hardware decoding"
-msgstr ""
+msgstr "Aktivera avkodning av maskinvara"
 
 msgid "Settings → Playback → enable for smoother 4K"
-msgstr ""
+msgstr "Inställningar → Uppspelning → aktivera för smidigare 4K"
 
 msgid "Use a wired connection"
-msgstr ""
+msgstr "Använd en trådbunden anslutning"
 
 msgid "if you're on a smart-TV for stutter-free 4K."
-msgstr ""
+msgstr "Om du är på en smart-TV för stamning-fri 4K."
 
 msgid "Happy viewing!"
-msgstr ""
+msgstr "Trevlig visning!"
 
 msgid "Go to Emby"
-msgstr ""
+msgstr "Gå till Emby"
 
 msgid "What is Jellyfin?"
-msgstr ""
+msgstr "Vad är Jellyfin?"
 
 msgid "Welcome to Our Jellyfin Server"
-msgstr ""
+msgstr "Välkommen till vår Jellyfin Server"
 
 msgid ""
 "Great news — you now have access to our **media library** through Jellyfin!"
 msgstr ""
+"Bra nyheter – du har nu tillgång till vårt **mediabibliotek** genom Jellyfin!"
 
 msgid ""
 "Jellyfin is a free, open-source media server that lets people share their "
 "film and TV libraries with friends and family. If you're here, it means "
 "you've been invited to join ours — welcome!"
 msgstr ""
+"Jellyfin är en gratis, öppen medieserver som låter människor dela sina film- "
+"och TV-bibliotek med vänner och familj. Om du är här betyder det att du har "
+"blivit inbjuden att gå med i vår – välkommen!"
 
 msgid "Download Jellyfin Clients"
-msgstr ""
+msgstr "Ladda ner Jellyfin- klienter"
 
 msgid "Jellyfin has many clients from which you can view our media!"
-msgstr ""
+msgstr "Jellyfin har många kunder som du kan se våra medier!"
 
 msgid ""
 "Jellyfin works almost everywhere — install the app on your favourite devices:"
 msgstr ""
+"Jellyfin fungerar nästan överallt — installera appen på dina favoritenheter:"
 
 msgid "⬇️ Download Jellyfin Clients"
-msgstr ""
+msgstr "Ladda ner Jellyfin-klienter"
 
 msgid ""
 "Jellyfin offers great quality, but here's how to make sure you get the best "
 "experience:"
 msgstr ""
+"Jellyfin erbjuder bra kvalitet, men här är hur du ser till att du får den "
+"bästa upplevelsen:"
 
 msgid "Go to Jellyfin"
-msgstr ""
+msgstr "Gå till Jellyfin"
 
 msgid "Welcome to your digital library"
-msgstr ""
+msgstr "Välkommen till ditt digitala bibliotek"
 
 msgid "Great news! You now have access to our comic and manga collection."
-msgstr ""
+msgstr "Nu har du tillgång till vår serie- och mangasamling."
 
 msgid ""
 "Kavita lets people share their digital libraries with friends. Read comics, "
 "manga, and books directly in your browser or mobile app."
 msgstr ""
+"Kavita låter människor dela sina digitala bibliotek med vänner. Läs serier, "
+"manga och böcker direkt i din webbläsare eller mobil app."
 
 msgid "How do I read stuff?"
-msgstr ""
+msgstr "Hur läser jag saker?"
 
 msgid ""
 "Open Kavita in your browser, sign in with your new account, and start "
 "reading. You can also use mobile apps for a better experience."
 msgstr ""
+"Öppna Kavita i din webbläsare, logga in med ditt nya konto och börja läsa. "
+"Du kan också använda mobilappar för en bättre upplevelse."
 
 msgid "Open Kavita"
-msgstr ""
+msgstr "Öppna Kavita"
 
 msgid "Want to read on your phone?"
-msgstr ""
+msgstr "Vill du läsa på telefonen?"
 
 msgid "Download a comic reader app for the best mobile experience."
-msgstr ""
+msgstr "Ladda ner en serieläsare app för den bästa mobila upplevelsen."
 
 msgid "Android"
-msgstr ""
+msgstr "Android"
 
 msgid "Popular manga reader with Kavita support"
-msgstr ""
+msgstr "Populär mangaläsare med stöd för Kavita"
 
 msgid "Great for comics and books"
-msgstr ""
+msgstr "Perfekt för serier och böcker"
 
 msgid "iOS"
-msgstr ""
+msgstr "iOS"
 
 msgid "Premium comic reader with Kavita integration"
-msgstr ""
+msgstr "Premium serieläsare med Kavita integration"
 
 msgid "Full-featured comic reader"
-msgstr ""
+msgstr "Fullfjädrad serieläsare"
 
 msgid "Connect your app"
-msgstr ""
+msgstr "Anslut din app"
 
 msgid "Use this OPDS URL in your reader app:"
-msgstr ""
+msgstr "Använd den här OPDS-webbadressen i läsappen:"
 
 msgid "Login with your Kavita username and password."
-msgstr ""
+msgstr "Logga in med ditt Kavita användarnamn och lösenord."
 
 msgid "Your library includes"
-msgstr ""
+msgstr "I biblioteket ingår"
 
 msgid ""
 "Browse collections of comics, manga, light novels, and digital books. "
 "Everything is organized by series and automatically tracks your reading "
 "progress."
 msgstr ""
+"Bläddra bland samlingar av serier, manga, ljusromaner och digitala böcker. "
+"Allt organiseras för varje serie och spårar automatiskt dina läsförlopp."
 
 msgid "Cool features"
-msgstr ""
+msgstr "Coola funktioner"
 
 msgid "Pick up exactly where you left off"
-msgstr ""
+msgstr "Ta upp exakt där du slutade"
 
 msgid "Create custom reading lists"
-msgstr ""
+msgstr "Skapa egna läslistor"
 
 msgid "Find content by title, author, or genre"
-msgstr ""
+msgstr "Hitta innehåll efter titel, författare eller genre"
 
 msgid "Easy on the eyes for night reading"
-msgstr ""
+msgstr "Lätt på ögonen för nattläsning"
 
 msgid "Get the best reading experience"
-msgstr ""
+msgstr "Få bästa möjliga läsupplevelse"
 
 msgid "Kavita has some handy settings to make reading more comfortable:"
 msgstr ""
+"Kavita har några praktiska inställningar för att göra läsning mer bekväm:"
 
 msgid "Set reading direction"
-msgstr ""
+msgstr "Ställ in läsriktning"
 
 msgid "Settings → Reader → set manga to right-to-left"
-msgstr ""
+msgstr "Inställningar → Läsare → Ställ manga till höger till vänster"
 
 msgid "Enable dark mode"
-msgstr ""
+msgstr "Aktivera mörkt läge"
 
 msgid "Perfect for night reading"
-msgstr ""
+msgstr "Perfekt för nattläsning"
 
 msgid "Use keyboard shortcuts"
-msgstr ""
+msgstr "Använd snabbtangenter"
 
 msgid "Space for next page, arrows to navigate"
-msgstr ""
+msgstr "Utrymme för nästa sida, pilar för att navigera"
 
 msgid "What is Komga?"
-msgstr ""
+msgstr "Vad är Komga?"
 
 msgid "Welcome to Our Komga Server"
-msgstr ""
+msgstr "Välkommen till vår Komga-server"
 
 msgid ""
 "Great news — you now have access to our **digital comic and manga library** "
 "through Komga!"
 msgstr ""
+"Stora nyheter – du har nu tillgång till vår **digital serie och manga "
+"bibliotek** genom Komga!"
 
 msgid ""
 "Komga is a free, open-source media server designed specifically for comics, "
 "manga, and digital books. If you're here, it means you've been invited to "
 "join our library — welcome!"
 msgstr ""
+"Komga är en gratis, öppen medieserver utformad speciellt för serier, manga "
+"och digitala böcker. Om du är här, betyder det att du har blivit inbjuden "
+"att gå med i vårt bibliotek — välkommen!"
 
 msgid "Access to our constantly updated collection of comics and manga"
-msgstr ""
+msgstr "Tillgång till vår ständigt uppdaterade serieserie och manga"
 
 msgid "Read online directly in your browser"
-msgstr ""
+msgstr "Läs online direkt i din webbläsare"
 
 msgid "Download for offline reading on your favorite devices"
-msgstr ""
+msgstr "Ladda ner för offline läsning på dina favoritenheter"
 
 msgid "Track your reading progress automatically"
-msgstr ""
+msgstr "Spåra dina läsförlopp automatiskt"
 
 msgid "Support for multiple formats (CBZ, CBR, PDF, EPUB)"
-msgstr ""
+msgstr "Stöd för flera format (CBZ, CBR, PDF, EPUB)"
 
 msgid "Download Komga Clients"
-msgstr ""
+msgstr "Ladda ner Komga-klienter"
 
 msgid ""
 "Komga has many compatible readers from which you can enjoy your comics and "
 "manga!"
 msgstr ""
+"Komga har många kompatibla läsare som du kan njuta av dina serier och manga!"
 
 msgid "Read Anywhere"
-msgstr ""
+msgstr "Läs överallt"
 
 msgid ""
 "Komga works with many popular comic readers — install apps on your favorite "
 "devices:"
 msgstr ""
+"Komga arbetar med många populära serieläsare — installera appar på dina "
+"favoritenheter:"
 
 msgid "iOS (Panels, Chunky) & Android (Mihon/Tachiyomi, Komga Client)"
-msgstr ""
+msgstr "iOS (Panels, Chunky) och Android (Mihon/Tachiyomi, Komga Client)"
 
 msgid "Windows (CDisplayEx, YACReader), macOS & Linux (YACReader)"
-msgstr ""
+msgstr "Windows (CDisplayEx, YACReader), macOS och Linux (YACReader)"
 
 msgid "Tablets"
-msgstr ""
+msgstr "Tabletter"
 
 msgid "iPad & Android tablets with comic reader apps"
-msgstr ""
+msgstr "iPad & Android-surfplattor med program för serieläsare"
 
 msgid "Read instantly in your browser at"
-msgstr ""
+msgstr "Läs direkt i din webbläsare på"
 
 msgid "E-Readers"
-msgstr ""
+msgstr "E-läsare"
 
 msgid "KOReader and other OPDS-compatible readers"
-msgstr ""
+msgstr "KOReader och andra OPDS-kompatibla läsare"
 
 msgid "📚 View Compatible Readers"
-msgstr ""
+msgstr "Visa Kompatibla läsare"
 
 msgid "Library Features"
-msgstr ""
+msgstr "Biblioteksfunktioner"
 
 msgid "Komga Features"
-msgstr ""
+msgstr "Komgafunktioner"
 
 msgid "Discover all the features available to enhance your reading experience!"
 msgstr ""
+"Upptäck alla funktioner som finns tillgängliga för att förbättra din "
+"läsupplevelse!"
 
 msgid "Reading Experience"
-msgstr ""
+msgstr "Läsupplevelser"
 
 msgid "Webtoon Mode"
-msgstr ""
+msgstr "Webbtoonläge"
 
 msgid "Perfect for manga and webtoons with continuous scrolling"
-msgstr ""
+msgstr "Perfekt för manga och webtoons med kontinuerlig rullning"
 
 msgid "Page-by-Page"
-msgstr ""
+msgstr "Sida för sida"
 
 msgid "Traditional comic book reading experience"
-msgstr ""
+msgstr "Traditionell erfarenhet av att läsa serietidningar"
 
 msgid "Zoom & Pan"
-msgstr ""
+msgstr "Zooma & pan"
 
 msgid "Get detailed views of artwork"
-msgstr ""
+msgstr "Få detaljerade vyer av konstverk"
 
 msgid "Auto Bookmarks"
-msgstr ""
+msgstr "Automatiska bokmärken"
 
 msgid "Your progress is saved automatically"
-msgstr ""
+msgstr "Dina framsteg sparas automatiskt"
 
 msgid "Organization"
-msgstr ""
+msgstr "Organisationen"
 
 msgid "Series Collections"
-msgstr ""
+msgstr "Seriesamlingar"
 
 msgid "Browse comics organized by series"
-msgstr ""
+msgstr "Bläddra bland serier organiserade efter serie"
 
 msgid "Custom Collections"
-msgstr ""
+msgstr "Anpassade samlingar"
 
 msgid "Curated collections by themes and genres"
-msgstr ""
+msgstr "Kurerade samlingar av teman och genrer"
 
 msgid "Smart Tags"
-msgstr ""
+msgstr "Smarta etiketter"
 
 msgid "Filter by genres, authors, publishers, and more"
-msgstr ""
+msgstr "Filtrera efter genrer, författare, förlag och mycket mer"
 
 msgid "Advanced Search"
-msgstr ""
+msgstr "Avancerad sökning"
 
 msgid "Find specific titles instantly"
-msgstr ""
+msgstr "Hitta specifika titlar direkt"
 
 msgid "Personal Features"
-msgstr ""
+msgstr "Personliga egenskaper"
 
 msgid "Reading Progress"
-msgstr ""
+msgstr "Läsa framsteg"
 
 msgid "Track which issues you've completed"
-msgstr ""
+msgstr "Spåra vilka problem du har avslutat"
 
 msgid "Continue Reading"
-msgstr ""
+msgstr "Fortsätt läsa"
 
 msgid "Reading Lists"
-msgstr ""
+msgstr "Läslistor"
 
 msgid "Create and manage custom reading lists"
-msgstr ""
+msgstr "Skapa och hantera egna läslistor"
 
 msgid "On Deck"
-msgstr ""
+msgstr "På däck"
 
 msgid "See your next suggested reads"
-msgstr ""
+msgstr "Se dina nästa föreslagna läsningar"
 
 msgid ""
 "Komga offers a great reading experience, but here's how to make it even "
 "better:"
 msgstr ""
+"Komga erbjuder en fantastisk läsupplevelse, men här är hur man gör det ännu "
+"bättre:"
 
 msgid "Choose the right reader mode"
-msgstr ""
+msgstr "Välj rätt läsläge"
 
 msgid "Use webtoon mode for manga, page-by-page for traditional comics"
-msgstr ""
+msgstr "Använd webtoon-läge för manga, sida för sida för traditionella serier"
 
 msgid "Adjust reading direction"
-msgstr ""
+msgstr "Justera läsriktningen"
 
 msgid "Settings → Reader → set right-to-left for manga"
-msgstr ""
+msgstr "Inställningar → Läsare → Ställ in höger-till-vänster för manga"
 
 msgid "Easier on your eyes during night reading sessions"
-msgstr ""
+msgstr "Lättare på ögonen under kvällsläsningen"
 
 msgid "Use full-screen mode"
-msgstr ""
+msgstr "Använd fullskärmsläge"
 
 msgid "Press F11 in browser for distraction-free reading"
-msgstr ""
+msgstr "Tryck på F11 i webbläsaren för distraktion-fri läsning"
 
 msgid "Download for offline"
-msgstr ""
+msgstr "Ladda ner för offline"
 
 msgid "Download comics to mobile apps for reading without internet"
-msgstr ""
+msgstr "Ladda ner serier till mobila appar för läsning utan internet"
 
 msgid "Happy reading!"
-msgstr ""
+msgstr "Glad läsning!"
 
 msgid "Go to Komga"
+msgstr "Gå till Komga"
+
+msgid "What is Navidrome?"
+msgstr ""
+
+msgid "Welcome to Our Navidrome Server"
+msgstr ""
+
+msgid ""
+"Great news — you now have access to our **music library** through Navidrome!"
+msgstr ""
+
+msgid ""
+"Navidrome is a music server. You sign in with the account that you made a "
+"moment ago, and you listen in your browser or in an app."
+msgstr ""
+
+msgid "Listen with an app"
+msgstr ""
+
+msgid ""
+"Navidrome works with the music apps that support Subsonic. In the app, enter "
+"the address of the server, your username and your password."
+msgstr ""
+
+msgid "Some apps"
+msgstr ""
+
+msgid "Go to Navidrome"
 msgstr ""
 
 msgid "What is Plex?"
-msgstr ""
+msgstr "Vad är Plex?"
 
 msgid "Welcome to Our Plex Server"
-msgstr ""
+msgstr "Välkommen till vår Plex- server"
 
 msgid "Great news — you now have access to our **media library** through Plex!"
 msgstr ""
+"Stora nyheter – du har nu tillgång till vårt **mediabibliotek** via Plex!"
 
 msgid ""
 "Plex lets people share their film and TV libraries with friends and family. "
 "If you're here, it means you've been invited to join ours — welcome!"
 msgstr ""
+"Plex låter folk dela sina film- och TV-bibliotek med vänner och familj. Om "
+"du är här betyder det att du har blivit inbjuden att gå med i våra – "
+"välkommen!"
 
 msgid "Download Plex Clients"
-msgstr ""
+msgstr "Ladda ner Plex- klienter"
 
 msgid "Plex has many clients from which you can view our media!"
-msgstr ""
+msgstr "Plex har många kunder som du kan se våra medier från!"
 
 msgid ""
 "Plex works almost everywhere — install the app on your favourite devices:"
 msgstr ""
+"Plex fungerar nästan överallt — installera appen på dina favoritenheter:"
 
 msgid "Apple TV, Fire TV, Roku, Chromecast"
-msgstr ""
+msgstr "Apple TV, Brand-TV, Roku, Chromecast"
 
 msgid "⬇️ Download Plex Clients"
-msgstr ""
+msgstr "Ladda ner Plex-klienter"
 
 msgid ""
 "Plex sometimes defaults to low quality or shows its own adverts first. "
 "Here's how to fix that:"
 msgstr ""
+"Plex ibland standard till låg kvalitet eller visar sina egna annonser först. "
+"Här är hur man fixar det:"
 
 msgid "Disable trailers & extras"
-msgstr ""
+msgstr "Inaktivera släpvagnar och extrautrustning"
 
 msgid "Settings → Experience → untick"
-msgstr ""
+msgstr "Inställningar → Erfarenhet → untick"
 
 msgid "Show cinematic trailers"
-msgstr ""
+msgstr "Visa kinematiska släpvagnar"
 
 msgid "Original"
-msgstr ""
+msgstr "Ursprungligt"
 
 msgid "Go to Plex"
-msgstr ""
+msgstr "Gå till Plex"
 
 msgid "Welcome to RomM"
-msgstr ""
+msgstr "Välkommen till RomM"
 
 msgid "Great news! You now have access to our game collection."
-msgstr ""
+msgstr "Du har nu tillgång till vår spelsamling."
 
 msgid "Open RomM"
-msgstr ""
+msgstr "Öppna RomM"
+
+#, fuzzy
+#~ msgid "Server Name"
+#~ msgstr "Användarnamn"
+
+#, fuzzy
+#~ msgid "Ombi API Key"
+#~ msgstr "Ta bort"
+
+#, fuzzy
+#~ msgid "Local Servers"
+#~ msgstr "Server"
+
+#, fuzzy
+#~ msgid "Your username"
+#~ msgstr "Användarnamn"
+
+#, fuzzy
+#~ msgid "Your password"
+#~ msgstr "Lösenord"
+
+#, fuzzy
+#~ msgid "Setting up..."
+#~ msgstr "Inställningar"
+
+#, fuzzy
+#~ msgid "Password too short"
+#~ msgstr "Lösenord"
+
+#, fuzzy
+#~ msgid "Password must be:"
+#~ msgstr "Lösenord"
+
+#~ msgid "Invite User"
+#~ msgstr "Bjud in Användare"
+
+#, fuzzy
+#~ msgid "Per Server"
+#~ msgstr "Server"
+
+#, fuzzy
+#~ msgid "No libraries found"
+#~ msgstr "Sök efter bibliotek"
+
+#, fuzzy
+#~ msgid "Failed to load libraries"
+#~ msgstr "Sök efter bibliotek"
+
+#, fuzzy
+#~ msgid "servers online"
+#~ msgstr "Serverinställningar"
+
+#, fuzzy
+#~ msgid "server(s) need attention"
+#~ msgstr "Serverinställningar"
+
+#, fuzzy
+#~ msgid "Server Overview"
+#~ msgstr "Serverinställningar"
+
+#, fuzzy
+#~ msgid "All libraries"
+#~ msgstr "Bibliotek"
+
+#, fuzzy
+#~ msgid "Permissions"
+#~ msgstr "Åtkomst nekad."
+
+#, fuzzy
+#~ msgid "Downloads"
+#~ msgstr "Tillåt nedladdningar"
+
+#, fuzzy
+#~ msgid "Edit User"
+#~ msgstr "Server"
+
+#, fuzzy
+#~ msgid "Permission Management"
+#~ msgstr "Användarnamn"
+
+#, fuzzy
+#~ msgid "Current expiry"
+#~ msgstr "Ändra utgångstid"
+
+#, fuzzy
+#~ msgid "No expiry set"
+#~ msgstr "Löper ut"
+
+#, fuzzy
+#~ msgid "API Key Created"
+#~ msgstr "Skapad"
+
+#, fuzzy
+#~ msgid "Edit Identity"
+#~ msgstr "Ändra utgångstid"
+
+#, fuzzy
+#~ msgid "Invite Settings"
+#~ msgstr "Inbjudningskod"
+
+#, fuzzy
+#~ msgid "LDAP Integration"
+#~ msgstr "Skapa inbjudan"
+
+#, fuzzy
+#~ msgid "Password Reset Link"
+#~ msgstr "Lösenord(valfritt)"
+
+#, fuzzy
+#~ msgid "Reset link copied to clipboard!"
+#~ msgstr "Länken har kopierats till urklipp!"
+
+#, fuzzy
+#~ msgid "Import Options"
+#~ msgstr "Lösenord(valfritt)"
+
+#, fuzzy
+#~ msgid "Elements"
+#~ msgstr "Lägg till Agent"
+
+#, fuzzy
+#~ msgid "Media Servers"
+#~ msgstr "Server"
+
+#~ msgid "Actions"
+#~ msgstr "Inbjudan"
+
+#, fuzzy
+#~ msgid "General Settings"
+#~ msgstr "Serverinställningar"
+
+#, fuzzy
+#~ msgid "Add Step to Bundle"
+#~ msgstr "Skapad"
+
+#, fuzzy
+#~ msgid "Untitled Step"
+#~ msgstr "Obegränsad användning"
+
+#~ msgid "days"
+#~ msgstr "dagar"
+
+#, fuzzy
+#~ msgid "Invited"
+#~ msgstr "Inbjudningskod"
+
+#, fuzzy
+#~ msgid "Edit user"
+#~ msgstr "Server"
 
 #~ msgid "Show Information"
 #~ msgstr "Visa information"
@@ -3412,9 +4381,6 @@ msgstr ""
 
 #~ msgid "or"
 #~ msgstr "eller"
-
-#~ msgid "Video"
-#~ msgstr "Video"
 
 #~ msgid "settings."
 #~ msgstr "inställningar."
@@ -3557,9 +4523,6 @@ msgstr ""
 #~ msgid "Request instance (Ombi, Overseerr...)"
 #~ msgstr "Föfrågningssida (Ombi, Overseerr...)"
 
-#~ msgid "Discord Server ID"
-#~ msgstr "Discord Server ID"
-
 #~ msgid ""
 #~ "Environment Variables are being\n"
 #~ "                    deprecated and replaced by a secure sign-up. Please "
@@ -3616,9 +4579,6 @@ msgstr ""
 
 #~ msgid "Invite Used"
 #~ msgstr "Inbjudan används"
-
-#~ msgid "User"
-#~ msgstr "Användare"
 
 #~ msgid "Passwords do not match."
 #~ msgstr "Lösenorden matchar inte."
@@ -3875,9 +4835,6 @@ msgstr ""
 #~ msgid "Open Plex"
 #~ msgstr "Öppna Plex"
 
-#~ msgid "Home"
-#~ msgstr "Hem"
-
 #~ msgid "Server settings"
 #~ msgstr "Serverinställningar"
 
@@ -3939,9 +4896,6 @@ msgstr ""
 
 #~ msgid "Available"
 #~ msgstr "Tillgänglig"
-
-#~ msgid "Limit"
-#~ msgstr "Obegränsad"
 
 #~ msgid "libs"
 #~ msgstr "Bibliotek"

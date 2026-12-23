@@ -12,6 +12,7 @@ app/static/css/main.css
 # Compiled static vendor assets
 app/static/js/vendor/
 app/static/css/vendor/
+app/static/css/files/
 
 CLAUDE.md
 .python-version
@@ -55,9 +56,9 @@ __pycache__/
 # C extensions
 *.so
 
-# Plus template compilation artifacts
-plus/compiled_templates.py
-plus/template_loader.py
+# A local checkout of the private Plus code. It must not come back as a
+# submodule: the site build clones all submodules and fails on a private one.
+/plus/
 
 # Plus compilation backup
 plus_backup/
@@ -437,3 +438,6 @@ CLAUDE.md.old
 
 # Internal documentation (AI-generated, not for version control)
 docs-internal/
+
+# Local files of wrangler (website/)
+.wrangler/

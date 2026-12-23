@@ -291,15 +291,11 @@ def test_navidrome_single_entry_is_a_list(fake_http):
 
 
 def test_navidrome_statistics_still_works_when_sessions_fail(fake_http):
+    users = _Response([{"id": "u1", "userName": "a"}, {"id": "u2", "userName": "b"}])
+    users.headers = {}
     fake_http(
-        _Response(
-            {
-                "subsonic-response": {
-                    "status": "ok",
-                    "users": {"user": [{"username": "a"}, {"username": "b"}]},
-                }
-            }
-        ),
+        _Response({"token": "aaa.bbb.ccc", "id": "u1", "isAdmin": True}),  # login
+        users,  # GET /api/user
         requests.ConnectionError("refused"),  # now_playing
     )
 

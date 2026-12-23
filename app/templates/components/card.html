@@ -1,0 +1,12 @@
+{# A card: a surface with a soft shadow. level: the heading level (2 to 4). #}
+{% macro card(title=None, subtitle=None, level=2, class="", attrs={}) -%}
+  <section class="card p-5 sm:p-6 {{ class }}" {{ attrs|xmlattr }}>
+    {% if title %}
+      <header class="mb-4">
+        <h{{ level }} class="text-heading font-semibold text-fg">{{ title }}</h{{ level }}>
+        {% if subtitle %}<p class="mt-1 text-meta text-fg-muted">{{ subtitle }}</p>{% endif %}
+      </header>
+    {% endif %}
+    {% if caller is defined %}{{ caller() }}{% endif %}
+  </section>
+{%- endmacro %}

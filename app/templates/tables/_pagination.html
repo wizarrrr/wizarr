@@ -3,29 +3,36 @@
   The buttons send the new page number in hx-vals. They also include the
   filter fields, so that the filters stay the same on the new page.
 #}
+{% from "components/icon.html" import icon %}
 {% macro pager(page, total_pages, total, start_index, end_index, url, target, include, method="get") -%}
   {% if total_pages and total_pages > 1 %}
-    <nav class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-500 dark:text-gray-400"
+    <nav class="mt-4 flex flex-col items-center justify-between gap-3 text-meta text-fg-muted sm:flex-row"
          aria-label="{{ _('Pagination') }}">
-      <div>{{ _("Showing") }} {{ start_index }}-{{ end_index }} {{ _("of") }} {{ total }}</div>
+      <p class="tabular-nums">{{ _("Showing %(start)d-%(end)d of %(total)d", start=start_index, end=end_index, total=total) }}</p>
       <div class="flex items-center gap-2">
         <button type="button"
-                class="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                class="btn btn-secondary"
                 hx-{{ method }}="{{ url }}"
                 hx-vals='{"page": "{{ page - 1 }}"}'
                 hx-include="{{ include }}"
                 hx-target="{{ target }}"
                 hx-swap="outerHTML show:{{ target }}:top"
-                {% if page <= 1 %}disabled{% endif %}>{{ _("Prev") }}</button>
-        <span>{{ _("Page") }} {{ page }} / {{ total_pages }}</span>
+                {% if page <= 1 %}disabled{% endif %}>
+          <span class="rtl:-scale-x-100">{{ icon("chevron-left") }}</span>
+          <span>{{ _("Prev") }}</span>
+        </button>
+        <span class="px-2 tabular-nums" aria-current="page">{{ page }} / {{ total_pages }}</span>
         <button type="button"
-                class="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                class="btn btn-secondary"
                 hx-{{ method }}="{{ url }}"
                 hx-vals='{"page": "{{ page + 1 }}"}'
                 hx-include="{{ include }}"
                 hx-target="{{ target }}"
                 hx-swap="outerHTML show:{{ target }}:top"
-                {% if page >= total_pages %}disabled{% endif %}>{{ _("Next") }}</button>
+                {% if page >= total_pages %}disabled{% endif %}>
+          <span>{{ _("Next") }}</span>
+          <span class="rtl:-scale-x-100">{{ icon("chevron-right") }}</span>
+        </button>
       </div>
     </nav>
   {% endif %}

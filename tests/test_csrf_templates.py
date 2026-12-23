@@ -25,7 +25,11 @@ from markupsafe import Markup
 from app import create_app
 from tests.conftest import TestConfig
 
-MUTATING_HTMX = re.compile(r"\bhx-(post|put|patch|delete)\s*=", re.I)
+# An attribute, or a key of the attrs dict of a component macro
+# ({"hx-post": url}).
+MUTATING_HTMX = re.compile(
+    r"\bhx-(post|put|patch|delete)\s*=|[\"']hx-(post|put|patch|delete)[\"']\s*:", re.I
+)
 MUTATING_JS = re.compile(
     r"htmx\.ajax\(\s*['\"](POST|PUT|PATCH|DELETE)|method:\s*['\"](POST|PUT|PATCH|DELETE)",
     re.I,
@@ -98,11 +102,11 @@ def test_the_scan_finds_the_templates(csrf_app):
     # Plain forms, htmx forms, fetch() callers and blueprint templates.
     for expected in (
         "login.html",
-        "user-plex-login.html",
+        "invite.html",
+        "choose-password.html",
         "setup/admin_account.html",
-        "welcome-jellyfin.html",
         "profile.html",
-        "components/admin_passkeys.html",
+        "settings/passkeys/admin_passkeys.html",
         "activity/settings_tab.html",
     ):
         assert expected in names
@@ -200,3 +204,52 @@ def test_each_rendered_post_form_carries_a_valid_token(csrf_app, session):
 
     # A template that does not render escapes the check above.
     assert not failed, f"templates that did not render: {failed}"
+
+
+# ─── fetch() POST calls of the page modules ─────────────────────────────────
+# js/request-guard.js adds the CSRF token to each state-changing fetch() to
+# this site. The page modules (app/static/js/pages) must post to this site
+# only: a path, a URL from a data-* attribute of the template, or a URL that
+# this site sent back. The only other origin is plex.tv (the Plex sign-in),
+# which must not get the token.
+
+from pathlib import Path  # noqa: E402
+
+PAGES_JS = Path(__file__).resolve().parents[1] / "app" / "static" / "js" / "pages"
+SAME_SITE_URL = re.compile(
+    r"""^(?:['"`]/|[\w.]*dataset\.\w+|texts\.\w+|result\.redirect$)"""
+)
+FETCH = re.compile(r"\bfetch\(\s*([^,)]+)")
+
+
+def _fetch_calls():
+    for module in sorted(PAGES_JS.glob("*.js")):
+        source = module.read_text(encoding="utf-8")
+        for match in FETCH.finditer(source):
+            options = source[match.end() : match.end() + 400].split("})", 1)[0]
+            method = re.search(r"method:\s*['\"](\w+)['\"]", options)
+            yield (
+                module.name,
+                match.group(1).strip(),
+                (method.group(1).upper() if method else "GET"),
+            )
+
+
+def test_page_modules_post_only_to_this_site():
+    calls = list(_fetch_calls())
+    posts = [call for call in calls if call[2] != "GET"]
+
+    assert posts, "the page modules have fetch() POST calls to check"
+    for module, url, _method in posts:
+        if url.startswith(("'https://plex.tv", '"https://plex.tv', "`https://plex.tv")):
+            continue
+        assert SAME_SITE_URL.match(url), f"{module}: fetch({url}) posts elsewhere"
+
+
+def test_request_guard_loads_before_the_page_modules(client):
+    body = client.get("/login").get_data(as_text=True)
+
+    guard = body.index("js/request-guard.js")
+    assert guard < body.index("</head>")
+    for script in re.findall(r'src="([^"]*/js/pages/[^"]+)"', body):
+        assert body.index(script) > guard

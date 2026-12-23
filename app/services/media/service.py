@@ -1005,6 +1005,7 @@ def invalidate_server_caches(server_id: int | None = None) -> None:
     """
     # Local imports: plex.py imports this module.
     from app.services.image_proxy import ImageProxyService
+    from app.services.media.navidrome import NavidromeClient
     from app.services.media.plex import clear_plex_connection_cache
 
     with _user_sync_state_lock:
@@ -1022,6 +1023,8 @@ def invalidate_server_caches(server_id: int | None = None) -> None:
     _now_playing_cache["timestamp"] = float("-inf")
 
     ImageProxyService.forget_server(server_id)
+    # The Navidrome tokens have the keys (url, password), as the Plex cache.
+    NavidromeClient._native_sessions.clear()
     # The Plex cache keys are (url, token). The old values of an edited
     # server are not known here, so clear all entries. This is cheap: each
     # Plex server connects again one time on its next call.
@@ -1092,6 +1095,25 @@ def _fetch_server_health(servers: list[MediaServer]) -> dict[int, dict]:
                 f"Failed to get health: no answer within {HEALTH_DEADLINE:g} s",
             )
 
+    return health
+
+
+def get_cached_server_health() -> dict[int, dict]:
+    """Return the last health result of each server, of any age.
+
+    This never contacts a media server: a server without a cached result
+    (or with a result for an older URL or key) is not in the dict. For pages
+    that only show what the app already knows, such as "Needs you".
+    """
+    servers = db.session.query(MediaServer).all()
+    health: dict[int, dict] = {}
+    with _health_cache_lock:
+        for server in servers:
+            entry = _health_cache.get(server.id)
+            if entry is not None and entry["fingerprint"] == _health_fingerprint(
+                server
+            ):
+                health[server.id] = copy.deepcopy(entry["data"])
     return health
 
 

@@ -5,6 +5,7 @@
 ## Getting-Started
 
 * [Installation](getting-started/installation.md)
+* [First Start](getting-started/first-start.md)
 * [Reverse Proxy](getting-started/reverse-proxy.md)
 
 ## Using Wizarr
@@ -18,6 +19,7 @@
 
 * [Plex](plex/README.md)
   * [Obtain a Plex token](plex/obtain-a-plex-token.md)
+* [Navidrome](navidrome/README.md)
 
 ## Support
 
@@ -27,3 +29,4 @@
 
 * [Translate](contribute/translate.md)
 * [Development](contribute/development.md)
+* [UI conventions](ui-conventions.md)

@@ -196,6 +196,8 @@ def send_user_lifecycle_email(
                 action_label=action_label,
                 expires_label=expiry_label,
                 locale=locale,
+                html_lang=locale.replace("_", "-"),
+                html_dir="ltr",
                 sent_at=format_datetime(datetime.now(UTC), format="medium"),
                 content=content,
             )

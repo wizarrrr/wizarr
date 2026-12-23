@@ -54,12 +54,17 @@ def test_invitation_process_rerenders_open_join_form_on_email_error(
         )
 
     body = response.data
-    form_screen = re.search(rb'<div class="[^"]*"[^>]*id="form-screen"', body)
+    form_screen = re.search(rb'<div[^>]*\bid="form-screen"[^>]*>', body)
+    welcome_screen = re.search(rb'<div[^>]*\bid="welcome-screen"[^>]*>', body)
 
     assert response.status_code == 200
     assert join_error.encode() in body
     assert b"Test Jellyfin" in body
-    assert b"--color-primary: #AA5CC3;" in body
+    # The Jellyfin logo tile of the invite card.
+    assert b"bg-jellyfin/15" in body
+    # The form is open on load: shown at once, the welcome screen hidden.
     assert form_screen is not None
-    assert b"opacity-100" in form_screen.group(0)
+    assert b"x-cloak" not in form_screen.group(0)
     assert b"hidden" not in form_screen.group(0)
+    assert welcome_screen is not None
+    assert b"x-cloak" in welcome_screen.group(0)

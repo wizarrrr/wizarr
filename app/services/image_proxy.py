@@ -9,18 +9,145 @@ handed to the browser is genuinely opaque rather than merely encoded.
 import base64
 import hashlib
 import json
+import re
 import threading
 import time
 from collections import OrderedDict
 from collections.abc import Hashable
 from typing import Any, ClassVar
-from urllib.parse import parse_qsl, unquote, urlencode, urlparse, urlsplit, urlunsplit
+from urllib.parse import (
+    parse_qsl,
+    quote,
+    unquote,
+    unquote_plus,
+    urlencode,
+    urlparse,
+    urlsplit,
+    urlunsplit,
+)
 
 import requests
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESSIV
 from flask import current_app
 from requests.adapters import HTTPAdapter
+
+# Parameter names that carry a credential. They are removed from each URL.
+ALWAYS_REMOVED_PARAMS = frozenset(
+    {
+        "x-plex-token",
+        "x-emby-token",
+        "x-mediabrowser-token",
+        "x-api-key",
+        "api_key",
+        "apikey",
+        "access_token",
+        "auth",
+        "password",
+    }
+)
+# Short names of the Subsonic API (Navidrome): u (user), t (md5 of password
+# and salt), s (salt), p (password), and "token". Other sites use these names
+# for other values (a Gravatar ?s=200), so they are removed only from a URL
+# of the media server itself or of a Subsonic endpoint (/rest/<method>).
+SERVER_REMOVED_PARAMS = frozenset({"u", "t", "s", "p", "token"})
+CREDENTIAL_QUERY_PARAMS = ALWAYS_REMOVED_PARAMS | SERVER_REMOVED_PARAMS
+
+_PARAM_SEPARATOR = re.compile(r"([&;])")
+_SUBSONIC_PATH = re.compile(r"(?:^|/)rest/[^/;]+(?:;|$)", re.IGNORECASE)
+
+
+def url_origin(url):
+    """Return ``(scheme, hostname, port)`` of an HTTP(S) URL, or None."""
+    try:
+        parsed = urlsplit(url)
+        scheme = parsed.scheme.lower()
+        if scheme not in {"http", "https"} or parsed.hostname is None:
+            return None
+        port = parsed.port or (443 if scheme == "https" else 80)
+    except ValueError:
+        return None
+    return (scheme, parsed.hostname.lower(), port)
+
+
+def _param_name(piece):
+    """The name of a parameter, as a server can read it, in lower case."""
+    name = unquote_plus(piece.partition("=")[0]).partition("=")[0]
+    return name.strip().removesuffix("[]").lower()
+
+
+def _strip_params(params, removed, server_origin, on_server):
+    """Return (params, changed) without the pieces named in *removed*."""
+    tokens = _PARAM_SEPARATOR.split(params)
+    kept, changed = [], False
+    for index in range(0, len(tokens), 2):
+        piece = tokens[index]
+        if piece and _param_name(piece) in removed:
+            changed = True
+            continue
+        name, equals, value = piece.partition("=")
+        decoded = unquote_plus(value)
+        if any(mark in decoded for mark in "?#;@"):
+            # A URL inside a value, such as the url= of the Plex transcoder.
+            clean, inner_changed = _strip(decoded, server_origin, on_server)
+            if inner_changed:
+                piece, changed = f"{name}{equals}{quote(clean, safe='')}", True
+        separator = tokens[index - 1] if kept else ""
+        kept.append(separator + piece)
+    return "".join(kept), changed
+
+
+def _strip(url, server_origin, on_server):
+    """Return (url, changed). See strip_url_credentials."""
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        # Python cannot read this URL: keep only the part before its query.
+        clean = re.split(r"[?#;]", url, maxsplit=1)[0]
+        return clean, clean != url
+
+    if parsed.netloc:
+        on_server = server_origin is not None and url_origin(url) == server_origin
+    removed = ALWAYS_REMOVED_PARAMS
+    if on_server or _SUBSONIC_PATH.search(parsed.path):
+        removed = CREDENTIAL_QUERY_PARAMS
+
+    path, semicolon, path_params = parsed.path.partition(";")
+    path_params, path_changed = _strip_params(
+        path_params, removed, server_origin, on_server
+    )
+    query, query_changed = _strip_params(
+        parsed.query, removed, server_origin, on_server
+    )
+    fragment = parsed.fragment
+    names = {_param_name(piece) for piece in re.split(r"[?&;]", fragment) if piece}
+    fragment_changed = bool(names & removed)
+    netloc = parsed.netloc.rpartition("@")[2]
+
+    if not (path_changed or query_changed or fragment_changed) and (
+        netloc == parsed.netloc
+    ):
+        return url, False
+    path = f"{path}{semicolon}{path_params}" if path_params else path
+    fragment = "" if fragment_changed else fragment
+    return urlunsplit((parsed.scheme, netloc, path, query, fragment)), True
+
+
+def strip_url_credentials(url, server_origin=None):
+    """Return the URL without credential parameters and user info.
+
+    Use this before a media-server URL is stored or shown, for example the
+    artwork URL of an activity session. *server_origin* is the url_origin()
+    of the media server of the URL, if known. The names in
+    ALWAYS_REMOVED_PARAMS go from each URL: from its query, its path
+    parameters (";"), its fragment and a URL inside a parameter value. The
+    names in SERVER_REMOVED_PARAMS go only from a URL of that server or of a
+    Subsonic endpoint. The other parameters keep their encoding. A value that
+    is not a string is returned unchanged.
+    """
+    if not url or not isinstance(url, str):
+        return url
+    return _strip(url, server_origin, on_server=False)[0]
 
 
 class ImageProxyService:
@@ -53,22 +180,9 @@ class ImageProxyService:
     SERVER_HEADER_TTL = 300  # 5 minutes
     SESSION_CACHE_MAX_ENTRIES = 12
 
-    # Query parameters that carry media-server credentials. plexapi's
-    # ``posterUrl`` (and the Jellyfin/Emby/Komga equivalents) return
-    # fully-authenticated artwork URLs, so the admin token routinely ends up in
-    # the URL we are handed. The proxy re-attaches the correct header from the
-    # MediaServer row at fetch time, so these are redundant here.
-    CREDENTIAL_QUERY_PARAMS: ClassVar[frozenset[str]] = frozenset(
-        {
-            "x-plex-token",
-            "x-emby-token",
-            "x-mediabrowser-token",
-            "x-api-key",
-            "api_key",
-            "apikey",
-            "token",
-        }
-    )
+    # The proxy re-attaches the correct credential from the MediaServer row at
+    # fetch time, so these are redundant in the URL.
+    CREDENTIAL_QUERY_PARAMS: ClassVar[frozenset[str]] = CREDENTIAL_QUERY_PARAMS
 
     _token_cache_lock = threading.Lock()
 
@@ -114,15 +228,7 @@ class ImageProxyService:
     @staticmethod
     def _canonical_origin(url: str) -> tuple[str, str, int] | None:
         """Return ``(scheme, hostname, port)`` for an HTTP(S) URL."""
-        try:
-            parsed = urlsplit(url)
-            scheme = parsed.scheme.lower()
-            if scheme not in {"http", "https"} or parsed.hostname is None:
-                return None
-            port = parsed.port or (443 if scheme == "https" else 80)
-        except ValueError:
-            return None
-        return (scheme, parsed.hostname.lower(), port)
+        return url_origin(url)
 
     @classmethod
     def _server_origin(cls, server_id: int) -> tuple[str, str, int] | None:
@@ -170,33 +276,22 @@ class ImageProxyService:
         required and cannot be reconstructed from the MediaServer row, so it is
         left for the encryption layer to keep opaque.
         """
-        try:
-            parsed = urlsplit(url)
-        except ValueError:
-            return url
-
         # Only touch URLs that point at the media server itself.
         if server_origin is None or cls._canonical_origin(url) != server_origin:
             return url
 
-        pairs = parse_qsl(parsed.query, keep_blank_values=True)
-        cleaned = [
-            (key, value)
-            for key, value in pairs
-            if key.lower() not in cls.CREDENTIAL_QUERY_PARAMS
-        ]
+        return strip_url_credentials(url, server_origin) or url
 
-        # Drop any ``user:pass@`` userinfo as well
-        netloc = parsed.netloc
-        if "@" in netloc:
-            netloc = netloc.rsplit("@", 1)[1]
-
-        if len(cleaned) == len(pairs) and netloc == parsed.netloc:
+    @classmethod
+    def strip_stored_url(cls, url: str | None, server_id: int | None) -> str | None:
+        """strip_url_credentials() for a URL of the media server *server_id*."""
+        if not url or not isinstance(url, str):
             return url
+        from app.extensions import db
 
-        return urlunsplit(
-            (parsed.scheme, netloc, parsed.path, urlencode(cleaned), parsed.fragment)
-        )
+        with db.session.no_autoflush:
+            origin = cls._server_origin(server_id) if server_id else None
+        return strip_url_credentials(url, origin)
 
     @classmethod
     def _bucket_within_expiry(cls, token_bucket: int | None) -> bool:
@@ -476,6 +571,38 @@ class ImageProxyService:
             }
 
         return headers
+
+    @classmethod
+    def get_server_params(
+        cls, server_id: int | None, target_url: str
+    ) -> dict[str, str]:
+        """Return media-server auth query parameters only for that server's origin.
+
+        The Subsonic API (Navidrome) takes its credential only in the query.
+        generate_token() and the stored artwork URLs do not keep it, so sign
+        each fetch again. Each call makes a new salt, so the result is never
+        cached.
+        """
+        if not server_id or cls._canonical_origin(target_url) != cls._server_origin(
+            server_id
+        ):
+            return {}
+
+        from app.extensions import db
+        from app.models import MediaServer  # Local import to avoid circulars
+
+        server = db.session.get(MediaServer, server_id)
+        if not server or server.server_type != "navidrome" or not server.api_key:
+            return {}
+
+        from app.services.media.navidrome import NavidromeClient
+
+        params = NavidromeClient(media_server=server)._generate_auth_params()
+        return {
+            key: value
+            for key, value in params.items()
+            if key.lower() in CREDENTIAL_QUERY_PARAMS
+        }
 
     @classmethod
     def forget_server(cls, server_id: int | None = None) -> None:

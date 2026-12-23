@@ -1,3 +1,4 @@
+import datetime
 import logging
 import re
 import threading
@@ -9,7 +10,7 @@ import requests
 import structlog
 from cachetools import TTLCache
 from plexapi import TIMEOUT as PLEXAPI_TIMEOUT
-from plexapi.exceptions import NotFound, Unauthorized
+from plexapi.exceptions import BadRequest, NotFound, Unauthorized
 from plexapi.myplex import MyPlexAccount
 from plexapi.server import PlexServer
 
@@ -53,6 +54,9 @@ _USER_LIST_TTL = 60
 # A server edit changes the URL or token, and thus the cache key. The size
 # limit and the TTL remove the old entries.
 _CACHE_MAX_ENTRIES = 32
+
+# One warning for each process when plex.tv has no invite endpoint any more.
+_invites_endpoint_gone_logged = False
 
 _TRANSPORT_ERRORS = (
     requests.exceptions.RequestException,
@@ -358,10 +362,6 @@ class PlexClient(MediaClient):
         return len(scan_result) == true_count
 
     # ─── Helper Methods ────────────────────────────────────────────────────────
-
-    def _get_server_users(self) -> list[User]:
-        """Get all users for this server from database."""
-        return db.session.query(User).filter(User.server_id == self.server_id).all()
 
     def _extract_plex_permissions(self, plex_user) -> dict[str, bool]:
         """Extract all permissions from a Plex user object."""
@@ -1281,67 +1281,125 @@ class PlexClient(MediaClient):
         finally:
             _remove_from_cached_plex_users(getattr(self, "token", None), plex_user)
 
-    def list_users(self) -> list[User]:
-        """Sync users from Plex to database with all permissions and library access."""
-        # Do all remote calls before the first database write. SQLite keeps
-        # its write lock from the first write until the commit, so a slow
-        # plex.tv call between them would block all other writers.
+    # Plex users are matched on the e-mail. The token column has no Plex id.
+    _user_key = "email"
+
+    def _fetch_remote_users(self) -> dict[str, Any]:
+        """Return the plex.tv users that have access to this server, by e-mail."""
         try:
             admin_users = self.admin.users()
-        except (ConnectionError, Exception) as e:
-            logging.error(f"Failed to connect to Plex admin API: {e}")
-            self.remote_errors += 1
+        except Exception as e:
             self._forget_admin_on_error(e)
-            return self._get_server_users()
+            raise
         _store_plex_users(getattr(self, "token", None), admin_users)
 
+        return self._filter_users_for_server(admin_users, self.server.machineIdentifier)
+
+    # The join stores the row and then sends the invite. For a moment
+    # plex.tv has no invite and no user for the row. When the join fails
+    # there, the row stays without an account: the first sync after this
+    # time prunes it.
+    _prune_min_age = datetime.timedelta(minutes=10)
+
+    def _keys_not_to_prune(self, keys: set[str]) -> set[str]:
+        """Keep the row of a guest whose invite is not accepted yet.
+
+        The join stores the row and then sends the invite. plex.tv puts the
+        guest on the user list only after the guest accepts the invite. The
+        join accepts it in a second thread, and that can fail. Without the
+        row, the sync adds a row with no expiry when the guest accepts
+        later, and the access never ends.
+
+        An invite that lists servers keeps only the rows of those servers.
+        An invite that lists none (Plex Home) keeps the row. E-mails are
+        compared without case. An invite gives no row to a person that
+        Wizarr does not know.
+
+        A guest who accepts after the sync read the user list and before
+        it reads the invites is on neither. So when a row is still to be
+        pruned, the user list is read from plex.tv one more time.
+
+        The moment after the join stored the row and before plex.tv has
+        the invite is covered by ``_prune_min_age``.
+        """
         machine_id = self.server.machineIdentifier
-        plex_users_by_email = self._filter_users_for_server(admin_users, machine_id)
-        library_access = (
-            self._get_library_access_by_user(machine_id)
-            if plex_users_by_email
-            else None
+        invited = self._emails_with_pending_invite(machine_id)
+        kept = {key for key in keys if key and key.lower() in invited}
+        if keys - kept:
+            # Not from the cache of ``_find_plex_user``: plexapi asks plex.tv
+            # on each call of users().
+            try:
+                admin_users = self.admin.users()
+            except Exception as e:
+                logging.warning("Plex: failed to read the user list again: %s", e)
+                self._forget_admin_on_error(e)
+                raise
+            listed = {
+                email.lower()
+                for email in self._filter_users_for_server(admin_users, machine_id)
+            }
+            kept |= {key for key in keys if key and key.lower() in listed}
+        return kept
+
+    def _emails_with_pending_invite(self, machine_id: str) -> set[str]:
+        """Return the e-mails, in lower case, that the admin invited here."""
+        global _invites_endpoint_gone_logged
+        try:
+            invites = self.admin.pendingInvites(includeSent=True, includeReceived=False)
+        except Exception as e:
+            # plexapi gives NotFound for 404. For 410 the status is only in
+            # the text: "(410) gone; <url> ...".
+            if isinstance(e, NotFound) or (
+                isinstance(e, BadRequest) and str(e).startswith("(410)")
+            ):
+                # plex.tv retired the endpoint. No invite can be read, now
+                # and in the next sync: prune as without this check.
+                if not _invites_endpoint_gone_logged:
+                    _invites_endpoint_gone_logged = True
+                    logging.warning(
+                        "Plex: plex.tv does not give the pending invites any "
+                        "more (%s). The user sync cannot keep a guest whose "
+                        "invite is pending.",
+                        e,
+                    )
+                return set()
+            logging.warning("Plex: failed to read the pending invites: %s", e)
+            self._forget_admin_on_error(e)
+            raise
+
+        invited = set()
+        for invite in invites:
+            email = getattr(invite, "email", None)
+            servers = getattr(invite, "servers", None) or []
+            if email and (
+                not servers or any(s.machineIdentifier == machine_id for s in servers)
+            ):
+                invited.add(email.lower())
+        return invited
+
+    def _new_user_row(self, remote_user: Any) -> User:
+        return User(
+            username=getattr(remote_user, "title", "Unknown"),
+            token="None",  # noqa: S106  # Placeholder string, not actual password
+            code="None",
         )
 
-        known_users = self._get_server_users()
-        if self._skip_prune_on_empty_remote(not plex_users_by_email, known_users):
-            return known_users
+    def _user_sync_context(
+        self, remote_users: dict[str, Any]
+    ) -> dict[Any, tuple[bool, list[str]]] | None:
+        """Get the library access of all users with one plex.tv call."""
+        if not remote_users:
+            return None
+        return self._get_library_access_by_user(self.server.machineIdentifier)
 
-        # Remove users no longer in Plex, add new users
-        users_to_sync = []
-        for db_user in known_users:
-            if db_user.email not in plex_users_by_email:
-                db.session.delete(db_user)
-            else:
-                users_to_sync.append(db_user)
-
-        known_emails = {db_user.email for db_user in known_users}
-        for email, plex_user in plex_users_by_email.items():
-            if email not in known_emails:
-                new_user = User(
-                    email=email,
-                    username=getattr(plex_user, "title", "Unknown"),
-                    token="None",  # noqa: S106  # Placeholder string, not actual password
-                    code="None",
-                    server_id=self.server_id,
-                )
-                db.session.add(new_user)
-                users_to_sync.append(new_user)
-
+    def _apply_remote_user(
+        self,
+        user: User,
+        remote_user: Any,
+        context: dict[Any, tuple[bool, list[str]]] | None,
+    ) -> None:
         # Sync all permissions and library access (no network calls here)
-        for user in users_to_sync:
-            self._sync_user_permissions(
-                user, plex_users_by_email[user.email], library_access
-            )
-
-        try:
-            db.session.commit()
-            logging.info(f"Synced {len(plex_users_by_email)} Plex users to database")
-        except Exception as e:
-            logging.error(f"Failed to sync Plex user metadata: {e}")
-            db.session.rollback()
-
-        return self._get_server_users()
+        self._sync_user_permissions(user, remote_user, context)
 
     def _get_user_identifier_for_details(self, user: User) -> str | int | None:
         """Plex uses database ID for get_user_details."""

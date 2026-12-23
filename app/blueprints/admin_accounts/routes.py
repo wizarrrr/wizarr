@@ -20,6 +20,7 @@ from app.blueprints.auth.sessions import is_current_admin, keep_signed_in
 from app.extensions import db, limiter
 from app.forms.admin import AdminCreateForm, AdminUpdateForm
 from app.models import AdminAccount, WebAuthnCredential
+from app.services import admin_identity
 
 admin_accounts_bp = Blueprint("admin_accounts", __name__, url_prefix="/settings/admins")
 
@@ -34,20 +35,32 @@ def list_admins():
     return render_template("settings/admins.html", admins=admins)
 
 
+def _dialog_form(html: str, dialog_body: str):
+    """The form of a dialog in settings/admins.html.
+
+    The form posts with #tab-body as its target, for the admin list after a
+    save. A form with errors goes back to the dialog body instead.
+    """
+    response = make_response(html)
+    if request.method == "POST" and request.headers.get("HX-Request"):
+        response.headers["HX-Retarget"] = dialog_body
+    return response
+
+
 # ── Create ─────────────────────────────────────────────────────────────
 @admin_accounts_bp.route("/create", methods=["GET", "POST"])
 @login_required
 def create_admin():
     form = AdminCreateForm()
     if form.validate_on_submit():
-        if AdminAccount.query.filter_by(username=form.username.data).first():
+        if admin_identity.accounts_named(form.username.data):
             form.username.errors = [
                 *list(form.username.errors),
                 "Username already exists.",
             ]
         else:
             acc = AdminAccount()
-            acc.username = form.username.data
+            acc.username = admin_identity.normalized(form.username.data)
             if form.password.data:
                 acc.set_password(form.password.data)
             db.session.add(acc)
@@ -55,9 +68,9 @@ def create_admin():
             flash(_("Admin created"), "success")
             return redirect(url_for("admin_accounts.list_admins"))
     # GET or POST-with-errors: render modal
-    if request.headers.get("HX-Request"):
-        return render_template("modals/create-admin.html", form=form)
-    return render_template("modals/create-admin.html", form=form)
+    return _dialog_form(
+        render_template("modals/create-admin.html", form=form), "#create-admin-body"
+    )
 
 
 # ── Edit ───────────────────────────────────────────────────────────────
@@ -67,15 +80,19 @@ def edit_admin(admin_id):
     acc = db.get_or_404(AdminAccount, admin_id)
     form = AdminUpdateForm(obj=acc)
     if form.validate_on_submit():
-        # Username uniqueness check
-        other = AdminAccount.query.filter_by(username=form.username.data).first()
-        if other and other.id != acc.id:
+        # Username uniqueness check, in any form (admin_identity). An account
+        # can keep its name when another account has the same name.
+        renamed = not admin_identity.same_name(form.username.data, acc.username)
+        others = [
+            a for a in admin_identity.accounts_named(form.username.data) if a != acc
+        ]
+        if renamed and others:
             form.username.errors = [
                 *list(form.username.errors),
                 "Username already taken",
             ]
         else:
-            acc.username = form.username.data
+            acc.username = admin_identity.normalized(form.username.data)
             if form.password.data:
                 acc.set_password(form.password.data)
             db.session.commit()
@@ -84,9 +101,10 @@ def edit_admin(admin_id):
                 keep_signed_in()
             flash(_("Admin updated"), "success")
             return redirect(url_for("admin_accounts.list_admins"))
-    if request.headers.get("HX-Request"):
-        return render_template("modals/edit-admin.html", form=form, admin=acc)
-    return render_template("modals/edit-admin.html", form=form, admin=acc)
+    return _dialog_form(
+        render_template("modals/edit-admin.html", form=form, admin=acc),
+        "#edit-admin-body",
+    )
 
 
 # ── Delete ─────────────────────────────────────────────────────────────
@@ -183,7 +201,7 @@ def change_password():
 
     if not isinstance(current_user, AdminAccount):
         return render_template(
-            "components/password_result.html",
+            "settings/passkeys/password_result.html",
             error="Only admin accounts can change passwords",
         )
 
@@ -194,22 +212,24 @@ def change_password():
     # Validation
     if not current_password or not new_password or not confirm_password:
         return render_template(
-            "components/password_result.html", error="All password fields are required"
+            "settings/passkeys/password_result.html",
+            error="All password fields are required",
         )
 
     if new_password != confirm_password:
         return render_template(
-            "components/password_result.html", error="New passwords do not match"
+            "settings/passkeys/password_result.html", error="New passwords do not match"
         )
 
     if not current_user.check_password(current_password):
         return render_template(
-            "components/password_result.html", error="Current password is incorrect"
+            "settings/passkeys/password_result.html",
+            error="Current password is incorrect",
         )
 
     if len(new_password) < 6:
         return render_template(
-            "components/password_result.html",
+            "settings/passkeys/password_result.html",
             error="New password must be at least 6 characters long",
         )
 
@@ -219,12 +239,13 @@ def change_password():
         # The new password ends the other sessions of the account.
         keep_signed_in()
         return render_template(
-            "components/password_result.html", success="Password changed successfully"
+            "settings/passkeys/password_result.html",
+            success="Password changed successfully",
         )
     except Exception:
         db.session.rollback()
         return render_template(
-            "components/password_result.html", error="Failed to change password"
+            "settings/passkeys/password_result.html", error="Failed to change password"
         )
 
 
@@ -260,8 +281,8 @@ def admin_passkeys(admin_id):
 
     if request.headers.get("HX-Request"):
         return render_template(
-            "components/admin_passkeys.html", admin=admin, passkeys=passkeys
+            "settings/passkeys/admin_passkeys.html", admin=admin, passkeys=passkeys
         )
     return render_template(
-        "components/admin_passkeys.html", admin=admin, passkeys=passkeys
+        "settings/passkeys/admin_passkeys.html", admin=admin, passkeys=passkeys
     )

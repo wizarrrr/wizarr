@@ -281,10 +281,6 @@ class AudiobookshelfClient(RestApiMixin):
 
     # --- users ---------------------------------------------------------
 
-    def _get_server_users(self) -> list[User]:
-        """Get all users for this server from database."""
-        return User.query.filter(User.server_id == self.server_id).all()
-
     def _extract_abs_permissions(self, abs_user: dict) -> dict[str, bool]:
         """Extract all permissions from an Audiobookshelf user object."""
         permissions = abs_user.get("permissions", {}) or {}
@@ -362,69 +358,29 @@ class AudiobookshelfClient(RestApiMixin):
         )
         user.set_accessible_libraries(library_names if not has_full_access else None)
 
-    def list_users(self) -> list[User]:
-        """Sync users from Audiobookshelf to database with all permissions and library access."""
-        if not self.server_id:
-            return []
+    def _fetch_remote_users(self) -> dict[str, dict]:
+        """Return the Audiobookshelf users by id."""
+        response = self.get(f"{self.API_PREFIX}/users")
+        response.raise_for_status()
+        data = response.json()
+        raw_users = data if isinstance(data, list) else data.get("users", [])
+        return {u["id"]: u for u in raw_users}
 
-        # The remote call comes first, before any DB write, so the SQLite
-        # write lock is not held while we wait for the server.
-        try:
-            response = self.get(f"{self.API_PREFIX}/users")
-            response.raise_for_status()
-            data = response.json()
-            raw_users = data if isinstance(data, list) else data.get("users", [])
-        except Exception as exc:
-            logging.warning("ABS: failed to list users – %s", exc)
-            return self._get_server_users()
+    def _new_user_row(self, remote_user: dict) -> User:
+        return User(
+            username=remote_user.get("username", "abs-user"),
+            email=remote_user.get("email", ""),
+            code="empty",
+        )
 
-        abs_users_by_id = {u["id"]: u for u in raw_users}
-
-        known_users = self._get_server_users()
-        if self._skip_prune_on_empty_remote(not abs_users_by_id, known_users):
-            return known_users
-
+    def _user_sync_context(self, remote_users: dict[str, dict]) -> dict[str, str]:  # noqa: ARG002
         # Read the library rows one time for all users.
-        library_names_by_id = self._library_names_by_external_id()
+        return self._library_names_by_external_id()
 
-        # Remove users no longer in Audiobookshelf, add new users. Use the rows
-        # that are already loaded, not one query for each remote user.
-        synced_users: list[User] = []
-        for db_user in known_users:
-            if db_user.token in abs_users_by_id:
-                synced_users.append(db_user)
-            else:
-                db.session.delete(db_user)
-
-        known_tokens = {user.token for user in synced_users}
-        for uid, abs_user in abs_users_by_id.items():
-            if uid not in known_tokens:
-                new_user = User(
-                    token=uid,
-                    username=abs_user.get("username", "abs-user"),
-                    email=abs_user.get("email", ""),
-                    code="empty",
-                    server_id=self.server_id,
-                )
-                db.session.add(new_user)
-                synced_users.append(new_user)
-
-        # Sync all permissions and library access
-        for user in synced_users:
-            self._sync_user_permissions(
-                user, abs_users_by_id[user.token], library_names_by_id
-            )
-
-        try:
-            db.session.commit()
-            logging.info(
-                f"Synced {len(abs_users_by_id)} Audiobookshelf users to database"
-            )
-        except Exception as e:
-            logging.error(f"Failed to sync Audiobookshelf user metadata: {e}")
-            db.session.rollback()
-
-        return self._get_server_users()
+    def _apply_remote_user(
+        self, user: User, remote_user: dict, context: dict[str, str]
+    ) -> None:
+        self._sync_user_permissions(user, remote_user, context)
 
     # --- user management ------------------------------------------------
 
@@ -768,6 +724,25 @@ class AudiobookshelfClient(RestApiMixin):
         except Exception:
             logging.exception("ABS: failed to update permissions for %s", user_id)
 
+    def apply_invite_libraries(
+        self, user_id: str, invitation: Invitation | None, allow_downloads: bool
+    ) -> None:
+        library_ids = []
+        if invitation and invitation.libraries:
+            server_id = self.server_id
+            selected_ids = [
+                lib.external_id
+                for lib in invitation.libraries
+                if lib.server_id == server_id
+            ]
+            enabled_count = Library.query.filter_by(
+                enabled=True, server_id=server_id
+            ).count()
+            if len(selected_ids) != enabled_count:
+                library_ids = selected_ids
+
+        self._set_specific_libraries(user_id, library_ids, allow_downloads)
+
     def _do_join(
         self,
         username: str,
@@ -813,65 +788,7 @@ class AudiobookshelfClient(RestApiMixin):
             if not user_id:
                 return False, "Failed to create user on server"
 
-            # Set library access
-            logging.info(
-                "ABS: Invitation libraries check - inv: %s, inv.libraries: %s",
-                inv,
-                inv.libraries if inv else None,
-            )
-
-            # Get all available libraries for this server
-            all_libraries = Library.query.filter_by(
-                enabled=True, server_id=server_id
-            ).all()
-            total_library_count = len(all_libraries)
-
-            if inv and inv.libraries:
-                logging.info(
-                    "ABS: Found %d libraries in invitation", len(inv.libraries)
-                )
-                for lib in inv.libraries:
-                    logging.info(
-                        "ABS: Library - ID: %s, external_id: %s, name: %s, server_id: %s",
-                        lib.id,
-                        lib.external_id,
-                        lib.name,
-                        lib.server_id,
-                    )
-
-                # Get the selected library IDs for this server
-                selected_libs = [
-                    lib for lib in inv.libraries if lib.server_id == server_id
-                ]
-                selected_count = len(selected_libs)
-
-                # Check if all libraries are selected
-                if selected_count == total_library_count:
-                    # All libraries selected - use empty list to trigger accessAllLibraries=true
-                    lib_ids = []
-                    logging.info(
-                        "ABS: All %d libraries selected for user %s - granting full access",
-                        total_library_count,
-                        user_id,
-                    )
-                else:
-                    # Specific libraries selected
-                    lib_ids = [lib.external_id for lib in selected_libs]
-                    logging.info(
-                        "ABS: Setting %d specific libraries for user %s: %s",
-                        selected_count,
-                        user_id,
-                        lib_ids,
-                    )
-            else:
-                # No specific libraries in invitation - grant access to all
-                lib_ids = []
-                logging.info(
-                    "ABS: No specific libraries in invitation - granting access to all libraries for user %s",
-                    user_id,
-                )
-
-            self._set_specific_libraries(user_id, lib_ids, allow_downloads)
+            self.apply_invite_libraries(user_id, inv, allow_downloads)
 
             # Calculate expiry
             from app.services.expiry import calculate_user_expiry
@@ -883,15 +800,16 @@ class AudiobookshelfClient(RestApiMixin):
             )
 
             # Store locally
-            local = User(
-                token=user_id,
-                username=username,
-                email=email,
-                code=code,
-                expires=expires,
-                server_id=server_id,
+            self.store_joined_user(
+                {
+                    "token": user_id,
+                    "username": username,
+                    "email": email,
+                    "code": code,
+                    "expires": expires,
+                    "server_id": server_id,
+                }
             )
-            db.session.add(local)
             db.session.commit()
 
             return True, ""

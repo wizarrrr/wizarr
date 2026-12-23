@@ -33,6 +33,15 @@ class ActivationTestClient(MediaClient):
     def list_users(self, *args, **kwargs):
         return []
 
+    def _fetch_remote_users(self):
+        return {}
+
+    def _new_user_row(self, remote_user):
+        return User(token="test", username="test")
+
+    def _apply_remote_user(self, user, remote_user, context):
+        return None
+
     def now_playing(self):
         return []
 

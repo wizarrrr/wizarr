@@ -93,7 +93,14 @@ def test_editing_a_navidrome_server_keeps_its_type(admin_client, session):
     # from changes with the route's wiring, the ping request does not.
     ok = Mock(status_code=200, url="http://navidrome.local:4533/rest/ping")
     ok.json.return_value = {"subsonic-response": {"status": "ok"}}
-    with patch("app.services.outbound.get", return_value=ok) as check:
+    # After the ping, the check signs in to the native API.
+    with (
+        patch("app.services.outbound.get", return_value=ok) as check,
+        patch(
+            "app.services.servers._check_navidrome_native_api",
+            return_value=(True, ""),
+        ),
+    ):
         resp = admin_client.post(
             f"/settings/servers/{server.id}/edit",
             data={

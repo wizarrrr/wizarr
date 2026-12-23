@@ -8,11 +8,15 @@ true or false values go to Flask, Flask-Session and Flask-Login unchanged.
 
 Flask-Session sets the session cookie in save_session(), after all
 after_request functions, so the wrapper below changes the cookies there.
+
+Behind an HTTPS reverse proxy without TRUST_PROXY_HEADERS, Flask sees plain
+HTTP and the "auto" cookies get no Secure attribute. The admin dashboard then
+shows a notice (insecure_cookie_notice).
 """
 
 import re
 
-from flask import request
+from flask import current_app, request
 
 _SECURE = re.compile(r";\s*secure\s*(;|$)", re.IGNORECASE)
 
@@ -62,5 +66,16 @@ class SecureCookieSessionInterface:
         return result
 
 
+def https_proxy_not_trusted() -> bool:
+    """True when a proxy says HTTPS but the "auto" cookies get no Secure."""
+    forwarded = request.headers.get("X-Forwarded-Proto", "")
+    return (
+        forwarded.split(",")[0].strip().lower() == "https"
+        and not request.is_secure
+        and bool(_auto_cookie_names(current_app))
+    )
+
+
 def init_cookies(app) -> None:
     app.session_interface = SecureCookieSessionInterface(app.session_interface)  # type: ignore[assignment]
+    app.context_processor(lambda: {"insecure_cookie_notice": https_proxy_not_trusted()})

@@ -93,12 +93,14 @@ class KomgaClient(RestApiMixin):
             _username: Username for the new user (unused - Komga uses email as username)
             password: Password for the new user
             email: Email address for the new user
-            allow_downloads: Whether to grant FILE_DOWNLOAD role
+            allow_downloads: Whether to grant the FILE_DOWNLOAD role.
+                PAGE_STREAMING is always granted. Komga's web reader requires
+                it, and the roles sent here replace Komga's default set.
 
         Returns:
             str: The new user's ID
         """
-        roles = ["USER"]
+        roles = ["USER", "PAGE_STREAMING"]
         if allow_downloads:
             roles.append("FILE_DOWNLOAD")
 
@@ -225,98 +227,59 @@ class KomgaClient(RestApiMixin):
             is_enabled=True,  # Komga doesn't have a disabled state in API
         )
 
-    def list_users(self) -> list[User]:
-        """Sync users from Komga into the local DB and return the list of User records."""
+    def _fetch_remote_users(self) -> dict[str, dict]:
+        """Return the Komga users by id."""
+        return {u["id"]: u for u in self.get("/api/v2/users").json()}
+
+    def _new_user_row(self, remote_user: dict) -> User:
+        return User(
+            username=remote_user["email"],
+            email=remote_user["email"],
+            code="empty",
+        )
+
+    def _user_sync_context(self, remote_users: dict[str, dict]) -> dict[str, Any]:
+        """Read the libraries one time for all users, before any DB write."""
+        # Fetch the server's libraries only if a user can see all libraries.
+        all_library_ids: list[str] = []
+        if any(u.get("sharedAllLibraries", False) for u in remote_users.values()):
+            all_library_ids = list(self.libraries().keys())
+
+        library_names_by_id = dict(
+            Library.query.with_entities(Library.external_id, Library.name)
+            .filter(Library.server_id == self.server_id)
+            .all()
+        )
+        return {
+            "all_library_ids": all_library_ids,
+            "library_names_by_id": library_names_by_id,
+        }
+
+    def _apply_remote_user(
+        self, user: User, remote_user: dict, context: dict[str, Any]
+    ) -> None:
+        roles = remote_user.get("roles", [])
+
+        # Update standardized User model columns
+        user.allow_downloads = "FILE_DOWNLOAD" in roles
+        user.allow_live_tv = False  # Komga doesn't have Live TV
+        user.is_admin = "ADMIN" in roles
+
         try:
-            response = self.get("/api/v2/users")
-            komga_users = {u["id"]: u for u in response.json()}
-            server_id = getattr(self, "server_id", None)
-
-            known_users = User.query.filter(User.server_id == server_id).all()
-            if self._skip_prune_on_empty_remote(not komga_users, known_users):
-                return known_users
-
-            # Fetch the server's libraries one time, before any DB write, and
-            # only if a user can see all libraries. Before, this remote call
-            # ran once per such user while the write transaction was open.
-            all_library_ids: list[str] | None = None
-            if any(u.get("sharedAllLibraries", False) for u in komga_users.values()):
-                all_library_ids = list(self.libraries().keys())
-
-            # Use the rows that are already loaded, not one query for each
-            # remote user. The match is for this server only, so a user with
-            # the same id on another server does not block this one.
-            users: list[User] = []
-            for db_user in known_users:
-                if db_user.token in komga_users:
-                    users.append(db_user)
-                else:
-                    db.session.delete(db_user)
-
-            known_tokens = {user.token for user in users}
-            for token, komga_user in komga_users.items():
-                if token not in known_tokens:
-                    new_user = User(
-                        token=token,
-                        username=komga_user["email"],
-                        email=komga_user["email"],
-                        code="empty",
-                        server_id=server_id,
-                    )
-                    db.session.add(new_user)
-                    users.append(new_user)
-
-            # Add policy attributes including library access from Komga
-            for user in users:
-                # Get the full user data from Komga to extract library info
-                komga_user_data = komga_users.get(user.token, {})
-                roles = komga_user_data.get("roles", [])
-
-                # Check for FILE_DOWNLOAD role to determine download permission
-                allow_downloads = "FILE_DOWNLOAD" in roles
-
-                # Update standardized User model columns
-                user.allow_downloads = allow_downloads
-                user.allow_live_tv = False  # Komga doesn't have Live TV
-                user.is_admin = "ADMIN" in roles
-
-            # Cache detailed metadata for all users (including library access)
-            self._cache_user_metadata_from_bulk_response(
-                users, komga_users, all_library_ids=all_library_ids
+            self._cache_user_metadata(user, remote_user, context)
+        except Exception as e:
+            logging.warning(
+                f"Failed to cache metadata for Komga user {user.token}: {e}"
             )
 
-            # Single commit for all user and metadata updates
-            try:
-                db.session.commit()
-            except Exception as e:
-                logging.error("Komga: failed to update user metadata – %s", e)
-                db.session.rollback()
-                return []
-
-            return users
-        except Exception as e:
-            logging.error(f"Failed to list Komga users: {e}")
-            return []
-
-    def _cache_user_metadata_from_bulk_response(
-        self,
-        users: list[User],
-        komga_users: dict,
-        *,
-        all_library_ids: list[str] | None = None,
+    def _cache_user_metadata(
+        self, user: User, raw_user: dict, context: dict[str, Any]
     ) -> None:
-        """Cache user metadata from bulk API response without individual API calls.
+        """Cache the details of one user from the bulk /api/v2/users response.
 
-        Args:
-            users: List of User objects to cache metadata for
-            komga_users: Dictionary of raw user data from bulk /api/v2/users response
-            all_library_ids: IDs of all server libraries. Give them when you
-                have them, so that this method does not fetch them again.
+        This method makes no API call. ``context`` comes from
+        ``_user_sync_context``.
         """
-        if not users or not komga_users:
-            return
-
-        from app.models import Library
         from app.services.media.utils import (
             DateHelper,
             LibraryAccessHelper,
@@ -324,81 +287,51 @@ class KomgaClient(RestApiMixin):
             create_standardized_user_details,
         )
 
-        server_id: int = getattr(self, "server_id", 0)
-        # Read the library rows one time for all users, not once per user.
-        library_names_by_id = dict(
-            Library.query.with_entities(Library.external_id, Library.name)
-            .filter(Library.server_id == server_id)
-            .all()
+        roles = raw_user.get("roles", [])
+
+        # Extract standardized permissions
+        permissions = StandardizedPermissions.for_basic_server(
+            "komga",
+            is_admin="ADMIN" in roles,
+            allow_downloads="FILE_DOWNLOAD" in roles,
         )
 
-        cached_count = 0
-        for user in users:
-            try:
-                # Get the raw user data from bulk response
-                raw_user = komga_users.get(user.token)
-                if not raw_user:
-                    continue
+        # Handle library access - always return actual library names
+        if raw_user.get("sharedAllLibraries", False):
+            shared_library_ids = context["all_library_ids"]
+        else:
+            # User has restricted library access
+            shared_library_ids = raw_user.get("sharedLibrariesIds", [])
 
-                roles = raw_user.get("roles", [])
+        # Always create restricted access with the actual library IDs
+        library_access = (
+            LibraryAccessHelper.create_restricted_access(
+                shared_library_ids,
+                self.server_id,
+                library_names_by_id=context["library_names_by_id"],
+            )
+            if shared_library_ids
+            else []
+        )
 
-                # Extract standardized permissions
-                permissions = StandardizedPermissions.for_basic_server(
-                    "komga",
-                    is_admin="ADMIN" in roles,
-                    allow_downloads="FILE_DOWNLOAD" in roles,
-                )
+        # Parse dates
+        created_at = DateHelper.parse_iso_date(raw_user.get("createdDate"))
+        last_active = DateHelper.parse_iso_date(raw_user.get("lastActiveDate"))
 
-                # Handle library access - always return actual library names
-                if raw_user.get("sharedAllLibraries", False):
-                    # User has access to all libraries - fetch all library IDs
-                    # from the server one time only.
-                    if all_library_ids is None:
-                        all_library_ids = list(self.libraries().keys())
-                    shared_library_ids = all_library_ids
-                else:
-                    # User has restricted library access
-                    shared_library_ids = raw_user.get("sharedLibrariesIds", [])
+        # Create standardized user details
+        details = create_standardized_user_details(
+            user_id=user.token,
+            username=raw_user.get("email", "Unknown"),
+            email=raw_user.get("email"),
+            permissions=permissions,
+            library_access=library_access,
+            created_at=created_at,
+            last_active=last_active,
+            is_enabled=True,  # Komga doesn't have a disabled state
+        )
 
-                # Always create restricted access with the actual library IDs
-                library_access = (
-                    LibraryAccessHelper.create_restricted_access(
-                        shared_library_ids,
-                        server_id,
-                        library_names_by_id=library_names_by_id,
-                    )
-                    if shared_library_ids
-                    else []
-                )
-
-                # Parse dates
-                created_at = DateHelper.parse_iso_date(raw_user.get("createdDate"))
-                last_active = DateHelper.parse_iso_date(raw_user.get("lastActiveDate"))
-
-                # Create standardized user details
-                details = create_standardized_user_details(
-                    user_id=user.token,
-                    username=raw_user.get("email", "Unknown"),
-                    email=raw_user.get("email"),
-                    permissions=permissions,
-                    library_access=library_access,
-                    created_at=created_at,
-                    last_active=last_active,
-                    is_enabled=True,  # Komga doesn't have a disabled state
-                )
-
-                # Update the standardized metadata columns in the User record
-                user.update_standardized_metadata(details)
-                cached_count += 1
-
-            except Exception as e:
-                logging.warning(
-                    f"Failed to cache metadata for Komga user {user.token}: {e}"
-                )
-                continue
-
-        if cached_count > 0:
-            logging.info(f"Cached metadata for {cached_count} Komga users")
+        # Update the standardized metadata columns in the User record
+        user.update_standardized_metadata(details)
 
     def _set_library_access(self, user_id: str, library_ids: list[str]) -> None:
         """Set library access for a user."""
