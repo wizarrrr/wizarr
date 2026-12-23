@@ -126,8 +126,11 @@ def _get_server_context(server_type: str) -> dict[str, str | None]:
     context = {}
     if server:
         # Server-specific variables that steps can use
+        # Both names give the address for the users: the external URL when
+        # the server has one. The internal URL is for Wizarr only. _settings
+        # gives the same value for settings.server_url.
         context["external_url"] = server.external_url or server.url or ""
-        context["server_url"] = server.url or ""
+        context["server_url"] = context["external_url"]
         context["server_name"] = getattr(server, "name", "") or ""
         context["server_type"] = server.server_type
     else:
@@ -1359,8 +1362,7 @@ def _serve_bundle_step(
     """Render one step of a bundle for bundle_preview or public_bundle.
 
     ``public`` is for the public guide: the Previous / Next links stay on
-    /wizard/guide, the step has no labels of the admin preview, and
-    ``server_url`` is the external URL of the server when it has one.
+    /wizard/guide and the step has no labels of the admin preview.
     """
     idx = max(0, min(idx, len(steps) - 1))
     step = steps[idx]
@@ -1368,9 +1370,6 @@ def _serve_bundle_step(
     current_server_type = step.server_type
 
     context = _settings() | {"_": _} | _get_server_context(current_server_type or "")
-    if public:
-        # A visitor gets the address for the internet, as in ``settings``.
-        context["server_url"] = context["external_url"]
     html = _render(post, context, server_type=current_server_type)
 
     require_interaction = bool(post.get("require", False))

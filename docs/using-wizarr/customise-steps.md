@@ -193,7 +193,7 @@ You can import and export third-party bundles. Wizarr stores their content and a
 
 Wizarr renders step templates in a Jinja sandbox. A template cannot read Python internals or run commands on the server.
 
-Templates can use `server_name`, `server_type`, `server_url`, `external_url`, and the application settings, for example `discord_id` or `overseerr_url`. The same values are available through `settings`, for example `settings.server_name`. Wizarr does not give templates settings with credential names (passwords, tokens, secrets, and API keys), sessions, or Python objects.
+Templates can use `server_name`, `server_type`, `server_url`, `external_url`, and the application settings, for example `discord_id` or `overseerr_url`. `server_url` and `external_url` both give the public address of the server: the external URL when you set one, and the server URL when you did not. A step never shows the internal URL of a server that has an external URL. The same values are available through `settings`, for example `settings.server_name`. Wizarr does not give templates settings with credential names (passwords, tokens, secrets, and API keys), sessions, or Python objects.
 
 You can use the usual Jinja features: conditions, loops, `set`, `with`, macros, filters, and string methods. For translations, use `{{ _("Welcome") }}`, `{{ _("Welcome to %(name)s", name=server_name) }}`, or `{% trans %}...{% endtrans %}`. `url_for` is available for links to Wizarr pages and static files.
 
@@ -353,6 +353,8 @@ Welcome to **{{ server_name }}**!
 
 Your server is available at: {{ server_url }}
 ```
+
+`{{ server_url }}` is the address for your users: the external URL of the server when one is set (Servers → edit the server), and the server URL when it is not. `{{ external_url }}` gives the same address.
 
 ### Conditional Logic
 
