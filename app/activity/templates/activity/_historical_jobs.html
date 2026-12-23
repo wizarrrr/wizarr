@@ -28,7 +28,7 @@
             <p class="flex flex-wrap items-baseline gap-x-2 font-semibold text-fg">
               {{ job.server.name if job.server else _("Unknown Server") }}
               {% if job.server %}
-                <span class="text-meta font-normal text-fg-muted">{{ job.server.server_type|title }}</span>
+                <span class="text-meta font-normal text-fg-muted">{{ job.server.server_type|server_type_label }}</span>
               {% endif %}
             </p>
             <p class="text-meta text-fg-muted">

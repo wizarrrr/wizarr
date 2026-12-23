@@ -244,6 +244,13 @@ _SERVER_TYPE_LABELS = {
 }
 
 
+def server_type_label(server_type: str | None) -> str:
+    """Return the product name of *server_type* for the admin UI."""
+    if not server_type:
+        return ""
+    return _SERVER_TYPE_LABELS.get(server_type, server_type.title())
+
+
 def server_type_choices(current: str | None = None) -> list[tuple[str, str]]:
     """Return ``(server_type, label)`` pairs for every registered media client.
 
@@ -255,7 +262,7 @@ def server_type_choices(current: str | None = None) -> list[tuple[str, str]]:
     names += sorted(n for n in CLIENTS if n not in _SERVER_TYPE_ORDER)
     if current and current not in names:
         names.insert(0, current)
-    return [(name, _SERVER_TYPE_LABELS.get(name, name.title())) for name in names]
+    return [(name, server_type_label(name)) for name in names]
 
 
 def check_server_connection(server_type: str, url: str, token: str) -> tuple[bool, str]:

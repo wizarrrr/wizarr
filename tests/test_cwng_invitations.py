@@ -69,6 +69,7 @@ def test_invitation_creates_a_reader(app, admin_client, server, cwng):
     assert account["email"] == "sam@example.com"
     assert account["roles"]["viewer"] is True
     assert account["roles"]["download"] is True
+    assert account["roles"]["passwd"] is True
     assert cwng.passwords[account["id"]] == INVITEE_PASSWORD
     row = User.query.filter_by(server_id=server.id, username="sam").one()
     assert row.token == str(account["id"])
@@ -83,6 +84,7 @@ def test_invitation_without_downloads(app, admin_client, server, cwng):
     assert response.status_code == 302, response.get_data(as_text=True)
     assert cwng.user("sam")["roles"]["download"] is False
     assert cwng.user("sam")["roles"]["viewer"] is True
+    assert cwng.user("sam")["roles"]["passwd"] is True
 
 
 def test_mixed_plex_password_step_creates_the_cwng_account(

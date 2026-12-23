@@ -46,7 +46,7 @@
   {% call card(_("Historical Data Import"), _("Fetch watched history from Plex, Jellyfin, Emby, or AudiobookShelf to enrich analytics and dashboards")) %}
     {% set server_options = [("", _("Select a server..."))] %}
     {% for server in media_servers if server.server_type in ['plex', 'jellyfin', 'emby', 'audiobookshelf'] %}
-      {% set _added = server_options.append((server.id, server.name ~ " (" ~ server.server_type|title ~ ")")) %}
+      {% set _added = server_options.append((server.id, server.name ~ " (" ~ server.server_type|server_type_label ~ ")")) %}
     {% endfor %}
     {% if media_servers %}
       <form method="post"

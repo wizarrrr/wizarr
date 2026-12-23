@@ -102,12 +102,16 @@ def test_allow_downloads_toggle_updates_cwng_and_the_database(
     assert user.allow_downloads is False
     assert cwng.users[user_id]["roles"]["download"] is False
     assert cwng.users[user_id]["roles"]["viewer"] is True
+    assert cwng.users[user_id]["roles"]["passwd"] is False
     update_calls = [
         kwargs.get("json")
         for method, path, kwargs in cwng.calls
         if method == "POST" and path == f"/api/v1/admin/users/{user_id}"
     ]
     assert {"roles": {"viewer": True, "download": False}} in update_calls
+    assert all(
+        "passwd" not in (payload or {}).get("roles", {}) for payload in update_calls
+    )
 
 
 def test_reset_password_modal_and_post_work_for_cwng(

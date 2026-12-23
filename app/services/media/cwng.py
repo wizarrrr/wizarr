@@ -57,12 +57,23 @@ def _error_message(response: requests.Response | None) -> str:
 
 
 def _roles_payload(allow_downloads: bool) -> dict[str, bool]:
+    """Reader roles for a download-permission update.
+
+    CWNG updates only the keys present in ``roles``. Leave ``passwd`` out
+    so the Allow Downloads switch never grants it again after an admin
+    removed it.
+    """
+    return {"viewer": True, "download": bool(allow_downloads)}
+
+
+def _create_roles_payload(allow_downloads: bool) -> dict[str, bool]:
     """Reader roles for a new account.
 
     A fresh CWNG install gives a new user no rights, not even reading.
-    The token cannot grant admin, upload, edit or delete_books.
+    ``passwd`` lets the reader change their own password. The token cannot
+    grant admin, upload, edit or delete_books.
     """
-    return {"viewer": True, "download": bool(allow_downloads)}
+    return {**_roles_payload(allow_downloads), "passwd": True}
 
 
 def _download_allowed(remote_user: dict[str, Any]) -> bool:
@@ -172,7 +183,7 @@ class CwngClient(RestApiMixin):
         payload: dict[str, Any] = {
             "name": username,
             "password": password,
-            "roles": _roles_payload(allow_downloads),
+            "roles": _create_roles_payload(allow_downloads),
         }
         if email:
             payload["email"] = email

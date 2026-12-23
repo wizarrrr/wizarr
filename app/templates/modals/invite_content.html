@@ -39,7 +39,7 @@
                 {{ server_logo(s.server_type) }}
                 <span class="min-w-0 flex-1">
                   <span class="block truncate text-body font-semibold text-fg">{{ s.name }}</span>
-                  <span class="block text-meta text-fg-muted">{{ s.server_type|title }}</span>
+                  <span class="block text-meta text-fg-muted">{{ s.server_type|server_type_label }}</span>
                 </span>
                 <input type="checkbox"
                        class="checkbox"

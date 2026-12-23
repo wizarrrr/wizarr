@@ -78,8 +78,15 @@ def test_create_user_sends_reader_roles(app, server, cwng):
     assert str(account["id"]) == user_id
     assert account["roles"]["viewer"] is True
     assert account["roles"]["download"] is True
+    assert account["roles"]["passwd"] is True
     assert account["roles"]["admin"] is False
     assert cwng.passwords[account["id"]] == "Their-own-pw-1!"
+    create_payloads = [
+        kwargs.get("json")
+        for method, path, kwargs in cwng.calls
+        if method == "POST" and path == "/api/v1/admin/users"
+    ]
+    assert create_payloads[-1]["roles"]["passwd"] is True
 
 
 def test_create_user_without_downloads(app, server, cwng):
@@ -89,6 +96,7 @@ def test_create_user_without_downloads(app, server, cwng):
         )
     assert cwng.user("sam")["roles"]["download"] is False
     assert cwng.user("sam")["roles"]["viewer"] is True
+    assert cwng.user("sam")["roles"]["passwd"] is True
 
 
 def test_create_user_surfaces_cwng_reason(app, server, cwng):

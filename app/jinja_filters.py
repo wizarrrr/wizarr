@@ -108,7 +108,9 @@ def server_type_tag(server_type: str) -> Markup:
     """
     colour = _server_colour(server_type)
     # Always use black text for better contrast on these pastel backgrounds.
-    text = escape(server_type.title() if server_type else "Unknown")
+    from app.services.media.service import server_type_label
+
+    text = escape(server_type_label(server_type) if server_type else "Unknown")
     html = (
         f'<span class="text-xs inline-block font-medium px-2 py-0.5 rounded-lg" '
         f'style="background-color: {colour}; color: #000;">{text}</span>'
@@ -277,6 +279,9 @@ def render_jinja(text: str) -> Markup:
 
 def register_filters(app):
     """Register the custom Jinja filters on the given Flask *app*."""
+    from app.services.media.service import server_type_label
+
+    app.jinja_env.filters.setdefault("server_type_label", server_type_label)
     app.jinja_env.filters.setdefault("server_type_tag", server_type_tag)
     app.jinja_env.filters.setdefault("server_name_tag", server_name_tag)
     app.jinja_env.filters.setdefault("server_colour", _server_colour)
