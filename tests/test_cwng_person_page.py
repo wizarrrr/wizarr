@@ -1,11 +1,10 @@
-"""CWNG options on the person card: downloads, password reset, library mode."""
+"""CWNG options on the person card: downloads, password reset, and logo."""
 
 import pytest
 from flask import render_template_string
 
 from app.models import Identity, MediaServer, PasswordResetToken, User
 from app.services.media import client_base
-from app.services.media.cwng import CwngClient, CwngError
 from app.services.person_page import PERMISSION_TYPES, RESET_TYPES, context
 from tests.cwng_fake import TOKEN, URL, FakeCwng
 
@@ -33,8 +32,6 @@ def _reader(cwng, session, server, name="sam", **fields):
         password="Password-1",
         email=f"{name}@example.com",
         roles={"viewer": True, "download": True},
-        library_mode=fields.pop("library_mode", "monolibrary"),
-        auto_add_new_books=fields.pop("auto_add_new_books", False),
     )
     user = User(
         token=str(user_id),
@@ -43,8 +40,6 @@ def _reader(cwng, session, server, name="sam", **fields):
         code="None",
         server_id=server.id,
         allow_downloads=True,
-        cwng_library_mode=cwng.users[user_id]["library_mode"],
-        cwng_auto_add_new_books=cwng.users[user_id]["auto_add_new_books"],
         **fields,
     )
     session.add(user)
@@ -58,33 +53,23 @@ def test_permission_and_reset_types_include_cwng():
     assert "jellyfin" in RESET_TYPES
 
 
-def test_person_page_shows_cwng_download_reset_library_and_logo(
+def test_person_page_shows_cwng_download_reset_and_logo(
     admin_client, session, server, cwng
 ):
-    user, _user_id = _reader(cwng, session, server, auto_add_new_books=True)
+    user, _user_id = _reader(cwng, session, server)
 
     body = admin_client.get(f"/user/{user.id}", headers=HX).get_data(as_text=True)
 
     assert f'id="allow_downloads_{user.id}"' in body
     assert f"/users/{user.id}/reset-password-modal" in body
-    assert f"/user/{user.id}/cwng-library" in body
-    assert 'name="library_mode"' in body
-    assert 'value="monolibrary"' in body
-    assert 'id="auto_add_new_books_' + str(user.id) + '"' in body
     assert "img/svg-logos/cwng.svg" in body
     assert "Livros" in body
 
 
-def test_person_page_reads_cwng_options_from_the_database(
+def test_person_page_reads_only_the_database_for_cwng(
     admin_client, session, server, cwng, monkeypatch
 ):
-    user, _user_id = _reader(
-        cwng,
-        session,
-        server,
-        library_mode="personal_library",
-        auto_add_new_books=True,
-    )
+    user, _user_id = _reader(cwng, session, server)
     calls: list[str] = []
 
     def no_client(server, *args, **kwargs):
@@ -95,11 +80,10 @@ def test_person_page_reads_cwng_options_from_the_database(
         "app.services.media.service.get_client_for_media_server", no_client
     )
 
-    body = admin_client.get(f"/user/{user.id}", headers=HX).get_data(as_text=True)
+    response = admin_client.get(f"/user/{user.id}", headers=HX)
 
+    assert response.status_code == 200
     assert calls == []
-    assert 'value="personal_library"' in body
-    assert "selected" in body
 
 
 def test_allow_downloads_toggle_updates_cwng_and_the_database(
@@ -192,130 +176,6 @@ def test_person_with_jellyfin_and_cwng_can_reset_either(
         cwng_user.id,
     ]
     assert page["reset_account"].id == jelly_user.id
-
-
-def test_sync_stores_library_options(app, session, server, cwng):
-    cwng.add_user(
-        "reader",
-        password="Password-1",
-        email="reader@example.com",
-        roles={"viewer": True},
-        library_mode="personal_library",
-        auto_add_new_books=True,
-    )
-    with app.app_context():
-        users = CwngClient(media_server=server).list_users()
-    assert users[0].cwng_library_mode == "personal_library"
-    assert users[0].cwng_auto_add_new_books is True
-
-
-def test_sync_leaves_library_options_when_cwng_omits_them(app, session, server, cwng):
-    cwng.include_library_fields = False
-    user_id = cwng.add_user(
-        "reader",
-        password="Password-1",
-        email="reader@example.com",
-        roles={"viewer": True},
-    )
-    row = User(
-        token=str(user_id),
-        username="reader",
-        email="reader@example.com",
-        code="cwng",
-        server_id=server.id,
-        cwng_library_mode="personal_library",
-        cwng_auto_add_new_books=True,
-    )
-    session.add(row)
-    session.commit()
-
-    with app.app_context():
-        CwngClient(media_server=server).list_users()
-
-    session.refresh(row)
-    assert row.cwng_library_mode == "personal_library"
-    assert row.cwng_auto_add_new_books is True
-
-
-def test_update_library_options_posts_to_cwng(app, session, server, cwng):
-    user, user_id = _reader(cwng, session, server)
-    with app.app_context():
-        body = CwngClient(media_server=server).update_library_options(
-            user.token,
-            library_mode="personal_library",
-            auto_add_new_books=True,
-        )
-    assert body["library_mode"] == "personal_library"
-    assert body["auto_add_new_books"] is True
-    assert cwng.users[user_id]["library_mode"] == "personal_library"
-    assert cwng.users[user_id]["auto_add_new_books"] is True
-
-
-def test_update_library_options_rejects_an_unknown_mode(app, server, cwng):
-    user_id = cwng.add_user(
-        "sam", password="Password-1", email="sam@example.com", roles={"viewer": True}
-    )
-    with app.app_context(), pytest.raises(CwngError, match="library_mode") as caught:
-        CwngClient(media_server=server).update_library_options(
-            str(user_id), library_mode="shared"
-        )
-    assert caught.value.code == "invalid_library_mode"
-
-
-def test_person_card_library_update_persists(admin_client, session, server, cwng):
-    user, user_id = _reader(cwng, session, server)
-
-    response = admin_client.post(
-        f"/user/{user.id}/cwng-library",
-        data={"library_mode": "personal_library", "auto_add_new_books": "true"},
-        headers=HX,
-    )
-
-    assert response.status_code == 200
-    assert response.headers["HX-Trigger"] == "closeModal"
-    session.refresh(user)
-    assert user.cwng_library_mode == "personal_library"
-    assert user.cwng_auto_add_new_books is True
-    assert cwng.users[user_id]["library_mode"] == "personal_library"
-    assert cwng.users[user_id]["auto_add_new_books"] is True
-
-
-def test_person_card_library_update_rejects_invalid_mode(
-    admin_client, session, server, cwng
-):
-    user, user_id = _reader(cwng, session, server)
-
-    response = admin_client.post(
-        f"/user/{user.id}/cwng-library",
-        data={"library_mode": "shared"},
-        headers=HX,
-    )
-
-    assert response.status_code == 200
-    assert response.headers["HX-Retarget"] == f"#cwng-library-error-{user.id}"
-    session.refresh(user)
-    assert user.cwng_library_mode == "monolibrary"
-    assert cwng.users[user_id]["library_mode"] == "monolibrary"
-
-
-def test_person_card_library_mode_rejected_does_not_persist(
-    admin_client, session, server, cwng
-):
-    cwng.reject_library_mode = True
-    user, user_id = _reader(cwng, session, server)
-
-    response = admin_client.post(
-        f"/user/{user.id}/cwng-library",
-        data={"library_mode": "personal_library"},
-        headers=HX,
-    )
-
-    assert response.status_code == 200
-    assert response.headers["HX-Retarget"] == f"#cwng-library-error-{user.id}"
-    assert b"cannot switch library mode" in response.data
-    session.refresh(user)
-    assert user.cwng_library_mode == "monolibrary"
-    assert cwng.users[user_id]["library_mode"] == "monolibrary"
 
 
 def test_server_logo_cwng_uses_the_svg(app):

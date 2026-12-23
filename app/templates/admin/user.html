@@ -8,7 +8,7 @@
 {% from "components/button.html" import button, icon_button %}
 {% from "components/card.html" import card %}
 {% from "components/empty_state.html" import empty_state %}
-{% from "components/form.html" import field, select, toggle %}
+{% from "components/form.html" import field, toggle %}
 {% from "components/icon.html" import icon %}
 {% from "components/modal.html" import modal %}
 {% from "admin/_macros.html" import avatar, server_logo %}
@@ -154,27 +154,6 @@
                     </form>
                   {% endfor %}
                 </div>
-              {% endif %}
-              {% if server and server.server_type == "cwng" %}
-                <form class="mt-4 space-y-3"
-                      hx-post="{{ url_for('admin.update_cwng_library', db_id=account.id) }}"
-                      hx-trigger="change"
-                      hx-swap="none"
-                      data-cwng-library-form>
-                  {{ select("library_mode",
-                    _("Library mode"),
-                    [("monolibrary", _("Shared library")), ("personal_library", _("Personal library"))],
-                    selected=account.cwng_library_mode or "monolibrary",
-                    id="library_mode_" ~ account.id) }}
-                  {{ toggle("auto_add_new_books",
-                    _("Add new books automatically"),
-                    checked=account.cwng_auto_add_new_books,
-                    value="true",
-                    id="auto_add_new_books_" ~ account.id) }}
-                  <p id="cwng-library-error-{{ account.id }}"
-                     class="text-meta font-medium text-danger"
-                     role="alert"></p>
-                </form>
               {% endif %}
               {% set lib_data = user_libraries_map.get(account.id, {}) %}
               {% set libraries = lib_data.get("libraries", []) %}

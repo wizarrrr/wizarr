@@ -33,54 +33,27 @@ if TYPE_CHECKING:
     from collections.abc import Collection
 
 USERS_PATH = "/api/v1/admin/users"
-LIBRARY_MODES = ("monolibrary", "personal_library")
 
 
 class CwngError(Exception):
     """CWNG refused the request. The message is safe to show the invitee."""
-
-    def __init__(self, message: str, *, code: str | None = None):
-        super().__init__(message)
-        self.code = code
-
-
-def _error_body(response: requests.Response | None) -> dict[str, Any] | None:
-    if response is None:
-        return None
-    try:
-        body = response.json()
-    except ValueError:
-        return None
-    return body if isinstance(body, dict) else None
 
 
 def _error_message(response: requests.Response | None) -> str:
     """Return the reason that CWNG gives in an error response."""
     if response is None:
         return "Calibre-Web NextGen returned an error"
-    body = _error_body(response)
-    if body is not None:
+    try:
+        body = response.json()
+    except ValueError:
+        body = None
+    if isinstance(body, dict):
         error = body.get("error")
         if isinstance(error, dict) and error.get("message"):
             return str(error["message"])
         if body.get("message"):
             return str(body["message"])
     return f"Calibre-Web NextGen returned HTTP {response.status_code}"
-
-
-def _error_code(response: requests.Response | None) -> str | None:
-    """Return the CWNG error code, for example ``library_mode_rejected``."""
-    body = _error_body(response)
-    if body is None:
-        return None
-    error = body.get("error")
-    if isinstance(error, dict) and error.get("code"):
-        return str(error["code"])
-    return None
-
-
-def _cwng_error(response: requests.Response | None) -> CwngError:
-    return CwngError(_error_message(response), code=_error_code(response))
 
 
 def _roles_payload(allow_downloads: bool) -> dict[str, bool]:
@@ -97,18 +70,6 @@ def _download_allowed(remote_user: dict[str, Any]) -> bool:
     if isinstance(roles, dict):
         return bool(roles.get("download"))
     return False
-
-
-def _apply_library_options(user: User, remote_user: dict[str, Any]) -> None:
-    """Copy library_mode and auto_add_new_books when CWNG sent them.
-
-    Older instances omit these keys. Leave the stored values alone then.
-    """
-    mode = remote_user.get("library_mode")
-    if mode in LIBRARY_MODES:
-        user.cwng_library_mode = mode
-    if "auto_add_new_books" in remote_user:
-        user.cwng_auto_add_new_books = bool(remote_user.get("auto_add_new_books"))
 
 
 @register_media_client("cwng")
@@ -186,7 +147,6 @@ class CwngClient(RestApiMixin):
         user.allow_live_tv = False
         user.allow_camera_upload = False
         user.is_admin = False
-        _apply_library_options(user, remote_user)
         details = create_standardized_user_details(
             user_id=str(remote_user.get("id", user.token)),
             username=user.username,
@@ -222,7 +182,7 @@ class CwngClient(RestApiMixin):
             response = exc.response
             status = getattr(response, "status_code", None)
             if status in {400, 403, 409}:
-                raise _cwng_error(response) from exc
+                raise CwngError(_error_message(response)) from exc
             raise
         body = response.json()
         user_id = body.get("id") if isinstance(body, dict) else None
@@ -231,39 +191,10 @@ class CwngClient(RestApiMixin):
         return str(user_id)
 
     def update_user(self, user_id: str, updates: dict[str, Any]) -> dict[str, Any]:
-        """Update email, roles, language, password or library options of a reader."""
-        try:
-            response = self.post(f"{USERS_PATH}/{user_id}", json=updates)
-        except requests.HTTPError as exc:
-            response = exc.response
-            status = getattr(response, "status_code", None)
-            if status in {400, 403, 409}:
-                raise _cwng_error(response) from exc
-            raise
+        """Update email, roles, language or password of a reader."""
+        response = self.post(f"{USERS_PATH}/{user_id}", json=updates)
         body = response.json()
         return body if isinstance(body, dict) else {}
-
-    def update_library_options(
-        self,
-        user_id: str,
-        *,
-        library_mode: str | None = None,
-        auto_add_new_books: bool | None = None,
-    ) -> dict[str, Any]:
-        """Set library_mode and/or auto_add_new_books on a reader."""
-        updates: dict[str, Any] = {}
-        if library_mode is not None:
-            if library_mode not in LIBRARY_MODES:
-                raise CwngError(
-                    "library_mode must be 'monolibrary' or 'personal_library'",
-                    code="invalid_library_mode",
-                )
-            updates["library_mode"] = library_mode
-        if auto_add_new_books is not None:
-            updates["auto_add_new_books"] = bool(auto_add_new_books)
-        if not updates:
-            return {}
-        return self.update_user(user_id, updates)
 
     def enable_user(self, user_id: str) -> bool:  # noqa: ARG002
         structlog.get_logger().warning("CWNG does not support enabling users")
@@ -474,17 +405,6 @@ class CwngClient(RestApiMixin):
                     "is_admin": False,
                 }
             )
-            try:
-                remote = self._fetch_remote_users().get(user_id)
-            except Exception:
-                remote = None
-            if remote:
-                row = User.query.filter_by(
-                    server_id=getattr(self, "server_id", None),
-                    token=user_id,
-                ).first()
-                if row:
-                    self._apply_remote_user(row, remote, None)
             db.session.commit()
             return True, ""
         except CwngError as exc:

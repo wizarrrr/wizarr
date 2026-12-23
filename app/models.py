@@ -206,10 +206,6 @@ class User(db.Model, UserMixin):
     accessible_libraries = db.Column(
         db.Text, nullable=True
     )  # JSON array of library names
-    # CWNG library options. GET /user/<id> reads only the database, so the
-    # person page cannot ask the server. NULL until the next user sync.
-    cwng_library_mode = db.Column(db.String, nullable=True)
-    cwng_auto_add_new_books = db.Column(db.Boolean, nullable=True)
 
     created_at = db.Column(
         db.DateTime, default=lambda: datetime.now(UTC), nullable=True

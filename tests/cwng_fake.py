@@ -31,7 +31,6 @@ BLOCKED_ROLES = ("admin", "upload", "edit", "delete_books")
 _USER_PATH = re.compile(r"^/api/v1/admin/users/(\d+)$")
 _DELETE_PATH = re.compile(r"^/api/v1/admin/users/(\d+)/delete$")
 _RESET_PATH = re.compile(r"^/api/v1/admin/users/(\d+)/reset-password$")
-LIBRARY_MODES = ("monolibrary", "personal_library")
 
 
 def _response(url, status=200, body=None, headers=None):
@@ -59,18 +58,9 @@ def _error(code, message, status):
 class FakeCwng:
     """Keeps users, and answers as CWNG does for a service token."""
 
-    def __init__(
-        self,
-        *,
-        token=TOKEN,
-        mail_configured=False,
-        include_library_fields=True,
-        reject_library_mode=False,
-    ):
+    def __init__(self, *, token=TOKEN, mail_configured=False):
         self.token = token
         self.mail_configured = mail_configured
-        self.include_library_fields = include_library_fields
-        self.reject_library_mode = reject_library_mode
         self.users: dict[int, dict] = {}
         self.passwords: dict[int, str] = {}
         self.next_id = 1
@@ -97,8 +87,6 @@ class FakeCwng:
         email="",
         roles=None,
         is_guest=False,
-        library_mode="monolibrary",
-        auto_add_new_books=False,
     ):
         user_id = self.next_id
         self.next_id += 1
@@ -122,8 +110,6 @@ class FakeCwng:
             "default_language": "all",
             "is_guest": is_guest or name == "Guest",
             "roles": role_map,
-            "library_mode": library_mode,
-            "auto_add_new_books": bool(auto_add_new_books),
         }
         self.passwords[user_id] = password
         return user_id
@@ -138,7 +124,7 @@ class FakeCwng:
         return any(roles.get(role) for role in BLOCKED_ROLES)
 
     def _serialize(self, user):
-        payload = {
+        return {
             "id": user["id"],
             "name": user["name"],
             "email": user["email"],
@@ -148,12 +134,6 @@ class FakeCwng:
             "is_guest": bool(user.get("is_guest")),
             "roles": dict(user.get("roles") or {}),
         }
-        if self.include_library_fields:
-            payload["library_mode"] = user.get("library_mode") or "monolibrary"
-            payload["can_switch_library_mode"] = False
-            payload["library_mode_managed"] = True
-            payload["auto_add_new_books"] = bool(user.get("auto_add_new_books"))
-        return payload
 
     def request(self, method, url, **kwargs):
         method = method.upper()
@@ -268,30 +248,6 @@ class FakeCwng:
                     "invalid_request", "password must be a non-empty string", 400
                 )
             self.passwords[user_id] = password
-        if "library_mode" in data:
-            mode = data.get("library_mode")
-            if mode not in LIBRARY_MODES:
-                return _error(
-                    "invalid_library_mode",
-                    "library_mode must be 'monolibrary' or 'personal_library'",
-                    400,
-                )
-            if self.reject_library_mode:
-                return _error(
-                    "library_mode_rejected",
-                    "This account cannot switch library mode",
-                    400,
-                )
-            user["library_mode"] = mode
-        if "auto_add_new_books" in data:
-            auto_add = data.get("auto_add_new_books")
-            if not isinstance(auto_add, bool):
-                return _error(
-                    "invalid_request",
-                    "auto_add_new_books must be true or false",
-                    400,
-                )
-            user["auto_add_new_books"] = auto_add
         return 200, self._serialize(user)
 
     def _delete(self, user_id):
