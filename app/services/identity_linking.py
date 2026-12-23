@@ -36,3 +36,10 @@ def link_user_accounts(user_ids: Sequence[int | str]) -> bool:
         user.identity = identity
     db.session.commit()
     return True
+
+
+def delete_empty_identities(identity_ids: Iterable[int]) -> None:
+    """Delete these identities when no account has them. Does not commit."""
+    Identity.query.filter(
+        Identity.id.in_(identity_ids), ~Identity.accounts.any()
+    ).delete(synchronize_session="fetch")

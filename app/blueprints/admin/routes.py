@@ -36,7 +36,11 @@ from app.models import (
 )
 from app.services import admin_identity, whats_new
 from app.services.expiry import get_expiring_this_week_users
-from app.services.identity_linking import link_user_accounts, primary_account
+from app.services.identity_linking import (
+    delete_empty_identities,
+    link_user_accounts,
+    primary_account,
+)
 from app.services.invites import create_invite
 from app.services.media.service import (
     EMAIL_RE,
@@ -1056,12 +1060,7 @@ def unlink_account():
     db.session.commit()
 
     # Clean up orphaned Identity rows
-    from app.models import Identity  # local import to avoid circular refs
-
-    for iid in identities_to_check:
-        identity = db.session.get(Identity, iid)
-        if identity and not identity.accounts:
-            db.session.delete(identity)
+    delete_empty_identities(identities_to_check)
     db.session.commit()
 
     # Trigger user table refresh to preserve filters/sorting
