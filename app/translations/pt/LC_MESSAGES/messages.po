@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-12-22 10:14+0000\n"
-"PO-Revision-Date: 2026-07-03 06:42+0000\n"
-"Last-Translator: ssantos <ssantos@web.de>\n"
+"PO-Revision-Date: 2026-12-23 10:07+0000\n"
+"Last-Translator: Rodrigo R Braz <rfsbraz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese <https://hosted.weblate.org/projects/wizarr/wizarr-"
 "universal/pt/>\n"
 "Language: pt\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.7.1.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 "Generated-By: Babel 2.17.0\n"
 
 msgid "Failed to load settings"
@@ -33,7 +33,7 @@ msgid "Failed to load activity data"
 msgstr "Falha ao carregar dados de atividade"
 
 msgid "Failed to load activity summary"
-msgstr "Falhado ao carregar o resumo da atividade"
+msgstr "Falha ao carregar o resumo da atividade"
 
 msgid "Failed to get activity statistics"
 msgstr "Falha ao obter estatísticas de atividade"
@@ -208,7 +208,7 @@ msgstr[0] "%(num)d dia"
 msgstr[1] "%(num)d dias"
 
 msgid "Limit"
-msgstr "Ilimitado"
+msgstr "Limite"
 
 msgid "Unlimited"
 msgstr "Ilimitado"
@@ -238,7 +238,7 @@ msgid "No historical import jobs yet."
 msgstr "Ainda não há tarefas de importação históricas."
 
 msgid "Video"
-msgstr "definições de"
+msgstr "Vídeo"
 
 msgid "Audio"
 msgstr "Áudio"
@@ -578,8 +578,8 @@ msgstr "Falha ao criar a chave de API devido a um erro da base de dados."
 msgid ""
 "API key created successfully. Please copy it now as it won't be shown again."
 msgstr ""
-"Chave de API criada com sucesso. Por favor, copie-a agora pois ela não será "
-"exibida novamente."
+"Chave de API criada com sucesso. Por favor, copie-a agora pois não voltará a "
+"ser mostrada."
 
 msgid "API key deleted successfully"
 msgstr "Chave de API apagada com sucesso"
@@ -703,7 +703,7 @@ msgstr "Nome de utilizador/Palavra-passe"
 
 #, python-brace-format
 msgid "Missing required fields: {fields}"
-msgstr "Campos obrigatórios faltam: {fields}"
+msgstr "Faltam campos obrigatórios: {fields}"
 
 msgid "Error"
 msgstr "Erro"
@@ -712,7 +712,7 @@ msgid "Library scan failed"
 msgstr "Falha na verificação da biblioteca"
 
 msgid "Settings saved successfully!"
-msgstr "Configurações gravadas com sucesso!"
+msgstr "Definições guardadas com sucesso!"
 
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
@@ -774,7 +774,7 @@ msgid ""
 "the next step."
 msgstr ""
 "Esta etapa não pôde ser carregada. Por favor, entre em contacto com o "
-"administrador ou pule para a próxima etapa."
+"administrador ou avance para a etapa seguinte."
 
 msgid "Invalid or expired invitation"
 msgstr "Convite inválido ou expirado"
@@ -875,7 +875,7 @@ msgstr "Foram importados {} itens com sucesso"
 
 #, python-brace-format
 msgid " and updated {} existing items"
-msgstr " e atualizou {} elementos existentes"
+msgstr " e foram atualizados {} itens existentes"
 
 #, python-brace-format
 msgid "Import failed: {}"
@@ -997,7 +997,7 @@ msgid ""
 "is running and accessible."
 msgstr ""
 "A conexão com o servidor %(server_type)s expirou. Por favor, verifique se o "
-"servidor funciona e acessível."
+"servidor funciona e está acessível."
 
 #, python-format
 msgid ""
@@ -1048,7 +1048,7 @@ msgid "Drop API not found. Check the server URL."
 msgstr "API do Drop não encontrada. Verifique a URL do servidor."
 
 msgid "Drop"
-msgstr "Remover"
+msgstr "Drop"
 
 msgid "Welcome to the new Wizarr"
 msgstr "Bem-vindo ao novo Wizarr"
@@ -1271,7 +1271,7 @@ msgstr "Aceitar convite"
 
 #, python-format
 msgid "You've been invited to join the %(name)s server!"
-msgstr "Foste convidado para entrar no servidor %(name)s!"
+msgstr "Foi convidado para entrar no servidor %(name)s!"
 
 msgid "You've been invited!"
 msgstr "Foi convidado!"
@@ -1324,13 +1324,13 @@ msgid "Creating account..."
 msgstr "A criar conta..."
 
 msgid "Enter your username"
-msgstr "Digite o seu nome de utilizador"
+msgstr "Introduza o seu nome de utilizador"
 
 msgid "Email"
 msgstr "E-mail"
 
 msgid "Enter your email"
-msgstr "Digite o seu email"
+msgstr "Introduza o seu e-mail"
 
 msgid "Invite Code"
 msgstr "Código de convite"
@@ -1370,7 +1370,7 @@ msgid "Remember me"
 msgstr "Lembrar-me"
 
 msgid "Sign in"
-msgstr "Registrar"
+msgstr "Iniciar sessão"
 
 msgid "Authenticating..."
 msgstr "A autenticar..."
@@ -1454,7 +1454,7 @@ msgid "This link expires on"
 msgstr "Esta ligação expira em"
 
 msgid "Enter new password (8-128 characters)"
-msgstr "Digite a nova palavra-passe (8-128 caracteres)"
+msgstr "Introduza a nova palavra-passe (8-128 caracteres)"
 
 msgid "Between 8 and 128 characters"
 msgstr "Entre 8 e 128 caracteres"
@@ -1546,7 +1546,7 @@ msgid "Everyone who can watch, and the invitations on the way."
 msgstr "Todas as pessoas que podem ver, e os convites pendentes."
 
 msgid "Latest Accepted Invites"
-msgstr "Últimos Convites Aceitos"
+msgstr "Últimos Convites Aceites"
 
 msgid "Recently joined"
 msgstr "Recém-chegados"
@@ -1562,10 +1562,10 @@ msgid "Next"
 msgstr "Seguinte"
 
 msgid "No recent invitations accepted"
-msgstr "Nenhum convite aceito recentemente"
+msgstr "Nenhum convite aceite recentemente"
 
 msgid "Accepted invitations will appear here"
-msgstr "Convites aceitos aparecerão aqui"
+msgstr "Convites aceites aparecerão aqui"
 
 msgid "Loading expired users history..."
 msgstr "A carregar o histórico de utilizadores expirados..."
@@ -1728,13 +1728,13 @@ msgid "No servers configured"
 msgstr "Nenhum servidor configurado"
 
 msgid "Add media servers to monitor their health"
-msgstr "Adicione servidores de média para monitorar a sua saúde"
+msgstr "Adicione servidores de média para monitorizar o seu estado"
 
 msgid "Add a server"
 msgstr "Adicionar um servidor"
 
 msgid "Failed to load server health"
-msgstr "Falha ao carregar saúde do servidor"
+msgstr "Falha ao carregar o estado do servidor"
 
 msgid "Unknown error occurred"
 msgstr "Ocorreu um erro desconhecido"
@@ -1746,7 +1746,7 @@ msgid "Disabled"
 msgstr "Desativado"
 
 msgid "Edit nickname"
-msgstr "Editar apelido"
+msgstr "Editar alcunha"
 
 #, python-format
 msgid "Watching %(title)s"
@@ -1774,7 +1774,7 @@ msgid "Allow Downloads"
 msgstr "Permitir descargas"
 
 msgid "Allow Live TV"
-msgstr "Permitir TV ao Vivo"
+msgstr "Permitir TV em Direto"
 
 msgid "Allow Camera Upload"
 msgstr "Permitir Carregamento da Câmara"
@@ -1784,7 +1784,7 @@ msgstr "Acesso às Bibliotecas"
 
 msgid "Click to toggle library access. Updates save automatically."
 msgstr ""
-"Clique para alternar o acesso à biblioteca. As atualizações são gravadas "
+"Clique para alternar o acesso à biblioteca. As atualizações são guardadas "
 "automaticamente."
 
 msgid "No libraries available"
@@ -1828,7 +1828,7 @@ msgid "Invitation"
 msgstr "Convite"
 
 msgid "Joined"
-msgstr "Cadastrado"
+msgstr "Aderiu em"
 
 msgid "Wizard bundle"
 msgstr "Pacote do assistente"
@@ -1990,8 +1990,8 @@ msgid ""
 "Your API key has been created. Please copy it now as it will not be shown "
 "again."
 msgstr ""
-"A sua chave de API foi criada. Por favor, copie-a agora pois ela não será "
-"exibida novamente."
+"A sua chave de API foi criada. Por favor, copie-a agora pois não voltará a "
+"ser mostrada."
 
 msgid "API Key Created Successfully"
 msgstr "Chave de API Criada com Sucesso"
@@ -2013,7 +2013,7 @@ msgstr "Introduza um nome descritivo para esta chave de API"
 
 msgid "Enter a descriptive name to help you identify this API key later."
 msgstr ""
-"Digite um nome descritivo para ajudá-lo a identificar esta chave de API."
+"Introduza um nome descritivo para o ajudar a identificar esta chave de API."
 
 msgid "Create API Key"
 msgstr "Criar Chave de API"
@@ -2034,7 +2034,7 @@ msgid "Save"
 msgstr "Guardar"
 
 msgid "Nickname"
-msgstr "Apelido"
+msgstr "Alcunha"
 
 msgid "Wizarr shows this name instead of the user name."
 msgstr "O Wizarr mostra este nome em vez do nome de utilizador."
@@ -2167,8 +2167,8 @@ msgstr "Ligação de redefinição (Clique para copiar)"
 msgid ""
 "Send this link to the user. They can use it once to reset their password."
 msgstr ""
-"Envie esta ligação ao utilizador. Ele pode ser usado para redefinir a "
-"palavra-passe uma única vez."
+"Envie esta ligação ao utilizador. Pode ser usada uma única vez para "
+"redefinir a palavra-passe."
 
 msgid "Reset Code"
 msgstr "Código de redefinição"
@@ -2177,7 +2177,7 @@ msgid "Security Notes:"
 msgstr "Notas de Segurança:"
 
 msgid "This link can only be used once"
-msgstr "Esta ligação só pode ser usado uma vez"
+msgstr "Esta ligação só pode ser usada uma vez"
 
 msgid "It expires in 24 hours"
 msgstr "Expira em 24 horas"
@@ -2208,7 +2208,7 @@ msgid ""
 "bundles). Are you sure you want to continue?"
 msgstr ""
 "Isto substituirá permanentemente toda a configuração existente do assistente "
-"(etapas e pacotes). Tem certeza que deseja continuar?"
+"(etapas e pacotes). Tem a certeza de que pretende continuar?"
 
 msgid "Import Steps"
 msgstr "Importar etapas"
@@ -2221,7 +2221,7 @@ msgid ""
 "steps will be merged with existing ones."
 msgstr ""
 "Quando marcado, as etapas existentes serão substituídas. Quando desmarcado, "
-"as etapas importadas serão mescladas com as existentes."
+"as etapas importadas serão combinadas com as existentes."
 
 msgid ""
 "This action will modify your wizard steps configuration. Make sure to backup "
@@ -2401,7 +2401,7 @@ msgid "API Keys"
 msgstr "Chaves de API"
 
 msgid "Manage API keys for accessing Wizarr programmatically"
-msgstr "Gira chaves de API para aceder o Wizarr programaticamente"
+msgstr "Gira chaves de API para aceder ao Wizarr programaticamente"
 
 msgid "Connections"
 msgstr "Conexões"
@@ -2432,7 +2432,7 @@ msgid "Edit"
 msgstr "Editar"
 
 msgid "Are you sure you want to delete this connection?"
-msgstr "Tem certeza que deseja apagar esta conexão?"
+msgstr "Tem a certeza de que pretende apagar esta conexão?"
 
 msgid "No connections configured"
 msgstr "Nenhuma conexão configurada"
@@ -2466,7 +2466,7 @@ msgid "The server the invite is for"
 msgstr "O servidor para o qual o convite é feito"
 
 msgid "Display"
-msgstr "Exibição"
+msgstr "Apresentação"
 
 msgid "Configure how your application appears to users"
 msgstr "Configure como a sua aplicação aparece para os utilizadores"
@@ -2495,14 +2495,13 @@ msgid "Protect Wizard Access"
 msgstr "Proteger Acesso ao Assistente"
 
 msgid "Control access to the wizard setup process"
-msgstr "Controlo o acesso ao processo de configuração do assistente"
+msgstr "Controlar o acesso ao processo de configuração do assistente"
 
 msgid "User Management"
 msgstr "Gestão de Utilizadores"
 
 msgid "Configure how users are managed when invitations expire"
-msgstr ""
-"Configure como os utilizadores são gerenciados quando os convites expiram"
+msgstr "Configure como os utilizadores são geridos quando os convites expiram"
 
 msgid "Expiry Action"
 msgstr "Ação de Expiração"
@@ -2539,8 +2538,8 @@ msgid ""
 "Are you sure you want to clean all expired users? This action cannot be "
 "undone."
 msgstr ""
-"Tem certeza que deseja limpar todos os utilizadores expirados? Esta ação não "
-"pode ser desfeita."
+"Tem a certeza de que pretende limpar todos os utilizadores expirados? Esta "
+"ação não pode ser desfeita."
 
 msgid "Version"
 msgstr "Versão"
@@ -2851,7 +2850,8 @@ msgstr "Redefinir Todas as Chaves de Acesso"
 
 #, python-brace-format
 msgid "Are you sure you want to reset ALL passkeys for {}?"
-msgstr "Tem certeza que deseja redefinir TODAS as chaves de acesso de {}?"
+msgstr ""
+"Tem a certeza de que pretende redefinir TODAS as chaves de acesso de {}?"
 
 msgid "This action cannot be undone."
 msgstr "Esta ação não pode ser desfeita."
@@ -2863,7 +2863,7 @@ msgid "Passkey Name"
 msgstr "Nome da Chave de Acesso"
 
 msgid "e.g., My iPhone, Work Laptop"
-msgstr "ex., O meu iPhone, Notebook de Trabalho"
+msgstr "ex., O meu iPhone, Portátil do Trabalho"
 
 msgid "Create Passkey"
 msgstr "Criar Chave de Acesso"
@@ -2875,7 +2875,7 @@ msgid "Added"
 msgstr "Adicionado"
 
 msgid "Are you sure you want to delete this passkey?"
-msgstr "Tem certeza que deseja apagar esta chave de acesso?"
+msgstr "Tem a certeza de que pretende apagar esta chave de acesso?"
 
 msgid "No passkeys registered"
 msgstr "Nenhuma chave de acesso registada"
@@ -2890,7 +2890,7 @@ msgid "Manage your passkeys for passwordless authentication."
 msgstr "Gira as suas chaves de acesso para autenticação sem palavra-passe."
 
 msgid "To use passkeys, please access this page over HTTPS."
-msgstr "Para usar chaves de acesso, por favor acede esta página via HTTPS."
+msgstr "Para usar chaves de acesso, aceda a esta página através de HTTPS."
 
 msgid "Passkeys require HTTPS connection"
 msgstr "Chaves de acesso requerem conexão HTTPS"
@@ -2933,7 +2933,7 @@ msgid "Delete step"
 msgstr "Eliminar etapa"
 
 msgid "Are you sure you want to delete this step?"
-msgstr "Tem certeza que deseja apagar esta etapa?"
+msgstr "Tem a certeza de que pretende apagar esta etapa?"
 
 msgid "Markdown"
 msgstr "Markdown"
@@ -2975,7 +2975,7 @@ msgid "Category"
 msgstr "Categoria"
 
 msgid "Choose when this step should be shown to users"
-msgstr "Escolha quando esta etapa deve ser exibida aos utilizadores"
+msgstr "Escolha quando esta etapa deve ser mostrada aos utilizadores"
 
 msgid "Require User Interaction"
 msgstr "Exigir Interação do Utilizador"
@@ -3011,7 +3011,7 @@ msgid "Click to upload"
 msgstr "Clique para enviar"
 
 msgid "or drag and drop"
-msgstr "ou arraste e solte"
+msgstr "ou arraste e largue"
 
 msgid "Replace Existing"
 msgstr "Substituir Existente"
@@ -3035,13 +3035,13 @@ msgid "Create Wizard Bundle"
 msgstr "Criar Pacote do Assistente"
 
 msgid "Steps shown to users before they accept the invitation"
-msgstr "Etapas exibidas aos utilizadores antes de aceitarem o convite"
+msgstr "Etapas mostradas aos utilizadores antes de aceitarem o convite"
 
 msgid "No pre-invite steps configured"
 msgstr "Nenhuma etapa pré-convite configurada"
 
 msgid "Steps shown to users after they accept the invitation"
-msgstr "Etapas exibidas aos utilizadores após aceitarem o convite"
+msgstr "Etapas mostradas aos utilizadores após aceitarem o convite"
 
 msgid "No post-invite steps configured"
 msgstr "Nenhuma etapa pós-convite configurada"
@@ -3069,7 +3069,7 @@ msgid "Delete bundle"
 msgstr "Eliminar pacote"
 
 msgid "Are you sure you want to delete this bundle?"
-msgstr "Tem certeza que deseja apagar este pacote?"
+msgstr "Tem a certeza de que pretende apagar este pacote?"
 
 msgid "Orphaned Steps"
 msgstr "Etapas Órfãs"
@@ -3088,7 +3088,7 @@ msgid "Remove orphaned step"
 msgstr "Remover etapa órfã"
 
 msgid "Are you sure you want to remove this orphaned step?"
-msgstr "Tem certeza que deseja remover esta etapa órfã?"
+msgstr "Tem a certeza de que pretende remover esta etapa órfã?"
 
 msgid "Remove"
 msgstr "Remover"
@@ -3186,8 +3186,8 @@ msgid ""
 "Are you sure you want to reset all steps for %(server)s to defaults? This "
 "will delete all custom steps and reimport the default ones."
 msgstr ""
-"Tem certeza que deseja redefinir todas as etapas para %(server)s ao padrão? "
-"Isto apagará todas as etapas personalizadas e reimportará as padrão."
+"Tem a certeza de que pretende redefinir todas as etapas para %(server)s ao "
+"padrão? Isto apagará todas as etapas personalizadas e reimportará as padrão."
 
 msgid "Reset"
 msgstr "Repor"
