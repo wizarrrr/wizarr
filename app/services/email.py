@@ -2,17 +2,20 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime
+from email.mime.base import MIMEBase
+from pathlib import Path
 from threading import Lock
 from typing import Any
 
-from flask import current_app, render_template
-from flask_babel import force_locale, format_datetime
+from flask import current_app
+from flask_babel import force_locale
 from flask_babel import gettext as _
-from flask_mail import Mail, Message
+from flask_mail import Attachment, Mail, Message
 
 from app.config import load_secrets, save_secrets
 from app.extensions import db
 from app.models import Settings, User
+from app.utils.urls import http_url
 
 SMTP_PASSWORD_KEY_NAME = "smtp_password"  # noqa: S105
 SMTP_BOOLEAN_KEYS = {"smtp_enabled", "smtp_use_tls", "smtp_use_ssl"}
@@ -127,30 +130,90 @@ def _normalize_datetime(value: datetime | None) -> datetime | None:
     return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 
-def _event_content(event_type: str, server_name: str) -> dict[str, str]:
+def _event_content(
+    event_type: str, server_name: str, action_label: str | None
+) -> dict[str, str]:
+    """Return the texts of an event, and the status that its image shows."""
     if event_type == "activated":
         return {
-            "badge": _("Account Active"),
+            "status": "activated",
             "headline": _("Your account is now active"),
             "summary": _("Your access to {server} has been activated.").format(
                 server=server_name
             ),
+            "note": _("You can now sign in and start using your media access."),
         }
     if event_type == "expired":
         return {
-            "badge": _("Account Expired"),
+            "status": "expired",
             "headline": _("Your account has expired"),
             "summary": _("Your access to {server} has expired.").format(
                 server=server_name
             ),
+            "note": _(
+                "Your invitation has reached its end date and your account has been {action}."
+            ).format(action=action_label),
         }
     return {
-        "badge": _("Account Deleted"),
+        "status": "deleted",
         "headline": _("Your account has been deleted"),
         "summary": _("Your access to {server} has been removed.").format(
             server=server_name
         ),
+        "note": _(
+            "Your account has been removed. If you believe this was a mistake, please contact your administrator."
+        ),
     }
+
+
+class InlineImages:
+    """The images of one email.
+
+    A template calls this with the name of a static file and gets the ``cid:``
+    URL for ``src``. The message then carries each file that the template used:
+    mail clients block remote images, and Wizarr often has no public address.
+    """
+
+    def __init__(self) -> None:
+        self._files: dict[str, str] = {}
+
+    def __call__(self, filename: str) -> str:
+        content_id = f"{Path(filename).stem}@wizarr"
+        self._files[content_id] = filename
+        return f"cid:{content_id}"
+
+    def attachments(self) -> list[Attachment]:
+        folder = Path(current_app.static_folder or "")
+        return [
+            Attachment(
+                filename=Path(filename).name,
+                content_type="image/png",
+                data=(folder / filename).read_bytes(),
+                disposition="inline",
+                headers={"Content-ID": f"<{content_id}>"},
+            )
+            for content_id, filename in self._files.items()
+        ]
+
+
+class EmailMessage(Message):
+    """A message whose attachments are the images of its HTML part."""
+
+    def _message(self) -> MIMEBase:
+        message = super()._message()
+        # Flask-Mail makes "multipart/mixed": then some clients, for example
+        # Apple Mail, also list the images as files under the text.
+        message.set_type("multipart/related")
+        return message
+
+
+def _render(template: str, **context: Any) -> str:
+    """Render an email template.
+
+    This does not use ``render_template``: its context processors are for pages
+    and can need a request, but the expiry job sends its emails without one.
+    """
+    return current_app.jinja_env.get_template(template).render(**context)
 
 
 def send_user_lifecycle_email(
@@ -184,32 +247,22 @@ def send_user_lifecycle_email(
                 action_label = _("disabled")
             elif action_label == "deleted":
                 action_label = _("deleted")
-            content = _event_content(event_type, resolved_server_name)
-            expiry_label = (
-                format_datetime(expires_at, format="medium") if expires_at else None
-            )
-            html_body = render_template(
-                "email/user_lifecycle.html",
-                user=user,
-                server_name=resolved_server_name,
-                event_type=event_type,
-                action_label=action_label,
-                expires_label=expiry_label,
-                locale=locale,
-                html_lang=locale.replace("_", "-"),
-                html_dir="ltr",
-                sent_at=format_datetime(datetime.now(UTC), format="medium"),
-                content=content,
-            )
-            text_body = render_template(
-                "email/user_lifecycle.txt",
-                user=user,
-                server_name=resolved_server_name,
-                event_type=event_type,
-                action_label=action_label,
-                expires_label=expiry_label,
-                content=content,
-            )
+            content = _event_content(event_type, resolved_server_name, action_label)
+            images = InlineImages()
+            context = {
+                "content": content,
+                "user": user,
+                "server_name": resolved_server_name,
+                "server_type": getattr(user.server, "server_type", None),
+                "server_url": http_url(getattr(user.server, "external_url", None)),
+                "expires_at": expires_at,
+                "sent_at": datetime.now(UTC),
+                "html_lang": locale.replace("_", "-"),
+                "html_dir": "ltr",
+                "inline_image": images,
+            }
+            html_body = _render("email/user_lifecycle.html", **context)
+            text_body = _render("email/user_lifecycle.txt", **context)
             subject = _("{headline} · {server}").format(
                 headline=content["headline"], server=resolved_server_name
             )
@@ -230,11 +283,12 @@ def send_user_lifecycle_email(
 
             try:
                 mail = _apply_mail_config(settings)
-                message = Message(
+                message = EmailMessage(
                     subject=subject,
                     recipients=[user.email],
                     body=text_body,
                     html=html_body,
+                    attachments=images.attachments(),
                 )
                 mail.send(message)
             finally:

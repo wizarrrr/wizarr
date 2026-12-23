@@ -343,6 +343,7 @@ def delete_user(
     user_email = user.email
     user_expires = user.expires
     server_name = user.server.name if user.server else None
+    server_type = user.server.server_type if user.server else None
 
     # Delete from the media server first, so a required delete that fails
     # leaves everything else in place.
@@ -401,7 +402,11 @@ def delete_user(
     else:
         db.session.flush()
 
-    server_for_email = SimpleNamespace(name=server_name) if server_name else None
+    server_for_email = (
+        SimpleNamespace(name=server_name, server_type=server_type)
+        if server_name
+        else None
+    )
     email_user = SimpleNamespace(
         id=db_id,
         username=user_username,
@@ -458,6 +463,7 @@ def remove_user_from_server(user_id: int, server_id: int) -> bool:
     user_email = user.email
     user_expires = user.expires
     server_name = server.name
+    server_type = server.server_type
 
     # Remove from remote media server
     remote_deleted = False
@@ -492,7 +498,7 @@ def remove_user_from_server(user_id: int, server_id: int) -> bool:
     db.session.delete(user)
     db.session.commit()
 
-    server_for_email = SimpleNamespace(name=server_name)
+    server_for_email = SimpleNamespace(name=server_name, server_type=server_type)
     email_user = SimpleNamespace(
         id=user_id,
         username=user_username,

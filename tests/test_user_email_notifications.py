@@ -1,8 +1,19 @@
 import datetime
+import re
+from email import message_from_bytes
+from pathlib import Path
+from threading import Thread
+from types import SimpleNamespace
+
+import pytest
 
 from app.extensions import db
 from app.models import MediaServer, Settings, User
-from app.services.email import save_smtp_settings, send_user_lifecycle_email
+from app.services.email import (
+    SMTP_SETTING_DEFAULTS,
+    save_smtp_settings,
+    send_user_lifecycle_email,
+)
 from app.services.expiry import disable_or_delete_user_if_expired
 from app.services.media.client_base import MediaClient
 from app.services.media.service import delete_user, remove_user_from_server
@@ -67,6 +78,43 @@ class ActivationTestClient(MediaClient):
         return True, "ok"
 
 
+@pytest.fixture
+def sent_emails(monkeypatch):
+    """Turn the emails on, and collect the messages instead of sending them."""
+    messages = []
+    monkeypatch.setattr(
+        "app.services.email.Mail.send", lambda self, message: messages.append(message)
+    )
+    monkeypatch.setattr(
+        "app.services.email.get_smtp_settings",
+        lambda include_password=True: {
+            **SMTP_SETTING_DEFAULTS,
+            "smtp_enabled": True,
+            "smtp_host": "smtp.example.com",
+            "smtp_from_address": "noreply@example.com",
+        },
+    )
+    return messages
+
+
+def _email_user(**server):
+    return SimpleNamespace(
+        id=1,
+        username="maya",
+        email="maya@example.com",
+        expires=datetime.datetime(2030, 1, 15, 12, tzinfo=datetime.UTC),
+        server=SimpleNamespace(
+            **{
+                "name": "Northside",
+                "server_type": "jellyfin",
+                "url": "http://10.0.0.5:8096",
+                "external_url": "https://jellyfin.example.com",
+                **server,
+            }
+        ),
+    )
+
+
 def test_send_user_lifecycle_email_renders_message(app, session, monkeypatch):
     captured = {}
 
@@ -122,6 +170,76 @@ def test_send_user_lifecycle_email_renders_message(app, session, monkeypatch):
     assert "Test Server" in captured["subject"]
     assert "mailer@example.com" in captured["html"]
     assert "Expiry Date" in captured["body"]
+
+
+def test_lifecycle_email_does_not_need_a_request(app, sent_emails):
+    """The expiry job of the scheduler sends its emails outside of a request."""
+    results = []
+
+    def job():
+        with app.app_context():
+            results.append(
+                send_user_lifecycle_email(
+                    _email_user(), event_type="expired", action_label="disabled"
+                )
+            )
+
+    # A new thread, because pytest-flask pushes a request context in this one.
+    thread = Thread(target=job)
+    thread.start()
+    thread.join()
+
+    assert results == [True]
+    assert "your account has been disabled" in sent_emails[0].body
+
+
+@pytest.mark.parametrize("event_type", ["activated", "expired", "deleted"])
+@pytest.mark.parametrize("server_type", ["jellyfin", "kavita"])
+def test_lifecycle_email_carries_its_images(app, sent_emails, event_type, server_type):
+    """Mail clients block remote images, and Wizarr can have no public address."""
+    user = _email_user(server_type=server_type)
+    assert send_user_lifecycle_email(user, event_type=event_type)
+
+    message = message_from_bytes(sent_emails[0].as_bytes())
+    images = {
+        part["Content-ID"].strip("<>"): part.get_payload(decode=True)
+        for part in message.walk()
+        if part.get_content_type() == "image/png"
+    }
+    sources = re.findall(r'<img[^>]* src="([^"]*)"', sent_emails[0].html)
+
+    assert message.get_content_type() == "multipart/related"
+    assert len(images) == 3
+    assert {f"cid:{content_id}" for content_id in images} == set(sources)
+    assert all(data.startswith(b"\x89PNG") for data in images.values())
+
+
+def test_activation_email_links_to_the_public_address(app, sent_emails):
+    user = _email_user()
+    assert send_user_lifecycle_email(user, event_type="activated")
+    assert send_user_lifecycle_email(user, event_type="expired")
+    assert send_user_lifecycle_email(
+        _email_user(external_url=None), event_type="activated"
+    )
+    activated, expired, internal_only = sent_emails
+
+    assert 'href="https://jellyfin.example.com"' in activated.html
+    assert "Open Jellyfin: https://jellyfin.example.com" in activated.body
+    for message in (expired, internal_only):
+        assert "Open Jellyfin" not in message.html + message.body
+    for message in sent_emails:
+        assert "10.0.0.5" not in message.html + message.body
+
+
+def test_email_colors_are_design_tokens(app, sent_emails):
+    """Mail clients have no CSS variables, so the emails copy the token values."""
+    assert send_user_lifecycle_email(_email_user(), event_type="activated")
+    style = Path(app.root_path, "static/src/style.css").read_text(encoding="utf-8")
+    tokens = set(re.findall(r"--c-[\w-]+: (#[0-9a-f]{6});", style))
+    colors = set(re.findall(r"#[0-9a-fA-F]{6}\b", sent_emails[0].html))
+
+    assert len(colors) > 10
+    assert colors <= tokens
 
 
 def test_media_client_join_triggers_activation_email(app, session, monkeypatch):
@@ -354,6 +472,45 @@ def test_remove_user_from_server_sends_deleted_email_after_success(
     assert len(email_calls) == 1
     assert email_calls[0][0] == "server_removal_success_user"
     assert email_calls[0][1]["event_type"] == "deleted"
+
+
+@pytest.mark.parametrize("remove", [delete_user, remove_user_from_server])
+def test_deleted_email_shows_the_server_type(
+    app, session, monkeypatch, sent_emails, remove
+):
+    """The email comes after the delete, so it cannot read the server any more."""
+    monkeypatch.setattr(
+        "app.services.media.service.get_client_for_media_server",
+        lambda _server: SimpleNamespace(delete_user=lambda _identifier: True),
+    )
+    monkeypatch.setattr(
+        "app.services.media.service._delete_from_companion_apps",
+        lambda _user: None,
+    )
+
+    with app.app_context():
+        server = MediaServer(
+            name="Northside",
+            server_type="audiobookshelf",
+            url="http://localhost:13378",
+            api_key="test-key",
+        )
+        session.add(server)
+        session.flush()
+        user = User(
+            token="deleted-type-token",
+            username="maya",
+            email="maya@example.com",
+            code="DEL123",
+            server_id=server.id,
+        )
+        session.add(user)
+        session.commit()
+
+        remove(*((user.id,) if remove is delete_user else (user.id, server.id)))
+
+    assert "Audiobookshelf" in sent_emails[0].html
+    assert "cid:server-audiobookshelf@wizarr" in sent_emails[0].html
 
 
 def test_remove_user_from_server_does_not_send_email_on_remote_failure(
