@@ -183,6 +183,8 @@ Wizarr renders step templates in a Jinja sandbox. A template cannot read Python 
 
 Templates can use `server_name`, `server_type`, `server_url`, `external_url`, and the application settings, for example `discord_id` or `overseerr_url`. `server_url` and `external_url` both give the public address of the server: the external URL when you set one, and the server URL when you did not. A step never shows the internal URL of a server that has an external URL. The same values are available through `settings`, for example `settings.server_name`. Wizarr does not give templates settings with credential names (passwords, tokens, secrets, and API keys), sessions, or Python objects.
 
+Steps can also greet the guest by name. See [Variables of the invitation](#variables-of-the-invitation).
+
 You can use the usual Jinja features: conditions, loops, `set`, `with`, macros, filters, and string methods. For translations, use `{{ _("Welcome") }}`, `{{ _("Welcome to %(name)s", name=server_name) }}`, or `{% trans %}...{% endtrans %}`. `url_for` is available for links to Wizarr pages and static files.
 
 Cards, buttons, and media widgets remain available. For example:
@@ -347,6 +349,35 @@ Your server is available at: {{ server_url }}
 `{{ server_url }}` is the address for your users: the external URL of the server when one is set (Servers → edit the server), and the server URL when it is not. `{{ external_url }}` gives the same address.
 
 Before and after the join, these are the name and the address of the server of the invitation.
+
+### Variables of the Invitation
+
+These variables come from the invitation of the guest:
+
+| Variable | Value |
+|----------|-------|
+| `{{ guest_name }}` | **Name of the guest** of the invitation |
+| `{{ guest_message }}` | **Message for the guest** of the invitation. Its line breaks stay |
+| `{{ invite_expires }}` | The date when the link stops, in the language of the page, for example "Dec 31, 2026" |
+| `{{ access_days }}` | **Duration** of the invitation: the number of days that the guest keeps access |
+
+You write the name and the message under **Advanced Options** when you create the invitation, or send them with the [API](../API.md). For example:
+
+```markdown
+# Hi {{ guest_name or "there" }}!
+
+{{ guest_message }}
+
+{% if invite_expires %}This link works until {{ invite_expires }}.{% endif %}
+{% if access_days %}Your access is for {{ access_days }} days.{% endif %}
+```
+
+- **A variable without a value is empty.** Use `or` for another text, or `{% if %}` to hide the sentence.
+- **Everybody who has the link can read these values**, in a step before the join also without an account. Do not write private information in them.
+- **When many people use one link**, all of them see the same name and the same message.
+- Wizarr shows the values as plain text. HTML, Markdown and template code in them have no effect. Do not use the `e` filter on them, and do not put them in a code block.
+- In the admin preview and in a public guide there is usually no invitation. Then the variables are empty.
+- The label of an invitation is not a variable: guests never see it.
 
 ***
 

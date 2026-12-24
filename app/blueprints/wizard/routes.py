@@ -20,6 +20,7 @@ from flask_login import current_user
 from sqlalchemy.orm import joinedload
 
 from app.extensions import db, login_manager
+from app.jinja_filters import localized_date
 from app.models import (
     Invitation,
     MediaServer,
@@ -28,6 +29,7 @@ from app.models import (
     WizardBundleStep,
     WizardStep,
 )
+from app.services.invitation_flow.summary import InviteSummary
 from app.services.invite_code_manager import InviteCodeManager
 from app.services.ombi_client import run_all_importers
 from app.services.wizard_access import (
@@ -127,8 +129,8 @@ def _session_invitation(phase: str | None = None) -> Invitation | None:
 
 def _get_server_context(
     server_type: str, phase: str | None = None
-) -> dict[str, str | None]:
-    """The variables of a step for its server.
+) -> dict[str, str | int | None]:
+    """The variables of a step: its server and the invitation of the visitor.
 
     The server is the first of these: the server of this type of the
     invitation, any server of this type, any server of the invitation (a
@@ -147,7 +149,7 @@ def _get_server_context(
         or MediaServer.query.first()
     )
 
-    context = {}
+    context: dict[str, str | int | None] = _invitation_context(invitation, invited)
     if server:
         # Server-specific variables that steps can use
         # Both names give the address for the users: the external URL when
@@ -165,6 +167,24 @@ def _get_server_context(
         context["server_type"] = server_type
 
     return context
+
+
+def _invitation_context(
+    invitation: Invitation | None, servers: list[MediaServer]
+) -> dict[str, str | int | None]:
+    """The variables of the invitation. A variable without a value is empty.
+
+    The label is not here: only admins can see it.
+    """
+    summary = InviteSummary(invitation, servers) if invitation else None
+    return {
+        "guest_name": (invitation.guest_name if invitation else None) or "",
+        "guest_message": (invitation.guest_message if invitation else None) or "",
+        "invite_expires": (
+            localized_date(summary.expires) if summary and summary.expires else ""
+        ),
+        "access_days": (summary.duration_days if summary else None) or "",
+    }
 
 
 def _step_server_name(server_type: str | None, phase: str | None = None) -> str:
@@ -336,7 +356,11 @@ def _render(post, ctx: dict, server_type: str | None = None) -> str:
     Handles rendering errors gracefully by logging and returning error message.
     Requirement 13.6: Graceful degradation for missing/broken steps.
     """
-    from app.services.wizard_templates import render_wizard_template, wizard_context
+    from app.services.wizard_templates import (
+        render_wizard_template,
+        with_plain_guest_texts,
+        wizard_context,
+    )
     from app.services.wizard_widgets import (
         WIDGET_PATTERN,
         process_card_delimiters,
@@ -358,7 +382,9 @@ def _render(post, ctx: dict, server_type: str | None = None) -> str:
             return token
 
         source = WIDGET_PATTERN.sub(save_widget, post.content)
-        rendered_content = render_wizard_template(source, render_ctx)
+        rendered_content = render_wizard_template(
+            source, with_plain_guest_texts(render_ctx)
+        )
         for token, widget_source in widget_calls.items():
             widget_html = (
                 process_widget_placeholders(

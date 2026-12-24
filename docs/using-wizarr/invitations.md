@@ -12,6 +12,12 @@ Open **Advanced Options** when you create an invitation, and choose one of these
 
 You cannot change this choice later. Delete the invitation and create a new one.
 
+## A name and a message for the guest
+
+Under **Advanced Options**, you can write the **Name of the guest** and a **Message for the guest**. The wizard shows them where a step has the variables `{{ guest_name }}` and `{{ guest_message }}`. See [Variables of the invitation](customise-steps.md#variables-of-the-invitation).
+
+Everybody who has the link can read the name and the message. When many people use the link, all of them see the same name.
+
 ## An invitation for a number of people
 
 The list in **People** > **Invitations** shows how many places are used and who joined, for example "2 of 5 used".

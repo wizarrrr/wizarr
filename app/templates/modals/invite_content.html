@@ -190,6 +190,8 @@
             </fieldset>
           </fieldset>
           {{ field("duration", _("Duration") ~ " (" ~ _("in days") ~ ")", type="number", id="duration", help=_("Each person who joins keeps access for this many days. Then their account is deleted or disabled, depending on the Expiry Action in Settings. Leave empty for no limit. (1-999)"), attrs={"inputmode": "numeric", "min": "1", "max": "999"}) }}
+          {{ field("guest_name", _("Name of the guest"), id="guest_name", autocomplete="off", help=_("Wizard steps show this name where you write %(variable)s. Everybody who has the link can read it. When many people use the link, all of them see the same name.", variable="{" ~ "{guest_name}" ~ "}"), attrs={"maxlength": "100"}) }}
+          {{ field("guest_message", _("Message for the guest"), type="textarea", id="guest_message", rows=3, help=_("Wizard steps show this message where you write %(variable)s. Everybody who has the link can read it.", variable="{" ~ "{guest_message}" ~ "}"), attrs={"maxlength": "1000"}) }}
           {% if ldap_enabled %}
             {{ toggle("create_ldap_user", _("Create LDAP User"), checked=True, value="true", id="create_ldap_user", help=_("Automatically create an LDAP user when this invitation is accepted")) }}
           {% endif %}

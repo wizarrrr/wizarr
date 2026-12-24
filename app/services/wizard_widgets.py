@@ -25,7 +25,11 @@ import markdown
 from flask import render_template_string
 
 from app.services.media.service import get_media_client
-from app.services.wizard_templates import render_wizard_template, wizard_context
+from app.services.wizard_templates import (
+    plain_text,
+    render_wizard_template,
+    wizard_context,
+)
 
 WIDGET_PATTERN = re.compile(r"""\{\{\s*(widget:(?:[^}"']|"[^"]*"|'[^']*')*)\}\}""")
 
@@ -311,8 +315,9 @@ class ButtonWidget(WizardWidget):
             if not text:
                 return '\n\n<div class="text-sm text-red-500 italic">Button widget requires text parameter</div>\n\n'
 
-            # Escape for safety
-            escaped_text = html.escape(text)
+            # Escape for safety. The step is Markdown, and the text can be a
+            # text of the invitation, which is not escaped here yet.
+            escaped_text = plain_text(text)
             escaped_url = html.escape(url)
 
             # Generate button HTML
