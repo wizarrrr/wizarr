@@ -23,6 +23,16 @@ class GeneralSettingsForm(FlaskForm):
         default="",
         validators=[Optional()],
     )
+    join_email = SelectField(
+        "Email on the join form",
+        choices=[
+            ("required", "Required"),
+            ("optional", "Optional"),
+            ("hidden", "Hidden"),
+        ],
+        default="required",
+        validators=[DataRequired()],
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

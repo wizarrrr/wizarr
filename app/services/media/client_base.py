@@ -21,6 +21,7 @@ from http.cookiejar import DefaultCookiePolicy
 from typing import TYPE_CHECKING, Any
 
 import requests
+from sqlalchemy import ColumnElement, or_
 
 from app.extensions import db
 from app.models import MediaServer, Settings, User
@@ -238,6 +239,10 @@ class MediaClient(ABC):
     # throttle reads this value, so that it does not count such a call as a
     # successful sync.
     remote_errors: int = 0
+
+    # True when a server of this type refuses an account without an e-mail.
+    # Then the join form always asks for it (``app.services.join_email``).
+    needs_email: bool = False
 
     # NOTE: keep *url_key* & *token_key* keyword arguments so older subclass
     # calls (e.g. super().__init__(url_key="server_url")) continue to work.
@@ -593,6 +598,17 @@ class MediaClient(ABC):
 
         # Return proxy URL with token
         return f"/image-proxy?token={quote_plus(token)}"
+
+    @staticmethod
+    def _same_name_or_email(username: str, email: str) -> ColumnElement[bool]:
+        """Match the users that have this username or this e-mail.
+
+        The e-mail counts only when the guest gave one: two guests without
+        an e-mail are not one person.
+        """
+        if not email:
+            return User.username == username
+        return or_(User.username == username, User.email == email)
 
     def _create_user_with_identity_linking(self, user_kwargs: dict) -> User:
         """Create a User record with intelligent identity linking based on invitation type.

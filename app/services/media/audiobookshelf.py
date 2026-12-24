@@ -7,7 +7,6 @@ from collections.abc import Collection
 from typing import TYPE_CHECKING, Any
 
 import structlog
-from sqlalchemy import or_
 
 from app.extensions import db
 from app.models import Invitation, Library, User
@@ -752,7 +751,7 @@ class AudiobookshelfClient(RestApiMixin):
         code: str,
     ):
         """Public invite flow for Audiobookshelf users."""
-        if not EMAIL_RE.fullmatch(email):
+        if email and not EMAIL_RE.fullmatch(email):
             return False, "Invalid e-mail address."
         if not 8 <= len(password) <= 128:
             return False, "Password must be 8–128 characters."
@@ -768,7 +767,7 @@ class AudiobookshelfClient(RestApiMixin):
             return False, "Server configuration error"
 
         existing = User.query.filter(
-            or_(User.username == username, User.email == email),
+            self._same_name_or_email(username, email),
             User.server_id == server_id,
         ).first()
         if existing:

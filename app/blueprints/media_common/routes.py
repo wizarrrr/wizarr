@@ -14,6 +14,7 @@ from app.services import outbound
 from app.services.invitation_flow.summary import InviteSummary
 from app.services.invitation_flow.workflows import INVITE_TEMPLATE
 from app.services.invitation_manager import InvitationManager, LibraryScanner
+from app.services.join_email import join_form
 from app.services.server_name_resolver import resolve_invitation_server_name
 
 
@@ -98,7 +99,8 @@ def create_media_blueprint(server_type: str, url_prefix: str) -> Blueprint:
     @limiter.limit("20 per minute")
     def public_join():
         """Public join endpoint called from the wizard form."""
-        form = JoinForm()
+        code = request.form.get("code", "").strip()
+        form = join_form(Invitation.query.filter_by(code=code).first())
         error = None
 
         if form.validate_on_submit():
@@ -107,7 +109,7 @@ def create_media_blueprint(server_type: str, url_prefix: str) -> Blueprint:
                 username=form.username.data or "",
                 password=form.password.data or "",
                 confirm_password=form.confirm_password.data or "",
-                email=form.email.data or "",
+                email=form.data.get("email") or "",
             )
 
             if success:

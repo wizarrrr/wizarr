@@ -43,7 +43,7 @@ class InvitationLDAPHandler:
     def create_ldap_user(
         self,
         username: str,
-        email: str,
+        email: str | None,
         password: str,
     ) -> tuple[bool, str]:
         if not self.should_create_ldap_user():

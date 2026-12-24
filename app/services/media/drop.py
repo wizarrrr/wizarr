@@ -42,6 +42,8 @@ def _error_message(response: requests.Response) -> str:
 class DropClient(RestApiMixin):
     """Drop media server client using System token authentication."""
 
+    needs_email = True
+
     @classmethod
     def check_connection(cls, url: str, token: str) -> tuple[bool, str]:
         from app.services.servers import check_drop

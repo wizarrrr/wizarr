@@ -6,7 +6,6 @@ from urllib.parse import parse_qs, urlparse
 
 import requests
 import structlog
-from sqlalchemy import or_
 
 from app.extensions import db
 from app.models import Invitation, User
@@ -36,6 +35,10 @@ _JWT_TOKEN_CACHE = {}
 # Kavita AgeRating.NotApplicable (-1) means no age restriction. 0 is
 # AgeRating.Unknown, which hides every series that has an age rating.
 NO_AGE_RESTRICTION = {"ageRating": -1, "includeUnknowns": True}
+
+# Kavita needs an address for each account. A guest who gave none gets
+# <username>@wizarr.local, which Wizarr does not store as an e-mail.
+NO_EMAIL_DOMAIN = "@wizarr.local"
 
 # The Kavita roles that let a user download files.
 DOWNLOAD_ROLES = frozenset({"Download", "Admin"})
@@ -265,7 +268,7 @@ class KavitaClient(RestApiMixin):
         only works for the initial admin user. For subsequent users, we must use
         the /api/Account/invite endpoint followed by /api/Account/confirm-email.
         """
-        user_email = email or f"{username}@wizarr.local"
+        user_email = email or f"{username}{NO_EMAIL_DOMAIN}"
 
         try:
             logging.info(f"Sending invite to {user_email} on Kavita")
@@ -655,10 +658,13 @@ class KavitaClient(RestApiMixin):
         return self._fetch_remote_users(params={"includePending": "true"})
 
     def _new_user_row(self, remote_user: dict) -> User:
+        email = remote_user.get("email", "empty")
+        if (email or "").endswith(NO_EMAIL_DOMAIN):
+            email = None
         return User(
             username=remote_user.get("username")
             or remote_user.get("userName", "kavita-user"),
-            email=remote_user.get("email", "empty"),
+            email=email,
             code="empty",
         )
 
@@ -706,7 +712,7 @@ class KavitaClient(RestApiMixin):
             return False, msg
 
         existing = User.query.filter(
-            or_(User.username == username, User.email == email),
+            self._same_name_or_email(username, email),
             User.server_id == getattr(self, "server_id", None),
         ).first()
         if existing:
@@ -744,7 +750,7 @@ class KavitaClient(RestApiMixin):
             self._create_user_with_identity_linking(
                 {
                     "username": username,
-                    "email": email or "empty",
+                    "email": email,
                     "token": user_identifier,
                     "code": code,
                     "expires": expires,
