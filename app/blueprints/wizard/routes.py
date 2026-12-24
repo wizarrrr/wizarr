@@ -98,30 +98,54 @@ def restrict_wizard():
 
 
 # ─── helpers ────────────────────────────────────────────────────
-def _get_server_context(server_type: str) -> dict[str, str | None]:
-    """Get server-specific context variables for a given server type"""
-    # Find the server for this specific server type
-    # Priority: 1) From invitation servers, 2) First server of this type
+def _session_invitation(phase: str | None = None) -> Invitation | None:
+    """The invitation of this visitor, or None.
 
-    server = None
+    After the join, ``wizard_access`` has its code. Before the join,
+    InviteCodeManager has the code of the link that the visitor opened; that
+    link must still be valid. A guest of one invitation can open the link of
+    a second one, so the steps before the join (phase "pre") use the open
+    link first.
+    """
 
-    # 1️⃣ Check if we have an invitation with specific servers
-    inv_code = session.get("wizard_access")
-    if inv_code:
-        inv = Invitation.query.filter_by(code=inv_code).first()
-        if inv and inv.servers:
-            # Find the server of the requested type
-            server = next(
-                (s for s in inv.servers if s.server_type == server_type), None
-            )
+    def joined() -> Invitation | None:
+        code = session.get("wizard_access")
+        if not code:
+            return None
+        return Invitation.query.filter(
+            db.func.lower(Invitation.code) == code.lower()
+        ).first()
 
-    # 2️⃣ Fallback to first server of this type
-    if server is None:
-        server = MediaServer.query.filter_by(server_type=server_type).first()
+    def opened() -> Invitation | None:
+        code = InviteCodeManager.get_invite_code()
+        return InviteCodeManager.validate_invite_code(code)[1]
 
-    # 3️⃣ Last resort: any server
-    if server is None:
-        server = MediaServer.query.first()
+    if phase == "pre":
+        return opened() or joined()
+    return joined() or opened()
+
+
+def _get_server_context(
+    server_type: str, phase: str | None = None
+) -> dict[str, str | None]:
+    """The variables of a step for its server.
+
+    The server is the first of these: the server of this type of the
+    invitation, any server of this type, any server of the invitation (a
+    "custom" step has no server type), any server.
+    """
+    invitation = _session_invitation(phase)
+    invited: list[MediaServer] = []
+    if invitation:
+        invited = list(invitation.servers) or (
+            [invitation.server] if invitation.server else []
+        )
+    server = (
+        next((s for s in invited if s.server_type == server_type), None)
+        or MediaServer.query.filter_by(server_type=server_type).first()
+        or next(iter(invited), None)
+        or MediaServer.query.first()
+    )
 
     context = {}
     if server:
@@ -143,12 +167,14 @@ def _get_server_context(server_type: str) -> dict[str, str | None]:
     return context
 
 
-def _step_server_name(server_type: str | None) -> str:
+def _step_server_name(server_type: str | None, phase: str | None = None) -> str:
     """The name of the server of this type, for the line above the step."""
     if not server_type:
         return ""
-    context = _get_server_context(server_type)
-    return context["server_name"] if context["server_type"] == server_type else ""
+    context = _get_server_context(server_type, phase)
+    if context["server_type"] != server_type:
+        return ""
+    return str(context["server_name"])
 
 
 def _settings() -> dict[str, str | None]:
@@ -397,7 +423,7 @@ def _serve_wizard(
     post = steps[idx]
 
     # Merge server-specific context (external_url, server_url, etc.) into config
-    server_ctx = _get_server_context(server)
+    server_ctx = _get_server_context(server, phase)
     html = _render(post, cfg | server_ctx | {"_": _}, server_type=server)
 
     # Determine if this step requires interaction
@@ -434,7 +460,7 @@ def _serve_wizard(
         max_idx=len(steps) - 1,
         server_type=server,
         current_server_type=server,
-        step_server_name=_step_server_name(server),
+        step_server_name=_step_server_name(server, phase),
         direction=direction,
         require_interaction=require_interaction,
         phase=phase,  # NEW: Pass phase to template
@@ -1069,7 +1095,7 @@ def combo(category: str, idx: int = 0):
 
     post = steps[idx]
     # Merge server-specific context for the current step's server
-    server_ctx = _get_server_context(current_server_type)
+    server_ctx = _get_server_context(current_server_type, phase)
     html = _render(post, cfg | server_ctx | {"_": _}, server_type=current_server_type)
 
     require_interaction = False
@@ -1100,7 +1126,7 @@ def combo(category: str, idx: int = 0):
         step_phase=phase,  # Pass step_phase to enable phase badge display
         # Pass current server type for display
         current_server_type=current_server_type,
-        step_server_name=_step_server_name(current_server_type),
+        step_server_name=_step_server_name(current_server_type, phase),
         completion_url=completion_url,
         completion_label=completion_label,
     )
@@ -1258,7 +1284,9 @@ def bundle_view(idx: int):
         settings = _settings()
         html = _render(
             post,
-            settings | {"_": _} | _get_server_context(current_server_type or ""),
+            settings
+            | {"_": _}
+            | _get_server_context(current_server_type or "", phase_context),
             server_type=current_server_type,
         )
     except Exception as e:
@@ -1309,7 +1337,7 @@ def bundle_view(idx: int):
         max_idx=len(steps) - 1,
         server_type="bundle",
         current_server_type=current_server_type,
-        step_server_name=_step_server_name(current_server_type),
+        step_server_name=_step_server_name(current_server_type, phase_context),
         direction=request.values.get("dir", ""),
         require_interaction=require_interaction,
         phase=phase,  # Phase determined by current step's category

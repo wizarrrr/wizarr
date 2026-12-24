@@ -346,6 +346,8 @@ Your server is available at: {{ server_url }}
 
 `{{ server_url }}` is the address for your users: the external URL of the server when one is set (Servers → edit the server), and the server URL when it is not. `{{ external_url }}` gives the same address.
 
+Before and after the join, these are the name and the address of the server of the invitation.
+
 ***
 
 ## 9 · Best Practices
