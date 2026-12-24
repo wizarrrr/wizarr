@@ -41,6 +41,89 @@ def test_parse_refuses_anything_else(value):
         parse_public_url(value)
 
 
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (f"  {PUBLIC}//\n", PUBLIC),
+        ("http://wizarr", "http://wizarr"),
+        ("http://my_nas.local:5690/", "http://my_nas.local:5690"),
+        ("http://[fd00::1]:5690/", "http://[fd00::1]:5690"),
+        ("http://[::1]", "http://[::1]"),
+        ("https://xn--jin-tna.example", "https://xn--jin-tna.example"),
+        ("https://jöin.example", "https://jöin.example"),
+        # Capital letters mean the same in the scheme and the host, not in a path.
+        ("HTTPS://Join.Example.COM:443/Wizarr/", f"{PUBLIC}:443/Wizarr"),
+        ("https://example.com/a/b%20c", "https://example.com/a/b%20c"),
+        # An empty query or fragment has no meaning.
+        (f"{PUBLIC}/?", PUBLIC),
+        (f"{PUBLIC}/#", PUBLIC),
+    ],
+)
+def test_parse_cleans_an_address(value, expected):
+    assert parse_public_url(value) == expected
+
+
+NOT_CORRECT = "This address is not correct. Use an address like https://join."
+ONLY_THE_ADDRESS = "Give only the address, not a full link. Use an address like "
+
+
+@pytest.mark.parametrize(
+    ("value", "message"),
+    [
+        ("", NOT_CORRECT),
+        ("ftp://join.example.com", NOT_CORRECT),
+        ("//join.example.com", NOT_CORRECT),
+        ("https:join.example.com", NOT_CORRECT),
+        ("https:///wizarr", NOT_CORRECT),
+        ("https://:5690", NOT_CORRECT),
+        ("https://join.exa mple.com", NOT_CORRECT),
+        ("https://join.example.com/a\tb", NOT_CORRECT),
+        ("https://join.exa\nmple.com", NOT_CORRECT),
+        ("https://join.example.com/\x00", NOT_CORRECT),
+        ("https://join.example\u200b.com", NOT_CORRECT),
+        ("https://join.example.com\\@evil.example", NOT_CORRECT),
+        ('https://join.example.com/"onclick="x', NOT_CORRECT),
+        ("https://join.example.com/'x", NOT_CORRECT),
+        ("https://join.example.com/<b>", NOT_CORRECT),
+        ("https://join.example.com”", NOT_CORRECT),
+        ("https://join.example.com/%zz", NOT_CORRECT),
+        ("https://join..example.com", NOT_CORRECT),
+        ("https://-join.example.com", NOT_CORRECT),
+        ("https://join.example.com,other.example.com", NOT_CORRECT),
+        ("http://192.168.1.500:5690", NOT_CORRECT),
+        ("http://192.168.1", NOT_CORRECT),
+        ("http://fd00::1", NOT_CORRECT),
+        ("http://[fd00::1", NOT_CORRECT),
+        ("http://[fd00::zz]", NOT_CORRECT),
+        ("http://[1.2.3.4]", NOT_CORRECT),
+        ("http://x[fd00::1]", NOT_CORRECT),
+        ("https://join.example.com:", "The port must be a number from 1 to 65535."),
+        ("https://join.example.com:0", "The port must be a number from 1 to 65535."),
+        ("https://join.example.com:65536", "The port must be a number from 1 to"),
+        ("https://join.example.com:56a", "The port must be a number from 1 to"),
+        ("http://[::1]:x", "The port must be a number from 1 to 65535."),
+        ("https://me@join.example.com", "Remove the user name and the password from"),
+        (
+            "https://me:pw@join.example.com",
+            "Remove the user name and the password from",
+        ),
+        (f"{PUBLIC}/j/ABC123", f"{ONLY_THE_ADDRESS}{PUBLIC}."),
+        (f"{PUBLIC}/admin", f"{ONLY_THE_ADDRESS}{PUBLIC}."),
+        (f"{PUBLIC}/admin#settings", f"{ONLY_THE_ADDRESS}{PUBLIC}."),
+        (f"{PUBLIC}/#settings", f"{ONLY_THE_ADDRESS}{PUBLIC}."),
+        (f"{PUBLIC}/login?next=%2F", f"{ONLY_THE_ADDRESS}{PUBLIC}."),
+        (
+            "https://example.com/wizarr/j/ABC123",
+            f"{ONLY_THE_ADDRESS}https://example.com/wizarr.",
+        ),
+    ],
+)
+def test_parse_tells_what_is_wrong(app, value, message):
+    with app.test_request_context(), pytest.raises(ValueError) as error:
+        parse_public_url(value)
+    assert str(error.value).startswith(message)
+
+
 def _set_public_url(session):
     session.add(Settings(key="public_url", value=PUBLIC))
     session.commit()
@@ -207,3 +290,27 @@ def test_settings_page_saves_the_address(admin_client, session, value, saved):
     assert (setting.value if setting else None) == saved
     if saved is None:
         assert "Use an address like" in response.get_data(as_text=True)
+
+
+REFUSED = "https://join.example.com/j/ABC123"
+
+
+def test_a_refused_address_keeps_the_text_and_the_stored_value(admin_client, session):
+    _set_public_url(session)
+    page = admin_client.post(
+        "/settings/general",
+        data={
+            "server_name": "New name",
+            "expiry_action": "delete",
+            "public_url": REFUSED,
+        },
+        headers={"HX-Request": "true"},
+    ).get_data(as_text=True)
+
+    field = re.search(r'<input[^>]*name="public_url"[^>]*>', page)
+    assert field
+    assert f'value="{REFUSED}"' in field[0]
+    assert 'aria-invalid="true"' in field[0]
+    assert "Give only the address" in page
+    values = dict(session.query(Settings.key, Settings.value))
+    assert values == {"public_url": PUBLIC}

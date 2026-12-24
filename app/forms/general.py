@@ -1,4 +1,3 @@
-from flask_babel import gettext as _
 from flask_wtf import FlaskForm
 from wtforms import BooleanField, Field, SelectField, StringField
 from wtforms.validators import DataRequired, Optional, ValidationError
@@ -13,10 +12,8 @@ def _valid_public_url(_form: FlaskForm, field: Field) -> None:
         return
     try:
         field.data = parse_public_url(field.data)
-    except ValueError:
-        raise ValidationError(
-            _("Use an address like %(example)s.", example="https://join.example.com")
-        ) from None
+    except ValueError as error:
+        raise ValidationError(str(error)) from None
 
 
 class GeneralSettingsForm(FlaskForm):
