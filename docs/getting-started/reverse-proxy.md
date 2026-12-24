@@ -1,5 +1,9 @@
 # Reverse Proxy
 
+## Use a subdomain
+
+Give Wizarr its own subdomain, for example `wizarr.example.com`. This is the supported setup. A path on another site, for example `example.com/wizarr`, does not work: the pages of Wizarr request addresses that start at the root of the domain.
+
 ## Trusted proxy headers
 
 When Wizarr runs behind a reverse proxy such as Nginx, Traefik, Caddy, SWAG, or Nginx Proxy Manager, the browser may connect to the proxy over HTTPS while the proxy connects to Wizarr over plain HTTP.
@@ -199,8 +203,6 @@ For more information, please refer to the [Traefik documentation](https://doc.tr
 
 ## Caddy
 
-{% tabs %}
-{% tab title="Subdomain" %}
 Add the following site block to your Caddyfile:
 
 ```
@@ -208,37 +210,3 @@ wizarr.example.com {
     reverse_proxy http://127.0.0.1:5690
 }
 ```
-{% endtab %}
-
-{% tab title="Path" %}
-You need the [response replacement](https://github.com/caddyserver/replace-response) module to use this config.
-
-Add the following site block to your Caddyfile:
-
-```
-plex.example.com {
-    redir /wizarr /wizarr/admin
-
-    handle_path /wizarr/* {
-        replace {
-            "href=\"/"      "href=\"/wizarr/"
-            "action=\"/"    "action=\"/wizarr/"
-            "\"/static"       "\"/wizarr/static"
-            "hx-post=\"/"   "hx-post=\"/wizarr/"
-            "hx-get=\"/"    "hx-get=\"/wizarr/"
-            "scan=\"/"      "href=\"/wizarr/"
-            "/scan"         "/wizarr/scan"
-            # include in join code path copy
-            "navigator.clipboard.writeText(url + \"/j/\" + invite_code);" "navigator.clipboard.writeText(url + \"/wizarr/j/\" + invite_code);"
-        }
-
-        # Your wizarr backend
-        reverse_proxy http://127.0.0.1:5690
-    }
-    # Your main service that you want at /
-    reverse_proxy http://127.0.0.1:5055
-}
-```
-
-{% endtab %}
-{% endtabs %}

@@ -30,7 +30,6 @@ Default steps are server-type specific and will be shown to all users invited to
 2. **Click "Create Step"** to add a new step
 3. **Select the server type**: `plex`, `jellyfin`, `emby`, `audiobookshelf`, `romm`, `komga`, `kavita`, `navidrome` or `drop`
 4. **Write your content** using Markdown
-5. **Set conditional display** (optional) using the `requires` field
 
 ### Step Fields
 
@@ -38,20 +37,9 @@ Default steps are server-type specific and will be shown to all users invited to
 - **Category**: When to show this step - "Before Invite Acceptance" (pre-invite) or "After Invite Acceptance" (post-invite)
 - **Title**: Optional override for the step heading
 - **Markdown**: The main content of your step
-- **Requires**: Comma-separated setting keys that must be truthy for the step to display
 - **Require Interaction**: When enabled, users must click a link or button in the step before they can proceed to the next step
 
 > **New Feature**: The **Category** field allows you to control whether steps are shown before or after users accept invitations. [Learn more about pre-invite and post-invite steps](pre-post-invite-steps.md).
-
-### Conditional Step Display
-
-Use the `requires` field to show steps only when certain conditions are met:
-
-```
-discord_url,enable_notifications
-```
-
-This step will only show if both `discord_url` and `enable_notifications` settings have truthy values.
 
 ***
 
@@ -223,6 +211,8 @@ You can force users to engage with step content before allowing them to proceed 
 2. **Add interactive elements** like links or buttons to your step content
 3. **Users must click** on at least one link or button before the "Next" button becomes enabled
 
+A step without a link and without a button does not block the "Next" button.
+
 #### Example Step Content
 
 ```markdown
@@ -356,20 +346,6 @@ Your server is available at: {{ server_url }}
 
 `{{ server_url }}` is the address for your users: the external URL of the server when one is set (Servers → edit the server), and the server URL when it is not. `{{ external_url }}` gives the same address.
 
-### Conditional Logic
-
-Use the `requires` field to show steps conditionally:
-
-```markdown
-# Discord Integration
-
-Join our Discord community for support and updates!
-
-[Join Discord]({{ discord_url }}){:target="_blank" .btn}
-```
-
-Only shows if `discord_url` is set in the `requires` field.
-
 ***
 
 ## 9 · Best Practices
@@ -418,9 +394,9 @@ If you're upgrading from an older version with file-based steps:
 |---------|----------|
 | Steps not showing | Check server type matches invitation |
 | Wrong step order | Verify position values in database |
-| Missing steps | Check `requires` field conditions |
+| Missing steps | Check the category of the step and the wizard bundle of the invitation. An invitation with a bundle shows only the steps of the bundle |
 | Bundle not working | Verify bundle assignment on invitation |
-| Next button won't enable | Ensure step has interactive elements (links/buttons) and interaction requirement is properly configured |
+| Next button won't enable | Click a link or a button in the step, or turn off "Require Interaction" for the step |
 
 ### Debug Tips
 
