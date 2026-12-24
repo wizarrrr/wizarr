@@ -274,3 +274,42 @@ def test_shell_keeps_clear_of_the_status_bar(
         "sheet submit": (788 - max(0, bottom - 12), 832 - max(0, bottom - 12)),
         "tall dialog": (16 + top, 844 - 16 - bottom),
     }
+
+
+def _expect_hint_only_for(page: Page, choice, field, value: str, hint: str):
+    """The hint shows, also to a screen reader, only for *value*."""
+    choice.select_option("plex" if value == "navidrome" else "discord")
+    expect(page.get_by_text(hint)).to_be_hidden()
+    expect(field).to_have_accessible_description("")
+
+    choice.select_option(value)
+
+    expect(page.get_by_text(hint)).to_be_visible()
+    expect(field).to_have_accessible_description(re.compile(re.escape(hint)))
+
+
+def test_server_form_tells_which_password_navidrome_needs(signed_in: Page, admin_url):
+    signed_in.goto(f"{admin_url}/admin#servers")
+    signed_in.get_by_role("button", name="Add Server").first.click()
+
+    _expect_hint_only_for(
+        signed_in,
+        signed_in.locator("#server_type"),
+        signed_in.locator("#api_key"),
+        "navidrome",
+        'Enter the password of the Navidrome account "admin".',
+    )
+
+
+def test_agent_form_tells_how_to_write_a_webhook(signed_in: Page, admin_url):
+    signed_in.goto(f"{admin_url}/admin#settings")
+    signed_in.locator("[hx-get^='/settings/notifications']").first.click()
+    signed_in.get_by_role("button", name="Add Agent").first.click()
+
+    _expect_hint_only_for(
+        signed_in,
+        signed_in.locator("#create-agent-service"),
+        signed_in.locator("#create-agent-url"),
+        "apprise",
+        "json://host/path",
+    )
