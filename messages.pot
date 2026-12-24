@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 10:00+0000\n"
+"POT-Creation-Date: 2026-12-24 10:23+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -217,14 +217,14 @@ msgstr ""
 #: app/activity/templates/activity/index.html:15
 #: app/activity/templates/activity/index.html:34
 #: app/activity/templates/activity/settings.html:5 app/templates/admin.html:19
-#: app/templates/settings/index.html:23
+#: app/templates/settings/index.html:24
 msgid "Activity"
 msgstr ""
 
 #: app/activity/templates/activity/_activity_table.html:30
 #: app/activity/templates/activity/_session_details.html:29
 #: app/activity/templates/activity/_session_details.html:31
-#: app/blueprints/admin/routes.py:414 app/templates/admin/user.html:267
+#: app/blueprints/admin/routes.py:418 app/templates/admin/user.html:267
 #: app/templates/tables/expired_user_card.html:27
 msgid "Unknown"
 msgstr ""
@@ -698,7 +698,7 @@ msgstr ""
 msgid "Loading recent jobs..."
 msgstr ""
 
-#: app/blueprints/admin/routes.py:417 app/templates/admin/user.html:228
+#: app/blueprints/admin/routes.py:421 app/templates/admin/user.html:228
 #: app/templates/admin/user.html:233 app/templates/invite.html:96
 #: app/templates/modals/invite_content.html:9
 #: app/templates/setup/invite.html:53 app/templates/tables/invite_card.html:34
@@ -708,7 +708,7 @@ msgstr ""
 msgid "Never"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:510 app/templates/admin/_people.html:9
+#: app/blueprints/admin/routes.py:514 app/templates/admin/_people.html:9
 #: app/templates/admin/user.html:18 app/templates/components/badge.html:16
 #: app/templates/tables/expired_user_card.html:26
 #: app/templates/tables/expired_user_card.html:52
@@ -716,30 +716,30 @@ msgstr ""
 msgid "Expired"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:518
+#: app/blueprints/admin/routes.py:522
 #, python-format
 msgid "in %(n)d d"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:520
+#: app/blueprints/admin/routes.py:524
 msgid "in 1 d"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:522
+#: app/blueprints/admin/routes.py:526
 #, python-format
 msgid "in %(n)d h"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:524
+#: app/blueprints/admin/routes.py:528
 #, python-format
 msgid "in %(n)d m"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:525
+#: app/blueprints/admin/routes.py:529
 msgid "soon"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:776
+#: app/blueprints/admin/routes.py:780
 msgid "Enter a valid email address, or leave the field empty."
 msgstr ""
 
@@ -887,37 +887,37 @@ msgstr ""
 msgid "Invalid form data: %(errors)s"
 msgstr ""
 
-#: app/blueprints/public/routes.py:280
+#: app/blueprints/public/routes.py:283
 msgid ""
 "There was an issue setting up your access. Please contact your server "
 "admin."
 msgstr ""
 
-#: app/blueprints/public/routes.py:295
-#: app/services/invitation_flow/manager.py:192
+#: app/blueprints/public/routes.py:298
+#: app/services/invitation_flow/manager.py:196
 #: app/services/invitation_manager.py:147
 msgid "This invitation has already been used."
 msgstr ""
 
-#: app/blueprints/public/routes.py:304 app/blueprints/public/routes.py:812
-#: app/services/invitation_flow/manager.py:183
+#: app/blueprints/public/routes.py:307 app/blueprints/public/routes.py:815
+#: app/services/invitation_flow/manager.py:187
 #: app/services/invitation_manager.py:141
 msgid "This invitation is being used right now. Try again later."
 msgstr ""
 
-#: app/blueprints/public/routes.py:596 app/blueprints/public/routes.py:752
+#: app/blueprints/public/routes.py:599 app/blueprints/public/routes.py:755
 msgid ""
 "Your Plex username is already used by another account on this server. Ask"
 " the server admin for help."
 msgstr ""
 
-#: app/blueprints/public/routes.py:622
+#: app/blueprints/public/routes.py:625
 #: app/services/invitation_flow/workflows.py:321
 #: app/services/media/navidrome.py:44
 msgid "Your account could not be created. Contact the server administrator."
 msgstr ""
 
-#: app/blueprints/public/routes.py:757
+#: app/blueprints/public/routes.py:760
 #, python-format
 msgid "Wizarr could not create your account on %(servers)s. Try again."
 msgstr ""
@@ -1006,8 +1006,8 @@ msgstr ""
 
 #: app/blueprints/setup/routes.py:229
 #: app/templates/servers/_server_form.html:43
-#: app/templates/settings/wizard/_macros.html:116
-#: app/templates/settings/wizard/_macros.html:135
+#: app/templates/settings/wizard/_macros.html:117
+#: app/templates/settings/wizard/_macros.html:144
 #: app/templates/setup/server.html:58
 msgid "Server Type"
 msgstr ""
@@ -1016,157 +1016,155 @@ msgstr ""
 msgid "Choose at least one library."
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:67
+#: app/blueprints/wizard/routes.py:74
 msgid ""
 "Your invitation has expired or is no longer valid. Please request a new "
 "invitation."
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:347 app/blueprints/wizard/routes.py:1258
-#: app/blueprints/wizard/routes.py:1421
+#: app/blueprints/wizard/routes.py:357 app/blueprints/wizard/routes.py:1273
 msgid "Error Loading Step"
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:350 app/blueprints/wizard/routes.py:1261
-#: app/blueprints/wizard/routes.py:1424
+#: app/blueprints/wizard/routes.py:360 app/blueprints/wizard/routes.py:1276
 msgid ""
 "This step could not be loaded. Please contact the administrator or skip "
 "to the next step."
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:506 app/blueprints/wizard/routes.py:513
-#: app/blueprints/wizard/routes.py:617 app/blueprints/wizard/routes.py:1159
-#: app/blueprints/wizard/routes.py:1167
+#: app/blueprints/wizard/routes.py:516 app/blueprints/wizard/routes.py:523
+#: app/blueprints/wizard/routes.py:627 app/blueprints/wizard/routes.py:1174
+#: app/blueprints/wizard/routes.py:1182
 msgid "Invalid or expired invitation"
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:566 app/blueprints/wizard/routes.py:731
+#: app/blueprints/wizard/routes.py:576 app/blueprints/wizard/routes.py:741
 msgid ""
 "No media servers are configured. Please contact the administrator to set "
 "up a media server."
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:583
+#: app/blueprints/wizard/routes.py:593
 msgid "Unable to load wizard steps. Proceeding to invitation acceptance."
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:607 app/blueprints/wizard/routes.py:1000
-#: app/blueprints/wizard/routes.py:1280 app/templates/wizard/steps.html:16
+#: app/blueprints/wizard/routes.py:617 app/blueprints/wizard/routes.py:1015
+#: app/blueprints/wizard/routes.py:1295 app/templates/wizard/steps.html:16
 msgid "Continue to Invite"
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:771
+#: app/blueprints/wizard/routes.py:781
 msgid "Unable to load wizard steps. Setup complete! Welcome to your media server."
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:985
+#: app/blueprints/wizard/routes.py:1000
 msgid "Unable to load wizard configuration. Please try again."
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:1137
+#: app/blueprints/wizard/routes.py:1152
 msgid "Unable to load wizard bundle. Please try again."
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:1188
+#: app/blueprints/wizard/routes.py:1203
 msgid "Unable to load wizard steps. Please try again."
 msgstr ""
 
-#: app/blueprints/wizard/routes.py:1381
+#: app/blueprints/wizard/routes.py:1455
 msgid "This bundle has no steps to preview."
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:81
+#: app/blueprints/wizard_admin/routes.py:82
 msgid ""
 "Cannot save the change because it conflicts with other wizard data. "
 "Refresh the page and try again."
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:238
+#: app/blueprints/wizard_admin/routes.py:251
 #, python-format
 msgid "Cleaned up %(num)d orphaned step"
 msgid_plural "Cleaned up %(num)d orphaned steps"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/blueprints/wizard_admin/routes.py:316
+#: app/blueprints/wizard_admin/routes.py:324
 msgid "Step created"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:392
+#: app/blueprints/wizard_admin/routes.py:400
 msgid "Preset step created successfully"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:400
+#: app/blueprints/wizard_admin/routes.py:408
 #, python-brace-format
 msgid "Error creating preset: {}"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:439
+#: app/blueprints/wizard_admin/routes.py:447
 msgid "Step updated"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:477
+#: app/blueprints/wizard_admin/routes.py:485
 msgid "Step deleted"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:557
+#: app/blueprints/wizard_admin/routes.py:567
 msgid "Bundle created"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:587
+#: app/blueprints/wizard_admin/routes.py:600
 msgid "Bundle updated"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:611
+#: app/blueprints/wizard_admin/routes.py:630
 msgid "Bundle deleted"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:755
+#: app/blueprints/wizard_admin/routes.py:774
 msgid "Steps added"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:767
+#: app/blueprints/wizard_admin/routes.py:786
 msgid "Orphaned step removed"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:785
+#: app/blueprints/wizard_admin/routes.py:804
 #, python-brace-format
 msgid "No steps found for server type: {}"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:810
-#: app/blueprints/wizard_admin/routes.py:848
-#: app/blueprints/wizard_admin/routes.py:853
+#: app/blueprints/wizard_admin/routes.py:829
+#: app/blueprints/wizard_admin/routes.py:867
+#: app/blueprints/wizard_admin/routes.py:872
 #, python-brace-format
 msgid "Export failed: {}"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:898
+#: app/blueprints/wizard_admin/routes.py:917
 #, python-brace-format
 msgid "Successfully imported {} items"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:902
+#: app/blueprints/wizard_admin/routes.py:921
 #, python-brace-format
 msgid " and updated {} existing items"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:907
-#: app/blueprints/wizard_admin/routes.py:914
+#: app/blueprints/wizard_admin/routes.py:926
+#: app/blueprints/wizard_admin/routes.py:933
 #, python-brace-format
 msgid "Import failed: {}"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:912
+#: app/blueprints/wizard_admin/routes.py:931
 msgid "Invalid JSON file"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:977 app/services/wizard_reset.py:119
+#: app/blueprints/wizard_admin/routes.py:996 app/services/wizard_reset.py:119
 #, python-brace-format
 msgid "Reset {} steps for {} (deleted {}, imported {})"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:987 app/services/wizard_reset.py:134
+#: app/blueprints/wizard_admin/routes.py:1006 app/services/wizard_reset.py:134
 #, python-brace-format
 msgid "Failed to reset steps: {}"
 msgstr ""
@@ -1465,7 +1463,7 @@ msgid "Servers"
 msgstr ""
 
 #: app/templates/admin.html:20 app/templates/settings/index.html:8
-#: app/templates/settings/index.html:33 app/templates/settings/index.html:38
+#: app/templates/settings/index.html:34 app/templates/settings/index.html:39
 msgid "Settings"
 msgstr ""
 
@@ -1719,8 +1717,8 @@ msgid "Join Server"
 msgstr ""
 
 #: app/templates/invite.html:146 app/templates/whats_new/dialog.html:63
-#: app/templates/whats_new/dialog.html:64 app/templates/wizard/steps.html:43
-#: app/templates/wizard/steps.html:46
+#: app/templates/whats_new/dialog.html:64 app/templates/wizard/steps.html:44
+#: app/templates/wizard/steps.html:47
 msgid "Previous"
 msgstr ""
 
@@ -1793,7 +1791,7 @@ msgid "Local Account"
 msgstr ""
 
 #: app/templates/login.html:33 app/templates/settings/admins.html:25
-#: app/templates/settings/index.html:27
+#: app/templates/settings/index.html:28
 msgid "LDAP"
 msgstr ""
 
@@ -2074,8 +2072,8 @@ msgstr ""
 #: app/templates/admin/accepted_invites_card.html:50
 #: app/templates/tables/_pagination.html:33
 #: app/templates/whats_new/dialog.html:79
-#: app/templates/whats_new/dialog.html:80 app/templates/wizard/steps.html:56
-#: app/templates/wizard/steps.html:61
+#: app/templates/whats_new/dialog.html:80 app/templates/wizard/steps.html:57
+#: app/templates/wizard/steps.html:62
 msgid "Next"
 msgstr ""
 
@@ -2099,7 +2097,7 @@ msgstr ""
 #: app/templates/admin/home.html:44 app/templates/admin/invites.html:34
 #: app/templates/admin/users.html:122
 #: app/templates/modals/invite_content.html:93
-#: app/templates/wizard/steps.html:85
+#: app/templates/wizard/steps.html:86
 msgid "Loading…"
 msgstr ""
 
@@ -2126,7 +2124,7 @@ msgid "Server is currently unreachable"
 msgstr ""
 
 #: app/templates/admin/needs_you_card.html:65
-#: app/templates/settings/index.html:26
+#: app/templates/settings/index.html:27
 msgid "Admins"
 msgstr ""
 
@@ -2209,7 +2207,7 @@ msgid "Progress"
 msgstr ""
 
 #: app/templates/admin/now_playing_cards.html:123
-#: app/templates/settings/wizard/_macros.html:120
+#: app/templates/settings/wizard/_macros.html:121
 msgid "Title"
 msgstr ""
 
@@ -2477,8 +2475,8 @@ msgstr ""
 #: app/templates/settings/notifications.html:39
 #: app/templates/settings/passkeys/passkey_list.html:21
 #: app/templates/settings/servers.html:66
-#: app/templates/settings/wizard/_macros.html:53
-#: app/templates/settings/wizard/bundles.html:50
+#: app/templates/settings/wizard/_macros.html:54
+#: app/templates/settings/wizard/bundles.html:84
 msgid "Delete"
 msgstr ""
 
@@ -2589,7 +2587,7 @@ msgstr ""
 
 #: app/templates/modals/_notification_agent_form.html:17
 #: app/templates/servers/_server_form.html:41
-#: app/templates/settings/wizard/_macros.html:126
+#: app/templates/settings/wizard/_macros.html:129
 #: app/templates/setup/server.html:100
 #: app/templates/tables/expired_user_card.html:13
 #: app/templates/tables/expired_user_card.html:52
@@ -2661,7 +2659,7 @@ msgid "Add steps to bundle"
 msgstr ""
 
 #: app/templates/modals/bundle-add-steps.html:15
-#: app/templates/settings/wizard/bundles.html:66
+#: app/templates/settings/wizard/bundles.html:100
 #: app/templates/settings/wizard/steps.html:41
 msgid "Untitled"
 msgstr ""
@@ -2931,6 +2929,7 @@ msgid "Copy"
 msgstr ""
 
 #: app/templates/modals/invite_content.html:199
+#: app/templates/settings/wizard/bundles.html:68
 #: app/templates/setup/done.html:60 app/templates/setup/invite.html:36
 #: app/templates/tables/invite_card.html:83
 msgid "Link has been copied to clipboard!"
@@ -3039,7 +3038,7 @@ msgid "Add Preset Wizard Step"
 msgstr ""
 
 #: app/templates/modals/wizard-preset-form.html:18
-#: app/templates/settings/wizard/_sub_nav.html:33
+#: app/templates/settings/wizard/_sub_nav.html:36
 #: app/templates/settings/wizard/preset_form.html:13
 #: app/templates/settings/wizard/simple_form.html:6
 #: app/templates/settings/wizard/steps.html:50
@@ -3261,7 +3260,7 @@ msgstr ""
 msgid "Add Administrator"
 msgstr ""
 
-#: app/templates/settings/api_keys.html:8 app/templates/settings/index.html:28
+#: app/templates/settings/api_keys.html:8 app/templates/settings/index.html:29
 msgid "API Keys"
 msgstr ""
 
@@ -3271,7 +3270,7 @@ msgstr ""
 
 #: app/templates/settings/connections.html:10
 #: app/templates/settings/connections/form.html:19
-#: app/templates/settings/index.html:21 app/templates/settings/index.html:22
+#: app/templates/settings/index.html:22 app/templates/settings/index.html:23
 msgid "Connections"
 msgstr ""
 
@@ -3446,32 +3445,32 @@ msgstr ""
 msgid "Save Settings"
 msgstr ""
 
-#: app/templates/settings/index.html:16
+#: app/templates/settings/index.html:17
 msgid "Wizarr"
 msgstr ""
 
-#: app/templates/settings/index.html:17
+#: app/templates/settings/index.html:18
 msgid "General"
 msgstr ""
 
-#: app/templates/settings/index.html:18
-#: app/templates/settings/wizard/_sub_nav.html:13
+#: app/templates/settings/index.html:19
+#: app/templates/settings/wizard/_sub_nav.html:16
 msgid "Wizard"
 msgstr ""
 
-#: app/templates/settings/index.html:19
+#: app/templates/settings/index.html:20
 msgid "Alerts"
 msgstr ""
 
-#: app/templates/settings/index.html:25
+#: app/templates/settings/index.html:26
 msgid "Access"
 msgstr ""
 
-#: app/templates/settings/index.html:29
+#: app/templates/settings/index.html:30
 msgid "Audit"
 msgstr ""
 
-#: app/templates/settings/index.html:34
+#: app/templates/settings/index.html:35
 msgid "Manage your application settings and preferences"
 msgstr ""
 
@@ -3912,157 +3911,174 @@ msgstr ""
 msgid "Please follow your device's prompts to complete setup"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:35
 #: app/templates/settings/wizard/_macros.html:36
+#: app/templates/settings/wizard/_macros.html:37
 msgid "Drag to reorder"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:40
+#: app/templates/settings/wizard/_macros.html:41
 msgid "Requires interaction"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:42
+#: app/templates/settings/wizard/_macros.html:43
 msgid "Edit step"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:47
+#: app/templates/settings/wizard/_macros.html:48
 msgid "Delete step"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:51
+#: app/templates/settings/wizard/_macros.html:52
 msgid "Are you sure you want to delete this step?"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:79
+#: app/templates/settings/wizard/_macros.html:80
 msgid "Markdown"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:85
+#: app/templates/settings/wizard/_macros.html:86
 msgid "Add..."
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:87
+#: app/templates/settings/wizard/_macros.html:88
 msgid "Recently Added Media"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:87
+#: app/templates/settings/wizard/_macros.html:88
 msgid "Show recent content"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:88
+#: app/templates/settings/wizard/_macros.html:89
 msgid "Collection Media"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:88
+#: app/templates/settings/wizard/_macros.html:89
 msgid "Show media from a Plex collection"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:89
+#: app/templates/settings/wizard/_macros.html:90
 msgid "Button"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:89
+#: app/templates/settings/wizard/_macros.html:90
 msgid "Add a clickable link button"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:90
+#: app/templates/settings/wizard/_macros.html:91
 msgid "Card"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:90
+#: app/templates/settings/wizard/_macros.html:91
 msgid "Add a styled content card"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:113
-#: app/templates/settings/wizard/_macros.html:133
-#: app/templates/settings/wizard/bundles.html:15
+#: app/templates/settings/wizard/_macros.html:114
+#: app/templates/settings/wizard/_macros.html:142
+#: app/templates/settings/wizard/bundles.html:19
 #: app/templates/settings/wizard/steps.html:30
 msgid "Before Invite Acceptance"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:113
-#: app/templates/settings/wizard/_macros.html:133
-#: app/templates/settings/wizard/bundles.html:16
+#: app/templates/settings/wizard/_macros.html:114
+#: app/templates/settings/wizard/_macros.html:142
+#: app/templates/settings/wizard/bundles.html:20
 #: app/templates/settings/wizard/steps.html:31
 msgid "After Invite Acceptance"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:118
-#: app/templates/settings/wizard/_macros.html:136
+#: app/templates/settings/wizard/_macros.html:119
+#: app/templates/settings/wizard/_macros.html:145
 msgid "Category"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:118
-#: app/templates/settings/wizard/_macros.html:138
+#: app/templates/settings/wizard/_macros.html:119
+#: app/templates/settings/wizard/_macros.html:147
 msgid "Choose when this step should be shown to users"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:122
+#: app/templates/settings/wizard/_macros.html:123
 msgid "Require User Interaction"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:122
+#: app/templates/settings/wizard/_macros.html:123
 msgid "Block the user continuing, until they click a button or link in this step."
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:127
+#: app/templates/settings/wizard/_macros.html:130
 msgid "Description"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:140
+#: app/templates/settings/wizard/_macros.html:132
+msgid "Public guide"
+msgstr ""
+
+#: app/templates/settings/wizard/_macros.html:132
+msgid ""
+"Everyone who has the link can read the steps of this bundle, without an "
+"invitation. The help page of the wizard lists this guide."
+msgstr ""
+
+#: app/templates/settings/wizard/_macros.html:134
+#: app/templates/settings/wizard/bundles.html:44
+msgid ""
+"\"Protect Wizard Access\" is on. The public link works only after you "
+"turn that setting off (Settings > General)."
+msgstr ""
+
+#: app/templates/settings/wizard/_macros.html:149
 msgid "Preset"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:149
+#: app/templates/settings/wizard/_macros.html:158
 msgid "Discord Server ID"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:149
+#: app/templates/settings/wizard/_macros.html:158
 msgid "Your Discord server ID"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:153
+#: app/templates/settings/wizard/_macros.html:162
 msgid "Seerr/Ombi URL"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:153
+#: app/templates/settings/wizard/_macros.html:162
 msgid "URL to your Seerr/Ombi instance"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:161
+#: app/templates/settings/wizard/_macros.html:170
 msgid "JSON File"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:171
+#: app/templates/settings/wizard/_macros.html:180
 msgid "Click to upload"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:171
+#: app/templates/settings/wizard/_macros.html:180
 msgid "or drag and drop"
 msgstr ""
 
-#: app/templates/settings/wizard/_macros.html:178
+#: app/templates/settings/wizard/_macros.html:187
 msgid "Replace Existing"
 msgstr ""
 
-#: app/templates/settings/wizard/_sub_nav.html:20
+#: app/templates/settings/wizard/_sub_nav.html:23
 msgid "Default Steps"
 msgstr ""
 
-#: app/templates/settings/wizard/_sub_nav.html:27
+#: app/templates/settings/wizard/_sub_nav.html:30
 msgid "Custom Bundles"
 msgstr ""
 
-#: app/templates/settings/wizard/_sub_nav.html:31
+#: app/templates/settings/wizard/_sub_nav.html:34
 msgid "Import"
 msgstr ""
 
-#: app/templates/settings/wizard/_sub_nav.html:32
+#: app/templates/settings/wizard/_sub_nav.html:35
 msgid "Add Preset"
 msgstr ""
 
-#: app/templates/settings/wizard/_sub_nav.html:34
-#: app/templates/settings/wizard/bundles.html:104
+#: app/templates/settings/wizard/_sub_nav.html:37
+#: app/templates/settings/wizard/bundles.html:138
 msgid "Create Bundle"
 msgstr ""
 
@@ -4070,91 +4086,100 @@ msgstr ""
 msgid "Create Wizard Bundle"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:15
+#: app/templates/settings/wizard/bundles.html:19
 #: app/templates/settings/wizard/steps.html:30
 msgid "Steps shown to users before they accept the invitation"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:15
+#: app/templates/settings/wizard/bundles.html:19
 #: app/templates/settings/wizard/steps.html:30
 msgid "No pre-invite steps configured"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:16
+#: app/templates/settings/wizard/bundles.html:20
 #: app/templates/settings/wizard/steps.html:31
 msgid "Steps shown to users after they accept the invitation"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:16
+#: app/templates/settings/wizard/bundles.html:20
 #: app/templates/settings/wizard/steps.html:31
 msgid "No post-invite steps configured"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:23
+#: app/templates/settings/wizard/bundles.html:27
 msgid "Additional Categories"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:23
+#: app/templates/settings/wizard/bundles.html:27
 msgid "Steps that use custom categories keep their order here."
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:32
+#: app/templates/settings/wizard/bundles.html:38
+msgid "Public"
+msgstr ""
+
+#: app/templates/settings/wizard/bundles.html:49
 msgid "Add Step"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:37
+#: app/templates/settings/wizard/bundles.html:59
+#: app/templates/settings/wizard/bundles.html:60
+msgid "Copy the public link"
+msgstr ""
+
+#: app/templates/settings/wizard/bundles.html:71
 #: app/templates/settings/wizard/steps.html:16
 msgid "Preview Wizard"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:38
+#: app/templates/settings/wizard/bundles.html:72
 #, python-format
 msgid "Export %(bundle_name)s Bundle"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:39
+#: app/templates/settings/wizard/bundles.html:73
 msgid "Edit bundle"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:44
+#: app/templates/settings/wizard/bundles.html:78
 msgid "Delete bundle"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:48
+#: app/templates/settings/wizard/bundles.html:82
 msgid "Are you sure you want to delete this bundle?"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:79
+#: app/templates/settings/wizard/bundles.html:113
 msgid "Orphaned Steps"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:81
+#: app/templates/settings/wizard/bundles.html:115
 msgid ""
 "These entries no longer have an associated step. Remove them to keep the "
 "bundle tidy."
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:86
+#: app/templates/settings/wizard/bundles.html:120
 msgid "Step deleted (orphaned)"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:87
+#: app/templates/settings/wizard/bundles.html:121
 msgid "Remove orphaned step"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:91
+#: app/templates/settings/wizard/bundles.html:125
 msgid "Are you sure you want to remove this orphaned step?"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:93
+#: app/templates/settings/wizard/bundles.html:127
 msgid "Remove"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:103
+#: app/templates/settings/wizard/bundles.html:137
 msgid "No bundles found."
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:109
+#: app/templates/settings/wizard/bundles.html:143
 #: app/templates/settings/wizard/steps.html:55
 msgid "Wizard Steps"
 msgstr ""
@@ -4528,6 +4553,7 @@ msgid "Home User"
 msgstr ""
 
 #: app/templates/tables/user_card.html:88
+#: app/templates/wizard/no_access.html:31
 #, python-format
 msgid "Open %(name)s"
 msgstr ""
@@ -4586,27 +4612,31 @@ msgstr ""
 msgid "You can close this page."
 msgstr ""
 
-#: app/templates/wizard/frame.html:8 app/templates/wizard/no_access.html:7
-#: app/templates/wizard/no_access.html:11 app/templates/wizard/steps.html:94
+#: app/templates/wizard/frame.html:8 app/templates/wizard/no_access.html:9
+#: app/templates/wizard/no_access.html:13 app/templates/wizard/steps.html:95
 msgid "Setup Guide"
 msgstr ""
 
-#: app/templates/wizard/no_access.html:13
+#: app/templates/wizard/no_access.html:15
 msgid "Select your server to open its setup guide."
 msgstr ""
 
-#: app/templates/wizard/no_access.html:21
+#: app/templates/wizard/no_access.html:17
+msgid "Select a setup guide to open it."
+msgstr ""
+
+#: app/templates/wizard/no_access.html:25
 #, python-format
 msgid "Open the setup guide for %(name)s"
 msgstr ""
 
-#: app/templates/wizard/no_access.html:27
+#: app/templates/wizard/no_access.html:37
 msgid ""
 "This page is for invited users. Open the link from your invitation to "
 "start."
 msgstr ""
 
-#: app/templates/wizard/no_access.html:28
+#: app/templates/wizard/no_access.html:38
 msgid ""
 "If you already accepted your invitation, ask the server administrator for"
 " help."
@@ -4616,7 +4646,7 @@ msgstr ""
 msgid "Finish"
 msgstr ""
 
-#: app/templates/wizard/steps.html:60
+#: app/templates/wizard/steps.html:61
 msgid "Click the link in this step to be able to continue"
 msgstr ""
 
