@@ -79,10 +79,46 @@ function syncThemeToggle() {
     toggle?.setAttribute('aria-pressed', String(dark));
 }
 
+// Only the newest request for #content shows its answer. htmx runs the
+// requests of two links side by side, and the last answer stayed: a late
+// Home replaced People. hx-sync="#content:replace" on the links is not
+// usable here: the preload extension also sends a request for a link, so
+// the mouse on a second link stopped the navigation. A preload has no
+// htmx:beforeSend. A request that writes (it adds or deletes a server) is
+// not cancelled: only its answer is ignored.
+let newest = null;
+const overtaken = new WeakSet();
+
+function overtake() {
+    // A loop: after a cancel, htmx starts the request that waits for the
+    // same link (a double click).
+    while (newest) {
+        const { xhr, requestConfig } = newest;
+        newest = null;
+        overtaken.add(xhr);
+        if (requestConfig.verb === 'get') xhr.abort();
+    }
+}
+
+document.addEventListener('htmx:beforeSend', (event) => {
+    if (event.detail?.target !== content()) return;
+    overtake();
+    newest = event.detail;
+});
+
+// Load a section without a link. The source is #content, because htmx keeps
+// one queue for each source: without it, the section waited for the other
+// requests of <body>. The promise fails when a newer section overtakes it.
+function loadSection(url, event) {
+    overtake();
+    htmx.ajax('GET', url, { event, source: '#content', target: '#content', swap: 'innerHTML' })
+        .catch(() => {});
+}
+
 // The person page has no hash loader in admin.html: its URL has an ID.
 function openPersonLink() {
     const match = window.location.hash.match(/^#user\/(\d+)$/);
-    if (match) htmx.ajax('GET', '/user/' + match[1], { target: '#content', swap: 'innerHTML' });
+    if (match) loadSection('/user/' + match[1]);
 }
 
 // The URL of the section of a hash: the loaders of admin.html
@@ -125,7 +161,7 @@ window.addEventListener('popstate', (event) => {
     event.stopImmediatePropagation();
     if (drawerOpen) leaveDrawer(event);
     const url = sectionUrl(window.location.hash);
-    if (url) htmx.ajax('GET', url, { event, target: '#content', swap: 'innerHTML' });
+    if (url) loadSection(url, event);
     highlightNav();
 });
 
@@ -133,6 +169,7 @@ window.addEventListener('popstate', (event) => {
 // left #content empty: show the "not found" text of admin.html instead.
 document.addEventListener('htmx:responseError', (event) => {
     if (event.detail?.target !== content() || event.detail.xhr?.status !== 404) return;
+    if (overtaken.has(event.detail.xhr)) return;
     const message = document.getElementById('section-not-found');
     if (!message) return;
     content().replaceChildren(message.content.cloneNode(true));
@@ -148,9 +185,9 @@ window.addEventListener('hashchange', highlightNav);
 // at the start (the skip link comes first). An open drawer keeps the focus.
 let focusWasInContent = false;
 document.addEventListener('htmx:beforeSwap', (event) => {
-    if (event.detail?.target === content()) {
-        focusWasInContent = content().contains(document.activeElement);
-    }
+    if (event.detail?.target !== content()) return;
+    if (overtaken.has(event.detail.xhr)) event.detail.shouldSwap = false;
+    else focusWasInContent = content().contains(document.activeElement);
 });
 
 function focusSection(force = false) {

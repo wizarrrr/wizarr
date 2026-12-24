@@ -11,7 +11,7 @@ from playwright.sync_api import Page, Route, expect  # type: ignore
 from werkzeug.serving import make_server
 
 from app import create_app
-from app.models import Invitation, MediaServer
+from app.models import Invitation, MediaServer, User
 from tests.conftest import TestConfig
 
 
@@ -217,6 +217,251 @@ def test_back_returns_to_the_previous_sections(signed_in: Page, admin_url):
     assert signed_in.evaluate("location.hash") in ("", "#")
     expect(signed_in.locator(".nav-btn[aria-current='page']")).to_have_text("Home")
     assert errors == []
+
+
+# The number of open htmx requests for each path. A request ends when it is
+# answered (after the swap) or cancelled. A preload has no htmx:beforeSend.
+COUNT_OPEN_REQUESTS = """window.openRequests = {};
+document.addEventListener('htmx:beforeSend', ({ detail }) => {
+    const path = detail.pathInfo.requestPath;
+    openRequests[path] = (openRequests[path] ?? 0) + 1;
+    detail.xhr.addEventListener('loadend', () => { openRequests[path] -= 1; });
+});"""
+
+
+class LateAnswers:
+    """Holds the answers of a section until the test lets them arrive."""
+
+    def __init__(self, page: Page):
+        self.page = page
+        self.held: dict[str, list[Route]] = {}
+        self.holding: set[str] = set()
+        self.errors: list[str] = []
+        page.add_init_script(COUNT_OPEN_REQUESTS)
+        page.on("pageerror", lambda error: self.errors.append(str(error)))
+
+    def hold(self, path: str):
+        def keep(route: Route):
+            if path in self.holding and "hx-preloaded" not in route.request.headers:
+                self.held[path].append(route)
+            else:
+                route.continue_()
+
+        self.holding.add(path)
+        if path not in self.held:
+            self.held[path] = []
+            # The links of the People table add the filters to the URL.
+            self.page.route(re.compile(re.escape(path) + r"([?&]|$)"), keep)
+
+    def hold_no_more(self, path: str):
+        """New requests get an answer; the held ones still wait."""
+        self.holding.discard(path)
+
+    def arrive(self, path: str):
+        self.hold_no_more(path)
+        while self.held[path]:
+            self.held[path].pop(0).continue_()
+        self.page.wait_for_function("(path) => openRequests[path] === 0", arg=path)
+
+
+@pytest.fixture
+def late(signed_in: Page):
+    answers = LateAnswers(signed_in)
+    yield answers
+    assert answers.errors == []
+
+
+def _go(page: Page, hash_: str):
+    page.locator(f".nav-btn[data-nav-match^='{hash_}']").first.click()
+
+
+def _expect_section(page: Page, title: str, hash_: str):
+    expect(page.locator("#content h1")).to_have_text(title)
+    assert page.evaluate("location.hash") == hash_
+    current = page.locator(".nav-btn[aria-current='page']")
+    expect(current).to_have_attribute(
+        "data-nav-match", re.compile(re.escape(hash_.rstrip("0123456789")))
+    )
+
+
+def test_a_late_home_does_not_replace_a_newer_section(
+    signed_in: Page, admin_url, late: LateAnswers
+):
+    late.hold("/home")
+    signed_in.goto(f"{admin_url}/admin")
+    _go(signed_in, "#users")
+    _expect_section(signed_in, "People", "#users")
+
+    late.arrive("/home")
+
+    _expect_section(signed_in, "People", "#users")
+
+
+@pytest.mark.parametrize("clicks", [1, 2])
+def test_the_second_of_two_fast_links_wins(
+    signed_in: Page, admin_url, late: LateAnswers, clicks
+):
+    signed_in.goto(f"{admin_url}/admin#settings")
+    expect(signed_in.locator("#content h1")).to_have_text("Settings")
+    late.hold("/users")
+    for _ in range(clicks):
+        _go(signed_in, "#users")
+    _go(signed_in, "#servers")
+    _expect_section(signed_in, "Servers", "#servers")
+
+    late.arrive("/users")
+
+    _expect_section(signed_in, "Servers", "#servers")
+
+
+def test_the_first_link_wins_when_it_is_also_the_last(
+    signed_in: Page, admin_url, late: LateAnswers
+):
+    signed_in.goto(f"{admin_url}/admin#settings")
+    expect(signed_in.locator("#content h1")).to_have_text("Settings")
+    late.hold("/users")
+    late.hold("/settings/servers")
+    _go(signed_in, "#users")
+    _go(signed_in, "#servers")
+    late.hold_no_more("/users")
+    _go(signed_in, "#users")
+    _expect_section(signed_in, "People", "#users")
+
+    late.arrive("/settings/servers")
+
+    _expect_section(signed_in, "People", "#users")
+
+
+def test_the_mouse_on_a_second_link_does_not_stop_the_navigation(
+    signed_in: Page, admin_url, late: LateAnswers
+):
+    # The sidebar loads a link in advance while the mouse is on it.
+    signed_in.goto(f"{admin_url}/admin#settings")
+    expect(signed_in.locator("#content h1")).to_have_text("Settings")
+    late.hold("/users")
+    _go(signed_in, "#users")
+    with signed_in.expect_request_finished(
+        lambda request: request.url.endswith("/settings/servers")
+    ):
+        signed_in.locator(".nav-btn[data-nav-match='#servers']").hover()
+
+    late.arrive("/users")
+
+    _expect_section(signed_in, "People", "#users")
+
+
+def test_fast_back_and_forward_show_the_section_of_the_url(
+    signed_in: Page, admin_url, late: LateAnswers
+):
+    signed_in.goto(f"{admin_url}/admin#settings")
+    expect(signed_in.locator("#content h1")).to_have_text("Settings")
+    _go(signed_in, "#users")
+    expect(signed_in.locator("#content h1")).to_have_text("People")
+    _go(signed_in, "#servers")
+    expect(signed_in.locator("#content h1")).to_have_text("Servers")
+
+    late.hold("/users")
+    signed_in.go_back()
+    signed_in.go_back()
+    _expect_section(signed_in, "Settings", "#settings")
+    signed_in.go_forward()
+    signed_in.go_forward()
+    _expect_section(signed_in, "Servers", "#servers")
+    late.arrive("/users")
+    _expect_section(signed_in, "Servers", "#servers")
+
+
+def test_back_wins_over_a_late_link(signed_in: Page, admin_url, late: LateAnswers):
+    signed_in.goto(f"{admin_url}/admin#users")
+    expect(signed_in.locator("#content h1")).to_have_text("People")
+    _go(signed_in, "#servers")
+    expect(signed_in.locator("#content h1")).to_have_text("Servers")
+    late.hold("/profile")
+    signed_in.click("#account-menu-button")
+    _go(signed_in, "#profile")
+    signed_in.go_back()
+    _expect_section(signed_in, "People", "#users")
+
+    late.arrive("/profile")
+
+    _expect_section(signed_in, "People", "#users")
+    # The late link has no history entry.
+    signed_in.go_forward()
+    _expect_section(signed_in, "Servers", "#servers")
+
+
+@pytest.fixture
+def person(session):
+    server = MediaServer(
+        name="S", server_type="jellyfin", url="http://127.0.0.1:9", verified=True
+    )
+    session.add(server)
+    session.flush()
+    user = User(username="ada", token="t", code="c", server_id=server.id)
+    session.add(user)
+    session.commit()
+    return user
+
+
+@pytest.mark.parametrize("way", ["first load", "table", "back"])
+def test_a_late_person_page_does_not_replace_a_newer_section(
+    signed_in: Page, admin_url, person, late: LateAnswers, way
+):
+    path = f"/user/{person.id}"
+    if way == "first load":
+        late.hold(path)
+        signed_in.goto(f"{admin_url}/admin#user/{person.id}")
+    elif way == "table":
+        # This link goes away with the People page.
+        signed_in.goto(f"{admin_url}/admin#users")
+        late.hold(path)
+        signed_in.click("[data-person-name]")
+    else:
+        signed_in.goto(f"{admin_url}/admin#user/{person.id}")
+        expect(signed_in.locator("#person-page")).to_be_visible()
+        _go(signed_in, "#settings")
+        expect(signed_in.locator("#content h1")).to_have_text("Settings")
+        late.hold(path)
+        signed_in.go_back()
+    _go(signed_in, "#servers")
+    _expect_section(signed_in, "Servers", "#servers")
+
+    late.arrive(path)
+
+    _expect_section(signed_in, "Servers", "#servers")
+
+
+def test_a_late_section_does_not_replace_the_person_page(
+    signed_in: Page, admin_url, person, late: LateAnswers
+):
+    signed_in.goto(f"{admin_url}/admin#users")
+    late.hold("/settings/servers")
+    expect(signed_in.locator("[data-person-name]")).to_be_visible()
+    _go(signed_in, "#servers")
+    signed_in.click("[data-person-name]")
+    _expect_section(signed_in, "ada", f"#user/{person.id}")
+
+    late.arrive("/settings/servers")
+
+    _expect_section(signed_in, "ada", f"#user/{person.id}")
+
+
+def test_a_late_delete_ends_but_does_not_replace_a_newer_section(
+    signed_in: Page, admin_url, session, person, late: LateAnswers
+):
+    signed_in.goto(f"{admin_url}/admin#servers")
+    path = signed_in.locator("[hx-delete]").get_attribute("hx-delete") or ""
+    late.hold(path)
+    signed_in.click("[hx-delete]")
+    signed_in.locator("#ui-confirm").get_by_role("button", name="Delete").click()
+    _go(signed_in, "#users")
+    _expect_section(signed_in, "People", "#users")
+
+    late.arrive(path)
+
+    _expect_section(signed_in, "People", "#users")
+    session.expire_all()
+    assert session.query(MediaServer).count() == 0
 
 
 def test_keyboard_focus_stays_in_the_new_section(signed_in: Page, admin_url):
