@@ -37,8 +37,9 @@ COPY babel.cfg ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
 
-# Build translations (include fuzzy entries so pending translations are bundled)
-RUN uv run --frozen --no-dev pybabel compile --use-fuzzy -d app/translations
+# Build translations. Fuzzy entries are automatic guesses that no translator
+# checked, so they stay out: these texts show in English.
+RUN uv run --frozen --no-dev pybabel compile -d app/translations
 
 # Ensure static directories exist and build static assets.
 # Then remove node_modules and the build inputs: the runtime image does not

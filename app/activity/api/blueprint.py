@@ -44,6 +44,11 @@ from app.activity.tracking import (
 )
 from app.models import ActivitySession, ActivitySnapshot
 from app.services.activity import ActivityService
+from app.services.activity.retention import (
+    get_activity_retention_days,
+    parse_retention_days,
+    set_activity_retention_days,
+)
 from app.services.historical import HistoricalDataService
 
 # Create blueprint
@@ -138,6 +143,7 @@ def _render_activity_settings(
         success=success,
         selected_server_id=selected_server_id,
         selected_days_back=selected_days_back,
+        retention_days=get_activity_retention_days(),
     )
 
 
@@ -651,6 +657,17 @@ def activity_settings():
                     ).format(state=state)
                 )
 
+            if action == "set_retention":
+                days = parse_retention_days(request.form.get("retention_days"))
+                if days is None:
+                    return _settings_action_response(
+                        error=_("Choose one of the listed periods.")
+                    )
+                set_activity_retention_days(days)
+                return _settings_action_response(
+                    success=_("Settings saved successfully!")
+                )
+
             if action == "restart_monitoring":
                 monitor = current_app.extensions.get("activity_monitor")
                 if monitor:
@@ -665,7 +682,9 @@ def activity_settings():
 
             if action == "cleanup_old_data":
                 activity_service = ActivityService()
-                retention_days = int(request.form.get("retention_days", 90))
+                retention_days = int(
+                    request.form.get("retention_days", get_activity_retention_days())
+                )
                 deleted_count = activity_service.cleanup_old_activity(retention_days)
                 return jsonify(
                     {

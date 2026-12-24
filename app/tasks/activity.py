@@ -16,6 +16,7 @@ import structlog
 from structlog import get_logger as _get_logger
 
 from app.services.activity import ActivityService
+from app.services.activity.retention import get_activity_retention_days
 
 ACTIVITY_JOB_IDS = (
     "activity_cleanup",
@@ -31,29 +32,30 @@ ACTIVITY_TRACKING_RECONCILE_JOB_ID = "activity_tracking_reconcile"
 #
 # The retention cleanup ("activity_cleanup") keeps the old behavior: its first
 # run comes one full interval (24 h) after the start. It deletes the history
-# that is older than a fixed 90 days, but the history import accepts 365 days.
-# Many installs restart before 24 h and so never ran this job. An early first
-# run would delete their old history after the next restart. Decide the
-# retention policy before this job runs earlier.
+# that is older than the setting in Settings > Activity (90 days by default),
+# but the history import accepts 365 days. Many installs restart before 24 h
+# and so never ran this job. An early first run would delete their old history
+# after the next restart, before the admin can change the setting.
 ACTIVITY_STALE_CLEANUP_FIRST_RUN_DELAY = timedelta(minutes=2)
 
 
-def cleanup_old_activity_task(app: Flask, retention_days: int = 90):
+def cleanup_old_activity_task(app: Flask):
     """
-    Cleanup old activity data beyond retention period.
+    Cleanup old activity data beyond the retention period of the settings.
 
     This task should be scheduled to run daily to manage database size.
 
     Args:
         app: Flask application instance
-        retention_days: Number of days to retain activity data
     """
     logger = structlog.get_logger(__name__)
 
     try:
         with app.app_context():
             activity_service = ActivityService()
-            deleted_count = activity_service.cleanup_old_activity(retention_days)
+            deleted_count = activity_service.cleanup_old_activity(
+                get_activity_retention_days()
+            )
             # Link sessions of users that were added after the session started.
             activity_service.backfill_session_links()
 

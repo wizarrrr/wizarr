@@ -56,9 +56,9 @@ Wizarr automatically handles the flow:
 4. **After accepting invitation** → User is redirected to `/post-wizard` (if steps exist)
 5. **No post-invite steps?** → User goes directly to completion page
 
-### Bypass Prevention
+### Can a Guest Skip the Steps?
 
-Users **cannot skip** pre-invite steps if they're configured. The system enforces completion through server-side validation, ensuring all users see important information before joining.
+The invitation link opens the pre-invite steps before the join page, but Wizarr does not check on the server that a guest read them, so a guest who knows the address of a later page can skip them.
 
 ***
 
@@ -317,7 +317,7 @@ You can adopt the new feature gradually:
 | Problem | Solution |
 |---------|----------|
 | Pre-invite steps not showing | Check that steps are assigned to "Before Invite Acceptance" category |
-| Users skip pre-invite steps | This shouldn't be possible - check server logs for errors |
+| Users skip pre-invite steps | This is possible: Wizarr does not check on the server that a guest read the steps |
 | Steps in wrong order | Verify position values and drag-and-drop to reorder |
 | Category not saving | Ensure you're using the latest version with migration applied |
 
