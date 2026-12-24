@@ -165,7 +165,7 @@ def test_settings_are_cards_and_ask_before_a_delete(admin_client, server):
     body = _html(admin_client.get("/activity/settings", headers=HX))
 
     assert "<h1" not in body
-    assert body.count('name="csrf_token"') == 3
+    assert body.count('name="csrf_token"') == 4
     delete = re.search(r"<form[^>]*delete-activity-data[^>]*>", body, re.S).group(0)
     assert "hx-confirm=" in delete
     assert "data-confirm-dialog" in delete
