@@ -16,7 +16,7 @@
     {{ avatar(display_name) }}
     <div class="min-w-0">
       <p class="truncate font-semibold text-fg">{{ display_name }}</p>
-      <p class="truncate text-meta text-fg-muted">{{ user_email or _("Home User") }}</p>
+      <p class="truncate text-meta text-fg-muted">{{ user_email or (_("Home User") if "plex" in accounts|map(attribute="server.server_type")|list else _("No email")) }}</p>
     </div>
   </div>
   <p class="mt-4 text-body text-fg">{{ _("Select which servers to remove the user from:") }}</p>

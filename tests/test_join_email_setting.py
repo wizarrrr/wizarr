@@ -392,6 +392,36 @@ def test_the_join_route_of_a_server_type_links_the_accounts(client, session, rem
 # ─── The admin side, the connections and the API ─────────────────────────
 
 
+def test_people_shows_guests_without_an_email(admin_client, session, remote):
+    _set("hidden")
+    invitation = _invite("jellyfin")
+    _sign_up(admin_client, "first")
+    _sign_up(admin_client, "second")
+    plex = MediaServer(name="P", server_type="plex", url="http://p.local", api_key="k")
+    db.session.add(plex)
+    db.session.flush()
+    db.session.add(User(username="kid", code="", token="t", server_id=plex.id))
+    db.session.commit()
+
+    def table(query=""):
+        url = f"/users/table?q={query}"
+        page = admin_client.get(url, headers=HX).get_data(as_text=True)
+        names = re.findall(r"data-person-name>(\w+)</a>", page)
+        return names, page.count("No email"), page.count("Home User")
+
+    # One card for each person. Only Plex has Home users.
+    assert table() == (["first", "kid", "second"], 2, 1)
+    assert table("second") == (["second"], 1, 0)
+
+    guest = User.query.filter_by(username="first").one()
+    page = admin_client.get(f"/user/{guest.id}", headers=HX).get_data(as_text=True)
+    assert 'id="user_email"' in page
+    assert "None" not in re.search(r'id="user_email".*?>', page, re.DOTALL).group(0)
+    dialog = admin_client.get(f"/users/{guest.id}/delete-modal", headers=HX)
+    assert "No email" in dialog.get_data(as_text=True)
+    assert invitation.used
+
+
 def test_an_ombi_connection_accepts_a_guest_without_an_email(
     client, session, remote, monkeypatch
 ):
@@ -465,6 +495,25 @@ def test_a_sync_keeps_no_email_as_null(session):
     db.session.commit()
 
     assert [user.email for user in User.query.all()] == [None] * 4
+
+
+def test_the_address_that_kavita_needs_is_not_an_email_of_the_guest(session):
+    """Kavita gets ``<name>@wizarr.local`` for a guest who gave no email.
+
+    Two Kavita servers can each have a guest with one name. Their accounts
+    must not look like accounts of one person.
+    """
+    _invite("kavita", "kavita")
+    for server in MediaServer.query.all():
+        client = CLIENTS["kavita"](media_server=server)
+        user = client._new_user_row({"username": "sam", "email": "sam@wizarr.local"})
+        user.token, user.server_id = "1", server.id
+        db.session.add(user)
+    db.session.commit()
+
+    _auto_link_identities()
+
+    assert [(u.email, u.identity_id) for u in User.query.all()] == [(None, None)] * 2
 
 
 def test_romm_gets_an_empty_text_and_not_null(session, monkeypatch, client):

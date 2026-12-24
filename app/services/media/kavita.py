@@ -36,6 +36,10 @@ _JWT_TOKEN_CACHE = {}
 # AgeRating.Unknown, which hides every series that has an age rating.
 NO_AGE_RESTRICTION = {"ageRating": -1, "includeUnknowns": True}
 
+# Kavita needs an address for each account. A guest who gave none gets
+# <username>@wizarr.local, which Wizarr does not store as an e-mail.
+NO_EMAIL_DOMAIN = "@wizarr.local"
+
 # The Kavita roles that let a user download files.
 DOWNLOAD_ROLES = frozenset({"Download", "Admin"})
 
@@ -264,7 +268,7 @@ class KavitaClient(RestApiMixin):
         only works for the initial admin user. For subsequent users, we must use
         the /api/Account/invite endpoint followed by /api/Account/confirm-email.
         """
-        user_email = email or f"{username}@wizarr.local"
+        user_email = email or f"{username}{NO_EMAIL_DOMAIN}"
 
         try:
             logging.info(f"Sending invite to {user_email} on Kavita")
@@ -654,10 +658,13 @@ class KavitaClient(RestApiMixin):
         return self._fetch_remote_users(params={"includePending": "true"})
 
     def _new_user_row(self, remote_user: dict) -> User:
+        email = remote_user.get("email", "empty")
+        if (email or "").endswith(NO_EMAIL_DOMAIN):
+            email = None
         return User(
             username=remote_user.get("username")
             or remote_user.get("userName", "kavita-user"),
-            email=remote_user.get("email", "empty"),
+            email=email,
             code="empty",
         )
 
