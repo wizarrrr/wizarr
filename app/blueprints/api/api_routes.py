@@ -544,6 +544,7 @@ class UserDisableResource(Resource):
         server = db.session.get(MediaServer, user.server_id)
         if not server:
             abort(404, error="Server not found for user")
+            return None  # Type narrowing: unreachable but helps type checker
 
         try:
             logger.info("API: Attempting to disable user %s", user_id)
