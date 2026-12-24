@@ -76,6 +76,30 @@ if response.status_code == 201:
 
 The `url` of an invitation (`/j/<code>`) and of a password reset (`/reset/<code>`) is a path, without a host. To make a full link, put the address that your guests use before it, for example `https://join.example.com` + `/j/ABC123DEF4`. The **Public Address** setting does not change this value.
 
+### Invitations for a Number of People
+
+Add `max_people` to `POST /api/invitations` to make an invitation that a set number of people can use:
+
+```bash
+curl -X POST -H "X-API-Key: your_api_key_here" -H "Content-Type: application/json" \
+     -d '{"server_ids": [1], "expires_in_days": 7, "max_people": 5}' \
+     "http://your-wizarr-instance/api/invitations"
+```
+
+| Field | Description |
+| --- | --- |
+| `max_people` | Optional. The number of people, from 2 to 1000. Without it, or with `null`, `unlimited` works as before: `true` is the default, and `false` is for one person. |
+| `unlimited` | With `max_people`, the default is `false`. The two together (`"unlimited": true`) give the status `400`. |
+
+The answers of `GET /api/invitations` and `POST /api/invitations` have two fields for this:
+
+| Field | Description |
+| --- | --- |
+| `max_people` | The number of people, or `null` for an invitation for one person or an unlimited invitation. |
+| `places_used` | The number of people who joined, or `null` when `max_people` is `null`. |
+
+The `status` becomes `used` only when all places are used. One person takes one place, on one server or on many. When you delete a guest, the place stays used. See [Invitations](using-wizarr/invitations.md).
+
 ### Delete or Disable a User
 
 - `DELETE /api/users/{id}` deletes the account on the media server, and then the user in Wizarr.

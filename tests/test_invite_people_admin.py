@@ -1,11 +1,13 @@
-"""What an admin sees of an invitation for a number of people (#487)."""
+"""What an admin and the API see of an invitation for a number of people (#487)."""
 
 import datetime
+import hashlib
 import re
 
 import pytest
 
 from app.models import (
+    ApiKey,
     Invitation,
     MediaServer,
     User,
@@ -14,6 +16,7 @@ from app.models import (
     invitation_users,
 )
 
+RAW_KEY = "test_api_key_12345"
 NOW = datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
 HTMX = {"HX-Request": "true"}
 
@@ -225,3 +228,115 @@ def test_the_sheet_refuses_a_wrong_number(admin_client, session, number):
     assert response.status_code == 400
     assert b"Enter a number of people from 2 to 1000." in response.data
     assert Invitation.query.count() == 0
+
+
+# ─── The API ────────────────────────────────────────────────────────────────
+
+
+@pytest.fixture
+def api(client, session, admin_user):
+    session.add(
+        ApiKey(
+            name="Test",
+            key_hash=hashlib.sha256(RAW_KEY.encode()).hexdigest(),
+            created_by_id=admin_user.id,
+            is_active=True,
+        )
+    )
+    session.commit()
+
+    def call(method, path, **json):
+        kwargs = {"json": json} if method == "post" else {}
+        return getattr(client, method)(
+            f"/api{path}", headers={"X-API-Key": RAW_KEY}, **kwargs
+        )
+
+    return call
+
+
+def test_the_api_makes_an_invitation_for_a_number_of_people(api, session):
+    server = _servers(session, 1)[0]
+
+    response = api("post", "/invitations", server_ids=[server.id], max_people=5)
+
+    assert response.status_code == 201
+    answer = response.get_json()["invitation"]
+    assert (answer["max_people"], answer["places_used"]) == (5, 0)
+    assert answer["unlimited"] is False
+    assert Invitation.query.one().max_people == 5
+
+
+@pytest.mark.parametrize(
+    ("fields", "unlimited"),
+    [
+        ({}, True),
+        ({"unlimited": True}, True),
+        ({"unlimited": False}, False),
+        # null is the same as no number.
+        ({"max_people": None}, True),
+        ({"max_people": None, "unlimited": True}, True),
+        ({"max_people": None, "unlimited": False}, False),
+    ],
+)
+def test_the_api_calls_of_today_keep_their_meaning(api, session, fields, unlimited):
+    server = _servers(session, 1)[0]
+
+    response = api("post", "/invitations", server_ids=[server.id], **fields)
+
+    assert response.status_code == 201
+    answer = response.get_json()["invitation"]
+    assert answer["unlimited"] is unlimited
+    assert (answer["max_people"], answer["places_used"]) == (None, None)
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"max_people": 1},
+        {"max_people": 0},
+        {"max_people": 1001},
+        {"max_people": 2.5},
+        {"max_people": True},
+        {"max_people": "many"},
+        {"max_people": 5, "unlimited": True},
+    ],
+)
+def test_the_api_refuses_a_wrong_number(api, session, fields):
+    server = _servers(session, 1)[0]
+
+    response = api("post", "/invitations", server_ids=[server.id], **fields)
+
+    assert response.status_code == 400
+    assert "people" in response.get_data(as_text=True)
+    assert Invitation.query.count() == 0
+
+
+def test_the_api_lists_the_number_and_the_used_places(api, session):
+    _invitation(session, ("alice", "bobby"), max_people=5)
+    session.add(Invitation(code="UNLIMIT1", unlimited=True, used=False))
+    session.commit()
+
+    answers = {
+        invitation["code"]: invitation
+        for invitation in api("get", "/invitations").get_json()["invitations"]
+    }
+
+    people = answers["PEOPLE01"]
+    assert (people["max_people"], people["places_used"]) == (5, 2)
+    assert (people["status"], people["unlimited"]) == ("pending", False)
+    other = answers["UNLIMIT1"]
+    assert (other["max_people"], other["places_used"]) == (None, None)
+
+
+@pytest.mark.parametrize(
+    ("names", "status", "pending"),
+    [(("alice",), "pending", 1), (("alice", "bobby"), "used", 0)],
+)
+def test_the_api_status_is_used_when_all_places_are_taken(
+    api, session, names, status, pending
+):
+    _invitation(session, names, max_people=2)
+
+    listed = api("get", "/invitations").get_json()["invitations"]
+    assert [invitation["status"] for invitation in listed] == [status]
+    assert api("get", "/status").get_json()["pending"] == pending
