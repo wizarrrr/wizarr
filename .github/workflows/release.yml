@@ -39,18 +39,29 @@ jobs:
             
             -   name: Determine version
                 id: version
+                env:
+                  INPUT_VERSION: ${{ inputs.version }}
+                  RELEASE_TAG: ${{ github.event.release.tag_name }}
                 run: |
-                  if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-                    VERSION="${{ inputs.version }}"
+                  if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+                    VERSION="$INPUT_VERSION"
                     if [[ "$VERSION" == "latest" ]]; then
                       # Get version from pyproject.toml
                       VERSION=$(grep '^version = ' pyproject.toml | head -1 | sed 's/version = "\(.*\)"/\1/' || echo "latest")
                     fi
                   else
                     # From release event
-                    VERSION="${{ github.event.release.tag_name }}"
+                    VERSION="$RELEASE_TAG"
                   fi
-                  
+
+                  # Accept "latest" and the forms of all tags until now, for
+                  # example v2026.12.2, 2025.5b, 2025.8.4rc2 or v4.2.0-beta.1
+                  VERSION_FORMAT='^v?[0-9]+(\.[0-9a-z]+){1,2}(-[a-z]+(\.[0-9]+)?)?$'
+                  if [[ "$VERSION" != "latest" && ! "$VERSION" =~ $VERSION_FORMAT ]]; then
+                    echo "::error::The version must be a release tag such as v2025.9.1, or latest. No image was built."
+                    exit 1
+                  fi
+
                   echo "Building version: $VERSION"
                   echo "version=$VERSION" >> $GITHUB_OUTPUT
                   

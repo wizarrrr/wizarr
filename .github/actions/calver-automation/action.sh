@@ -142,7 +142,8 @@ generate_changelog() {
     echo "## What's Changed"
     echo ""
 
-    # Group commits by type with more comprehensive detection
+    # Group commits by type with more comprehensive detection. The lists have
+    # real line breaks, and printf shows a backslash in a subject as it is.
     local features=""
     local fixes=""
     local docs=""
@@ -162,112 +163,112 @@ generate_changelog() {
 
         # Check for breaking changes first (can be any type)
         if echo "$commit_full_msg" | grep -qE "(BREAKING CHANGE|!):"; then
-            breaking+="- $commit_full_msg\n"
+            breaking+="- $commit_full_msg"$'\n'
         # Features
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ feat(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* feat[^:]*: *//')
-            features+="- $commit_msg\n"
+            features+="- $commit_msg"$'\n'
         # Bug fixes
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ fix(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* fix[^:]*: *//')
-            fixes+="- $commit_msg\n"
+            fixes+="- $commit_msg"$'\n'
         # Documentation
         elif echo "$line" | grep -qE "^[a-f0-9]+ docs(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-f0-9]* docs[^:]*: *//')
-            docs+="- $commit_msg\n"
+            docs+="- $commit_msg"$'\n'
         # Performance improvements
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ perf(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* perf[^:]*: *//')
-            perf+="- $commit_msg\n"
+            perf+="- $commit_msg"$'\n'
         # Code refactoring
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ refactor(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* refactor[^:]*: *//')
-            refactor+="- $commit_msg\n"
+            refactor+="- $commit_msg"$'\n'
         # Testing
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ test(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* test[^:]*: *//')
-            test+="- $commit_msg\n"
+            test+="- $commit_msg"$'\n'
         # Build system / dependencies
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ (build|deps?)(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* \(build\|deps\?\)[^:]*: *//')
-            build+="- $commit_msg\n"
+            build+="- $commit_msg"$'\n'
         # CI/CD changes
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ ci(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* ci[^:]*: *//')
-            ci+="- $commit_msg\n"
+            ci+="- $commit_msg"$'\n'
         # Code style changes
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ style(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* style[^:]*: *//')
-            style+="- $commit_msg\n"
+            style+="- $commit_msg"$'\n'
         # Chores and maintenance
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ chore(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* chore[^:]*: *//')
-            chore+="- $commit_msg\n"
+            chore+="- $commit_msg"$'\n'
         # Non-conventional commits
         else
-            other+="- $commit_full_msg\n"
+            other+="- $commit_full_msg"$'\n'
         fi
     done <<< "$commits"
 
     # Output sections in priority order
     if [[ -n "$breaking" ]]; then
         echo "### 💥 Breaking Changes"
-        echo -e "$breaking"
+        printf '%s\n' "$breaking"
     fi
 
     if [[ -n "$features" ]]; then
         echo "### 🚀 Features"
-        echo -e "$features"
+        printf '%s\n' "$features"
     fi
 
     if [[ -n "$fixes" ]]; then
         echo "### 🐛 Bug Fixes"
-        echo -e "$fixes"
+        printf '%s\n' "$fixes"
     fi
 
     if [[ -n "$perf" ]]; then
         echo "### ⚡ Performance Improvements"
-        echo -e "$perf"
+        printf '%s\n' "$perf"
     fi
 
     if [[ -n "$refactor" ]]; then
         echo "### ♻️ Code Refactoring"
-        echo -e "$refactor"
+        printf '%s\n' "$refactor"
     fi
 
     if [[ -n "$docs" ]]; then
         echo "### 📚 Documentation"
-        echo -e "$docs"
+        printf '%s\n' "$docs"
     fi
 
     if [[ -n "$test" ]]; then
         echo "### 🧪 Tests"
-        echo -e "$test"
+        printf '%s\n' "$test"
     fi
 
     if [[ -n "$build" ]]; then
         echo "### 🔧 Build System / Dependencies"
-        echo -e "$build"
+        printf '%s\n' "$build"
     fi
 
     if [[ -n "$ci" ]]; then
         echo "### 👷 CI/CD"
-        echo -e "$ci"
+        printf '%s\n' "$ci"
     fi
 
     if [[ -n "$style" ]]; then
         echo "### 💄 Styling"
-        echo -e "$style"
+        printf '%s\n' "$style"
     fi
 
     if [[ -n "$chore" ]]; then
         echo "### 🧹 Chores"
-        echo -e "$chore"
+        printf '%s\n' "$chore"
     fi
 
     if [[ -n "$other" ]]; then
         echo "### 📝 Other Changes"
-        echo -e "$other"
+        printf '%s\n' "$other"
     fi
 
     # Compare from the tag that the commit list starts at. On a release
@@ -560,5 +561,7 @@ main() {
     echo "pr-number=$release_pr_number" >> "$GITHUB_OUTPUT"
 }
 
-# Run main function
-main "$@"
+# Run main, but not when another script sources this file (the tests do)
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    main "$@"
+fi
