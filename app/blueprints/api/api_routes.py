@@ -10,6 +10,7 @@ from flask import Blueprint, request
 from flask_login import current_user
 from flask_restx import Resource, abort
 from sqlalchemy import func
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import api, db
 from app.models import (
@@ -21,6 +22,7 @@ from app.models import (
     User,
     WebAuthnCredential,
 )
+from app.services.expiry import get_server_disable_capabilities
 from app.services.invites import create_invite
 from app.services.media.service import (
     delete_user,
@@ -396,6 +398,34 @@ class UsersListResource(Resource):
             return {"error": "Internal server error"}, 500
 
 
+def _not_confirmed(action: str, username: str) -> tuple[dict[str, str], int]:
+    """The answer when the media server did not do *action* ("delete")."""
+    return {
+        "error": f"The media server did not confirm the {action}. "
+        f"User {username} was not {action}d and stays in Wizarr."
+    }, 502
+
+
+def _delete_confirmed(user: User) -> bool:
+    """Delete the user, or return False and keep it.
+
+    A database error is raised: that is not the fault of the media server.
+    """
+    user_id = user.id
+    try:
+        delete_user(user_id, require_remote=True)
+    except SQLAlchemyError:
+        db.session.rollback()
+        raise
+    except Exception as exc:
+        db.session.rollback()
+        logger.warning(
+            "API: kept user %s, the media server did not delete it: %s", user_id, exc
+        )
+        return False
+    return True
+
+
 @users_ns.route("/<int:user_id>")
 class UserResource(Resource):
     @api.doc("delete_user", security="apikey")
@@ -403,9 +433,17 @@ class UserResource(Resource):
     @api.response(401, "Invalid or missing API key", error_model)
     @api.response(404, "User not found", error_model)
     @api.response(500, "Internal server error", error_model)
+    @api.response(
+        502,
+        "The media server did not confirm the delete. The user was not deleted",
+        error_model,
+    )
     @require_api_key
     def delete(self, user_id):
-        """Delete a specific user by ID."""
+        """Delete a specific user by ID.
+
+        This deletes the account on the media server first. When the server refuses the delete or does not answer, the user stays in Wizarr and the answer is 502. An account that the server no longer has counts as deleted.
+        """
         # Find user first, outside try block
         user = db.session.get(User, user_id)
         if not user:
@@ -420,9 +458,10 @@ class UserResource(Resource):
         try:
             logger.info("API: Deleting user %s", user_id)
 
-            # Delete user using the service (takes only user.id)
-            delete_user(user.id)
-            return {"message": f"User {user.username} deleted successfully"}
+            username = user.username
+            if not _delete_confirmed(user):
+                return _not_confirmed("delete", username)
+            return {"message": f"User {username} deleted successfully"}
 
         except Exception as e:
             logger.error("Error deleting user %s: %s", user_id, str(e))
@@ -484,12 +523,16 @@ class UserDisableResource(Resource):
     @api.response(401, "Invalid or missing API key", error_model)
     @api.response(404, "User not found", error_model)
     @api.response(500, "Internal server error", error_model)
+    @api.response(
+        502,
+        "The media server did not confirm the disable or the delete. The user was not changed",
+        error_model,
+    )
     @require_api_key
     def post(self, user_id):
         """Disable a specific user by ID.
 
-        This will disable the user account on the media server if the server supports it.
-        If the server doesn't support disabling users, it will fall back to deleting the user.
+        This disables the account on the media server. A server type that cannot disable accounts (Plex, Navidrome, Drop) deletes the user instead. A disable that fails never deletes the user: the user stays as it is and the answer is 502.
         """
         # Find user first, outside try block
         user = db.session.get(User, user_id)
@@ -505,19 +548,21 @@ class UserDisableResource(Resource):
         try:
             logger.info("API: Attempting to disable user %s", user_id)
 
-            # Try to disable user
-            result = disable_user(user.id)
+            username = user.username
+            # The server type decides, as in the expiry job. A failed disable
+            # does not: the server can be offline for a moment only.
+            if get_server_disable_capabilities().get(server.server_type, False):
+                if not disable_user(user.id):
+                    return _not_confirmed("disable", username)
+                return {"message": f"User {username} disabled successfully"}
 
-            if result:
-                return {"message": f"User {user.username} disabled successfully"}
-            # If disable failed or not supported, fall back to delete
             logger.info(
-                "Disable failed or not supported, falling back to delete for user %s",
-                user_id,
+                "Disable not supported, falling back to delete for user %s", user_id
             )
-            delete_user(user.id)
+            if not _delete_confirmed(user):
+                return _not_confirmed("delete", username)
             return {
-                "message": f"User {user.username} deleted (disable not supported by server)"
+                "message": f"User {username} deleted (disable not supported by server)"
             }
 
         except Exception as e:
