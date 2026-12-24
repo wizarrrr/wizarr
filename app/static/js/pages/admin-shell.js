@@ -79,40 +79,68 @@ function syncThemeToggle() {
     toggle?.setAttribute('aria-pressed', String(dark));
 }
 
-// Only the newest request for #content shows its answer. htmx runs the
-// requests of two links side by side, and the last answer stayed: a late
-// Home replaced People. hx-sync="#content:replace" on the links is not
-// usable here: the preload extension also sends a request for a link, so
-// the mouse on a second link stopped the navigation. A preload has no
-// htmx:beforeSend. A request that writes (it adds or deletes a server) is
-// not cancelled: only its answer is ignored.
-let newest = null;
-const overtaken = new WeakSet();
+// Many links load into one shared area: a section into #content, a tab of
+// Settings into #tab-body. In each area, only the newest request shows its
+// answer. htmx runs the requests of two links side by side, and the last
+// answer stayed: a late Home replaced People. hx-sync="#content:replace" on
+// the links is not usable here: the preload extension also sends a request
+// for a link, so the mouse on a second link stopped the navigation. A
+// preload has no htmx:beforeSend.
+const SHARED_AREAS = '#content, #tab-body';
+const newest = new WeakMap();    // area -> its newest request
+const overtaken = new WeakMap(); // xhr of an older request -> its tab
 
-function overtake() {
+// The selected tab of settings/index.html. #content has no tab.
+const tabs = (area) => window.Alpine?.$data(area) || {};
+
+// A newer request for the area makes the older one void. A load is
+// cancelled. A save goes on, because the server must get it.
+function overtake(area) {
     // A loop: after a cancel, htmx starts the request that waits for the
     // same link (a double click).
-    while (newest) {
-        const { xhr, requestConfig } = newest;
-        newest = null;
-        overtaken.add(xhr);
-        if (requestConfig.verb === 'get') xhr.abort();
+    while (newest.has(area)) {
+        const { xhr, verb, tab } = newest.get(area);
+        newest.delete(area);
+        overtaken.set(xhr, tab);
+        if (verb !== 'get') continue;
+        // End as an empty answer: htmx logs a cancelled request as an error.
+        xhr.onabort = xhr.onload;
+        xhr.abort();
     }
 }
 
 document.addEventListener('htmx:beforeSend', (event) => {
-    if (event.detail?.target !== content()) return;
-    overtake();
-    newest = event.detail;
+    const { target: area, xhr, requestConfig } = event.detail;
+    if (!area?.matches(SHARED_AREAS)) return;
+    overtake(area);
+    newest.set(area, { xhr, verb: requestConfig.verb, tab: tabs(area).selected });
+});
+
+// The late answer of a save has status 200 also when the save failed: then
+// the form comes back with its errors. The admin must see them.
+function saysFailed({ shouldSwap, serverResponse }) {
+    return shouldSwap && !!new DOMParser().parseFromString(serverResponse, 'text/html')
+        .querySelector('[role="alert"], [aria-invalid="true"]');
+}
+
+document.addEventListener('htmx:beforeSwap', (event) => {
+    const { target: area, xhr } = event.detail;
+    if (!area?.matches(SHARED_AREAS) || !overtaken.has(xhr)) return;
+    if (saysFailed(event.detail)) {
+        // Go back to the tab of the save, also when a newer tab still loads.
+        overtake(area);
+        if (overtaken.get(xhr)) tabs(area).selected = overtaken.get(xhr);
+    } else {
+        event.detail.shouldSwap = false;
+    }
 });
 
 // Load a section without a link. The source is #content, because htmx keeps
 // one queue for each source: without it, the section waited for the other
-// requests of <body>. The promise fails when a newer section overtakes it.
+// requests of <body>.
 function loadSection(url, event) {
-    overtake();
-    htmx.ajax('GET', url, { event, source: '#content', target: '#content', swap: 'innerHTML' })
-        .catch(() => {});
+    overtake(content());
+    htmx.ajax('GET', url, { event, source: '#content', target: '#content', swap: 'innerHTML' });
 }
 
 // The person page has no hash loader in admin.html: its URL has an ID.
@@ -185,9 +213,9 @@ window.addEventListener('hashchange', highlightNav);
 // at the start (the skip link comes first). An open drawer keeps the focus.
 let focusWasInContent = false;
 document.addEventListener('htmx:beforeSwap', (event) => {
-    if (event.detail?.target !== content()) return;
-    if (overtaken.has(event.detail.xhr)) event.detail.shouldSwap = false;
-    else focusWasInContent = content().contains(document.activeElement);
+    if (event.detail?.target === content()) {
+        focusWasInContent = content().contains(document.activeElement);
+    }
 });
 
 function focusSection(force = false) {

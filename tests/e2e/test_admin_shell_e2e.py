@@ -239,6 +239,11 @@ class LateAnswers:
         self.errors: list[str] = []
         page.add_init_script(COUNT_OPEN_REQUESTS)
         page.on("pageerror", lambda error: self.errors.append(str(error)))
+        page.on("console", self._on_console)
+
+    def _on_console(self, message):
+        if message.type == "error":
+            self.errors.append(message.text)
 
     def hold(self, path: str):
         def keep(route: Route):
@@ -462,6 +467,137 @@ def test_a_late_delete_ends_but_does_not_replace_a_newer_section(
     _expect_section(signed_in, "People", "#users")
     session.expire_all()
     assert session.query(MediaServer).count() == 0
+
+
+def _wait_for_htmx(page: Page, selector: str):
+    """htmx binds an element after the swap settles."""
+    page.wait_for_function(
+        "(s) => document.querySelector(s)?.['htmx-internal-data']", arg=selector
+    )
+
+
+def _open_tab(page: Page, name: str):
+    _wait_for_htmx(page, ".settings-nav-btn")
+    page.locator(".settings-nav-btn", has_text=name).click()
+
+
+def _expect_tab(page: Page, name: str, button: str):
+    """The marked tab is *name*, and the body has the button of that tab."""
+    expect(page.locator(".settings-nav-btn[aria-current='page']")).to_have_text(name)
+    body = page.locator("#tab-body")
+    expect(body.get_by_role("button", name=button).first).to_be_visible()
+
+
+def _expect_alerts_tab(page: Page):
+    _expect_tab(page, "Alerts", "Add Agent")
+
+
+def test_a_late_general_tab_does_not_replace_a_newer_tab(
+    signed_in: Page, admin_url, late: LateAnswers
+):
+    # Settings opens the General tab itself.
+    late.hold("/settings/general")
+    signed_in.goto(f"{admin_url}/admin#settings")
+    _open_tab(signed_in, "Alerts")
+    _expect_alerts_tab(signed_in)
+
+    late.arrive("/settings/general")
+
+    _expect_alerts_tab(signed_in)
+
+
+def test_a_late_tab_does_nothing_after_the_admin_left_settings(
+    signed_in: Page, admin_url, late: LateAnswers
+):
+    late.hold("/settings/general")
+    signed_in.goto(f"{admin_url}/admin#settings")
+    expect(signed_in.locator("#content h1")).to_have_text("Settings")
+    _go(signed_in, "#users")
+    _expect_section(signed_in, "People", "#users")
+
+    late.arrive("/settings/general")
+
+    # *late* also checks that the console has no error.
+    _expect_section(signed_in, "People", "#users")
+
+
+def test_a_tab_does_not_cancel_a_section(signed_in: Page, admin_url, late: LateAnswers):
+    signed_in.goto(f"{admin_url}/admin#settings")
+    _expect_tab(signed_in, "General", "Save Settings")
+    late.hold("/users")
+    _go(signed_in, "#users")
+    _open_tab(signed_in, "Alerts")
+    _expect_alerts_tab(signed_in)
+
+    late.arrive("/users")
+
+    _expect_section(signed_in, "People", "#users")
+
+
+def _save_general(page: Page, admin_url, late: LateAnswers, name: str):
+    """Save *name* and open the Alerts tab before the answer comes."""
+    page.goto(f"{admin_url}/admin#settings")
+    page.get_by_label("Display Name").fill(name)
+    _wait_for_htmx(page, "#tab-body form")
+    late.hold("/settings/general")
+    page.get_by_role("button", name="Save Settings").click()
+
+
+def test_a_late_save_keeps_the_newer_tab(signed_in: Page, admin_url, late: LateAnswers):
+    _save_general(signed_in, admin_url, late, "Movie Night")
+    _open_tab(signed_in, "Alerts")
+    _expect_alerts_tab(signed_in)
+
+    late.arrive("/settings/general")
+
+    _expect_alerts_tab(signed_in)
+    _open_tab(signed_in, "General")
+    expect(signed_in.get_by_label("Display Name")).to_have_value("Movie Night")
+
+
+@pytest.mark.parametrize("alerts", ["open", "loading"])
+def test_a_late_save_that_failed_shows_its_message(
+    signed_in: Page, admin_url, late: LateAnswers, alerts
+):
+    # The browser accepts a space as a name, the server does not.
+    _save_general(signed_in, admin_url, late, " ")
+    if alerts == "loading":
+        late.hold("/settings/notifications/")
+    _open_tab(signed_in, "Alerts")
+    if alerts == "open":
+        _expect_alerts_tab(signed_in)
+
+    late.arrive("/settings/general")
+    if alerts == "loading":
+        late.arrive("/settings/notifications/")
+
+    _expect_tab(signed_in, "General", "Save Settings")
+    name = signed_in.get_by_label("Display Name")
+    expect(name).to_have_accessible_description("This field is required.")
+    _open_tab(signed_in, "Alerts")
+    _expect_alerts_tab(signed_in)
+
+
+def test_a_late_delete_that_failed_shows_its_message(
+    signed_in: Page, admin_url, late: LateAnswers
+):
+    signed_in.goto(f"{admin_url}/admin#settings")
+    _open_tab(signed_in, "Admins")
+    delete = signed_in.locator("#tab-body [hx-delete]")
+    path = delete.get_attribute("hx-delete") or ""
+    _wait_for_htmx(signed_in, "#tab-body [hx-delete]")
+    late.hold(path)
+    delete.click()
+    signed_in.locator("#ui-confirm").get_by_role("button", name="Delete").click()
+    _open_tab(signed_in, "Alerts")
+    _expect_alerts_tab(signed_in)
+
+    late.arrive(path)
+
+    _expect_tab(signed_in, "Admins", "Add Admin")
+    expect(signed_in.locator("#tab-body").get_by_role("alert")).to_have_text(
+        re.compile("You cannot delete the last admin account.")
+    )
 
 
 def test_keyboard_focus_stays_in_the_new_section(signed_in: Page, admin_url):
