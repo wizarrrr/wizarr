@@ -1139,6 +1139,17 @@ class NavidromeClient(RestApiMixin):
             logging.error("Navidrome: failed to update user %s – %s", user_id, exc)
             raise
 
+    def reset_password(self, user_identifier: str, new_password: str) -> bool:
+        """Set a new password for a user. An administrator is refused."""
+        if not new_password:
+            # An update without a password changes nothing and succeeds.
+            return False
+        try:
+            self.update_user(user_identifier, {"password": new_password})
+        except Exception:
+            return False  # update_user logged the reason
+        return True
+
     def update_user_libraries(
         self, _user_identifier: str, _library_names: list[str] | None
     ) -> bool:
@@ -1353,18 +1364,19 @@ class NavidromeClient(RestApiMixin):
             expires = calculate_user_expiry(inv, server_id) if inv else None
 
             # Store locally. The key is the native id, as in the user sync.
-            local = User(
-                token=record["id"],
-                username=username,
-                email=email,
-                code=code,
-                expires=expires,
-                server_id=server_id,
-                is_admin=False,
-                # Navidrome has no download setting for each user.
-                allow_downloads=True,
+            self.store_joined_user(
+                {
+                    "token": record["id"],
+                    "username": username,
+                    "email": email,
+                    "code": code,
+                    "expires": expires,
+                    "server_id": server_id,
+                    "is_admin": False,
+                    # Navidrome has no download setting for each user.
+                    "allow_downloads": True,
+                }
             )
-            db.session.add(local)
             db.session.commit()
         except Exception as exc:
             logging.error("Navidrome join failed after the account was made: %s", exc)

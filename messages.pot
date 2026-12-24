@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 10:14+0000\n"
+"POT-Creation-Date: 2026-12-23 10:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -164,7 +164,7 @@ msgstr ""
 #: app/activity/templates/activity/_activity_table.html:23
 #: app/activity/templates/activity/_session_details.html:29
 #: app/activity/templates/activity/history_tab.html:22
-#: app/templates/admin/now_playing_cards.html:122
+#: app/templates/admin/now_playing_cards.html:124
 msgid "User"
 msgstr ""
 
@@ -172,7 +172,7 @@ msgstr ""
 #: app/activity/templates/activity/_activity_table.html:26
 #: app/activity/templates/activity/history_tab.html:23
 #: app/templates/admin/invites.html:13
-#: app/templates/admin/now_playing_cards.html:125
+#: app/templates/admin/now_playing_cards.html:127
 #: app/templates/admin/users.html:62 app/templates/setup/_macros.html:7
 #: app/templates/tables/expired_user_card.html:22
 #: app/templates/tables/expired_user_card.html:52
@@ -193,14 +193,14 @@ msgstr ""
 #: app/activity/templates/activity/_activity_table.html:19
 #: app/activity/templates/activity/_activity_table.html:63
 #: app/activity/templates/activity/_session_details.html:30
-#: app/templates/admin/now_playing_cards.html:124
+#: app/templates/admin/now_playing_cards.html:126
 msgid "Device"
 msgstr ""
 
 #: app/activity/templates/activity/_activity_table.html:19
 #: app/activity/templates/activity/_activity_table.html:66
 #: app/activity/templates/activity/_session_details.html:33
-#: app/templates/admin/now_playing_cards.html:150 app/templates/invite.html:101
+#: app/templates/admin/now_playing_cards.html:152 app/templates/invite.html:101
 #: app/templates/modals/invite_content.html:165
 msgid "Duration"
 msgstr ""
@@ -338,12 +338,12 @@ msgid "Audio"
 msgstr ""
 
 #: app/activity/templates/activity/_session_details.html:47
-#: app/templates/admin/now_playing_cards.html:139
+#: app/templates/admin/now_playing_cards.html:141
 msgid "Resolution"
 msgstr ""
 
 #: app/activity/templates/activity/_session_details.html:48
-#: app/templates/admin/now_playing_cards.html:140
+#: app/templates/admin/now_playing_cards.html:142
 msgid "Container"
 msgstr ""
 
@@ -355,7 +355,7 @@ msgstr ""
 #: app/templates/admin.html:72 app/templates/admin.html:245
 #: app/templates/admin.html:246 app/templates/admin/needs_you_card.html:104
 #: app/templates/admin/needs_you_card.html:105
-#: app/templates/admin/now_playing_cards.html:117
+#: app/templates/admin/now_playing_cards.html:119
 #: app/templates/components/alert.html:21
 #: app/templates/components/modal.html:27
 #: app/templates/modals/invite_content.html:20
@@ -899,13 +899,13 @@ msgstr ""
 msgid "This invitation has already been used."
 msgstr ""
 
-#: app/blueprints/public/routes.py:304 app/blueprints/public/routes.py:784
+#: app/blueprints/public/routes.py:304 app/blueprints/public/routes.py:812
 #: app/services/invitation_flow/manager.py:183
 #: app/services/invitation_manager.py:141
 msgid "This invitation is being used right now. Try again later."
 msgstr ""
 
-#: app/blueprints/public/routes.py:596
+#: app/blueprints/public/routes.py:596 app/blueprints/public/routes.py:752
 msgid ""
 "Your Plex username is already used by another account on this server. Ask"
 " the server admin for help."
@@ -913,10 +913,11 @@ msgstr ""
 
 #: app/blueprints/public/routes.py:622
 #: app/services/invitation_flow/workflows.py:321
+#: app/services/media/navidrome.py:44
 msgid "Your account could not be created. Contact the server administrator."
 msgstr ""
 
-#: app/blueprints/public/routes.py:729
+#: app/blueprints/public/routes.py:757
 #, python-format
 msgid "Wizarr could not create your account on %(servers)s. Try again."
 msgstr ""
@@ -1265,7 +1266,7 @@ msgid ""
 " it. Enter the address that the server redirects to."
 msgstr ""
 
-#: app/services/server_form.py:58
+#: app/services/server_form.py:85
 msgid "External URL must start with http:// or https://"
 msgstr ""
 
@@ -1335,27 +1336,44 @@ msgstr ""
 msgid "Kavita"
 msgstr ""
 
-#: app/services/servers.py:313
+#: app/services/servers.py:314 app/services/servers.py:359
 msgid "Navidrome"
 msgstr ""
 
-#: app/services/servers.py:336
+#: app/services/servers.py:365
+msgid "The Navidrome account 'admin' is not an administrator."
+msgstr ""
+
+#: app/services/servers.py:367
+msgid ""
+"Navidrome answers on /rest, but Wizarr could not sign in on /auth/login. "
+"Wizarr needs /auth/login and /api of Navidrome to manage users. If you "
+"use a reverse proxy, let it pass these paths."
+msgstr ""
+
+#: app/services/servers.py:375
+msgid ""
+"Navidrome refused the password. Wizarr signs in as the Navidrome account "
+"'admin': enter the password of this account."
+msgstr ""
+
+#: app/services/servers.py:400
 msgid "Invalid API token, or the token does not have the 'user:read' ACL."
 msgstr ""
 
-#: app/services/servers.py:342
+#: app/services/servers.py:406
 msgid "Could not connect to Drop server."
 msgstr ""
 
-#: app/services/servers.py:344
+#: app/services/servers.py:408
 msgid "Connection to Drop server timed out."
 msgstr ""
 
-#: app/services/servers.py:347
+#: app/services/servers.py:411
 msgid "Drop API not found. Check the server URL."
 msgstr ""
 
-#: app/services/servers.py:350
+#: app/services/servers.py:414
 msgid "Drop"
 msgstr ""
 
@@ -1421,6 +1439,7 @@ msgid "No default steps found for server type: {}"
 msgstr ""
 
 #: app/services/invitation_flow/workflows.py:294
+#: app/services/media/navidrome.py:42
 msgid "This username is already taken. Choose another username."
 msgstr ""
 
@@ -2169,87 +2188,87 @@ msgstr ""
 msgid "Direct Stream"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:70
-#: app/templates/admin/now_playing_cards.html:71
-#: app/templates/admin/now_playing_cards.html:114
+#: app/templates/admin/now_playing_cards.html:72
+#: app/templates/admin/now_playing_cards.html:73
+#: app/templates/admin/now_playing_cards.html:116
 msgid "Details"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:89
+#: app/templates/admin/now_playing_cards.html:91
 msgid "Playing"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:92
+#: app/templates/admin/now_playing_cards.html:94
 msgid "Paused"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:100
-#: app/templates/admin/now_playing_cards.html:148
+#: app/templates/admin/now_playing_cards.html:102
+#: app/templates/admin/now_playing_cards.html:150
 #: app/templates/public/macros.html:51 app/templates/setup/_macros.html:11
 msgid "Progress"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:121
+#: app/templates/admin/now_playing_cards.html:123
 #: app/templates/settings/wizard/_macros.html:120
 msgid "Title"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:123
+#: app/templates/admin/now_playing_cards.html:125
 msgid "Client"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:126
+#: app/templates/admin/now_playing_cards.html:128
 msgid "State"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:128
-#: app/templates/admin/now_playing_cards.html:138
+#: app/templates/admin/now_playing_cards.html:130
+#: app/templates/admin/now_playing_cards.html:140
 msgid "Audio Codec"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:129
+#: app/templates/admin/now_playing_cards.html:131
 msgid "Bitrate"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:130
+#: app/templates/admin/now_playing_cards.html:132
 msgid "Format"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:131
+#: app/templates/admin/now_playing_cards.html:133
 msgid "File Size"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:133
+#: app/templates/admin/now_playing_cards.html:135
 msgid "Files"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:133
+#: app/templates/admin/now_playing_cards.html:135
 #: app/templates/whats_new/dialog.html:28
 #, python-format
 msgid "%(current)d of %(total)d"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:134
+#: app/templates/admin/now_playing_cards.html:136
 msgid "Current File"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:137
+#: app/templates/admin/now_playing_cards.html:139
 msgid "Video Codec"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:141
+#: app/templates/admin/now_playing_cards.html:143
 msgid "Stream Type"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:143
+#: app/templates/admin/now_playing_cards.html:145
 msgid "Transcoding Speed"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:146
+#: app/templates/admin/now_playing_cards.html:148
 msgid "Session ID"
 msgstr ""
 
-#: app/templates/admin/now_playing_cards.html:149
+#: app/templates/admin/now_playing_cards.html:151
 msgid "Position"
 msgstr ""
 
@@ -4664,7 +4683,8 @@ msgstr ""
 
 #: wizard_steps/audiobookshelf/02_download.md:18
 #: wizard_steps/emby/02_download.md:18 wizard_steps/jellyfin/02_download.md:18
-#: wizard_steps/komga/02_access.md:17 wizard_steps/plex/02_download.md:18
+#: wizard_steps/komga/02_access.md:17 wizard_steps/navidrome/02_download.md:16
+#: wizard_steps/plex/02_download.md:18
 msgid "Web App"
 msgstr ""
 
@@ -5314,6 +5334,45 @@ msgstr ""
 
 #: wizard_steps/komga/99_tips.md:17
 msgid "Go to Komga"
+msgstr ""
+
+#: wizard_steps/navidrome/01_intro.md:2 wizard_steps/navidrome/01_intro.md:11
+msgid "What is Navidrome?"
+msgstr ""
+
+#: wizard_steps/navidrome/01_intro.md:5
+msgid "Welcome to Our Navidrome Server"
+msgstr ""
+
+#: wizard_steps/navidrome/01_intro.md:7
+msgid ""
+"Great news — you now have access to our **music library** through "
+"Navidrome!"
+msgstr ""
+
+#: wizard_steps/navidrome/01_intro.md:13
+msgid ""
+"Navidrome is a music server. You sign in with the account that you made a"
+" moment ago, and you listen in your browser or in an app."
+msgstr ""
+
+#: wizard_steps/navidrome/02_download.md:2
+#: wizard_steps/navidrome/02_download.md:5
+msgid "Listen with an app"
+msgstr ""
+
+#: wizard_steps/navidrome/02_download.md:7
+msgid ""
+"Navidrome works with the music apps that support Subsonic. In the app, "
+"enter the address of the server, your username and your password."
+msgstr ""
+
+#: wizard_steps/navidrome/02_download.md:10
+msgid "Some apps"
+msgstr ""
+
+#: wizard_steps/navidrome/02_download.md:19
+msgid "Go to Navidrome"
 msgstr ""
 
 #: wizard_steps/plex/01_what_is.md:2 wizard_steps/plex/01_what_is.md:11

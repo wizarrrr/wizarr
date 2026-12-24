@@ -656,6 +656,11 @@ class WizardBundle(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String, nullable=False)
     description = db.Column(db.String, nullable=True)
+    # "Public guide": everyone can read the steps at /wizard/guide/<id>/<idx>
+    # when "Protect Wizard Access" is off. Only the bundle form sets it.
+    is_public = db.Column(
+        db.Boolean, nullable=False, default=False, server_default=db.false()
+    )
 
     # Ordered list of steps belonging to this bundle
     steps = db.relationship(

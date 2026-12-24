@@ -10,7 +10,8 @@
 {% block main %}
   {% set full_page = not request.headers.get("HX-Request") %}
   {# first_tab: the entry that loads first (a direct load of a sub-page
-     opens its entry). #}
+     opens its entry). first_tab_url: a page of that entry that is not its
+     first page, for example the bundle list of the wizard. #}
   {% set first_tab = first_tab|default("general") %}
   {% set groups = [
     (_("Wizarr"), [
@@ -50,7 +51,7 @@
                             hx-get="{{ url }}"
                             hx-target="#tab-body"
                             hx-swap="innerHTML"
-                            hx-trigger="{{ 'load,click' if name == first_tab else 'click' }}"
+                            hx-trigger="{{ 'load,click' if name == first_tab and not first_tab_url else 'click' }}"
                             preload="mouseover"
                             @click="selected = '{{ name }}'"
                             :aria-current="selected === '{{ name }}' ? 'page' : false">
@@ -64,7 +65,9 @@
           {% endfor %}
         </ul>
       </nav>
-      <div id="tab-body" class="min-w-0"></div>
+      <div id="tab-body"
+           class="min-w-0"
+           {% if first_tab_url %}hx-get="{{ first_tab_url }}" hx-trigger="load" hx-swap="innerHTML"{% endif %}></div>
     </div>
   </div>
 {% endblock main %}

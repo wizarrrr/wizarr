@@ -20,6 +20,7 @@ import requests
 from app.models import Library, MediaServer, User
 from app.services.media import client_base
 from app.services.media.navidrome import NavidromeClient, NavidromeUsernameTaken
+from app.services.password_reset import create_reset_token
 from tests.navidrome_fake import CREATED_AT, PASSWORD, URL, FakeNavidrome, library_puts
 
 
@@ -606,6 +607,65 @@ def test_update_of_an_unknown_user_fails(server, navidrome):
         _client(server).update_user("ghost", {"email": "new@example.com"})
 
     assert not library_puts(fake)
+
+
+# ─── password reset ──────────────────────────────────────────────────────────
+
+
+def test_reset_password_changes_only_the_password(server, navidrome):
+    fake = navidrome()
+    user_id = fake.add_user("sam", password="Old-pw-123", email="sam@example.com")
+    before = dict(fake.users[user_id])
+
+    assert _client(server).reset_password(user_id, "New-pw-123") is True
+
+    assert fake.passwords[user_id] == "New-pw-123"
+    assert fake.users[user_id] == before
+
+
+def test_reset_password_refuses_an_administrator(server, navidrome):
+    fake = navidrome()
+    boss = fake.add_user("boss", password="Old-pw-123", is_admin=True)
+
+    for user_id in (_id(fake, "admin"), boss):
+        assert _client(server).reset_password(user_id, "New-pw-123") is False
+
+    assert fake.passwords[boss] == "Old-pw-123"
+    assert not fake.requests_to("PUT")
+
+
+def test_reset_password_without_a_password_is_not_a_success(server, navidrome):
+    fake = navidrome()
+    user_id = fake.add_user("sam")
+
+    assert _client(server).reset_password(user_id, "") is False
+
+
+def test_a_failed_reset_returns_false_and_hides_the_password(server, navidrome, caplog):
+    fake = navidrome()
+    user_id = fake.add_user("sam")
+    fake.fail["PUT", f"/api/user/{user_id}"] = (500, "no New-pw-123")
+
+    with caplog.at_level(logging.DEBUG):
+        assert _client(server).reset_password(user_id, "New-pw-123") is False
+
+    assert "failed to update user" in caplog.text
+    assert "New-pw-123" not in caplog.text
+
+
+def test_a_reset_link_changes_the_password(session, client, server, navidrome):
+    fake = navidrome()
+    user_id = fake.add_user("sam", password="Old-pw-123")
+    row = User(username="sam", token=user_id, code="None", server_id=server.id)
+    session.add(row)
+    session.commit()
+    code = create_reset_token(row.id).code
+    form = {"new_password": "New-pw-123", "confirm_password": "New-pw-123"}
+
+    response = client.post(f"/reset/{code}", data=form)
+
+    assert b"Password Reset Successful!" in response.data
+    assert fake.passwords[user_id] == "New-pw-123"
 
 
 # ─── delete ──────────────────────────────────────────────────────────────────

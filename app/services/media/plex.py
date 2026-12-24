@@ -1,3 +1,4 @@
+import datetime
 import logging
 import re
 import threading
@@ -9,7 +10,7 @@ import requests
 import structlog
 from cachetools import TTLCache
 from plexapi import TIMEOUT as PLEXAPI_TIMEOUT
-from plexapi.exceptions import NotFound, Unauthorized
+from plexapi.exceptions import BadRequest, NotFound, Unauthorized
 from plexapi.myplex import MyPlexAccount
 from plexapi.server import PlexServer
 
@@ -53,6 +54,9 @@ _USER_LIST_TTL = 60
 # A server edit changes the URL or token, and thus the cache key. The size
 # limit and the TTL remove the old entries.
 _CACHE_MAX_ENTRIES = 32
+
+# One warning for each process when plex.tv has no invite endpoint any more.
+_invites_endpoint_gone_logged = False
 
 _TRANSPORT_ERRORS = (
     requests.exceptions.RequestException,
@@ -1290,6 +1294,88 @@ class PlexClient(MediaClient):
         _store_plex_users(getattr(self, "token", None), admin_users)
 
         return self._filter_users_for_server(admin_users, self.server.machineIdentifier)
+
+    # The join stores the row and then sends the invite. For a moment
+    # plex.tv has no invite and no user for the row. When the join fails
+    # there, the row stays without an account: the first sync after this
+    # time prunes it.
+    _prune_min_age = datetime.timedelta(minutes=10)
+
+    def _keys_not_to_prune(self, keys: set[str]) -> set[str]:
+        """Keep the row of a guest whose invite is not accepted yet.
+
+        The join stores the row and then sends the invite. plex.tv puts the
+        guest on the user list only after the guest accepts the invite. The
+        join accepts it in a second thread, and that can fail. Without the
+        row, the sync adds a row with no expiry when the guest accepts
+        later, and the access never ends.
+
+        An invite that lists servers keeps only the rows of those servers.
+        An invite that lists none (Plex Home) keeps the row. E-mails are
+        compared without case. An invite gives no row to a person that
+        Wizarr does not know.
+
+        A guest who accepts after the sync read the user list and before
+        it reads the invites is on neither. So when a row is still to be
+        pruned, the user list is read from plex.tv one more time.
+
+        The moment after the join stored the row and before plex.tv has
+        the invite is covered by ``_prune_min_age``.
+        """
+        machine_id = self.server.machineIdentifier
+        invited = self._emails_with_pending_invite(machine_id)
+        kept = {key for key in keys if key and key.lower() in invited}
+        if keys - kept:
+            # Not from the cache of ``_find_plex_user``: plexapi asks plex.tv
+            # on each call of users().
+            try:
+                admin_users = self.admin.users()
+            except Exception as e:
+                logging.warning("Plex: failed to read the user list again: %s", e)
+                self._forget_admin_on_error(e)
+                raise
+            listed = {
+                email.lower()
+                for email in self._filter_users_for_server(admin_users, machine_id)
+            }
+            kept |= {key for key in keys if key and key.lower() in listed}
+        return kept
+
+    def _emails_with_pending_invite(self, machine_id: str) -> set[str]:
+        """Return the e-mails, in lower case, that the admin invited here."""
+        global _invites_endpoint_gone_logged
+        try:
+            invites = self.admin.pendingInvites(includeSent=True, includeReceived=False)
+        except Exception as e:
+            # plexapi gives NotFound for 404. For 410 the status is only in
+            # the text: "(410) gone; <url> ...".
+            if isinstance(e, NotFound) or (
+                isinstance(e, BadRequest) and str(e).startswith("(410)")
+            ):
+                # plex.tv retired the endpoint. No invite can be read, now
+                # and in the next sync: prune as without this check.
+                if not _invites_endpoint_gone_logged:
+                    _invites_endpoint_gone_logged = True
+                    logging.warning(
+                        "Plex: plex.tv does not give the pending invites any "
+                        "more (%s). The user sync cannot keep a guest whose "
+                        "invite is pending.",
+                        e,
+                    )
+                return set()
+            logging.warning("Plex: failed to read the pending invites: %s", e)
+            self._forget_admin_on_error(e)
+            raise
+
+        invited = set()
+        for invite in invites:
+            email = getattr(invite, "email", None)
+            servers = getattr(invite, "servers", None) or []
+            if email and (
+                not servers or any(s.machineIdentifier == machine_id for s in servers)
+            ):
+                invited.add(email.lower())
+        return invited
 
     def _new_user_row(self, remote_user: Any) -> User:
         return User(

@@ -20,6 +20,7 @@ from flask import current_app
 from app.extensions import db
 from app.models import Identity, MediaServer, Settings, User
 from app.services import outbound
+from app.services.identity_linking import delete_empty_identities
 
 from .client_base import CLIENTS, EMAIL_RE
 
@@ -395,11 +396,19 @@ def delete_user(
     _delete_from_companion_apps(user)
 
     # Delete the user - SQLite handles all foreign key cascades automatically
-    db.session.delete(user)
+    _delete_user_row(user)
     if commit:
         db.session.commit()
     else:
         db.session.flush()
+
+
+def _delete_user_row(user: User) -> None:
+    """Delete the local row, and its identity when this was the last account."""
+    identity_id = user.identity_id
+    db.session.delete(user)
+    if identity_id:
+        delete_empty_identities([identity_id])
 
 
 def _is_not_found(exc: Exception) -> bool:
@@ -459,7 +468,7 @@ def remove_user_from_server(user_id: int, server_id: int) -> bool:
     if not has_other_accounts:
         _delete_from_companion_apps(user)
 
-    db.session.delete(user)
+    _delete_user_row(user)
     db.session.commit()
 
     if has_other_accounts:

@@ -50,23 +50,39 @@ def test_valid_code_opens_the_invite_flow(client, invitations, typed):
     assert resp.headers["Location"].lower() == "/j/valid12345"
 
 
-@pytest.mark.parametrize(
-    ("code", "error"),
-    [
-        ("UNKNOWN123", "Invalid code"),
-        ("EXPIRED123", "Invitation has expired."),
-        ("USEDCODE12", "Invitation has already been used."),
-        ("ABC", "Invalid code length"),
-    ],
-)
+BAD_CODES = [
+    ("UNKNOWN123", "Invalid code"),
+    ("EXPIRED123", "Invitation has expired."),
+    ("USEDCODE12", "Invitation has already been used."),
+    ("ABC", "Invalid code length"),
+]
+
+
+@pytest.mark.parametrize(("code", "error"), BAD_CODES)
 def test_bad_code_shows_the_normal_error(client, invitations, code, error):
     resp = client.get("/join", query_string={"code": code})
 
-    assert resp.status_code == 200
+    assert resp.status_code == 404
     html = resp.get_data(as_text=True)
     assert error in html
     assert f'value="{code}"' in html
     assert 'aria-describedby="code-error"' in html
+
+
+@pytest.mark.parametrize(("code", "error"), BAD_CODES)
+def test_bad_code_is_404_on_the_invite_link(client, invitations, code, error):
+    resp = client.get(f"/j/{code}")
+
+    assert resp.status_code == 404
+    assert error in resp.get_data(as_text=True)
+
+
+@pytest.mark.parametrize(("code", "error"), BAD_CODES)
+def test_bad_code_is_404_on_the_account_form(client, invitations, code, error):
+    resp = client.post("/invitation/process", data={"code": code})
+
+    assert resp.status_code == 404
+    assert error in resp.get_data(as_text=True)
 
 
 def test_blank_code_shows_the_empty_form(client):
@@ -79,7 +95,7 @@ def test_blank_code_shows_the_empty_form(client):
 def test_post_join_stays_the_legacy_plex_route(client, invitations):
     resp = client.post("/join", data={"code": "UNKNOWN123"})
 
-    assert resp.status_code == 200
+    assert resp.status_code == 404
     html = resp.get_data(as_text=True)
     # The legacy route shows the Plex sign-in page with the error.
     assert 'id="plex-oauth-error"' in html

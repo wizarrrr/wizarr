@@ -1,6 +1,10 @@
 {# Settings > Wizard > Custom Bundles (wizard_admin.list_bundles): a card for
-   each bundle, with its steps before and after the invitation. #}
+   each bundle, with its steps before and after the invitation. A bundle
+   with "Public guide" on has the "Public" badge and, when it has steps, a
+   button that copies its link (Alpine copyText, js/ui/components.js). #}
+{% from "components/badge.html" import badge %}
 {% from "components/button.html" import button, icon_button %}
+{% from "components/icon.html" import icon %}
 {% from "components/card.html" import card %}
 {% from "components/empty_state.html" import empty_state %}
 {% from "components/modal.html" import modal %}
@@ -23,17 +27,47 @@
       {% set columns = columns + [("other", _("Additional Categories"), _("Steps that use custom categories keep their order here."), "", other_steps)] %}
     {% endif %}
     {% call card() %}
-      <header class="mb-5 flex flex-wrap items-start justify-between gap-3">
-        <div class="min-w-0">
-          <h2 class="text-heading font-semibold text-fg">{{ b.name }}</h2>
+      {# From 1280 px (xl) the name and the buttons stay on one line: the
+         texts under the name wrap. On smaller screens the buttons can go
+         under the name. #}
+      <header class="mb-5 flex flex-wrap items-start justify-between gap-3 xl:flex-nowrap">
+        <div class="min-w-0 flex-1 basis-64 xl:basis-0">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h2 class="text-heading font-semibold text-fg">{{ b.name }}</h2>
+            {% if b.is_public %}
+              {{ badge(_("Public"), "warning" if wizard_protected else "success", attrs={"data-public-bundle": b.id}) }}
+            {% endif %}
+          </div>
           {% if b.description %}<p class="mt-1 text-meta text-fg-muted">{{ b.description }}</p>{% endif %}
+          {% if b.is_public and wizard_protected %}
+            <p class="mt-1 text-meta text-fg-muted">
+              {{ _('"Protect Wizard Access" is on. The public link works only after you turn that setting off (Settings > General).') }}
+            </p>
+          {% endif %}
         </div>
-        <div class="-me-2 flex flex-wrap items-center gap-1">
+        <div class="-me-2 flex flex-wrap items-center gap-1 xl:shrink-0 xl:flex-nowrap">
           {{ button(_("Add Step"), "secondary", icon="plus", class="me-1", attrs={
             "hx-get": url_for("wizard_admin.create_step", simple=1, bundle_id=b.id),
             "hx-target": "#step-modal-body",
             "hx-swap": "innerHTML",
           }) }}
+          {% if b.is_public and (columns[0][4] or columns[1][4]) %}
+            <span x-data="copyText"
+                  data-copy-path="{{ url_for('wizard.public_bundle', bundle_id=b.id, idx=0) }}">
+              <button type="button"
+                      class="btn btn-icon btn-ghost"
+                      aria-label="{{ _('Copy the public link') }}"
+                      title="{{ _('Copy the public link') }}"
+                      @click="copy()">
+                <span x-show="!copied">{{ icon("link") }}</span>
+                <span x-show="copied" x-cloak class="text-success">{{ icon("check") }}</span>
+              </button>
+              <span role="status"
+                    class="sr-only"
+                    x-text="copied ? $el.dataset.done : ''"
+                    data-done="{{ _('Link has been copied to clipboard!') }}"></span>
+            </span>
+          {% endif %}
           {{ icon_link(_("Preview Wizard"), url_for('wizard.bundle_preview', bundle_id=b.id, idx=0), "eye", new_tab=True) }}
           {{ icon_link(_("Export %(bundle_name)s Bundle", bundle_name=b.name), url_for('wizard_admin.export_bundle', bundle_id=b.id), "arrow-down-tray") }}
           {{ icon_button(_("Edit bundle"), "pencil", attrs={

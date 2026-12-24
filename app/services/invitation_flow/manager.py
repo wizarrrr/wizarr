@@ -163,7 +163,9 @@ class InvitationFlowManager:
             # Validate invitation
             valid, message = is_invite_valid(code)
             if not valid:
-                return self._create_error_result(message)
+                return self._create_error_result(
+                    message, ProcessingStatus.INVALID_INVITATION
+                )
 
             # Get invitation and servers
             invitation = Invitation.query.filter(
@@ -171,7 +173,9 @@ class InvitationFlowManager:
             ).first()
 
             if not invitation:
-                return self._create_error_result("Invitation not found")
+                return self._create_error_result(
+                    "Invitation not found", ProcessingStatus.INVALID_INVITATION
+                )
 
             servers = self._get_invitation_servers(invitation)
             server_ids = [server.id for server in servers]
@@ -282,10 +286,12 @@ class InvitationFlowManager:
 
         return False, None
 
-    def _create_error_result(self, message: str) -> InvitationResult:
+    def _create_error_result(
+        self, message: str, status: ProcessingStatus = ProcessingStatus.FAILURE
+    ) -> InvitationResult:
         """Create generic error result."""
         return InvitationResult(
-            status=ProcessingStatus.FAILURE,
+            status=status,
             message=message,
             successful_servers=[],
             failed_servers=[],

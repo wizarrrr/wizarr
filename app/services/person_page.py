@@ -99,6 +99,24 @@ def _recent_activity(accounts: list[User], identity_id: int | None) -> list[dict
     return items
 
 
+def _navidrome_reset_account(accounts: list[User]) -> User | None:
+    """The Navidrome account that can get a reset link, if Jellyfin has none.
+
+    #1575 prefers Jellyfin when the person has both. Wizarr never changes a
+    Navidrome administrator, so that account gets no button.
+    """
+    if any(a.server and a.server.server_type == "jellyfin" for a in accounts):
+        return None
+    for account in accounts:
+        if (
+            account.server
+            and account.server.server_type == "navidrome"
+            and not account.is_admin
+        ):
+            return account
+    return None
+
+
 def context(user: User) -> dict:
     """The template context of admin/user.html for *user*."""
     now = datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
@@ -122,6 +140,9 @@ def context(user: User) -> dict:
         (a for a in accounts if a.server and a.server.server_type in RESET_TYPES),
         key=lambda a: 0 if a.server.server_type == "jellyfin" else 1,
     )
+    navidrome = _navidrome_reset_account(accounts)
+    if navidrome is not None:
+        reset_accounts.append(navidrome)
 
     return {
         "user": user,

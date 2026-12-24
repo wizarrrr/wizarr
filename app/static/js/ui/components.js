@@ -157,6 +157,8 @@ document.addEventListener('alpine:init', function () {
 
     // Copy a text: x-data="copyText" data-copy="the text" (or an element
     // with x-ref="source"), @click="copy()" on the button, and
+    // data-copy-path="/a/path" copies a link: the path with the address of
+    // the page, as the admin sees it.
     // x-show="copied" on the "Copied!" text (in a role="status" element).
     // A notice that the admin can close: x-data="dismissible" with
     // data-dismiss-key="<localStorage key>" and @click="dismiss()" on the
@@ -205,7 +207,9 @@ document.addEventListener('alpine:init', function () {
             copied: false,
             copy() {
                 const source = this.$refs.source;
-                const text = this.$el.closest('[data-copy]')?.dataset.copy
+                const path = this.$el.closest('[data-copy-path]')?.dataset.copyPath;
+                const text = (path ? window.location.origin + path : undefined)
+                    ?? this.$el.closest('[data-copy]')?.dataset.copy
                     ?? (source ? (source.value ?? source.textContent) : '');
                 window.copyToClipboard(text.trim(), (ok) => {
                     if (!ok) return;
