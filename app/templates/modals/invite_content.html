@@ -28,7 +28,11 @@
         hx-disabled-elt="find button[type='submit']"
         x-data="inviteForm">
     <div class="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 pb-6 sm:px-6">
-      {% if error_message %}{{ alert(error_message, "danger") }}{% endif %}
+      {# After an error, the open form stays and gets only this text
+         (js/pages/invite-sheet.js). #}
+      <div id="invite-error" class="empty:hidden">
+        {%- if error_message %}{{ alert(error_message, "danger") }}{% endif -%}
+      </div>
       <fieldset>
         <legend class="label">{{ _("Target servers") }}</legend>
         <div id="server-grid" class="space-y-3">
