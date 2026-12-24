@@ -1,7 +1,8 @@
 """The "Public Address" setting in a real browser (#1036).
 
 The admin saves the address in Settings > General. Then the copy button of the
-invitation list copies a link that starts with it. The app runs in a thread of
+invitation list copies a link that starts with it. The copy button in a dialog
+also works on a private address with plain HTTP. The app runs in a thread of
 this process, on the database of the session app.
 """
 
@@ -12,7 +13,7 @@ from playwright.sync_api import Page, expect  # type: ignore
 from werkzeug.serving import make_server
 
 from app import create_app
-from app.models import Invitation, MediaServer, Settings
+from app.models import Invitation, MediaServer, Settings, User
 from tests.conftest import TestConfig
 
 PUBLIC = "https://join.example.com"
@@ -24,6 +25,14 @@ Object.defineProperty(navigator, 'clipboard', {
     value: { writeText: (text) => { window.__copied = text; return Promise.resolve(); } },
 });
 """
+# A page on plain HTTP has no Clipboard API: Wizarr copies from a textarea.
+# Record the selected text of the element that the browser copies from.
+PLAIN_HTTP = """
+Object.defineProperty(window, 'isSecureContext', { value: false });
+document.addEventListener('copy', ({ target }) => {
+    window.__copied = target.value?.slice(target.selectionStart, target.selectionEnd);
+});
+"""
 
 
 @pytest.fixture(scope="module")
@@ -33,6 +42,14 @@ def admin_url(app):
     thread.start()
     yield f"http://127.0.0.1:{server.server_port}"
     server.shutdown()
+
+
+def _sign_in(page: Page, admin_url: str) -> None:
+    page.goto(f"{admin_url}/login")
+    page.fill("#username", "testadmin")
+    page.fill("#password", "TestPass123")
+    page.click("#password-login")
+    page.wait_for_url(lambda url: "/login" not in url)
 
 
 def _open(page: Page, admin_url: str, section: str) -> None:
@@ -58,11 +75,7 @@ def test_copy_button_of_the_list_uses_the_public_address(
     session.add_all([invitation, Settings(key="server_name", value="Wizarr")])
     session.commit()
     page.add_init_script(RECORD_CLIPBOARD)
-    page.goto(f"{admin_url}/login")
-    page.fill("#username", "testadmin")
-    page.fill("#password", "TestPass123")
-    page.click("#password-login")
-    page.wait_for_url(lambda url: "/login" not in url)
+    _sign_in(page, admin_url)
     assert _copied_link(page, admin_url) == f"{admin_url}/j/COPYME01"
 
     _open(page, admin_url, "settings")
@@ -79,3 +92,28 @@ def test_copy_button_of_the_list_uses_the_public_address(
     expect(field).to_have_value(PUBLIC)
 
     assert _copied_link(page, admin_url) == f"{PUBLIC}/j/COPYME01"
+
+
+def test_copy_button_in_a_dialog_works_on_plain_http(
+    page: Page, admin_url, admin_user, session
+):
+    server = MediaServer(name="J", server_type="jellyfin", url="http://127.0.0.1:9")
+    session.add_all([server, Settings(key="public_url", value=PUBLIC)])
+    session.flush()
+    user = User(username="guest", token="t1", code="", server_id=server.id)
+    session.add(user)
+    session.commit()
+    page.add_init_script(PLAIN_HTTP)
+    _sign_in(page, admin_url)
+
+    _open(page, admin_url, f"user/{user.id}")
+    page.get_by_role("button", name="Reset password").click()
+    page.get_by_role("button", name="Generate Reset Link").click()
+    copy = page.locator("#copy-btn")
+    copy.click()
+
+    expect(page.locator("#reset-dialog-body [role=status]")).to_have_text("Copied!")
+    link = page.locator("#reset-link-input").input_value()
+    assert link.startswith(f"{PUBLIC}/reset/")
+    assert page.evaluate("window.__copied") == link
+    expect(copy).to_be_focused()
