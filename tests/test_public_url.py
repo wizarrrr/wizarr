@@ -382,6 +382,22 @@ def test_links_have_the_folder_of_the_public_address_one_time(
     assert f'data-copy="{public}/wizard/guide/{guide_id}/0"' in page
 
 
+def test_the_page_shows_the_stored_address_after_a_save(admin_client, session):
+    page = admin_client.post(
+        "/settings/general",
+        data={
+            "server_name": "W",
+            "expiry_action": "delete",
+            "join_email": "required",
+            "public_url": "HTTPS://Join.example.com/",
+        },
+        headers={"HX-Request": "true"},
+    ).get_data(as_text=True)
+    field = re.search(r'<input[^>]*name="public_url"[^>]*>', page)
+    assert field
+    assert f'value="{PUBLIC}"' in field[0]
+
+
 def test_the_public_address_does_not_change_the_sign_in_origin(
     app, admin_client, session
 ):
