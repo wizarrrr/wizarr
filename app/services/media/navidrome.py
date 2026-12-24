@@ -26,7 +26,12 @@ from app.services.media.utils import (
     newest_first,
 )
 
-from .client_base import RestApiMixin, register_media_client
+from .client_base import (
+    NotConfirmedError,
+    ProtectedAccountError,
+    RestApiMixin,
+    register_media_client,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Collection
@@ -621,12 +626,12 @@ class NavidromeClient(RestApiMixin):
             username.lower() == self.ADMIN_USERNAME.lower()
             or record.get("id") == self._native_account_id
         ):
-            raise ValueError(
+            raise ProtectedAccountError(
                 f"Wizarr does not {action} the Navidrome account '{username}': "
                 "it is the account that Wizarr signs in with"
             )
         if record.get("isAdmin") is not False:
-            raise ValueError(
+            raise ProtectedAccountError(
                 f"Wizarr does not {action} the Navidrome account '{username}': "
                 "it is an administrator"
             )
@@ -1226,11 +1231,16 @@ class NavidromeClient(RestApiMixin):
         """Delete a user permanently from Navidrome.
 
         Navidrome: ``DELETE /api/user/{id}`` (persistence/user_repository.go,
-        Delete). A user that Navidrome no longer has is not an error.
+        Delete). A user that Navidrome no longer has is not an error. The
+        user list decides that: a reverse proxy also answers 404 when
+        Navidrome is down.
         """
         try:
             record = self._native_user(user_id)
             if record is None:
+                # The lookup of a username key used the user list already.
+                if not self._is_username_key(user_id):
+                    self._require_not_listed(user_id)
                 logging.info("Navidrome: no user %s on the server to delete", user_id)
                 return
             self._refuse_protected_account(record, "delete")
@@ -1240,9 +1250,17 @@ class NavidromeClient(RestApiMixin):
                 # Another request deleted the user after the lookup.
                 if getattr(exc.response, "status_code", None) != 404:
                     raise
+                self._require_not_listed(record["id"])
         except Exception as exc:
             logging.error("Navidrome: failed to delete user %s – %s", user_id, exc)
             raise
+
+    def _require_not_listed(self, user_id: str) -> None:
+        """Raise unless the complete user list does not have this id."""
+        if user_id in self._complete_user_list():
+            raise NotConfirmedError(
+                f"404 for the Navidrome user '{user_id}', but it is on the user list"
+            )
 
     def get_user(self, user_id: str):
         """Get user info in legacy format for backward compatibility."""

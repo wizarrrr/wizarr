@@ -1,6 +1,8 @@
 {# The body of the "Delete user" dialog of the person page
    (GET /users/<id>/delete-modal). The admin picks the server accounts to
-   remove. The Alpine component deleteAccounts is in js/pages/person.js. #}
+   remove. The Alpine component deleteAccounts is in js/pages/person.js.
+   When a server does not remove an account, _partials/delete_failed.html
+   replaces this form. #}
 {% from "components/button.html" import button %}
 {% from "components/form.html" import checkbox %}
 {% from "components/modal.html" import modal_actions %}
@@ -9,7 +11,6 @@
       hx-swap="none"
       hx-include="this"
       hx-disabled-elt="find button[type='submit']"
-      data-person-delete
       x-data="deleteAccounts">
   <div class="flex items-center gap-3 rounded-card bg-surface-2 p-3">
     {{ avatar(display_name) }}

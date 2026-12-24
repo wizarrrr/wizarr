@@ -136,6 +136,17 @@ def _get_user_identifier(user: User, server: MediaServer) -> str:
     return user.token
 
 
+def has_remote_account(user: User) -> bool:
+    """True when the media server can have an account for this row.
+
+    A Plex row without an e-mail can never be matched on Plex, so it is only
+    in Wizarr.
+    """
+    if user.server is None:
+        return False
+    return user.server.server_type != "plex" or user.email not in (None, "", "None")
+
+
 def _delete_from_companion_apps(user: User) -> None:
     """Delete user from connected companion apps (Ombi, Overseerr, etc.)."""
     try:
@@ -335,7 +346,7 @@ def delete_user(
 
     # Delete from the media server first, so a required delete that fails
     # leaves everything else in place.
-    if user.server:
+    if has_remote_account(user):
         try:
             client = get_client_for_media_server(user.server)  # type: ignore
             user_identifier = _get_user_identifier(user, user.server)  # type: ignore
@@ -399,6 +410,14 @@ def _delete_user_row(user: User) -> None:
         delete_empty_identities([identity_id])
 
 
+def forget_user(db_id: int) -> None:
+    """Remove a user from Wizarr only. The account on the server stays."""
+    if user := db.session.get(User, db_id):
+        logging.info("Removing user %s from Wizarr only", db_id)
+        _delete_user_row(user)
+        db.session.commit()
+
+
 def _is_not_found(exc: Exception) -> bool:
     """True when a media server answered 404, i.e. the user is already gone."""
     response = getattr(exc, "response", None)
@@ -415,12 +434,19 @@ def disable_user(db_id: int, *, commit: bool = True) -> bool:
     return _set_user_enabled_state(db_id, enabled=False, commit=commit)
 
 
-def remove_user_from_server(user_id: int, server_id: int) -> bool:
+def remove_user_from_server(
+    user_id: int, server_id: int, *, require_remote: bool = False
+) -> bool:
     """Remove a user from a specific server only, preserving other server accounts.
+
+    With ``require_remote`` a failed delete on the media server raises and
+    nothing is deleted, as in ``delete_user``; a user the server no longer has
+    (404) counts as deleted.
 
     Args:
         user_id: The ID of the user record to remove
         server_id: The ID of the server to remove the user from
+        require_remote: Raise instead of deleting the row when the server fails
 
     Returns:
         bool: True if removal was successful, False if user/server not found
@@ -432,14 +458,17 @@ def remove_user_from_server(user_id: int, server_id: int) -> bool:
         return False
 
     # Remove from remote media server
-    try:
-        client = get_client_for_media_server(server)
-        user_identifier = _get_user_identifier(user, server)
-        client.delete_user(user_identifier)
-    except Exception as exc:
-        logging.error(
-            f"Remote deletion failed for user {user.username} from {server.name}: {exc}"
-        )
+    if has_remote_account(user):
+        try:
+            client = get_client_for_media_server(server)
+            user_identifier = _get_user_identifier(user, server)
+            client.delete_user(user_identifier)
+        except Exception as exc:
+            if require_remote and not _is_not_found(exc):
+                raise
+            logging.error(
+                f"Remote deletion failed for user {user.username} from {server.name}: {exc}"
+            )
 
     # Check if user has other accounts
     has_other_accounts = (

@@ -612,13 +612,13 @@ class AudiobookshelfClient(RestApiMixin):
     def delete_user(self, user_id: str):
         """Delete a user permanently from Audiobookshelf."""
         try:
-            resp = self.delete(f"{self.API_PREFIX}/users/{user_id}")
-            # 204 No Content or 200 are both acceptable
-            if resp.status_code not in (200, 204):
-                self._handle_response_error(resp, f"deleting user {user_id}")
+            self._delete_account(f"{self.API_PREFIX}/users/{user_id}", user_id)
         except Exception as exc:
             logging.error("ABS: failed to delete user %s – %s", user_id, exc)
             raise
+
+    def _is_administrator(self, account: dict[str, Any]) -> bool:
+        return account.get("type") in ("root", "admin")
 
     def get_user(self, user_id: str):
         """Get user info in legacy format for backward compatibility."""

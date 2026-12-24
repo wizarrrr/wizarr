@@ -71,6 +71,13 @@ if response.status_code == 201:
     print(f"Invitation URL: {invitation['invitation']['url']}")
 ```
 
+### Delete or Disable a User
+
+- `DELETE /api/users/{id}` deletes the account on the media server, and then the user in Wizarr.
+- `POST /api/users/{id}/disable` disables the account on the media server. Plex, Navidrome and Drop cannot disable an account: there, Wizarr deletes the user.
+
+When the media server refuses the request or does not answer, the status is `502`, the JSON body has an `error`, and the user stays in Wizarr. Try again later. A disable that fails never deletes the user. An account that the server no longer has counts as deleted.
+
 ### Activity Statistics
 
 Three endpoints give the playback statistics of the **Activity** tab:
