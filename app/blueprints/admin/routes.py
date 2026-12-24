@@ -41,7 +41,7 @@ from app.services.identity_linking import (
     link_user_accounts,
     primary_account,
 )
-from app.services.invites import create_invite
+from app.services.invites import create_invite, places_used
 from app.services.media.delete_failure import failure_reason, server_is_unreachable
 from app.services.media.service import (
     EMAIL_RE,
@@ -375,6 +375,7 @@ def invite_table():
             )
         ).fetchall()
         flags = {(r.invite_id, r.server_id): bool(r.used) for r in raw_flags}
+    used_places = places_used(invites)
 
     # ------------------------------------------------------------------
     # 4. Time context (timezone aware strongly recommended)
@@ -465,6 +466,12 @@ def invite_table():
 
             # Optional: if you track per-server user redemption, attach here.
             # setattr(srv, "used_by", <User or None>)
+
+        if inv.max_people:
+            # The flag of a server says that one person used it. This
+            # invitation is used when all places are taken.
+            all_used = stored_used
+            inv.places_used = used_places[inv.id]
 
         inv.used = any_used
         inv.all_used = all_used
