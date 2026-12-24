@@ -112,6 +112,8 @@ The `status` becomes `used` only when all places are used. One person takes one 
 
 Everybody who has the link can read `guest_name` and `guest_message`. Without a text, the value is `null`. A text that is too long gives the status `400`.
 
+The **Invitation defaults** in the settings have no effect on the API.
+
 ### Delete or Disable a User
 
 - `DELETE /api/users/{id}` deletes the account on the media server, and then the user in Wizarr.

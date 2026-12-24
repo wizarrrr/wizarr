@@ -41,6 +41,7 @@ from app.services.identity_linking import (
     link_user_accounts,
     primary_account,
 )
+from app.services.invite_defaults import sheet_values
 from app.services.invites import create_invite, places_used
 from app.services.media.delete_failure import failure_reason, server_is_unreachable
 from app.services.media.service import (
@@ -213,6 +214,7 @@ def invite():
                 chosen_server_id=target_server.id if target_server else None,
                 bundles=bundles,
                 ldap_enabled=ldap_enabled,
+                values=sheet_values(),
             ), 400
 
         link = public_link(f"/j/{invite.code}", browser_base())
@@ -249,6 +251,7 @@ def invite():
         chosen_server_id=target_server.id if target_server else None,
         bundles=bundles,
         ldap_enabled=ldap_enabled,
+        values=sheet_values(),
     )
 
 

@@ -1,6 +1,7 @@
 {# The content of the create-invite sheet (modals/invite.html). The form uses
    the Alpine component inviteForm (js/pages/invite-sheet.js): the selected
-   servers, the live preview and the submit state. #}
+   servers, the live preview and the submit state. "values" has the values
+   that the fields start with (app/services/invite_defaults.py). #}
 {% from "components/alert.html" import alert %}
 {% from "components/button.html" import button %}
 {% from "components/form.html" import field, select, toggle %}
@@ -122,7 +123,7 @@
                      class="sr-only"
                      data-preview="{{ preview }}"
                      x-model="expires"
-                     {% if loop.first %}checked{% endif %}>
+                     {% if value == values.expires %}checked{% endif %}>
               {{ label }}
             </label>
           {% endfor %}
@@ -160,7 +161,8 @@
           </div>
         </div>
       </section>
-      <div class="border-t border-line pt-2" x-data="disclosure">
+      <div class="border-t border-line pt-2"
+           x-data="disclosure({{ values.advanced|tojson }})">
         <button type="button"
                 class="group flex min-h-11 w-full items-center justify-between rounded-control text-body font-semibold text-fg focus-visible:outline-2 focus-visible:outline-ring"
                 x-bind="trigger">
@@ -171,26 +173,27 @@
           {{ field("code", _("Invite Code String") ~ " (" ~ _("optional") ~ ")", id="code", autocomplete="off", placeholder=_("E.g. XMFGEJIKNQ"), attrs={"minlength": "6", "maxlength": "10", "autocapitalize": "characters"}) }}
           {# The number of people goes with the form only when it is chosen.
              "relative" keeps the hidden radio buttons in the scroll area. #}
-          <fieldset class="relative" x-data="disclosure">
+          <fieldset class="relative"
+                    x-data="disclosure({{ (values.people == 'number')|tojson }})">
             <legend class="label">{{ _("Who can use the link") }}</legend>
             <div class="flex flex-wrap gap-2">
-              {% for value, label, number in [("", _("One person"), "false"), ("", _("A number of people"), "true"), ("true", _("Unlimited"), "false")] %}
+              {% for people, value, label in [("one", "", _("One person")), ("number", "", _("A number of people")), ("unlimited", "true", _("Unlimited"))] %}
                 <label class="chip">
                   <input type="radio"
                          name="unlimited"
                          value="{{ value }}"
                          class="sr-only"
-                         @change="open = {{ number }}"
-                         {% if loop.first %}checked{% endif %}>
+                         @change="open = {{ (people == 'number')|tojson }}"
+                         {% if people == values.people %}checked{% endif %}>
                   {{ label }}
                 </label>
               {% endfor %}
             </div>
             <fieldset class="mt-3" x-show="open" x-cloak :disabled="!open">
-              {{ field("max_people", _("Number of people"), type="number", id="max_people", value=5, required=True, help=_("From 2 to 1000. Each person takes one place, on one server or on many. A place stays used when you delete the guest."), attrs={"inputmode": "numeric", "min": "2", "max": "1000"}) }}
+              {{ field("max_people", _("Number of people"), type="number", id="max_people", value=values.max_people, required=True, help=_("From 2 to 1000. Each person takes one place, on one server or on many. A place stays used when you delete the guest."), attrs={"inputmode": "numeric", "min": "2", "max": "1000"}) }}
             </fieldset>
           </fieldset>
-          {{ field("duration", _("Duration") ~ " (" ~ _("in days") ~ ")", type="number", id="duration", help=_("Each person who joins keeps access for this many days. Then their account is deleted or disabled, depending on the Expiry Action in Settings. Leave empty for no limit. (1-999)"), attrs={"inputmode": "numeric", "min": "1", "max": "999"}) }}
+          {{ field("duration", _("Duration") ~ " (" ~ _("in days") ~ ")", type="number", id="duration", value=values.duration, help=_("Each person who joins keeps access for this many days. Then their account is deleted or disabled, depending on the Expiry Action in Settings. Leave empty for no limit. (1-999)"), attrs={"inputmode": "numeric", "min": "1", "max": "999"}) }}
           {{ field("guest_name", _("Name of the guest"), id="guest_name", autocomplete="off", help=_("Wizard steps show this name where you write %(variable)s. Everybody who has the link can read it. When many people use the link, all of them see the same name.", variable="{" ~ "{guest_name}" ~ "}"), attrs={"maxlength": "100"}) }}
           {{ field("guest_message", _("Message for the guest"), type="textarea", id="guest_message", rows=3, help=_("Wizard steps show this message where you write %(variable)s. Everybody who has the link can read it.", variable="{" ~ "{guest_message}" ~ "}"), attrs={"maxlength": "1000"}) }}
           {% if ldap_enabled %}

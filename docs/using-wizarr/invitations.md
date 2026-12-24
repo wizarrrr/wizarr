@@ -6,6 +6,11 @@ An invitation is a link that lets a person make an account on your media servers
 
 **Label** is a note for you, for example "Cousin of Anna". It helps you to find an invitation again, because the code is random. You see it in the list of **People** > **Invitations**, when you delete the invitation, and on the page of each person who used it. Guests never see it.
 
+## Expiration and duration
+
+* **Expiration** is how long the link can be used to join. After that time, the link stops. It changes nothing for the people who joined.
+* **Duration** (under **Advanced Options**) is how many days each person keeps access. Then Wizarr deletes or disables the account: see **Expiry Action** in **Settings** > **General**.
+
 ## Who can use the link
 
 Open **Advanced Options** when you create an invitation, and choose one of these values:
@@ -25,6 +30,10 @@ The list in **People** > **Invitations** shows the name of each person who used 
 Under **Advanced Options**, you can write the **Name of the guest** and a **Message for the guest**. The wizard shows them where a step has the variables `{{ guest_name }}` and `{{ guest_message }}`. See [Variables of the invitation](customise-steps.md#variables-of-the-invitation).
 
 Everybody who has the link can read the name and the message. When many people use the link, all of them see the same name.
+
+## Defaults for new invitations
+
+In **Settings** > **General** > **Invitation defaults**, you choose the values that a new invitation starts with: the expiration, the duration, and who can use the link. You can change them for each invitation. The defaults have no effect on the [API](../API.md).
 
 ## An invitation for a number of people
 
