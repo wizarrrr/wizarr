@@ -12,7 +12,15 @@
     <span class="shrink-0 {{ icon_colour }}">{{ _icon(icon_name) }}</span>
     <div class="min-w-0 flex-1 text-body">
       {% if title %}<p class="font-semibold">{{ title }}</p>{% endif %}
-      {% if message %}<p>{{ message }}</p>{% endif %}
+      {% if message %}
+        {% if message is string %}
+          <p>{{ message }}</p>
+        {% else %}
+          <ul class="list-disc ps-5">
+            {% for item in message %}<li>{{ item }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+      {% endif %}
       {% if caller is defined %}{{ caller() }}{% endif %}
     </div>
     {% if dismissible %}

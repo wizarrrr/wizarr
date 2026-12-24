@@ -333,8 +333,8 @@ def test_token_from_before_the_sign_in_is_refused_after_it(csrf_client, admin_us
     assert signed_in.status_code == 302
     new_admin = {
         "username": "another",
-        "password": "Passw0rd1234",
-        "confirm": "Passw0rd1234",
+        "password": "StrongPassw0rd1234",
+        "confirm": "StrongPassw0rd1234",
     }
 
     refused = csrf_client.post(

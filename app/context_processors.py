@@ -46,6 +46,13 @@ def inject_app_version():
     return {"app_version": get_app_version()}
 
 
+def inject_password_policy_loader():
+    """Expose the current password policy to templates that render password fields."""
+    from app.services.password_policy import get_password_policy
+
+    return {"get_password_policy": get_password_policy}
+
+
 def inject_html_locale():
     """Give <html> the language and the text direction of the active locale.
 

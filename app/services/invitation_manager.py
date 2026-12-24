@@ -131,6 +131,11 @@ class InvitationManager:
         if not valid:
             return False, None, [message]
 
+        from app.services.password_policy import validate_password
+
+        if errors := validate_password(password):
+            return False, None, errors
+
         # Only one redemption of a limited invitation may make accounts.
         server_ids = [server.id for server in servers_to_process if server]
         claim = claim_invitation(inv, server_ids)

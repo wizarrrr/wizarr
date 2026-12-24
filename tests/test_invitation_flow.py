@@ -201,8 +201,8 @@ class TestFormBasedWorkflow:
                         "code": "TEST123",
                         "username": "testuser",
                         "email": "test@example.com",
-                        "password": "Testpass123",
-                        "confirm_password": "Testpass123",
+                        "password": "TestPassword123",
+                        "confirm_password": "TestPassword123",
                     },
                 )
 
@@ -229,8 +229,8 @@ class TestFormBasedWorkflow:
                     "code": "TEST123",
                     "username": "ab",
                     "email": "test@example.com",
-                    "password": "Testpass123",
-                    "confirm_password": "Testpass123",
+                    "password": "TestPassword123",
+                    "confirm_password": "TestPassword123",
                 },
             )
 
@@ -320,8 +320,8 @@ class TestMixedWorkflow:
             "code": "MIXUNI01",
             "username": "chosen-name",
             "email": "chosen@example.com",
-            "password": "Testpass123",
-            "confirm_password": "Testpass123",
+            "password": "TestPassword123",
+            "confirm_password": "TestPassword123",
         }
         with patch(
             "app.services.invitation_flow.workflows.get_client_for_media_server",
@@ -376,8 +376,8 @@ class TestEndToEndFlow:
                     "code": "E2E123",
                     "username": "testuser",
                     "email": "test@example.com",
-                    "password": "Testpass123",
-                    "confirm_password": "Testpass123",
+                    "password": "TestPassword123",
+                    "confirm_password": "TestPassword123",
                 }
             )
 

@@ -30,6 +30,7 @@
   {{ _("You've been invited to join the %(name)s server!", name=server_name|default("Media Server", true)) }}
 {% endblock og_description %}
 {% block card %}
+  {% set password_policy = get_password_policy() %}
   <div x-data="disclosure({{ show_form_on_load|tojson }})"
        @keydown.escape.window="open = false">
     <div id="page-header">
@@ -171,7 +172,7 @@
           {{ form.hidden_tag() }}
           {{ form_field(form.username, _("Username") , autocomplete="username", placeholder=_("Enter your username") , attrs={"autocapitalize": "none", "spellcheck": "false"}) }}
           {{ form_field(form.email, _("Email") , type="email", autocomplete="email", placeholder=_("Enter your email")) }}
-          {{ form_field(form.password, _("Password") , type="password", autocomplete="new-password", placeholder=_("Create a password")) }}
+          {{ form_field(form.password, _("Password") , type="password", autocomplete="new-password", placeholder=_("Create a password"), help=password_policy.help_text) }}
           {{ form_field(form.confirm_password, _("Confirm Password") , type="password", autocomplete="new-password", placeholder=_("Confirm your password")) }}
           {{ form_field(form.code, _("Invite Code") , autocomplete="off", placeholder=_("Enter invite code") , attrs={"autocapitalize": "characters", "spellcheck": "false"}) }}
           {{ button(_("Create Account") , type="submit", class="mt-2 w-full", attrs={"id": "submit-btn"}) }}

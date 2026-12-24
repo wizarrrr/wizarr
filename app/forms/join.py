@@ -10,6 +10,10 @@ from app.forms.validators import (
     USERNAME_PATTERN,
     strip_filter,
 )
+from app.services.password_policy import (
+    PasswordPolicyValidator,
+    configure_password_field,
+)
 
 
 class JoinForm(FlaskForm):
@@ -33,14 +37,7 @@ class JoinForm(FlaskForm):
     )
     password = PasswordField(
         "Password",
-        validators=[
-            DataRequired(),
-            Length(min=8, message="Password must be at least 8 characters."),
-            Regexp(
-                r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$",
-                message="Password must contain at least one uppercase letter, one lowercase letter, and one number.",
-            ),
-        ],
+        validators=[DataRequired(), PasswordPolicyValidator()],
     )
     confirm_password = PasswordField(
         "Confirm password",
@@ -55,3 +52,8 @@ class JoinForm(FlaskForm):
         validators=[DataRequired(), Length(min=6, max=10)],
         render_kw={"minlength": 6, "maxlength": 10},
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        configure_password_field(self.password)
+        configure_password_field(self.confirm_password)

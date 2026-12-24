@@ -10,6 +10,47 @@ def test_admin_login(client, admin_user):
     assert resp.headers["Location"].endswith("/")
 
 
+def test_admin_password_change_uses_configured_policy(
+    admin_client, session, admin_user
+):
+    from app.models import Settings
+
+    session.add(Settings(key="password_min_length", value="20"))
+    session.add(Settings(key="password_require_uppercase", value="true"))
+    session.commit()
+    password = "short but valid"
+
+    response = admin_client.post(
+        "/profile/change-password",
+        data={
+            "current_password": "TestPass123",
+            "new_password": password,
+            "confirm_password": password,
+        },
+    )
+
+    assert b'<ul class="list-disc ps-5">' in response.data
+    assert b"<li>At least 20 characters</li>" in response.data
+    assert b"<li>At least one uppercase letter</li>" in response.data
+    assert b'id="new-password-help" hx-swap-oob="outerHTML"' in response.data
+    assert admin_user.check_password("TestPass123")
+
+
+def test_admin_create_hides_policy_help_when_password_is_invalid(admin_client):
+    response = admin_client.post(
+        "/settings/admins/create",
+        data={
+            "username": "policy-admin",
+            "password": "short",
+            "confirm": "short",
+        },
+    )
+
+    assert b'<ul id="create-admin-password-error"' in response.data
+    assert b"<li>At least 15 characters</li>" in response.data
+    assert b'id="create-admin-password-help"' not in response.data
+
+
 def test_admin_login_rejects_a_wrong_password(client, admin_user):
     resp = client.post("/login", data={"username": "testadmin", "password": "Wrong"})
     assert resp.status_code == 200
@@ -80,8 +121,8 @@ def test_new_admin_cannot_take_a_name_in_other_letter_case(
         "/settings/admins/create",
         data={
             "username": "TestAdmin",
-            "password": "Passw0rd1234",
-            "confirm": "Passw0rd1234",
+            "password": "StrongPassw0rd1234",
+            "confirm": "StrongPassw0rd1234",
         },
     )
 
@@ -148,7 +189,11 @@ def test_new_admin_name_is_compared_in_normalized_form(admin_client, session, ne
 
     resp = admin_client.post(
         "/settings/admins/create",
-        data={"username": new, "password": "Passw0rd1234", "confirm": "Passw0rd1234"},
+        data={
+            "username": new,
+            "password": "StrongPassw0rd1234",
+            "confirm": "StrongPassw0rd1234",
+        },
     )
 
     assert b"Username already exists" in resp.data
@@ -162,8 +207,8 @@ def test_new_admin_name_is_stored_normalized(admin_client, session):
         "/settings/admins/create",
         data={
             "username": "\uff4e\uff45\uff57",  # fullwidth "new"
-            "password": "Passw0rd1234",
-            "confirm": "Passw0rd1234",
+            "password": "StrongPassw0rd1234",
+            "confirm": "StrongPassw0rd1234",
         },
     )
 

@@ -10,8 +10,8 @@ from app.models import AdminAccount, ApiKey, Settings, WebAuthnCredential
 HTMX = {"HX-Request": "true"}
 NEW_ADMIN = {
     "username": "newcomer",
-    "password": "Newcomer123",
-    "confirm": "Newcomer123",
+    "password": "NewcomerPassword123",
+    "confirm": "NewcomerPassword123",
 }
 
 

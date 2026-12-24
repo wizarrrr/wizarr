@@ -171,8 +171,8 @@ def test_new_install_through_setup_does_not_show_it(client, session):
         "/setup/",
         data={
             "username": "firstadmin",
-            "password": "Passw0rd1234",
-            "confirm": "Passw0rd1234",
+            "password": "StrongPassword1234",
+            "confirm": "StrongPassword1234",
         },
     )
 

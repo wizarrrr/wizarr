@@ -8,9 +8,27 @@
   {{- (field_id ~ "-error") if error -}}
 {%- endmacro %}
 {% macro _messages(field_id, help, error) -%}
-  {% if help %}<p id="{{ field_id }}-help" class="mt-1.5 text-meta text-fg-muted">{{ help }}</p>{% endif %}
-  {% if error %}<p id="{{ field_id }}-error"
-   class="mt-1.5 text-meta font-medium text-danger">{{ error }}</p>{% endif %}
+  {% if help %}
+    {% if help is string %}
+      <p id="{{ field_id }}-help" class="mt-1.5 text-meta text-fg-muted">{{ help }}</p>
+    {% else %}
+      <ul id="{{ field_id }}-help"
+          class="mt-1.5 list-disc ps-5 text-meta text-fg-muted">
+        {% for item in help %}<li>{{ item }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+  {% endif %}
+  {% if error %}
+    {% if error is string %}
+      <p id="{{ field_id }}-error"
+         class="mt-1.5 text-meta font-medium text-danger">{{ error }}</p>
+    {% else %}
+      <ul id="{{ field_id }}-error"
+          class="mt-1.5 list-disc ps-5 text-meta font-medium text-danger">
+        {% for item in error %}<li>{{ item }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+  {% endif %}
 {%- endmacro %}
 {% macro _label(field_id, label, required) -%}
   <label for="{{ field_id }}" class="label">
@@ -34,7 +52,8 @@
    (js/password-toggle.js). #}
 {% macro field(name, label, type="text", value=None, id=None, help=None, error=None, autocomplete=None, required=False, placeholder=None, rows=4, class="", attrs={}) -%}
   {% set field_id = id or "field-" ~ name %}
-  {% set described_by = _described_by(field_id, help, error) %}
+  {% set field_help = none if type == "password" and error else help %}
+  {% set described_by = _described_by(field_id, field_help, error) %}
   <div class="{{ class }}">
     {{ _label(field_id, label, required) }}
     {% if type == "textarea" %}
@@ -73,7 +92,7 @@
         {% endif %}
       </div>
     {% endif %}
-    {{ _messages(field_id, help, error) }}
+    {{ _messages(field_id, field_help, error) }}
   </div>
 {%- endmacro %}
 {# options: a list of (value, text) pairs, or of strings. #}

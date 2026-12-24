@@ -4,10 +4,11 @@
 {% from "components/button.html" import button %}
 {% from "components/form.html" import field, form as html_form %}
 {% from "components/modal.html" import modal_actions %}
+{% set password_policy = get_password_policy() %}
 {% call html_form(url_for('admin_accounts.edit_admin', admin_id=admin.id), class="space-y-4", attrs={"hx-post": url_for('admin_accounts.edit_admin', admin_id=admin.id), "hx-target": "#tab-body", "hx-swap": "innerHTML"}) %}
   {{ field("username", _("Username"), id="edit-admin-username", value=form.username.data, required=True, autocomplete="off", error=form.username.errors|join(" ")) }}
-  {{ field("password", _("New Password (optional)"), type="password", id="edit-admin-password", autocomplete="new-password", error=form.password.errors|join(" ")) }}
-  {{ field("confirm", _("Confirm password"), type="password", id="edit-admin-confirm", autocomplete="new-password", error=form.confirm.errors|join(" ")) }}
+  {{ field("password", _("New Password (optional)"), type="password", id="edit-admin-password", autocomplete="new-password", help=password_policy.help_text, error=form.password.errors if form.password.errors else none, attrs={"minlength": password_policy.min_length, "maxlength": password_policy.max_length}) }}
+  {{ field("confirm", _("Confirm password"), type="password", id="edit-admin-confirm", autocomplete="new-password", error=form.confirm.errors if form.confirm.errors else none, attrs={"minlength": password_policy.min_length, "maxlength": password_policy.max_length}) }}
   {% call modal_actions() %}
     {{ button(_("Cancel"), "secondary", attrs={"data-dialog-close": ""}) }}
     {{ button(_("Save"), type="submit") }}

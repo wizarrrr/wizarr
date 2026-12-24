@@ -5,6 +5,7 @@
 {% from "components/form.html" import field %}
 {% from "components/page_header.html" import page_header %}
 {{ page_header(current_user.username, _("Administrator")) }}
+{% set password_policy = get_password_policy() %}
 <div class="grid items-start gap-6 lg:grid-cols-2">
   {% call card(_("Password"), _("Change your account password for security.")) %}
     {# htmx sends the CSRF token as a header (request-guard.js), so this form
@@ -16,8 +17,8 @@
           hx-target="#password-result"
           hx-swap="innerHTML">
       {{ field("current_password", _("Current Password"), type="password", id="current-password", required=True, autocomplete="current-password") }}
-      {{ field("new_password", _("New Password"), type="password", id="new-password", required=True, autocomplete="new-password") }}
-      {{ field("confirm_password", _("Confirm New Password"), type="password", id="confirm-password", required=True, autocomplete="new-password") }}
+      {{ field("new_password", _("New Password"), type="password", id="new-password", required=True, autocomplete="new-password", help=password_policy.help_text, attrs={"minlength": password_policy.min_length, "maxlength": password_policy.max_length}) }}
+      {{ field("confirm_password", _("Confirm New Password"), type="password", id="confirm-password", required=True, autocomplete="new-password", attrs={"minlength": password_policy.min_length, "maxlength": password_policy.max_length}) }}
       {{ button(_("Change Password"), type="submit", class="w-full sm:w-auto") }}
     </form>
     <div id="password-result" class="mt-4 empty:hidden" aria-live="polite"></div>

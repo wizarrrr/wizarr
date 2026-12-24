@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from app.models import MediaServer, PasswordResetToken, User
+from app.models import MediaServer, PasswordResetToken, Settings, User
 from app.services.password_reset import create_reset_token, get_reset_token
 
 
@@ -219,7 +219,11 @@ class TestPasswordResetAPIEndpoints:
         code = token.code
         media_client = MagicMock()
         media_client.reset_password.return_value = True
-        form = {"new_password": "NewPass1234", "confirm_password": "NewPass1234"}
+        new_password = "NewPassword1234"
+        form = {
+            "new_password": new_password,
+            "confirm_password": new_password,
+        }
 
         with patch(
             "app.services.media.service.get_client_for_media_server",
@@ -231,13 +235,39 @@ class TestPasswordResetAPIEndpoints:
         assert response.status_code == 200
         assert b"Password Reset Successful!" in response.data
         media_client.reset_password.assert_called_once_with(
-            "testuser-token", "NewPass1234"
+            "testuser-token", new_password
         )
         session.refresh(token)
         assert token.used is True
         assert token.used_at is not None
         # The code works only one time.
         assert b"This password reset link has already been used." in second.data
+
+    def test_reset_rejects_password_below_configured_minimum(
+        self, client, session, user
+    ):
+        session.add(Settings(key="password_min_length", value="16"))
+        session.commit()
+        token = create_reset_token(user.id)
+        assert token is not None
+        media_client = MagicMock()
+
+        with patch(
+            "app.services.media.service.get_client_for_media_server",
+            return_value=media_client,
+        ):
+            response = client.post(
+                f"/reset/{token.code}",
+                data={"new_password": "a" * 15, "confirm_password": "a" * 15},
+            )
+
+        assert b"At least 16 characters" in response.data
+        assert b'<ul class="list-disc ps-5">' in response.data
+        assert b"<li>At least 16 characters</li>" in response.data
+        assert b'id="new_password-help"' not in response.data
+        media_client.reset_password.assert_not_called()
+        session.refresh(token)
+        assert token.used is False
 
     def test_reuse_existing_valid_token(self, admin_client, user):
         """The modal shows the existing valid token and does not make a new one."""

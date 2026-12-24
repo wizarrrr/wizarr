@@ -37,7 +37,11 @@ from tests.test_outbound_requests import (  # noqa: F401 (fixtures)
     listener,
 )
 
-NEW_ADMIN = {"username": "owner", "password": "Passw0rd1234", "confirm": "Passw0rd1234"}
+NEW_ADMIN = {
+    "username": "owner",
+    "password": "StrongPassword1234",
+    "confirm": "StrongPassword1234",
+}
 JELLYFIN = {
     "server_type": "jellyfin",
     "server_url": "http://192.168.1.5:8096",

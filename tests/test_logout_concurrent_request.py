@@ -266,8 +266,8 @@ def test_request_that_ends_after_a_password_change_keeps_the_browser_signed_in(
             "/profile/change-password",
             data={
                 "current_password": PASSWORD,
-                "new_password": "NewPass456",
-                "confirm_password": "NewPass456",
+                "new_password": "ChangedPassword456",
+                "confirm_password": "ChangedPassword456",
             },
         )
         assert b"Password changed successfully" in response.data
@@ -293,8 +293,8 @@ def test_password_change_keeps_the_csrf_token_of_the_open_page(app, admin_user):
         "/profile/change-password",
         data={
             "current_password": PASSWORD,
-            "new_password": "NewPass456",
-            "confirm_password": "NewPass456",
+            "new_password": "ChangedPassword456",
+            "confirm_password": "ChangedPassword456",
         },
     )
 

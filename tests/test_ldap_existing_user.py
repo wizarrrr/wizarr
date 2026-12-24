@@ -23,7 +23,7 @@ SERVICE_DN = f"uid=wizarr,{BASE_DN}"
 SERVICE_PASSWORD = "service-secret"
 ALICE_DN = f"uid=alice,{BASE_DN}"
 ALICE_PASSWORD = "alice-old-secret"
-NEW_PASSWORD = "Invitee-Pass1"
+NEW_PASSWORD = "Invitee-Password1"
 TAKEN_MESSAGE = b"This username is already taken"
 
 

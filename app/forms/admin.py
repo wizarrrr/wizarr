@@ -11,6 +11,10 @@ from app.forms.validators import (
     USERNAME_PATTERN,
     strip_filter,
 )
+from app.services.password_policy import (
+    PasswordPolicyValidator,
+    configure_password_field,
+)
 
 _username_validators = [
     DataRequired(),
@@ -26,15 +30,7 @@ _username_validators = [
 ]
 _password_validators = [
     DataRequired(),
-    Length(min=8, message=str(_l("Password must be at least 8 characters."))),
-    Regexp(
-        r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$",
-        message=str(
-            _l(
-                "Password must contain at least one uppercase letter, one lowercase letter, and one number."
-            )
-        ),
-    ),
+    PasswordPolicyValidator(),
 ]
 
 
@@ -51,6 +47,11 @@ class AdminCreateForm(FlaskForm):
         ],
     )
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        configure_password_field(self.password)
+        configure_password_field(self.confirm)
+
 
 class AdminUpdateForm(FlaskForm):
     username = StringField(
@@ -59,7 +60,7 @@ class AdminUpdateForm(FlaskForm):
 
     # New password can be left blank (unchanged)
     password = PasswordField(
-        str(_l("New Password")), validators=[Optional(), *_password_validators[1:]]
+        str(_l("New Password")), validators=[Optional(), PasswordPolicyValidator()]
     )
     confirm = PasswordField(
         str(_l("Confirm password")),
@@ -68,6 +69,11 @@ class AdminUpdateForm(FlaskForm):
             EqualTo("password", message=str(_l("Passwords must match."))),
         ],
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        configure_password_field(self.password)
+        configure_password_field(self.confirm)
 
     def validate(self, extra_validators=None):
         # Skip inherited validation if confirm required but password empty

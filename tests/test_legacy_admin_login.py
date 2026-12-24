@@ -21,8 +21,8 @@ from tests.test_cloudflare_access_auth import (  # noqa: F401 (fixture)
     access_mode,
 )
 
-SETUP_PASSWORD = "SetupPass123"
-NEW_PASSWORD = "ChangedPass456"
+SETUP_PASSWORD = "SetupPassword123"
+NEW_PASSWORD = "ChangedPassword456"
 REVISION = "20261201_clear_legacy_admin_password"
 
 

@@ -546,7 +546,7 @@ def _password_page(
     invitation: Invitation,
     plex_user: User,
     servers: list[MediaServer],
-    error: str | None = None,
+    error: str | list[str] | None = None,
 ) -> str:
     """The password step: the Plex row is done, the other servers wait."""
     return render_template(
@@ -785,22 +785,26 @@ def password_prompt(code):
     if request.method == "POST":
         pw = request.form.get("password") or ""
         confirm = request.form.get("confirm") or ""
-        if pw != confirm or len(pw) < 8:
+        from app.services.password_policy import get_password_policy
+
+        password_policy = get_password_policy()
+        if request.form.get("generate"):
+            pw = password_policy.generate_password()
+        elif pw != confirm:
             return _password_page(
                 code,
                 invitation,
                 plex_user,
                 servers,
-                error="Passwords do not match or too short (8 chars).",
+                error="Passwords do not match.",
             )
-
-        # Fallback: generate strong password if checkbox ticked or blank
-        if request.form.get("generate") or pw.strip() == "":
-            import secrets
-            import string
-
-            pw = "".join(
-                secrets.choice(string.ascii_letters + string.digits) for _ in range(16)
+        if errors := password_policy.validate(pw):
+            return _password_page(
+                code,
+                invitation,
+                plex_user,
+                servers,
+                error=errors,
             )
 
         # Only one redemption of a limited invitation may make accounts.
@@ -962,8 +966,8 @@ def reset_password(code):
         )
 
     # POST request - process the password reset
-    new_password = request.form.get("new_password", "").strip()
-    confirm_password = request.form.get("confirm_password", "").strip()
+    new_password = request.form.get("new_password", "")
+    confirm_password = request.form.get("confirm_password", "")
 
     # Validate passwords match
     if new_password != confirm_password:
@@ -975,14 +979,15 @@ def reset_password(code):
             error="Passwords do not match",
         )
 
-    # Validate password length
-    if not (8 <= len(new_password) <= 128):
+    from app.services.password_policy import validate_password
+
+    if errors := validate_password(new_password):
         return render_template(
             "password-reset-form.html",
             code=code,
             username=token.user.username,
             expires_at=token.expires_at,
-            error="Password must be between 8 and 128 characters",
+            error=errors,
         )
 
     # Use the reset token to change the password

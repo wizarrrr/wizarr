@@ -65,6 +65,7 @@ def create_app(config_object=DevelopmentConfig):
     from .context_processors import (
         inject_app_version,
         inject_html_locale,
+        inject_password_policy_loader,
         inject_plus_features,
         inject_server_name,
     )
@@ -73,6 +74,7 @@ def create_app(config_object=DevelopmentConfig):
     app.context_processor(inject_plus_features)
     app.context_processor(inject_app_version)
     app.context_processor(inject_html_locale)
+    app.context_processor(inject_password_policy_loader)
     register_error_handlers(app)
 
     # Versioned static URLs, static cache headers and static compression

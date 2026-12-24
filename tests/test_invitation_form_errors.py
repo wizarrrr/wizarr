@@ -48,8 +48,8 @@ def test_invitation_process_rerenders_open_join_form_on_email_error(
                 "code": "ERR123",
                 "username": "validuser",
                 "email": "user@example.com",
-                "password": "ValidPass1",
-                "confirm_password": "ValidPass1",
+                "password": "ValidPassword123",
+                "confirm_password": "ValidPassword123",
             },
         )
 

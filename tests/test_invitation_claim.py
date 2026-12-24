@@ -24,7 +24,7 @@ from app.services.invites import (
     unused_servers,
 )
 
-PASSWORD = "Invitee-Pass1"
+PASSWORD = "Invitee-Password1"
 
 
 def _invitation(session, code, server_types=("jellyfin",), unlimited=False):

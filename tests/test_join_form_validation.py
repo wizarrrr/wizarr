@@ -7,8 +7,8 @@ def _join_form_payload(**overrides):
     base = {
         "username": "validuser",
         "email": "user@example.com",
-        "password": "ValidPass1",
-        "confirm_password": "ValidPass1",
+        "password": "ValidPassword123",
+        "confirm_password": "ValidPassword123",
         "code": "ABCDEF",
     }
     base.update(overrides)
@@ -18,8 +18,8 @@ def _join_form_payload(**overrides):
 def _admin_form_payload(**overrides):
     base = {
         "username": "adminuser",
-        "password": "ValidPass1",
-        "confirm": "ValidPass1",
+        "password": "ValidPassword123",
+        "confirm": "ValidPassword123",
     }
     base.update(overrides)
     return base

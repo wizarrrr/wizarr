@@ -148,8 +148,8 @@ def test_jellyfin_invitee_goes_from_the_invite_to_the_done_page(
 
     page.fill("input[name='username']", "journeyuser")
     page.fill("input[name='email']", "journey@example.com")
-    page.fill("input[name='password']", "Journey123")
-    page.fill("input[name='confirm_password']", "Journey123")
+    page.fill("input[name='password']", "JourneyPassword123")
+    page.fill("input[name='confirm_password']", "JourneyPassword123")
     page.click("#submit-btn")
 
     # The wizard: the steps after the sign-up, in the "Setup" part.
