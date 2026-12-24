@@ -1,11 +1,15 @@
 """Invite and password reset links start with the public_url setting when it
 is set, and with the admin's own address when it isn't."""
 
+import re
+
 import pytest
 
+from app import create_app
 from app.models import Invitation, MediaServer, PasswordResetToken, Settings, User
 from app.services.password_reset import create_reset_token
 from app.services.public_url import parse_public_url
+from tests.conftest import TestConfig
 
 PUBLIC = "https://join.example.com"
 HX = {"HX-Request": "true", "HX-Current-URL": "http://wizarr.lan:5690/invites"}
@@ -63,6 +67,89 @@ def test_new_invite_link(admin_client, session, public):
     base = PUBLIC if public else "http://wizarr.lan:5690"
     code = Invitation.query.one().code
     assert f"{base}/j/{code}" in response.get_data(as_text=True)
+
+
+class TrustedProxyConfig(TestConfig):
+    TRUST_PROXY_HEADERS = True
+
+
+@pytest.fixture(scope="module")
+def trusted_app(app):
+    """An app behind a trusted proxy, with the database of the session app."""
+    return create_app(TrustedProxyConfig)  # type: ignore[arg-type]
+
+
+def _new_link(app, admin, session, base_url, headers) -> str:
+    """Create an invitation and return the address that its link starts with."""
+    client = app.test_client()
+    with client.session_transaction(base_url=base_url) as sess:
+        sess["_user_id"] = admin.get_id()
+        sess["_fresh"] = True
+    page = client.post(
+        "/invite",
+        base_url=base_url,
+        data={"server_ids": str(_server(session).id), "expires": "never"},
+        headers={"HX-Request": "true", **headers},
+    ).get_data(as_text=True)
+    link = re.search(r'id="link"[^>]*value="([^"]*)"', page)
+    assert link
+    return link[1].removesuffix(f"/j/{Invitation.query.one().code}")
+
+
+@pytest.mark.parametrize(
+    "current_url",
+    [None, "", "null", "about:blank", "/admin", "javascript:alert(1)", "http://["],
+)
+def test_new_link_without_a_usable_browser_address(
+    app, admin_user, session, current_url
+):
+    """A proxy can remove HX-Current-URL. Then the request gives the address."""
+    headers = {} if current_url is None else {"HX-Current-URL": current_url}
+    base = _new_link(app, admin_user, session, "http://wizarr.lan:5690", headers)
+    assert base == "http://wizarr.lan:5690"
+
+
+def test_new_link_does_not_show_the_password_of_the_browser_address(
+    app, admin_user, session
+):
+    headers = {"HX-Current-URL": "https://me:secret@wizarr.lan/admin"}
+    base = _new_link(app, admin_user, session, "http://wizarr.lan", headers)
+    assert base == "https://wizarr.lan"
+
+
+FORWARDED = {"X-Forwarded-Proto": "https", "X-Forwarded-Host": "join.example.com"}
+
+
+@pytest.mark.parametrize(
+    ("proxy_headers", "current_url", "expected"),
+    [
+        # The proxy tells the public host: a page of another host does not count.
+        (FORWARDED, "https://other.example.net/admin", PUBLIC),
+        # The same host: the browser knows the port that the proxy does not send.
+        (FORWARDED, f"{PUBLIC}:8443/admin", f"{PUBLIC}:8443"),
+        # The proxy does not tell the host: only the browser knows it.
+        ({"X-Forwarded-Proto": "https"}, f"{PUBLIC}/admin", PUBLIC),
+        (FORWARDED, None, PUBLIC),
+    ],
+)
+def test_new_link_behind_a_trusted_proxy(
+    trusted_app, admin_user, session, proxy_headers, current_url, expected
+):
+    headers = dict(proxy_headers)
+    if current_url:
+        headers["HX-Current-URL"] = current_url
+    assert (
+        _new_link(trusted_app, admin_user, session, "http://wizarr:5690", headers)
+        == expected
+    )
+
+
+def test_new_link_behind_a_proxy_that_is_not_trusted(app, admin_user, session):
+    """The request has the internal address, so the browser gives the address."""
+    headers = {**FORWARDED, "HX-Current-URL": f"{PUBLIC}/admin"}
+    assert (
+        _new_link(app, admin_user, session, "http://127.0.0.1:5690", headers) == PUBLIC
+    )
 
 
 def test_copy_link_buttons_use_the_public_address(admin_client, session):
