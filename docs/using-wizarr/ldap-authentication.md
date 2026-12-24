@@ -227,6 +227,8 @@ cn: john
 sn: john
 ```
 
+If the guest gives no email (see [Email on the join form](../getting-started/first-start.md#email-on-the-join-form)), Wizarr leaves out `mail`. LLDAP accepts only one user without an email. For the next ones, Wizarr sets `mail` to `<username>@ldap.local`.
+
 Wizarr sets `cn` and `sn` to the username, because the `person` object class requires them. Servers that enforce the schema, such as 389 Directory Server, OpenLDAP and FreeIPA, reject a new user without these attributes.
 
 > **Note**: Users are not automatically added to any groups. You must manually add them to the `lldap_password_manager` group (and any other groups) via LLDAP's web UI.
