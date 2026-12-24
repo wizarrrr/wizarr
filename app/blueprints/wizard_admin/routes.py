@@ -34,6 +34,7 @@ from app.forms.wizard import (
     WizardStepForm,
 )
 from app.models import MediaServer, WizardBundle, WizardBundleStep, WizardStep
+from app.services.public_url import get_public_url, public_link
 from app.services.wizard_access import wizard_acl_enabled
 from app.services.wizard_export_import import WizardExportImportService
 from app.services.wizard_presets import (
@@ -261,6 +262,8 @@ def list_bundles():
         "settings/wizard/bundles.html",
         bundles=bundles,
         wizard_protected=wizard_acl_enabled(),
+        public_url=get_public_url(),
+        public_link=public_link,
     )
 
 

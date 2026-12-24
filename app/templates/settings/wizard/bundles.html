@@ -52,8 +52,9 @@
             "hx-swap": "innerHTML",
           }) }}
           {% if b.is_public and (columns[0][4] or columns[1][4]) %}
+            {% set guide_path = url_for('wizard.public_bundle', bundle_id=b.id, idx=0) %}
             <span x-data="copyText"
-                  data-copy-path="{{ url_for('wizard.public_bundle', bundle_id=b.id, idx=0) }}">
+                  {% if public_url %}data-copy="{{ public_link(guide_path, '') }}"{% else %}data-copy-path="{{ guide_path }}"{% endif %}>
               <button type="button"
                       class="btn btn-icon btn-ghost"
                       aria-label="{{ _('Copy the public link') }}"
