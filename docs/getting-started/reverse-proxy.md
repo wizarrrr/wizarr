@@ -46,9 +46,19 @@ We recommend that you set both variables when Wizarr is behind a reverse proxy.
 
 ## Public address for links
 
-If you serve Wizarr externally from a different URL than you access admin settings, then you will want to set up the public address (**Settings → General → Public Address**). This will use that address when generating links to send to people, such as invites and password resets. If Wizarr is served under a host path (such as `https://example.com/wizarr`), then include the path in the public address.
+You can open Wizarr at a private address, for example `http://192.168.1.5:5690`, while your guests open it at a public address, for example `https://join.example.com`. Then type the public address in **Settings → General → Public Address**.
 
-If the public address is unset, the current address you are browsing from will be used.
+These links then start with the public address:
+
+- invitation links, also of the invitations that you made before
+- password reset links
+- links of public guides (**Settings → Wizard → Custom Bundles**)
+
+Type only the address, with `http://` or `https://`. Do not type a full link, for example `https://join.example.com/j/ABC123`.
+
+If the field is empty, the links start with the address that you have open in your browser. Behind a reverse proxy, password reset links and the links of the setup wizard need the [trusted proxy headers](#trusted-proxy-headers) for this.
+
+The public address does not change where you sign in, and it does not change the address of your passkeys.
 
 ## Rate limits
 

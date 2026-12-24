@@ -68,8 +68,13 @@ response = requests.post(
 
 if response.status_code == 201:
     invitation = response.json()
-    print(f"Invitation URL: {invitation['invitation']['url']}")
+    # "url" is a path, for example /j/ABC123DEF4
+    print(f"Invitation URL: https://join.example.com{invitation['invitation']['url']}")
 ```
+
+### Make a Full Link
+
+The `url` of an invitation (`/j/<code>`) and of a password reset (`/reset/<code>`) is a path, without a host. To make a full link, put the address that your guests use before it, for example `https://join.example.com` + `/j/ABC123DEF4`. The **Public Address** setting does not change this value.
 
 ### Delete or Disable a User
 
