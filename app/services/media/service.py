@@ -136,7 +136,7 @@ def _get_user_identifier(user: User, server: MediaServer) -> str:
     return user.token
 
 
-def _has_remote_account(user: User) -> bool:
+def has_remote_account(user: User) -> bool:
     """True when the media server can have an account for this row.
 
     A Plex row without an e-mail can never be matched on Plex, so it is only
@@ -346,7 +346,7 @@ def delete_user(
 
     # Delete from the media server first, so a required delete that fails
     # leaves everything else in place.
-    if _has_remote_account(user):
+    if has_remote_account(user):
         try:
             client = get_client_for_media_server(user.server)  # type: ignore
             user_identifier = _get_user_identifier(user, user.server)  # type: ignore
@@ -410,6 +410,14 @@ def _delete_user_row(user: User) -> None:
         delete_empty_identities([identity_id])
 
 
+def forget_user(db_id: int) -> None:
+    """Remove a user from Wizarr only. The account on the server stays."""
+    if user := db.session.get(User, db_id):
+        logging.info("Removing user %s from Wizarr only", db_id)
+        _delete_user_row(user)
+        db.session.commit()
+
+
 def _is_not_found(exc: Exception) -> bool:
     """True when a media server answered 404, i.e. the user is already gone."""
     response = getattr(exc, "response", None)
@@ -450,7 +458,7 @@ def remove_user_from_server(
         return False
 
     # Remove from remote media server
-    if _has_remote_account(user):
+    if has_remote_account(user):
         try:
             client = get_client_for_media_server(server)
             user_identifier = _get_user_identifier(user, server)

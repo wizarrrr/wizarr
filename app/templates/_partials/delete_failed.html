@@ -1,35 +1,44 @@
-<!-- Shown when a delete did not go through on the media server -->
-<div class="relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all w-full max-w-md dark:bg-gray-800"
-     role="dialog"
-     aria-modal="true"
-     aria-labelledby="modal-title">
-  <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
-    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ _("Not everything was removed") }}</h3>
-    <button type="button"
-            onclick="closeModal()"
-            class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white">
-      <svg class="w-3 h-3"
-           aria-hidden="true"
-           xmlns="http://www.w3.org/2000/svg"
-           fill="none"
-           viewBox="0 0 14 14">
-        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
-      </svg>
-      <span class="sr-only">{{ _("Close") }}</span>
-    </button>
-  </div>
-  <div class="px-4 pb-4 pt-5 sm:p-6 space-y-3">
-    {% for username, server in failed %}
-      <p class="text-sm text-gray-700 dark:text-gray-300" data-delete-problem>
-        {{ _("%(who)s on %(where)s could not be removed. The server did not confirm it, so the account is still listed here. Try again in a minute.", who=username, where=server) }}
-      </p>
+{# The accounts that their media server did not remove. It replaces the body
+   of a dialog: #delete-user-dialog on the person page, #delete-failed-dialog
+   on People (admin.routes._delete_failed_response).
+   The field "retry_field" is the one that "retry_url" reads. #}
+{% from "components/alert.html" import alert %}
+{% from "components/button.html" import button %}
+{% from "components/modal.html" import modal_actions %}
+{% from "admin/_macros.html" import server_logo %}
+<form hx-post="{{ retry_url }}"
+      hx-swap="none"
+      hx-disabled-elt="find button[type='submit']"
+      data-delete-failed
+      data-kept-person="{{ kept[0].user_id }}">
+  {{ alert(_("Wizarr keeps an account until the server confirms the delete.") , "warning", title=ngettext("%(num)d account could not be removed", "%(num)d accounts could not be removed", kept|length)) }}
+  <ul class="mt-2 divide-y divide-line">
+    {% for account in kept %}
+      <li class="flex items-start gap-3 py-3" data-delete-problem>
+        <input type="hidden" name="{{ retry_field }}" value="{{ account.user_id }}">
+        {{ server_logo(account.server_type, "sm") }}
+        <div class="min-w-0 flex-1">
+          <p class="break-words text-body font-semibold text-fg">
+            {{ _("%(name)s on %(server)s", name=account.username, server=account.server_name) }}
+          </p>
+          <p class="text-meta text-fg-muted">{{ account.reason }}</p>
+        </div>
+      </li>
     {% endfor %}
-    <div class="flex justify-end pt-2">
-      <button type="button"
-              onclick="closeModal()"
-              class="inline-flex justify-center rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-primary_hover">
-        {{ _("Close") }}
-      </button>
-    </div>
+  </ul>
+  {% if removed %}
+    <p class="mt-2 text-meta text-fg-muted">
+      {{ ngettext("%(num)d other account was removed.", "%(num)d other accounts were removed.", removed) }}
+    </p>
+  {% endif %}
+  <div class="mt-4 rounded-card bg-surface-2 p-4">
+    <p class="text-meta text-fg-muted">
+      {{ _("The account on the server stays. Use this only when the server is gone for good: Wizarr also deletes the expiry date and the notes.") }}
+    </p>
+    {{ button(_("Remove from Wizarr only"), "secondary", class="mt-3 w-full sm:w-auto", attrs={"hx-post": url_for("admin.remove_from_wizarr") , "hx-disabled-elt": "this"}) }}
   </div>
-</div>
+  {% call modal_actions() %}
+    {{ button(_("Close"), "secondary", attrs={"data-dialog-close": "", "autofocus": ""}) }}
+    {{ button(_("Try again") , type="submit") }}
+  {% endcall %}
+</form>
