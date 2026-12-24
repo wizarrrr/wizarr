@@ -201,3 +201,76 @@ def test_skip_link_keeps_the_url(signed_in: Page, admin_url):
 
     expect(signed_in.locator("#content")).to_be_focused()
     assert signed_in.evaluate("location.hash") == "#users"
+
+
+def _shell_layout(page: Page) -> dict[str, tuple[int, int]]:
+    """The top and the bottom of the parts of the shell on an open page."""
+
+    def edges(selector: str) -> tuple[int, int]:
+        box = page.locator(selector).bounding_box()
+        assert box
+        return round(box["y"]), round(box["y"] + box["height"])
+
+    layout = {
+        "bar": edges("#admin-shell > header"),
+        "menu button": edges("#menu-button"),
+        "content": edges("#main"),
+    }
+    page.click("#menu-button")
+    layout["drawer close"] = edges("aside button[aria-label='Close']")
+    page.locator("#account-menu-button").scroll_into_view_if_needed()
+    layout["drawer account"] = edges("#account-menu-button")
+    page.keyboard.press("Escape")
+
+    page.click("header button[aria-label='New Invite']")
+    sheet = page.locator("#invite-dialog")
+    expect(sheet.get_by_role("button", name="Create Invitation")).to_be_visible()
+    layout["sheet close"] = edges("#invite-dialog button[aria-label='Close']")
+    layout["sheet submit"] = edges("#invite-dialog button[type='submit']")
+    page.evaluate("document.getElementById('invite-dialog').close()")
+
+    page.evaluate(
+        """() => {
+            document.getElementById('ui-confirm-message').style.height = '2000px';
+            document.getElementById('ui-confirm').showModal();
+        }"""
+    )
+    layout["tall dialog"] = edges("#ui-confirm")
+    return layout
+
+
+@pytest.mark.parametrize(("top", "bottom"), [(0, 0), (59, 34)])
+def test_shell_keeps_clear_of_the_status_bar(
+    signed_in: Page, admin_url, session, top, bottom
+):
+    # An iPhone in full-screen mode draws the page under the status bar and
+    # the home indicator (GitHub #696).
+    session.add(
+        MediaServer(
+            name="S", server_type="jellyfin", url="http://127.0.0.1:9", verified=True
+        )
+    )
+    session.commit()
+    signed_in.set_viewport_size({"width": 390, "height": 844})
+    signed_in.emulate_media(reduced_motion="reduce")
+    signed_in.context.new_cdp_session(signed_in).send(
+        "Emulation.setSafeAreaInsetsOverride",
+        {"insets": {"top": top, "bottom": bottom}},
+    )
+    signed_in.goto(f"{admin_url}/admin")
+    expect(signed_in.locator("#content h1")).to_be_visible()
+
+    layout = _shell_layout(signed_in)
+
+    # The numbers without an inset are the layout of a normal browser tab.
+    assert layout == {
+        "bar": (0, 64 + top),
+        "menu button": (10 + top, 54 + top),
+        "content": (top, 844 - bottom),
+        "drawer close": (24 + top, 68 + top),
+        "drawer account": (784 - bottom, 828 - bottom),
+        "sheet close": (12 + top, 56 + top),
+        # The space under the buttons is 12 px, or the inset when it is more.
+        "sheet submit": (788 - max(0, bottom - 12), 832 - max(0, bottom - 12)),
+        "tall dialog": (16 + top, 844 - 16 - bottom),
+    }
