@@ -2,8 +2,10 @@ import datetime
 import logging
 import secrets
 import string
-from typing import Any
+from typing import Any, NamedTuple, cast
 
+from flask import has_request_context, request
+from flask_babel import gettext as _
 from sqlalchemy import and_, or_  # type: ignore
 
 from app.extensions import db
@@ -12,9 +14,12 @@ from app.models import (
     Library,
     MediaServer,
     User,
+    invitation_places,
     invitation_servers,
     invitation_users,
 )
+from app.services import browser_id
+from app.services.admin_identity import identity_key
 from app.services.plex_restrictions import PlexRestrictions
 
 MIN_CODESIZE = 6  # Minimum allowed invite code length
@@ -23,6 +28,9 @@ CODESET = string.ascii_uppercase + string.digits
 
 # Backwards-compat alias for existing usages
 CODESIZE = MAX_CODESIZE
+
+# The largest number of people of one invitation. More people: "unlimited".
+MAX_PEOPLE = 1000
 
 
 def _generate_code() -> str:
@@ -47,7 +55,7 @@ def is_invite_valid(code: str) -> tuple[bool, str]:
         expires_aware = invitation.expires.replace(tzinfo=datetime.UTC)
         if expires_aware <= now:
             return False, "Invitation has expired."
-    if invitation.used is True and invitation.unlimited is not True:
+    if is_used_up(invitation):
         return False, "Invitation has already been used."
     return True, "okay"
 
@@ -66,6 +74,16 @@ def _get_form_list(form: Any, key: str) -> list[str]:
     return []
 
 
+def parse_max_people(value: Any) -> int | None:
+    """The number of people of a new invitation, or None when none is given."""
+    text = "" if value is None else str(value).strip()
+    if not text:
+        return None
+    if text.isdecimal() and len(text) <= 4 and 2 <= int(text) <= MAX_PEOPLE:
+        return int(text)
+    raise ValueError(_("Enter a number of people from 2 to %(max)d.", max=MAX_PEOPLE))
+
+
 def create_invite(form: Any) -> Invitation:
     """Takes a WTForms or dict-like `form` with the same keys as your old version."""
     # generate or validate provided code
@@ -76,6 +94,9 @@ def create_invite(form: Any) -> Invitation:
         or Invitation.query.filter_by(code=code).first()
     ):
         raise ValueError("Invalid or duplicate code")
+
+    unlimited = bool(form.get("unlimited"))
+    max_people = None if unlimited else parse_max_people(form.get("max_people"))
 
     now = datetime.datetime.now(datetime.UTC)
     expires_lookup = {
@@ -142,7 +163,8 @@ def create_invite(form: Any) -> Invitation:
         used_at=None,
         created=now,
         expires=expires_lookup.get(form.get("expires")),
-        unlimited=bool(form.get("unlimited")),
+        unlimited=unlimited,
+        max_people=max_people,
         duration=form.get("duration") or None,
         plex_allow_sync=bool(form.get("allowsync") or form.get("allow_downloads")),
         plex_home=bool(form.get("plex_home")),
@@ -248,7 +270,7 @@ def find_joined_user(
 
 
 def mark_server_used(
-    inv: Invitation, server_id: int, user: "User | None" = None
+    inv: Invitation, server_id: int, user: "User | None" = None, place: Any = None
 ) -> None:
     """Mark the invitation as used for a specific server.
 
@@ -260,7 +282,18 @@ def mark_server_used(
 
     After marking as used, it syncs users from the media server to ensure the
     newly created user appears in the users list.
+
+    With a number of people, the user has *place*, or the place that this
+    request claimed.
     """
+    if inv.max_people:
+        claim = _Claim.of_request()
+        if place is None and claim:
+            place = _place(inv, claim.place_id)
+            if user:
+                # When a statement below fails, the release records the account.
+                claim.accounts[server_id] = user.id
+        _mark_place_used(inv, server_id, place)
     db.session.execute(
         invitation_servers.update()
         .where(
@@ -276,7 +309,8 @@ def mark_server_used(
     row = db.session.execute(
         invitation_servers.select().where(invitation_servers.c.invite_id == inv.id)
     ).all()
-    if row and all(r.used for r in row) and not inv.unlimited:  # type: ignore
+    one_person = not inv.unlimited and not inv.max_people
+    if row and all(r.used for r in row) and one_person:  # type: ignore
         # For limited invitations, mark as fully used when all servers are used
         # For unlimited invitations, this should already be True from the first usage
         inv.used = True
@@ -299,7 +333,9 @@ def mark_server_used(
                 f"  User with code '{inv.code}': {u.username} (server_id={u.server_id})"
             )
 
-        user = User.query.filter_by(code=inv.code, server_id=server_id).first()
+        # With a number of people, the first user can be another person.
+        if not inv.max_people:
+            user = User.query.filter_by(code=inv.code, server_id=server_id).first()
     else:
         logging.info(
             f"Using provided user {user.username} for invitation {inv.code} on server {server_id}"
@@ -367,7 +403,11 @@ def _utc_now_naive() -> datetime.datetime:
 
 
 def claim_invitation(
-    inv: Invitation, server_ids: list[int]
+    inv: Invitation,
+    server_ids: list[int],
+    guest: "Guest | None" = None,
+    *,
+    proven: bool = False,
 ) -> datetime.datetime | None:
     """Reserve a limited invitation for one redemption, before any account exists.
 
@@ -385,7 +425,14 @@ def claim_invitation(
     Unlimited invitations are never claimed: many people can redeem them at
     the same time. Both functions commit or roll back the session, so call
     them when the session has no pending changes.
+
+    An invitation for a number of people gives one place to ``guest``, and many
+    people can have a claim at the same time. ``proven`` is True when a Plex
+    sign-in shows who the guest is. With a Plex server, each claim needs it.
     """
+    if inv.max_people:
+        return _claim_place(inv, guest or Guest("", None), proven)
+
     now = _utc_now_naive()
     if inv.unlimited or not server_ids:
         return now
@@ -469,6 +516,9 @@ def release_invitation(
             # A failed statement during provisioning left the transaction open.
             db.session.rollback()
         invite_id = inv.id
+        if inv.max_people:
+            _release_place(inv, claimed_at)
+            return
         if inv.unlimited or not server_ids or claimed_at is None:
             return
 
@@ -493,8 +543,14 @@ def unused_servers(inv: Invitation, servers: list) -> list:
     """The servers of a limited invitation that no redemption has used yet.
 
     An unlimited invitation keeps all its servers. Call this after
-    claim_invitation(), so that no other redemption changes the rows.
+    claim_invitation(), so that no other redemption changes the rows. With a
+    number of people, these are the servers that the person of the claimed
+    place has not done.
     """
+    if inv.max_people:
+        place = _claimed_place(inv)
+        done = place.servers_done if place else [s.id for s in servers if s]
+        return [server for server in servers if server and server.id not in done]
     if inv.unlimited:
         return list(servers)
     used = set(
@@ -506,3 +562,350 @@ def unused_servers(inv: Invitation, servers: list) -> list:
         ).scalars()
     )
     return [server for server in servers if server and server.id not in used]
+
+
+# ─── Invitations for a number of people ─────────────────────────────────────
+# Each person has one row in invitation_place, on one server or on many. The
+# number of rows with a used_at is the number of used places. A row with a
+# fresh claimed_at is reserved: a request makes accounts for this person now.
+
+
+class Guest(NamedTuple):
+    """The names that a person gave. The e-mail address can be missing.
+
+    One name in other letters ("Alice", "alice ") is one name, as for the names
+    of the admins.
+    """
+
+    username: str
+    email: str | None
+
+    @classmethod
+    def of(cls, username: str | None, email: str | None) -> "Guest":
+        return cls(identity_key(username), identity_key(email) or None)
+
+    def is_person_of(self, place: Any) -> bool:
+        """True when the names can be of the person who has the place."""
+        if self.email and place.email:
+            return self.email == place.email
+        return self.username == place.username
+
+
+class _Claim:
+    """The place that this request claimed, and the accounts that it made.
+
+    A browser can have more than one place, and two tabs can work at the same
+    time. So a request marks and releases only the place that it claimed.
+    """
+
+    KEY = "wizarr.invite_place"
+
+    def __init__(self, place_id: str):
+        self.place_id = place_id
+        self.accounts: dict[int, int] = {}  # server id -> user id
+
+    def keep(self) -> None:
+        # Not in flask.g: handle_oauth_token() has an app context of its own.
+        request.environ[self.KEY] = self
+
+    @classmethod
+    def of_request(cls) -> "_Claim | None":
+        return request.environ.get(cls.KEY) if has_request_context() else None
+
+
+def _place(inv: Invitation, place_id: str) -> Any:
+    places = invitation_places.c
+    return db.session.execute(
+        db.select(invitation_places).where(
+            places.id == place_id, places.invite_id == inv.id
+        )
+    ).first()
+
+
+def _claimed_place(inv: Invitation) -> Any:
+    """The place that this request claimed in the invitation, or None."""
+    claim = _Claim.of_request()
+    return _place(inv, claim.place_id) if claim else None
+
+
+def _places_with_name(inv: Invitation, guest: Guest) -> list[Any]:
+    """The places with this username or this e-mail: none, one or two."""
+    places = invitation_places.c
+    names = [places.username == guest.username]
+    if guest.email:
+        names.append(places.email == guest.email)
+    return list(
+        db.session.execute(
+            db.select(invitation_places).where(places.invite_id == inv.id, or_(*names))
+        ).all()
+    )
+
+
+def _place_of(inv: Invitation, guest: Guest) -> Any:
+    """The place of this guest, or None."""
+    places = _places_with_name(inv, guest)
+    if len(places) == 1 and guest.is_person_of(places[0]):
+        return places[0]
+    return None
+
+
+def places_used(invitations: list[Invitation]) -> dict[int, int]:
+    """The number of used places of each invitation for a number of people."""
+    used = {inv.id: 0 for inv in invitations if inv.max_people}
+    if used:
+        places = invitation_places.c
+        rows = db.session.execute(
+            db.select(places.invite_id, db.func.count())
+            .where(places.invite_id.in_(list(used)), places.used_at.is_not(None))
+            .group_by(places.invite_id)
+        )
+        used.update(tuple(row) for row in rows)
+    return used
+
+
+def _own_places(inv: Invitation) -> list[Any]:
+    """The places that this browser took in the invitation."""
+    browser = browser_id.current()
+    if browser is None:
+        return []
+    places = invitation_places.c
+    return list(
+        db.session.execute(
+            db.select(invitation_places).where(
+                places.invite_id == inv.id, places.browser == browser
+            )
+        ).all()
+    )
+
+
+def is_used_up(inv: Invitation) -> bool:
+    """True when the invitation accepts nobody from this browser any more.
+
+    An invitation for a number of people is used when all places are taken.
+    A person who has a place and not all servers yet can still continue.
+    """
+    if inv.unlimited or not inv.used:
+        return False
+    if not inv.max_people:
+        return True
+    servers = {server.id for server in cast(Any, inv.servers)}
+    return all(servers <= set(place.servers_done) for place in _own_places(inv))
+
+
+def servers_done(inv: Invitation, guest: Guest) -> set[int]:
+    """The ids of the servers where this guest has an account from the invitation."""
+    place = _place_of(inv, guest)
+    return set(place.servers_done) if place else set()
+
+
+def resume_place(inv: Invitation, guest: Guest) -> None:
+    """Give this browser the place of a guest who signed in with Plex."""
+    place = _place_of(inv, guest)
+    if place:
+        browser_id.keep()
+        db.session.execute(
+            invitation_places.update()
+            .where(invitation_places.c.id == place.id)
+            .values(browser=browser_id.current())
+        )
+        db.session.commit()
+
+
+def needs_plex_sign_in(inv: Invitation) -> bool:
+    """True when the places are for Plex accounts: the sign-in takes the place."""
+    return bool(inv.max_people) and any(
+        server.server_type == "plex" for server in cast(Any, inv.servers)
+    )
+
+
+def name_taken_message(inv: Invitation, guest: Guest) -> str | None:
+    """The text for a guest who gave a name of another person, or None."""
+    if not inv.max_people:
+        return None
+    browser = browser_id.current()
+    places = [place for place in _places_with_name(inv, guest) if place.used_at]
+    if guest.email and any(
+        place.email == guest.email and place.browser != browser for place in places
+    ):
+        return _("This e-mail address has already been used with this invitation.")
+    own = _place_of(inv, guest)
+    if any(
+        place.username == guest.username and not (own and place.browser == browser)
+        for place in places
+    ):
+        return _("This username is already taken. Choose another username.")
+    return None
+
+
+def _accounts(place: Any, *filters: Any) -> list[User]:
+    """The users with these filters and the names of the person of the place.
+
+    The names are compared in Python: lower() of SQLite changes only ASCII.
+    """
+    users = db.session.execute(db.select(User).where(*filters)).scalars()
+    return [
+        user
+        for user in users
+        if Guest.of(user.username, user.email).is_person_of(place)
+    ]
+
+
+def accounts_of_guest(inv: Invitation) -> set[int]:
+    """The ids of the users that the guest of this request got from the invitation."""
+    place = _claimed_place(inv) if inv.max_people else None
+    if place is None:
+        return set()
+    of_invitation = User.used_invitations.any(Invitation.id == inv.id)
+    return {user.id for user in _accounts(place, of_invitation)}
+
+
+def _lock_places(inv: Invitation) -> None:
+    """Let only one transaction at a time count the places of the invitation.
+
+    The statement changes nothing, but it is a write: SQLite gives the write
+    lock to one connection until the commit or the rollback. A different
+    database locks the row.
+    """
+    invitation = Invitation.__table__
+    db.session.execute(
+        invitation.update().where(invitation.c.id == inv.id).values(id=invitation.c.id)
+    )
+
+
+def _claim_place(
+    inv: Invitation, guest: Guest, proven: bool
+) -> datetime.datetime | None:
+    """Reserve a place for this guest. Return the claim time, or None."""
+    if needs_plex_sign_in(inv) and not proven:
+        return None
+
+    places = invitation_places.c
+    now = _utc_now_naive()
+
+    # End the claims of the requests that died.
+    dead = db.session.execute(
+        db.select(invitation_places).where(
+            places.invite_id == inv.id,
+            places.claimed_at < now - INVITATION_CLAIM_TIMEOUT,
+        )
+    ).all()
+    for place in dead:
+        _end_claim(inv, place)
+
+    _lock_places(inv)
+    same_name = _places_with_name(inv, guest)
+    place = _place_of(inv, guest)
+    if place:
+        # The guest comes back, for example after a server failed. The browser
+        # or a Plex sign-in shows that it is the same guest.
+        free = place.claimed_at is None and (
+            proven or place.browser == browser_id.current()
+        )
+    else:
+        taken = db.session.execute(
+            db.select(db.func.count())
+            .select_from(invitation_places)
+            .where(places.invite_id == inv.id)
+        ).scalar_one()
+        free = not same_name and taken < inv.max_people
+    if not free:
+        db.session.rollback()
+        return None
+
+    browser_id.keep()
+    if place:
+        place_id = place.id
+        db.session.execute(
+            invitation_places.update()
+            .where(places.id == place_id)
+            .values(
+                claimed_at=now,
+                email=place.email or guest.email,
+                browser=browser_id.current(),
+            )
+        )
+    else:
+        place_id = secrets.token_urlsafe(16)
+        db.session.execute(
+            invitation_places.insert().values(
+                id=place_id,
+                invite_id=inv.id,
+                # A form without a username makes no account. It must not block
+                # another such form.
+                username=guest.username or place_id,
+                email=guest.email,
+                browser=browser_id.current(),
+                claimed_at=now,
+                servers_done=[],
+            )
+        )
+    db.session.commit()
+    _Claim(place_id).keep()
+    return now
+
+
+def _release_place(inv: Invitation, claimed_at: datetime.datetime | None) -> None:
+    """End the claim of this request."""
+    claim = _Claim.of_request()
+    place = _place(inv, claim.place_id) if claim else None
+    if claim and place and claimed_at and place.claimed_at == claimed_at:
+        _end_claim(inv, place, claim.accounts)
+
+
+def _end_claim(
+    inv: Invitation, place: Any, accounts: dict[int, int] | None = None
+) -> None:
+    """End the claim of a place. A place without an account becomes free again.
+
+    When mark_server_used() failed, for example because the database was
+    locked, the user of the join is there and the place is not marked. Then the
+    place is marked here. Such a user is in *accounts*, or is newer than the
+    claim. A Plex user counts only in *accounts*: it is older than the share.
+    """
+    servers = [s.id for s in cast(Any, inv.servers) if s.server_type != "plex"]
+    made = {
+        user.server_id: user.id
+        for user in _accounts(
+            place,
+            db.func.lower(User.code) == inv.code.lower(),
+            User.server_id.in_(servers),
+            User.created_at >= place.claimed_at,
+        )
+    } | (accounts or {})
+    for server_id, user_id in made.items():
+        if server_id not in place.servers_done:
+            mark_server_used(inv, server_id, db.session.get(User, user_id), place)
+
+    places = invitation_places.c
+    this_claim = and_(places.id == place.id, places.claimed_at == place.claimed_at)
+    db.session.execute(
+        invitation_places.delete().where(this_claim, places.used_at.is_(None))
+    )
+    db.session.execute(
+        invitation_places.update().where(this_claim).values(claimed_at=None)
+    )
+    db.session.commit()
+
+
+def _mark_place_used(inv: Invitation, server_id: int, place: Any) -> None:
+    """Record that the person of the place has an account on the server.
+
+    The first account uses the place. When it is the last place, the
+    invitation is used. The caller commits.
+    """
+    _lock_places(inv)
+    place = _place(inv, place.id) if place else None
+    if place is None:
+        raise RuntimeError(f"No place is claimed on invitation {inv.id}")
+    now = _utc_now_naive()
+    db.session.execute(
+        invitation_places.update()
+        .where(invitation_places.c.id == place.id)
+        .values(
+            used_at=place.used_at or now,
+            servers_done=sorted({*place.servers_done, server_id}),
+        )
+    )
+    if places_used([inv])[inv.id] >= inv.max_people:
+        inv.used = True
+        inv.used_at = inv.used_at or now

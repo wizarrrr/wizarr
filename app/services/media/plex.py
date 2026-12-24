@@ -1793,6 +1793,12 @@ def handle_oauth_token(app, token: str, code: str) -> list[int]:
             if fallback_server:
                 servers = [fallback_server]
 
+        if inv and inv.max_people:
+            # Share only the servers that this person does not have yet.
+            from app.services.invites import unused_servers
+
+            servers = unused_servers(inv, servers)
+
         if not servers:
             raise ValueError("No media server found")
 

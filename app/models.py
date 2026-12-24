@@ -78,6 +78,38 @@ invitation_users = db.Table(
     db.Index("ix_invitation_user_user_id", "user_id"),
 )
 
+# ────────────────────────────────────────────────────────────────────────────
+# The places of an invitation for a number of people (Invitation.max_people):
+# one row for each person. The row does not point to the User rows, so a place
+# stays used when the guest is deleted.
+# ────────────────────────────────────────────────────────────────────────────
+invitation_places = db.Table(
+    "invitation_place",
+    db.Column("id", db.String, primary_key=True),  # a random text
+    db.Column(
+        "invite_id",
+        db.Integer,
+        db.ForeignKey("invitation.id", ondelete="CASCADE"),
+        nullable=False,
+    ),
+    # The names that the person gave, in the form of invites.Guest. They are not
+    # the key of the place: they only stop a second person with the same name. A
+    # person can have no e-mail address (NULL).
+    db.Column("username", db.String, nullable=False),
+    db.Column("email", db.String, nullable=True),
+    # The SHA-256 of the id of the browser that took the place (browser_id.py).
+    # The person continues the join in this browser.
+    db.Column("browser", db.String, nullable=False),
+    # A request that makes accounts holds the place since this time.
+    db.Column("claimed_at", db.DateTime, nullable=True),
+    # When the person got the first account. NULL: the place is not used.
+    db.Column("used_at", db.DateTime, nullable=True),
+    # The ids of the servers where the person got an account.
+    db.Column("servers_done", db.JSON, nullable=False),
+    db.UniqueConstraint("invite_id", "username", name="uq_invitation_place_username"),
+    db.UniqueConstraint("invite_id", "email", name="uq_invitation_place_email"),
+)
+
 
 class Invitation(db.Model):
     __tablename__ = "invitation"
@@ -103,6 +135,9 @@ class Invitation(db.Model):
     )
     expires = db.Column(db.DateTime, nullable=True)
     unlimited = db.Column(db.Boolean, nullable=True)
+    # The number of people that can join. None: "unlimited" decides between
+    # one person and any number. See invitation_places.
+    max_people = db.Column(db.Integer, nullable=True)
     duration = db.Column(db.String, nullable=True)
     specific_libraries = db.Column(db.String, nullable=True)
     plex_allow_sync = db.Column(db.Boolean, default=False, nullable=True)

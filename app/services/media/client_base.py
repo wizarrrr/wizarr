@@ -617,6 +617,7 @@ class MediaClient(ABC):
 
         - **Limited invitations**: Always link users with the same code (same person across servers)
         - **Unlimited invitations**: Only link users with same code AND same email (same person across servers)
+        - **Invitations for a number of people**: Only link the accounts that one person got from this invitation
 
         This prevents the bug where different people using the same unlimited invite
         would get incorrectly linked, while still allowing the same person to be
@@ -638,7 +639,17 @@ class MediaClient(ABC):
             invitation = Invitation.query.filter_by(code=code).first()
 
             if invitation:
-                if not invitation.unlimited:
+                if invitation.max_people:
+                    # Only the accounts that this person got from this invitation.
+                    from app.services.invites import accounts_of_guest
+
+                    existing_user = User.query.filter(
+                        User.id.in_(accounts_of_guest(invitation)),
+                        User.identity_id.is_not(None),
+                    ).first()
+                    if existing_user:
+                        user_kwargs["identity_id"] = existing_user.identity_id
+                elif not invitation.unlimited:
                     # LIMITED invites: Always link users with same code (same person across servers)
                     existing_user = User.query.filter_by(code=code).first()
                     if existing_user and existing_user.identity_id:
