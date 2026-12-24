@@ -106,8 +106,15 @@ def get_public_url() -> str | None:
 
 
 def public_link(path: str, fallback_base: str) -> str:
-    """*path* on the public address, or on *fallback_base* if there is none."""
-    return (get_public_url() or fallback_base.rstrip("/")) + path
+    """*path* on the public address, or on *fallback_base* if there is none.
+
+    The public address has its own folder (https://example.com/wizarr). The
+    folder that a proxy gives (X-Forwarded-Prefix), and that ``url_for`` puts
+    before the path, goes away then.
+    """
+    if public_url := get_public_url():
+        return public_url + path.removeprefix(request.script_root)
+    return fallback_base.rstrip("/") + path
 
 
 def browser_base() -> str:
