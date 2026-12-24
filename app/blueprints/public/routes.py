@@ -358,7 +358,7 @@ def join():
         "kavita",
         "komga",
     ):
-        from app.forms.join import JoinForm
+        from app.services.join_email import join_form
 
         # Get server name for the invitation using the new resolver if available
         try:
@@ -378,7 +378,7 @@ def join():
             name_setting = Settings.query.filter_by(key="server_name").first()
             server_name = name_setting.value if name_setting else "Media Server"
 
-        form = JoinForm()
+        form = join_form(invitation, servers)
         form.code.data = code
         return render_template(
             INVITE_TEMPLATE,

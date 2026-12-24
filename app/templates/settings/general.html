@@ -5,6 +5,7 @@
 {% from "components/icon.html" import icon %}
 {% set expiry_labels = {"delete": _("Delete User"), "disable": _("Disable User (if supported)")} %}
 {% set poster_labels = {"": _("First server (default)"), "invite": _("The server the invite is for")} %}
+{% set email_labels = {"required": _("Required"), "optional": _("Optional"), "hidden": _("Hidden")} %}
 {% call html_form(url_for('settings.general_settings'), class="space-y-6", attrs={"hx-post": url_for('settings.general_settings'), "hx-target": "#tab-body", "hx-swap": "innerHTML"}) %}
   {% call card(_("Display"), _("Configure how your application appears to users")) %}
     <div class="space-y-4">
@@ -14,6 +15,11 @@
         {% set ignored = poster_options.append((value, poster_labels.get(value, text))) %}
       {% endfor %}
       {{ select("cinema_posters_source", _("Join Page Posters"), poster_options, selected=form.cinema_posters_source.data or "", help=_("Which server's posters fill the background of the public join page. 'The server the invite is for' shows nothing without a valid invite."), error=form.cinema_posters_source.errors|first) }}
+      {% set email_options = [] %}
+      {% for value, text in form.join_email.choices %}
+        {% set ignored = email_options.append((value, email_labels.get(value, text))) %}
+      {% endfor %}
+      {{ select("join_email", _("Email on the join form"), email_options, selected=form.join_email.data, help=_("Guests of Komga and Drop always need an email. Without an email, Wizarr cannot match the accounts of one person."), error=form.join_email.errors|first) }}
     </div>
   {% endcall %}
   {% call card(_("Access Control"), _("Manage user access and permissions")) %}

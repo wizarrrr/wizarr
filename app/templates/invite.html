@@ -170,7 +170,10 @@
               data-loading-label="{{ _('Creating account...') }}">
           {{ form.hidden_tag() }}
           {{ form_field(form.username, _("Username") , autocomplete="username", placeholder=_("Enter your username") , attrs={"autocapitalize": "none", "spellcheck": "false"}) }}
-          {{ form_field(form.email, _("Email") , type="email", autocomplete="email", placeholder=_("Enter your email")) }}
+          {% if form.email %}
+            {% set email_label = _("Email") if form.email.flags.required else _("Email") ~ " (" ~ _("optional") ~ ")" %}
+            {{ form_field(form.email, email_label, type="email", autocomplete="email", placeholder=_("Enter your email")) }}
+          {% endif %}
           {{ form_field(form.password, _("Password") , type="password", autocomplete="new-password", placeholder=_("Create a password")) }}
           {{ form_field(form.confirm_password, _("Confirm Password") , type="password", autocomplete="new-password", placeholder=_("Confirm your password")) }}
           {{ form_field(form.code, _("Invite Code") , autocomplete="off", placeholder=_("Enter invite code") , attrs={"autocapitalize": "characters", "spellcheck": "false"}) }}

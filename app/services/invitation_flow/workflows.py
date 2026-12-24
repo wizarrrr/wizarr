@@ -30,11 +30,11 @@ def _create_join_form_template_data(
     error: str | None = None,
 ) -> dict[str, Any]:
     """Build the complete template context for form-based invite screens."""
-    from app.forms.join import JoinForm
+    from app.services.join_email import join_form
     from app.services.server_name_resolver import resolve_invitation_server_name
 
     if form is None:
-        form = JoinForm()
+        form = join_form(invitation, servers)
     form.code.data = invitation.code
 
     primary_server = servers[0] if servers else None
@@ -177,14 +177,17 @@ class InvitationWorkflow(ABC):
         return successful, failed
 
     def _validate_join_form(
-        self, form_data: dict[str, Any]
+        self,
+        invitation: Invitation,
+        servers: list[MediaServer],
+        form_data: dict[str, Any],
     ) -> tuple[bool, dict[str, Any], Any]:
         """Validate submitted account data using the public join form rules."""
         from werkzeug.datastructures import MultiDict
 
-        from app.forms.join import JoinForm
+        from app.services.join_email import join_form
 
-        form = JoinForm(formdata=MultiDict(form_data))
+        form = join_form(invitation, servers, formdata=MultiDict(form_data))
         if not form.validate():
             return False, form_data, form
 
@@ -192,7 +195,7 @@ class InvitationWorkflow(ABC):
         validated_data.update(
             {
                 "username": form.username.data or "",
-                "email": form.email.data or "",
+                "email": form.data.get("email") or "",
                 "password": form.password.data or "",
                 "confirm_password": form.confirm_password.data or "",
                 "code": form.code.data or "",
@@ -263,7 +266,9 @@ class FormBasedWorkflow(InvitationWorkflow):
         form_data: dict[str, Any],
     ) -> InvitationResult:
         """Process form submission."""
-        form_valid, validated_data, form = self._validate_join_form(form_data)
+        form_valid, validated_data, form = self._validate_join_form(
+            invitation, servers, form_data
+        )
         if not form_valid:
             return self._create_auth_error_result(
                 invitation,

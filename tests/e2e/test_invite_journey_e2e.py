@@ -24,6 +24,7 @@ from app.extensions import db
 from app.models import (
     Invitation,
     MediaServer,
+    Settings,
     User,
     WizardStep,
     invitation_servers,
@@ -174,3 +175,62 @@ def test_jellyfin_invitee_goes_from_the_invite_to_the_done_page(
     open_link = page.get_by_role("link", name="Open Jellyfin")
     expect(open_link).to_have_attribute("href", EXTERNAL_URL)
     expect(page.locator("#wizard-done")).to_contain_text(SERVER_NAME)
+
+
+@pytest.fixture
+def email_setting(live_server):
+    """A function that stores the "Email on the join form" setting."""
+
+    def store(value: str | None) -> None:
+        with live_server.app.app_context():
+            Settings.query.filter_by(key="join_email").delete()
+            if value:
+                db.session.add(Settings(key="join_email", value=value))
+            db.session.commit()
+
+    yield store
+    store(None)
+
+
+@pytest.mark.parametrize("value", ["required", "optional", "hidden"])
+def test_join_form_follows_the_email_setting(
+    page: Page, live_server, journey_invite, email_setting, value
+):
+    def open_form():
+        page.goto(f"{live_server.url()}/j/{CODE}")
+        page.click("#accept-invite-btn")
+        page.fill("input[name='username']", "journeyuser")
+        page.fill("input[name='password']", "Journey123")
+        page.fill("input[name='confirm_password']", "Journey123")
+
+    email = page.locator("input[name='email']")
+    email_setting("optional" if value == "hidden" else "hidden")
+    open_form()
+    expect(email).to_have_count(1 if value == "hidden" else 0)
+
+    email_setting(value)
+    open_form()
+    if value == "hidden":
+        expect(email).to_have_count(0)
+    else:
+        label = "Email *" if value == "required" else "Email (optional)"
+        expect(page.locator("label[for='email']")).to_have_text(label)
+        # The browser stops an address that is not correct.
+        email.fill("not-an-address")
+        page.click("#submit-btn")
+        expect(page.locator("input[name='email']:invalid")).to_have_count(1)
+        email.fill("")
+    if value == "required":
+        page.click("#submit-btn")
+        expect(page.locator("input[name='email']:invalid")).to_have_count(1)
+        email.fill("journey@example.com")
+    assert FakeJellyfin.created == []
+
+    page.click("#submit-btn")
+
+    expect(page.locator("#wizard-content")).to_contain_text("First tip")
+    assert FakeJellyfin.created == ["journeyuser"]
+    with live_server.app.app_context():
+        user = User.query.filter_by(code=CODE).one()
+        stored = "journey@example.com" if value == "required" else None
+        assert user.email == stored

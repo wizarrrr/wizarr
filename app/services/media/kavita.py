@@ -6,7 +6,6 @@ from urllib.parse import parse_qs, urlparse
 
 import requests
 import structlog
-from sqlalchemy import or_
 
 from app.extensions import db
 from app.models import Invitation, User
@@ -706,7 +705,7 @@ class KavitaClient(RestApiMixin):
             return False, msg
 
         existing = User.query.filter(
-            or_(User.username == username, User.email == email),
+            self._same_name_or_email(username, email),
             User.server_id == getattr(self, "server_id", None),
         ).first()
         if existing:
@@ -744,7 +743,7 @@ class KavitaClient(RestApiMixin):
             self._create_user_with_identity_linking(
                 {
                     "username": username,
-                    "email": email or "empty",
+                    "email": email,
                     "token": user_identifier,
                     "code": code,
                     "expires": expires,

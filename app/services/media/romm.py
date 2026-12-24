@@ -9,7 +9,6 @@ if TYPE_CHECKING:
 
 import requests
 import structlog
-from sqlalchemy import or_
 
 from app.extensions import db
 from app.models import Invitation, User
@@ -459,7 +458,7 @@ class RommClient(RestApiMixin):
     ) -> tuple[bool, str]:
         """Handle public sign-up via invite for RomM servers."""
 
-        if not EMAIL_RE.fullmatch(email):
+        if email and not EMAIL_RE.fullmatch(email):
             return False, "Invalid e-mail address."
         if not 8 <= len(password) <= 128:
             return False, "Password must be 8–128 characters."
@@ -471,7 +470,7 @@ class RommClient(RestApiMixin):
             return False, msg
 
         existing = User.query.filter(
-            or_(User.username == username, User.email == email),
+            self._same_name_or_email(username, email),
             User.server_id == getattr(self, "server_id", None),
         ).first()
         if existing:

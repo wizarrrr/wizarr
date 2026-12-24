@@ -28,6 +28,8 @@ FILTERED_LATEST_BOOKS = 100
 class KomgaClient(RestApiMixin):
     """Wrapper around the Komga REST API using credentials from Settings."""
 
+    needs_email = True  # The e-mail is the login name.
+
     @classmethod
     def check_connection(cls, url: str, token: str) -> tuple[bool, str]:
         from app.services.servers import check_komga

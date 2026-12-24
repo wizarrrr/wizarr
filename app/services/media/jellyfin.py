@@ -3,7 +3,6 @@ from collections.abc import Collection
 from typing import TYPE_CHECKING, Any
 
 import structlog
-from sqlalchemy import or_
 
 from app.extensions import db
 from app.models import Invitation, Library, MediaServer, User
@@ -553,7 +552,7 @@ class JellyfinClient(RestApiMixin):
         email: str,
         code: str,
     ) -> tuple[bool, str]:
-        if not EMAIL_RE.fullmatch(email):
+        if email and not EMAIL_RE.fullmatch(email):
             return False, "Invalid e-mail address."
         if not 8 <= len(password) <= 128:
             return False, "Password must be 8–128 characters."
@@ -566,7 +565,7 @@ class JellyfinClient(RestApiMixin):
 
         server_id = getattr(self, "server_id", None)
         existing = User.query.filter(
-            or_(User.username == username, User.email == email),
+            self._same_name_or_email(username, email),
             User.server_id == server_id,
         ).first()
         if existing:

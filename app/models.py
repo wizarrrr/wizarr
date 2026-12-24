@@ -221,6 +221,11 @@ class User(db.Model, UserMixin):
         db.Index("ix_user_identity_id", "identity_id"),
     )
 
+    @validates("email")
+    def _no_email_is_null(self, _key: str, email: str | None) -> str | None:
+        # Some media servers give an empty string for "no address".
+        return email or None
+
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
 
