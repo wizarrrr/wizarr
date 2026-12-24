@@ -18,6 +18,8 @@ This works with **CWNG v4.1.87 or later**. Upstream Calibre-Web and Calibre-Web-
 
 The token can only manage ordinary reader accounts. It cannot see or change Guest, or accounts with the admin, upload, edit, delete books, or auto-approve roles, and it cannot grant those roles.
 
+If a guest later gets upload, edit, delete or admin rights in CWNG, the token can no longer see that account. Wizarr keeps the guest and the expiry date, and Home shows a **Needs you** item. A delete then answers 404, so expiry also keeps the guest. Check CWNG, then remove the guest from Wizarr if they should leave.
+
 ## Invitations
 
 - **Account**: the invited user gets a CWNG account with the username, password and email from the invitation form.
@@ -45,3 +47,4 @@ If a reverse proxy sits between Wizarr and CWNG, it must pass `/api/v1/admin/use
 | "Enter a Calibre-Web NextGen service token" | The API key is not a `cwng_st_` token. |
 | "Invalid or revoked Calibre-Web NextGen service token" | The token is wrong, revoked, or from another server. |
 | "Calibre-Web NextGen user API not found" | The URL is not CWNG v4.1.87+, or a proxy does not pass `/api/v1`. |
+| A guest stays in Wizarr after they leave the CWNG user list | The service token cannot see that account. Check whether CWNG gave them upload, edit, delete or admin rights, or already removed them. |

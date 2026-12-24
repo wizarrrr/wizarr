@@ -33,6 +33,7 @@ class NeedsYou:
     ending_invites: list[Invitation] = field(default_factory=list)
     expired_invites: list[Invitation] = field(default_factory=list)
     duplicate_admins: list[list] = field(default_factory=list)
+    cwng_unseen_guests: list[dict] = field(default_factory=list)
     update_available: bool = False
 
     @property
@@ -44,6 +45,7 @@ class NeedsYou:
             + bool(self.ending_invites)
             + bool(self.expired_invites)
             + bool(self.duplicate_admins)
+            + bool(self.cwng_unseen_guests)
             + self.update_available
         )
 
@@ -99,6 +101,8 @@ def collect() -> NeedsYou:
         offline = _offline_servers()
     except Exception:
         offline = []
+    from app.services.cwng_unseen import listed as cwng_unseen_guests
+
     return NeedsYou(
         finish_setup=MediaServer.query.first() is None,
         offline_servers=offline,
@@ -106,5 +110,6 @@ def collect() -> NeedsYou:
         ending_invites=ending,
         expired_invites=expired,
         duplicate_admins=admin_identity.duplicate_groups(),
+        cwng_unseen_guests=cwng_unseen_guests(),
         update_available=check_update_available(os.getenv("APP_VERSION", "dev")),
     )

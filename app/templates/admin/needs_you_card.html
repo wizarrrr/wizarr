@@ -106,6 +106,15 @@
                   @click="dismiss()">{{ icon("x-mark") }}</button>
         </li>
       {% endif %}
+      {% if needs.cwng_unseen_guests %}
+        {% call item("exclamation-triangle", "warning", ngettext("%(num)d Calibre-Web NextGen guest needs a check", "%(num)d Calibre-Web NextGen guests need a check", needs.cwng_unseen_guests|length), action={"label": _("People"), "hash": "#users", "url": "/users"}, attrs={"data-needs-you": "cwng-unseen"}) %}
+          {{ _("The service token cannot see these accounts. They may have upload, edit, delete or admin rights in Calibre-Web NextGen, or they may already be gone. Check the server, then remove the guest from Wizarr if they should leave.") }}
+          {% for guest in needs.cwng_unseen_guests %}
+            <bdi>{{ guest.username }}</bdi>
+            {%- if not loop.last %},{% endif %}
+          {% endfor %}
+        {% endcall %}
+      {% endif %}
       {% if needs.expiring_users %}
         {% set names = [] %}
         {% for entry in needs.expiring_users %}

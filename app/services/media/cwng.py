@@ -4,6 +4,8 @@ CWNG v4.1.87 and later can issue a scoped service token
 (``users:provision``). The token lists, creates, updates and deletes
 ordinary reader accounts. It cannot see or change Guest, or accounts
 with the admin, upload, edit, delete_books or auto-approve roles.
+A guest that later gets one of those rights disappears from the token
+list. Wizarr keeps that guest and tells the admin.
 
 This client talks only to that API. Upstream Calibre-Web and
 Calibre-Web-Automated have no such API.
@@ -136,8 +138,36 @@ class CwngClient(RestApiMixin):
 
         Guest and trusted accounts are omitted by CWNG. A partial or
         unexpected payload raises, so the shared sync does not prune.
+        A stored guest that is missing from this list is kept, not deleted.
         """
-        return {str(user["id"]): user for user in self._list_users()}
+        remote = {str(user["id"]): user for user in self._list_users()}
+        server_id = getattr(self, "server_id", None)
+        if server_id:
+            from app.services.cwng_unseen import forget_visible, remember
+
+            forget_visible(server_id, set(remote))
+            # An empty list skips prune in the shared sync, so the keep
+            # hook below does not run. Record the guests here instead.
+            if not remote:
+                remember(self._get_server_users())
+        return remote
+
+    def _keys_not_to_prune(self, keys: set[str]) -> set[str]:
+        """Keep every stored guest the token did not list.
+
+        The token cannot tell a deleted reader from one that gained upload,
+        edit, delete or admin rights. Both answer as missing.
+        """
+        server_id = getattr(self, "server_id", None)
+        rows = (
+            User.query.filter(User.server_id == server_id, User.token.in_(keys)).all()
+            if server_id and keys
+            else []
+        )
+        from app.services.cwng_unseen import remember
+
+        remember(rows)
+        return set(keys)
 
     def _new_user_row(self, remote_user: dict[str, Any]) -> User:
         return User(

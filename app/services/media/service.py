@@ -334,7 +334,9 @@ def delete_user(
 
     With ``require_remote`` a failed delete on the media server raises and
     nothing is deleted, so the caller can retry later. A user the server no
-    longer has (404) counts as deleted. Without it, a remote failure is
+    longer has (404) counts as deleted, except on Calibre-Web NextGen: that
+    token also answers 404 for a guest it cannot see, so the row stays and
+    the admin is told. Without ``require_remote``, a remote failure is
     logged and the local row is deleted anyway.
 
     Foreign key relationships are handled automatically by SQLite CASCADE/SET NULL:
@@ -353,7 +355,16 @@ def delete_user(
             user_identifier = _get_user_identifier(user, user.server)  # type: ignore
             client.delete_user(user_identifier)
         except Exception as exc:
-            if require_remote and not _is_not_found(exc):
+            cwng_unseen = (
+                user.server is not None
+                and user.server.server_type == "cwng"
+                and _is_not_found(exc)
+            )
+            if require_remote and (cwng_unseen or not _is_not_found(exc)):
+                if cwng_unseen:
+                    from app.services.cwng_unseen import remember
+
+                    remember([user])
                 raise
             logging.error("Remote deletion failed: %s", exc)
 
@@ -394,6 +405,11 @@ def delete_user(
 
     # Delete from companion apps
     _delete_from_companion_apps(user)
+
+    if user.server is not None and user.server.server_type == "cwng":
+        from app.services.cwng_unseen import forget_user
+
+        forget_user(user.id)
 
     # Delete the user - SQLite handles all foreign key cascades automatically
     _delete_user_row(user)
