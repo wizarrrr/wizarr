@@ -418,3 +418,33 @@ def test_needs_you_isolates_names_and_dates_for_right_to_left(
     body = _needs_you(admin_client)
 
     assert "<bdi>leaving</bdi> (<bdi>" in body
+
+
+@pytest.mark.parametrize(
+    ("accounts", "expected"),
+    [
+        ([("navidrome", False)], 0),
+        ([("navidrome", False), ("jellyfin", False)], 1),
+        ([("navidrome", True)], None),  # Wizarr never changes this account
+        ([("kavita", False)], None),
+    ],
+)
+def test_the_account_of_the_reset_button(admin_client, session, accounts, expected):
+    identity = Identity(primary_username="amy")
+    session.add(identity)
+    session.commit()
+    rows = [
+        _user(
+            session,
+            _server(session, kind, kind),
+            "amy",
+            identity_id=identity.id,
+            is_admin=is_admin,
+        )
+        for kind, is_admin in accounts
+    ]
+
+    body = admin_client.get(f"/user/{rows[0].id}", headers=HX).get_data(as_text=True)
+
+    shown = re.findall(r"/users/(\d+)/reset-password-modal", body)
+    assert shown == ([] if expected is None else [str(rows[expected].id)])
