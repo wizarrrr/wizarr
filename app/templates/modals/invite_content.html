@@ -161,7 +161,27 @@
         </button>
         <div class="mt-3 space-y-5" x-bind="panel" x-cloak>
           {{ field("code", _("Invite Code String") ~ " (" ~ _("optional") ~ ")", id="code", autocomplete="off", placeholder=_("E.g. XMFGEJIKNQ"), attrs={"minlength": "6", "maxlength": "10", "autocapitalize": "characters"}) }}
-          {{ toggle("unlimited", _("Unlimited Usages"), value="true", id="unlimited") }}
+          {# The number of people goes with the form only when it is chosen.
+             "relative" keeps the hidden radio buttons in the scroll area. #}
+          <fieldset class="relative" x-data="disclosure">
+            <legend class="label">{{ _("Who can use the link") }}</legend>
+            <div class="flex flex-wrap gap-2">
+              {% for value, label, number in [("", _("One person"), "false"), ("", _("A number of people"), "true"), ("true", _("Unlimited"), "false")] %}
+                <label class="chip">
+                  <input type="radio"
+                         name="unlimited"
+                         value="{{ value }}"
+                         class="sr-only"
+                         @change="open = {{ number }}"
+                         {% if loop.first %}checked{% endif %}>
+                  {{ label }}
+                </label>
+              {% endfor %}
+            </div>
+            <fieldset class="mt-3" x-show="open" x-cloak :disabled="!open">
+              {{ field("max_people", _("Number of people"), type="number", id="max_people", value=5, required=True, help=_("From 2 to 1000. Each person takes one place, on one server or on many. A place stays used when you delete the guest."), attrs={"inputmode": "numeric", "min": "2", "max": "1000"}) }}
+            </fieldset>
+          </fieldset>
           {{ field("duration", _("Duration") ~ " (" ~ _("in days") ~ ")", type="number", id="duration", help=_("When set, invited user(s) will be removed from the Plex server after a number of days. (1-999)"), attrs={"inputmode": "numeric", "min": "1", "max": "999"}) }}
           {% if ldap_enabled %}
             {{ toggle("create_ldap_user", _("Create LDAP User"), checked=True, value="true", id="create_ldap_user", help=_("Automatically create an LDAP user when this invitation is accepted")) }}

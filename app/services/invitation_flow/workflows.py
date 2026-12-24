@@ -88,7 +88,7 @@ class InvitationWorkflow(ABC):
         """Process account creation for multiple servers."""
         successful = []
         failed = []
-        joined = []  # the ids of the users of this join
+        joined = set()  # the ids of the users of this join
 
         for server in servers:
             try:
@@ -110,7 +110,11 @@ class InvitationWorkflow(ABC):
 
                     # Mark invitation as used for this server
                     from app.models import Invitation
-                    from app.services.invites import find_joined_user, mark_server_used
+                    from app.services.invites import (
+                        accounts_of_guest,
+                        find_joined_user,
+                        mark_server_used,
+                    )
 
                     invitation = Invitation.query.filter_by(
                         code=invitation_code
@@ -132,12 +136,15 @@ class InvitationWorkflow(ABC):
                         # Only set used_by for unlimited invites if not already set
                         # For limited invites, used_by should track the single user
                         if user and (
-                            not invitation.unlimited or not invitation.used_by
+                            not (invitation.unlimited or invitation.max_people)
+                            or not invitation.used_by
                         ):
                             invitation.used_by = user  # type: ignore
                         if user:
-                            joined.append(user.id)
+                            joined.add(user.id)
                         mark_server_used(invitation, server.id, user)
+                        # With a number of people: also from an earlier request.
+                        joined |= accounts_of_guest(invitation)
 
                     # Invite user to connected external services (Ombi/Overseerr)
                     try:
@@ -179,7 +186,7 @@ class InvitationWorkflow(ABC):
                 )
 
         if not form_data.get("email"):
-            link_accounts_of_join(joined)
+            link_accounts_of_join([*joined])
         return successful, failed
 
     def _validate_join_form(

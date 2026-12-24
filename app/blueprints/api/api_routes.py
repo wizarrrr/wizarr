@@ -23,7 +23,7 @@ from app.models import (
     WebAuthnCredential,
 )
 from app.services.expiry import get_server_disable_capabilities
-from app.services.invites import create_invite
+from app.services.invites import create_invite, parse_max_people, places_used
 from app.services.media.service import (
     delete_user,
     disable_user,
@@ -695,6 +695,7 @@ class InvitationsListResource(Resource):
             logger.info("API: Listing all invitations")
 
             invitations = Invitation.query.all()
+            used_places = places_used(invitations)
             invitations_list = []
 
             for invitation in invitations:
@@ -747,6 +748,8 @@ class InvitationsListResource(Resource):
                         if invitation.duration
                         else "unlimited",
                         "unlimited": invitation.unlimited,
+                        "max_people": invitation.max_people,
+                        "places_used": used_places.get(invitation.id),
                         "specific_libraries": specific_libraries,
                         "display_name": display_info["display_name"],
                         "server_names": display_info["server_names"],
@@ -828,6 +831,11 @@ class InvitationsListResource(Resource):
 
             try:
                 restriction_fields = form_fields_from_api(data.get("plex_restrictions"))
+                max_people = parse_max_people(data.get("max_people"))
+                if max_people and data.get("unlimited"):
+                    raise ValueError(
+                        "Use max_people or unlimited, not the two together"
+                    )
             except ValueError as e:
                 from flask import jsonify, make_response
 
@@ -842,7 +850,8 @@ class InvitationsListResource(Resource):
                     "server_ids": server_ids,
                     "expires": expires_key,
                     "duration": data.get("duration", "unlimited"),
-                    "unlimited": data.get("unlimited", True),
+                    "unlimited": data.get("unlimited", max_people is None),
+                    "max_people": max_people,
                     "libraries": [
                         str(lid) for lid in data.get("library_ids", [])
                     ],  # Convert to strings
@@ -871,6 +880,8 @@ class InvitationsListResource(Resource):
                         if invitation.duration
                         else "unlimited",
                         "unlimited": invitation.unlimited,
+                        "max_people": invitation.max_people,
+                        "places_used": 0 if invitation.max_people else None,
                         "display_name": server.name if server else "Unknown",
                         "server_names": [server.name] if server else [],
                         "uses_global_setting": False,

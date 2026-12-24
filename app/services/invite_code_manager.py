@@ -9,6 +9,7 @@ from flask import session
 
 from app.extensions import db
 from app.models import Invitation
+from app.services.invites import is_used_up
 
 
 class InviteCodeManager:
@@ -80,7 +81,7 @@ class InviteCodeManager:
                 return False, None
 
         # Check if invitation is fully used (limited invitations only)
-        if not invitation.unlimited and invitation.used:
+        if is_used_up(invitation):
             return False, None
 
         return True, invitation

@@ -352,3 +352,123 @@ def test_wizard_step_category_unique_constraint(migration_app, temp_db):
             row = result.fetchone()
             assert row is not None
             assert row[0] == 4, "Should have 4 total steps"
+
+
+def test_invitation_places_migration_up_and_down(migration_app, temp_db):
+    """Old invitations keep their values, and the downgrade gives no free place."""
+
+    def rows(conn, table):
+        return [
+            dict(row)
+            for row in conn.execute(text(f"SELECT * FROM {table}")).mappings()  # noqa: S608
+        ]
+
+    tables = ("invitation", "invitation_server", "invitation_user", "invite_library")
+    with migration_app.app_context():
+        upgrade(revision="20261223_bundle_is_public")
+        engine = create_engine(temp_db)
+        with engine.begin() as conn:
+            conn.execute(
+                text(
+                    "INSERT INTO media_server (id, name, server_type, url, verified,"
+                    " allow_downloads, allow_live_tv, allow_mobile_uploads, created_at)"
+                    " VALUES (1, 'One', 'jellyfin', 'http://one', 1, 0, 0, 0,"
+                    " '2026-12-01 00:00:00')"
+                )
+            )
+            conn.execute(
+                text(
+                    "INSERT INTO library (id, external_id, name, enabled, server_id)"
+                    " VALUES (1, 'movies', 'Movies', 1, 1)"
+                )
+            )
+            conn.execute(
+                text(
+                    'INSERT INTO "user" (id, token, username, email, code, server_id,'
+                    " is_disabled, is_ldap_user)"
+                    " VALUES (1, 't', 'alice', 'a@example.com', 'USED01', 1, 0, 0)"
+                )
+            )
+            for number, (code, used, unlimited) in enumerate(
+                [
+                    ("OPEN01", 0, 0),
+                    ("USED01", 1, 0),
+                    ("MANY01", 1, 1),
+                    ("NULL01", 0, None),
+                ],
+                start=1,
+            ):
+                values = {"id": number, "code": code, "used": used, "un": unlimited}
+                conn.execute(
+                    text(
+                        "INSERT INTO invitation (id, code, used, created, unlimited)"
+                        " VALUES (:id, :code, :used, '2026-12-01 00:00:00', :un)"
+                    ),
+                    values,
+                )
+                conn.execute(
+                    text(
+                        "INSERT INTO invitation_server VALUES (:id, 1, :used, NULL, NULL)"
+                    ),
+                    values,
+                )
+                conn.execute(text("INSERT INTO invite_library VALUES (:id, 1)"), values)
+            conn.execute(
+                text(
+                    "INSERT INTO invitation_user (invite_id, user_id, used_at, server_id)"
+                    " VALUES (2, 1, '2026-12-02 00:00:00', 1)"
+                )
+            )
+            before = {table: rows(conn, table) for table in tables}
+
+        upgrade()
+
+        with engine.begin() as conn:
+            after = {table: rows(conn, table) for table in tables}
+            assert [row.pop("max_people") for row in after["invitation"]] == [None] * 4
+            assert after == before
+            # Two invitations for five people: one with a joined person.
+            conn.execute(
+                text(
+                    "INSERT INTO invitation (id, code, used, created, unlimited,"
+                    " max_people) VALUES"
+                    " (5, 'FIVE01', 0, '2026-12-01 00:00:00', 0, 5),"
+                    " (6, 'FIVE02', 0, '2026-12-01 00:00:00', 0, 5)"
+                )
+            )
+            conn.execute(
+                text(
+                    "INSERT INTO invitation_place"
+                    " (id, invite_id, username, email, browser, claimed_at, used_at,"
+                    " servers_done) VALUES"
+                    " ('a', 5, 'ann', 'a@example.com', 'x', NULL,"
+                    " '2026-12-03 00:00:00', '[1]'),"
+                    " ('b', 6, 'ben', NULL, 'y', '2026-12-03 00:00:00', NULL, '[]')"
+                )
+            )
+
+        downgrade(revision="20261223_bundle_is_public")
+
+        with engine.connect() as conn:
+            after = {table: rows(conn, table) for table in tables}
+            five, unused = after["invitation"][4:]
+            assert (five["code"], five["used"]) == ("FIVE01", 1)
+            assert five["used_at"].startswith("2026-12-03")
+            assert (unused["code"], unused["used"]) == ("FIVE02", 0)
+            after["invitation"] = after["invitation"][:4]
+            assert after == before
+            assert not conn.execute(
+                text("SELECT 1 FROM sqlite_master WHERE name = 'invitation_place'")
+            ).all()
+
+        # And up again.
+        upgrade()
+
+
+def test_there_is_one_migration_head():
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+
+    config = Config()
+    config.set_main_option("script_location", "migrations")
+    assert len(ScriptDirectory.from_config(config).get_heads()) == 1
