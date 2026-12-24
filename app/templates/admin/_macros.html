@@ -39,6 +39,18 @@
     <span class="truncate">{{ name }}</span>
   </span>
 {%- endmacro %}
+{# A link to the page of a person (GET /user/<id>, admin/user.html). *id* is
+   one account of the person. #}
+{% macro person_link(id, name) -%}
+  <a href="#user/{{ id }}"
+     hx-get="/user/{{ id }}"
+     hx-target="#content"
+     hx-swap="innerHTML scroll:#main:top"
+     hx-push-url="#user/{{ id }}"
+     class="rounded-sm text-fg underline decoration-fg-subtle underline-offset-2 hover:decoration-fg focus-visible:outline-2 focus-visible:outline-ring">
+    {{- name -}}
+  </a>
+{%- endmacro %}
 {# A round avatar: the photo, or the first letter of the name. #}
 {% macro avatar(name, photo=None, size="md") -%}
   {% set box = {"sm": "size-8 text-meta", "md": "size-10 text-body", "lg": "size-16 text-title", "xl": "size-20 text-display"}[size] %}

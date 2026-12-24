@@ -16,6 +16,10 @@ Open **Advanced Options** when you create an invitation, and choose one of these
 
 You cannot change this choice later. Delete the invitation and create a new one.
 
+## Who used an invitation
+
+The list in **People** > **Invitations** shows the name of each person who used an invitation. A name opens the page of that person. A person with an account on more than one server is one name. When there are more than five names, use the button with the number, for example **+7**, to see all of them.
+
 ## A name and a message for the guest
 
 Under **Advanced Options**, you can write the **Name of the guest** and a **Message for the guest**. The wizard shows them where a step has the variables `{{ guest_name }}` and `{{ guest_message }}`. See [Variables of the invitation](customise-steps.md#variables-of-the-invitation).
@@ -24,7 +28,7 @@ Everybody who has the link can read the name and the message. When many people u
 
 ## An invitation for a number of people
 
-The list in **People** > **Invitations** shows how many places are used and who joined, for example "2 of 5 used".
+The list also shows how many places are used, for example "2 of 5 used".
 
 * **One person takes one place**, also when the invitation has more than one server.
 * **A place stays used.** When you delete a guest, or when the access of a guest ends, the place does not become free. Create a new invitation to invite one more person.

@@ -52,6 +52,7 @@ from app.services.media.service import (
     scan_libraries_for_server,
     upsert_scanned_libraries,
 )
+from app.services.person_page import display_name as person_name
 from app.services.public_url import browser_base, get_public_url, public_link
 from app.services.update_check import (
     check_update_available,
@@ -313,7 +314,7 @@ def invite_table():
     query = Invitation.query.options(
         db.selectinload(Invitation.libraries).joinedload(Library.server),
         db.selectinload(Invitation.servers).selectinload(MediaServer.libraries),
-        db.selectinload(Invitation.users),
+        db.selectinload(Invitation.users).joinedload(User.identity),
         db.selectinload(Invitation.wizard_bundle),
     ).order_by(Invitation.created.desc(), Invitation.id.desc())
 
@@ -421,6 +422,8 @@ def invite_table():
         else:
             inv.expired = False
             inv.rel_expiry = _("Never")
+
+        inv.people = _people_of(inv.users)
 
         # ---- group libraries by server ID (not name, to handle unique lookups) ----
         server_libs: dict[int, list[str]] = {}
@@ -599,6 +602,31 @@ def _display_group_key(identity_id, email, user_id) -> str:
         return f"email:{email.lower()}"
     # Fallback to the user record itself → no unintended merging
     return f"user:{user_id}"
+
+
+def _people_of(users: list[User]) -> list[dict[str, int | str]]:
+    """The people behind the accounts of one invitation: the first came first.
+
+    One person can have an account on each server. The accounts are grouped as
+    on the Members tab (`_display_group_key`). An account without an identity
+    and without an e-mail address goes to the person with the same username.
+    """
+    keyed = [(_display_group_key(u.identity_id, u.email, u.id), u) for u in users]
+    keyed.sort(key=lambda item: (item[0].startswith("user:"), item[1].id))
+    people: dict[str, list[User]] = {}
+    key_of_name: dict[str, str] = {}
+    for key, user in keyed:
+        name = user.username.casefold()
+        if key.startswith("user:"):
+            key = key_of_name.get(name, key)
+        key_of_name.setdefault(name, key)
+        people.setdefault(key, []).append(user)
+
+    entries = []
+    for accounts in sorted(people.values(), key=lambda group: min(u.id for u in group)):
+        primary = primary_account(accounts)
+        entries.append({"id": primary.id, "name": person_name(primary)})
+    return entries
 
 
 def _sort_groups_by_expiry(keys, order, earliest):
