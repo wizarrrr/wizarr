@@ -154,7 +154,10 @@ class KomgaClient(RestApiMixin):
 
     def delete_user(self, user_id: str) -> None:
         """Delete a Komga user."""
-        self.delete(f"/api/v2/users/{user_id}")
+        self._delete_account(f"/api/v2/users/{user_id}", user_id)
+
+    def _is_administrator(self, account: dict[str, Any]) -> bool:
+        return "ADMIN" in (account.get("roles") or [])
 
     def get_user(self, user_id: str) -> dict[str, Any]:
         """Get user info in legacy format for backward compatibility."""

@@ -111,7 +111,10 @@ class JellyfinClient(RestApiMixin):
         self.post(f"/Users/{user_id}/Policy", json=policy)
 
     def delete_user(self, user_id: str) -> None:
-        self.delete(f"/Users/{user_id}")
+        self._delete_account(f"/Users/{user_id}", user_id)
+
+    def _is_administrator(self, account: dict) -> bool:
+        return bool((account.get("Policy") or {}).get("IsAdministrator"))
 
     def get_user(self, jf_id: str) -> dict:
         """Get user info in legacy format for backward compatibility."""

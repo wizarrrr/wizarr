@@ -1264,6 +1264,7 @@ class PlexClient(MediaClient):
             logging.info("Plex user %s is already removed", email)
             return
 
+        home_error: Exception | None = None
         try:
             if getattr(plex_user, "home", False):
                 try:
@@ -1272,11 +1273,15 @@ class PlexClient(MediaClient):
                 except NotFound:
                     raise
                 except Exception as exc:
+                    home_error = exc
                     logging.debug(
                         "Plex: could not remove %s as a home user (%s)", email, exc
                     )
             admin.removeFriend(plex_user)
         except NotFound:
+            if home_error is not None:
+                # "Not a friend" does not say that the Home user is removed.
+                raise home_error from None
             logging.info("Plex user %s is already removed", email)
         finally:
             _remove_from_cached_plex_users(getattr(self, "token", None), plex_user)

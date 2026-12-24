@@ -312,10 +312,12 @@ class RommClient(RestApiMixin):
             structlog.get_logger().error(f"Failed to disable RomM user: {e}")
             return False
 
-    def delete_user(self, user_id: str):
-        resp = self.delete(f"{self.API_PREFIX}/users/{user_id}")
-        if resp.status_code not in (200, 204):
-            resp.raise_for_status()
+    def delete_user(self, user_id: str) -> None:
+        self._delete_account(f"{self.API_PREFIX}/users/{user_id}", user_id)
+
+    def _is_administrator(self, account: dict[str, Any]) -> bool:
+        # "admin" in RomM 3 and later, "ADMIN" in some answers.
+        return str(account.get("role")).lower() == "admin"
 
     def get_user(self, user_id: str) -> dict[str, Any]:
         """Get user info in legacy format for backward compatibility."""

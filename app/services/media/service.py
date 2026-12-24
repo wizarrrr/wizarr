@@ -136,6 +136,17 @@ def _get_user_identifier(user: User, server: MediaServer) -> str:
     return user.token
 
 
+def _has_remote_account(user: User) -> bool:
+    """True when the media server can have an account for this row.
+
+    A Plex row without an e-mail can never be matched on Plex, so it is only
+    in Wizarr.
+    """
+    if user.server is None:
+        return False
+    return user.server.server_type != "plex" or user.email not in (None, "", "None")
+
+
 def _delete_from_companion_apps(user: User) -> None:
     """Delete user from connected companion apps (Ombi, Overseerr, etc.)."""
     try:
@@ -335,7 +346,7 @@ def delete_user(
 
     # Delete from the media server first, so a required delete that fails
     # leaves everything else in place.
-    if user.server:
+    if _has_remote_account(user):
         try:
             client = get_client_for_media_server(user.server)  # type: ignore
             user_identifier = _get_user_identifier(user, user.server)  # type: ignore
@@ -439,16 +450,17 @@ def remove_user_from_server(
         return False
 
     # Remove from remote media server
-    try:
-        client = get_client_for_media_server(server)
-        user_identifier = _get_user_identifier(user, server)
-        client.delete_user(user_identifier)
-    except Exception as exc:
-        if require_remote and not _is_not_found(exc):
-            raise
-        logging.error(
-            f"Remote deletion failed for user {user.username} from {server.name}: {exc}"
-        )
+    if _has_remote_account(user):
+        try:
+            client = get_client_for_media_server(server)
+            user_identifier = _get_user_identifier(user, server)
+            client.delete_user(user_identifier)
+        except Exception as exc:
+            if require_remote and not _is_not_found(exc):
+                raise
+            logging.error(
+                f"Remote deletion failed for user {user.username} from {server.name}: {exc}"
+            )
 
     # Check if user has other accounts
     has_other_accounts = (
