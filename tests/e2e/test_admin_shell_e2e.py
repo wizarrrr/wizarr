@@ -7,7 +7,7 @@ import re
 import threading
 
 import pytest
-from playwright.sync_api import Page, expect  # type: ignore
+from playwright.sync_api import Page, Route, expect  # type: ignore
 from werkzeug.serving import make_server
 
 from app import create_app
@@ -52,6 +52,85 @@ def test_phone_drawer_opens_and_closes_after_a_navigation(signed_in: Page, admin
     expect(signed_in.locator("#content h1")).to_have_text("People")
     expect(people).to_be_hidden()
     expect(people).to_have_attribute("aria-current", "page")
+
+
+FOCUS_IN_DRAWER = "() => !!document.activeElement.closest('aside')"
+MAIN_IS_INERT = "document.getElementById('main').inert"
+
+
+@pytest.fixture
+def phone(signed_in: Page):
+    signed_in.set_viewport_size({"width": 390, "height": 844})
+    return signed_in
+
+
+def _open_drawer(page: Page):
+    page.click("#menu-button")
+    page.wait_for_function(FOCUS_IN_DRAWER)
+    assert page.evaluate(MAIN_IS_INERT) is True
+
+
+def _expect_section_with_focus(page: Page, title: str | re.Pattern):
+    expect(page.locator("#content h1")).to_have_text(title)
+    expect(page.locator("#menu-button")).to_have_attribute("aria-expanded", "false")
+    expect(page.locator("#content h1")).to_be_focused()
+    assert page.evaluate(MAIN_IS_INERT) is False
+
+
+def test_phone_drawer_stays_open_when_the_first_section_arrives(phone: Page, admin_url):
+    # On a slow connection, the admin opens the menu before Home is there.
+    held: list[Route] = []
+    phone.route("**/home", lambda route: held.append(route))
+    phone.goto(f"{admin_url}/admin")
+    _open_drawer(phone)
+    assert len(held) == 1
+    expect(phone.locator("#content h1")).to_have_count(0)
+
+    held[0].continue_()
+
+    expect(phone.locator("#content h1")).to_have_count(1)
+    expect(phone.locator("#menu-button")).to_have_attribute("aria-expanded", "true")
+    assert phone.evaluate(FOCUS_IN_DRAWER) is True
+    assert phone.evaluate(MAIN_IS_INERT) is True
+
+    phone.locator(".nav-btn[data-nav-match^='#users']").click()
+
+    _expect_section_with_focus(phone, "People")
+
+
+def test_phone_drawer_closes_for_its_links_and_for_back(phone: Page, admin_url):
+    phone.goto(f"{admin_url}/admin#users")
+    expect(phone.locator("#content h1")).to_have_text("People")
+
+    _open_drawer(phone)
+    phone.locator(".nav-btn[data-nav-match='#servers']").click()
+    _expect_section_with_focus(phone, "Servers")
+
+    # The account menu is a menu in the drawer.
+    _open_drawer(phone)
+    phone.click("#account-menu-button")
+    phone.locator(".nav-btn[data-nav-match='#profile']").click()
+    _expect_section_with_focus(phone, re.compile("Profile|testadmin"))
+
+    _open_drawer(phone)
+    phone.go_back()
+    _expect_section_with_focus(phone, "Servers")
+
+
+@pytest.mark.parametrize("way", ["close button", "scrim"])
+def test_phone_drawer_closes_without_a_navigation(phone: Page, admin_url, way):
+    phone.goto(f"{admin_url}/admin#users")
+    expect(phone.locator("#content h1")).to_have_text("People")
+    _open_drawer(phone)
+
+    if way == "scrim":
+        phone.mouse.click(380, 400)
+    else:
+        phone.click("aside button[aria-label='Close']")
+
+    expect(phone.locator("#menu-button")).to_have_attribute("aria-expanded", "false")
+    expect(phone.locator("#menu-button")).to_be_focused()
+    assert phone.evaluate(MAIN_IS_INERT) is False
 
 
 def test_theme_toggle_has_a_name_and_a_state(signed_in: Page, admin_url):

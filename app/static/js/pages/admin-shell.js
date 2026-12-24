@@ -58,8 +58,19 @@ function watchDrawer() {
 function closeDrawer() {
     const shell = document.getElementById('admin-shell');
     if (shell && window.Alpine) window.Alpine.$data(shell).close?.();
-    // At once: the new section must be able to take the focus.
     applyDrawer(false);
+}
+
+// The events that left the drawer for a section: a click on a section link,
+// or Back and Forward. They close the drawer at once, and htmx gives the
+// event back with the swap that it started (triggeringEvent). Other swaps of
+// #content, for example the first load of the page on a slow connection, do
+// not touch an open drawer.
+const drawerExits = new WeakSet();
+
+function leaveDrawer(event) {
+    drawerExits.add(event);
+    closeDrawer();
 }
 
 function syncThemeToggle() {
@@ -99,6 +110,9 @@ document.addEventListener('click', (event) => {
     if (!link || event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    // A link of the drawer (its own @click can close it before this runs),
+    // or a link of a dialog over the open drawer ("What's new").
+    if (drawerOpen || (phone.matches && drawer()?.contains(link))) leaveDrawer(event);
 });
 
 // Back and Forward. htmx keeps one page snapshot for each path, and all
@@ -109,8 +123,9 @@ document.addEventListener('click', (event) => {
 window.addEventListener('popstate', (event) => {
     if (!content()) return;
     event.stopImmediatePropagation();
+    if (drawerOpen) leaveDrawer(event);
     const url = sectionUrl(window.location.hash);
-    if (url) htmx.ajax('GET', url, { target: '#content', swap: 'innerHTML' });
+    if (url) htmx.ajax('GET', url, { event, target: '#content', swap: 'innerHTML' });
     highlightNav();
 });
 
@@ -130,7 +145,7 @@ window.addEventListener('hashchange', highlightNav);
 // to <body>, and a keyboard user started again at the top of the page.
 // Move it to the heading of the new section, also after a link of the
 // phone drawer (*force*). After the first load of the page the focus stays
-// at the start (the skip link comes first).
+// at the start (the skip link comes first). An open drawer keeps the focus.
 let focusWasInContent = false;
 document.addEventListener('htmx:beforeSwap', (event) => {
     if (event.detail?.target === content()) {
@@ -142,7 +157,7 @@ function focusSection(force = false) {
     const active = document.activeElement;
     const lost = focusWasInContent && (!active || active === document.body);
     focusWasInContent = false;
-    if (!force && !lost) return;
+    if (drawerOpen || (!force && !lost)) return;
     const heading = content().querySelector('h1');
     if (heading && !heading.hasAttribute('tabindex')) {
         heading.setAttribute('tabindex', '-1');
@@ -154,9 +169,7 @@ function focusSection(force = false) {
 document.addEventListener('htmx:afterSwap', (event) => {
     if (event.detail?.target !== content()) return;
     highlightNav();
-    const fromDrawer = drawerOpen && drawer().contains(document.activeElement);
-    closeDrawer();
-    focusSection(fromDrawer);
+    focusSection(drawerExits.has(event.detail.requestConfig?.triggeringEvent));
 });
 new MutationObserver(syncThemeToggle).observe(document.documentElement, {
     attributes: true,
