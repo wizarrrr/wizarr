@@ -21,6 +21,9 @@
               <span class="font-mono text-body font-bold tracking-wide text-fg">{{ invite.code }}</span>
               {{ invite_status(invite.status) }}
             </div>
+            {% if invite.label %}
+              <p class="mt-0.5 text-body text-fg wrap-anywhere" data-invite-label>{{ invite.label }}</p>
+            {% endif %}
             <p class="mt-0.5 text-meta text-fg-muted">
               {{ _("Created") }}: {{ invite.created|localized_date }}
               {%- if invite.duration %}{{ " · " }}{{ ngettext("%(num)d day", "%(num)d days", invite.duration|int) }}{% endif %}

@@ -2,6 +2,10 @@
 
 An invitation is a link that lets a person make an account on your media servers. You choose the servers, the libraries and the duration when you create it.
 
+## Label
+
+**Label** is a note for you, for example "Cousin of Anna". It helps you to find an invitation again, because the code is random. You see it in the list of **People** > **Invitations**, when you delete the invitation, and on the page of each person who used it. Guests never see it.
+
 ## Who can use the link
 
 Open **Advanced Options** when you create an invitation, and choose one of these values:

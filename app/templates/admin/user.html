@@ -261,6 +261,14 @@
               {{ invite_code or "—" }}
             </dd>
           </div>
+          {% if invitation and invitation.label %}
+            <div>
+              <dt class="text-meta text-fg-muted">{{ _("Label") }}</dt>
+              <dd class="text-fg wrap-anywhere">
+                {{ invitation.label }}
+              </dd>
+            </div>
+          {% endif %}
           <div>
             <dt class="text-meta text-fg-muted">{{ _("Joined") }}</dt>
             <dd class="text-fg">

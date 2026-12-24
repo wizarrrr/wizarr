@@ -131,6 +131,7 @@
           {{ _("How long this link can be used to join. To limit how long people keep access, set a Duration under Advanced Options.") }}
         </p>
       </fieldset>
+      {{ field("label", _("Label"), id="label", autocomplete="off", help=_("A note for you, for example who the link is for. Guests never see it."), attrs={"maxlength": "100"}) }}
       {% if bundles %}
         {% set bundle_options = [("", _("Automatic"))] %}
         {% for b in bundles %}

@@ -4,11 +4,19 @@ import hashlib
 
 import pytest
 
-from app.models import ApiKey, Invitation, MediaServer
+from app.models import (
+    ApiKey,
+    Invitation,
+    MediaServer,
+    Settings,
+    User,
+    WizardStep,
+)
 
 RAW_KEY = "test_api_key_12345"
 HTMX = {"HX-Request": "true"}
 LABEL = "Zoé's <b>cousin</b> & co"
+SECRET = "LABEL-ONLY-FOR-ADMINS"
 
 
 @pytest.fixture
@@ -106,6 +114,98 @@ def test_a_text_has_a_maximum_length(admin_client, server, name, field, maximum)
     if name == "guest_message":
         longest = "é\r\n" * (maximum // 2 - 1) + "éé"
     assert _create(admin_client, server, **{name: longest}).status_code == 200
+
+
+def test_the_sheet_says_who_can_read_the_texts(admin_client, server):
+    body = admin_client.get("/invite", headers=HTMX).get_data(as_text=True)
+
+    assert "Guests never see it." in body
+    assert body.count("Everybody who has the link can read it.") == 2
+    assert "all of them see the same name." in body
+    # The label is with the main fields, the texts for the guest are not.
+    assert body.index('id="label"') < body.index("Advanced Options\n")
+    assert body.index('id="guest_name"') > body.index("Advanced Options\n")
+
+
+# ─── The pages of the admin ─────────────────────────────────────────────────
+
+
+def test_the_admin_sees_the_label(admin_client, session, server):
+    invitation = Invitation(code="LABEL001", used=False, label=LABEL)
+    session.add(invitation)
+    invitation.servers.append(server)
+    user = User(token="t", username="zoe", code="LABEL001", server_id=server.id)
+    session.add_all([user, Invitation(code="NOLABEL1", used=False)])
+    session.commit()
+
+    pages = [
+        admin_client.post("/invite/table", headers=HTMX),
+        admin_client.get(f"/invite/{invitation.id}/delete-modal", headers=HTMX),
+        admin_client.get(f"/user/{user.id}", headers=HTMX),
+    ]
+
+    for page in pages:
+        assert page.status_code == 200
+        body = page.get_data(as_text=True)
+        assert body.count("Zoé&#39;s &lt;b&gt;cousin&lt;/b&gt; &amp; co") == 1
+        assert "<b>cousin" not in body
+    # An invitation without a label has no empty line.
+    assert pages[0].get_data(as_text=True).count("data-invite-label") == 1
+
+
+# ─── The pages of the guest ─────────────────────────────────────────────────
+
+# Everything that a step can print.
+DUMP = (
+    "{{ label }} {{ invitation }} {{ settings.label }} {{ settings.items()|list }}"
+    " {{ widget:button url='https://example.com' text='{{ label }}' }}"
+)
+
+
+@pytest.mark.parametrize("server_type", ["jellyfin", "plex"])
+@pytest.mark.parametrize("with_steps", [True, False])
+def test_the_guest_never_gets_the_label(client, session, server_type, with_steps):
+    server = MediaServer(name="Films", server_type=server_type, url="http://films.lan")
+    invitation = Invitation(
+        code="NEVER001", used=False, unlimited=True, label=SECRET, guest_name="Zoé"
+    )
+    invitation.servers.append(server)
+    session.add_all([server, invitation, Settings(key="server_name", value="Home")])
+    if with_steps:
+        for category in ("pre_invite", "post_invite"):
+            step = WizardStep(
+                server_type=server_type, category=category, position=0, markdown=DUMP
+            )
+            session.add(step)
+    session.commit()
+
+    def check(response):
+        assert response.status_code == 200, response.location
+        text = f"{response.headers}{response.get_data(as_text=True)}"
+        assert SECRET not in text
+        return text
+
+    check(client.get("/join"))
+    first = check(client.get("/j/NEVER001", follow_redirects=True))
+    if with_steps:
+        # The step shows the texts for the guest, so the invitation is known.
+        assert "Zoé" in first
+        client.get("/wizard/pre-wizard/complete")
+        check(client.get("/j/NEVER001"))
+    # The form again, with an error.
+    check(
+        client.post(
+            "/invitation/process",
+            data={"code": "NEVER001", "username": "x"},
+            follow_redirects=True,
+        )
+    )
+    with client.session_transaction() as guest:
+        guest["wizard_access"] = "NEVER001"
+    after = check(client.get("/wizard/", follow_redirects=True))
+    if with_steps:
+        assert "Zoé" in after
+    check(client.get("/wizard/complete", follow_redirects=True))
 
 
 # ─── The API ────────────────────────────────────────────────────────────────
