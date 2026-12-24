@@ -9,6 +9,7 @@ from flask_babel import gettext as _
 
 from app.extensions import db
 from app.models import Identity, Invitation, MediaServer, User
+from app.services.identity_linking import link_accounts_of_join
 from app.services.invites import (
     claim_invitation,
     is_invite_valid,
@@ -56,7 +57,9 @@ class InvitationManager:
 
             # Check if there are any users with the same code but different emails
             other_users = (
-                User.query.filter_by(code=code).filter(User.email != email).first()
+                User.query.filter_by(code=code)
+                .filter(User.email.is_distinct_from(email))
+                .first()
             )
             if other_users:
                 # Other users exist with different emails - don't link
@@ -173,6 +176,7 @@ class InvitationManager:
 
         errors = []
         success_count = 0
+        joined = []  # the ids of the users of this join
 
         for server in servers_to_process:
             if not server:
@@ -210,12 +214,17 @@ class InvitationManager:
                             not invitation.unlimited or not invitation.used_by
                         ):
                             invitation.used_by = user  # type: ignore
+                        if user:
+                            joined.append(user.id)
                         mark_server_used(invitation, server.id, user)
                 else:
                     errors.append(f"{server.name} ({server.server_type}): {msg}")
 
             except Exception as e:
                 errors.append(f"{server.name} ({server.server_type}): {e!s}")
+
+        if not email:
+            link_accounts_of_join(joined)
 
         # Return results
         if success_count > 0:

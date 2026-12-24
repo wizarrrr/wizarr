@@ -13,6 +13,7 @@ from app.extensions import db
 from app.models import Connection, Invitation, MediaServer, Settings, User
 from app.services.companions import ombi as ombi_module
 from app.services.media.client_base import CLIENTS
+from app.services.media.service import _auto_link_identities
 
 CODE = "EMAIL728"
 PASSWORD = "Guest-Password-1"  # test fixture, not a real credential
@@ -339,6 +340,53 @@ def test_emby_sets_the_policy_on_the_new_account(client, session, remote):
         for user in User.query.all()
     }
     assert downloads == {"first": False, "second": True}
+
+
+# ─── The accounts of one person ──────────────────────────────────────────
+
+
+@pytest.mark.parametrize("unlimited", [True, False], ids=["unlimited", "limited"])
+def test_the_accounts_of_one_join_are_linked(client, session, remote, unlimited):
+    _set("hidden")
+    _invite("jellyfin", "emby", "navidrome", unlimited=unlimited)
+
+    assert _sign_up(client, "guest").status_code == 302
+
+    identities = {user.identity_id for user in User.query.all()}
+    assert User.query.count() == 3
+    assert len(identities) == 1
+    assert None not in identities
+
+
+def test_two_people_without_an_email_are_never_linked(client, session, remote):
+    _set("hidden")
+    _invite("jellyfin", "audiobookshelf")
+    _sign_up(client, "first")
+    _sign_up(client, "second")
+
+    _auto_link_identities()
+
+    db.session.expire_all()
+    people = {
+        name: {u.identity_id for u in User.query.filter_by(username=name)}
+        for name in ("first", "second")
+    }
+    assert len(people["first"]) == len(people["second"]) == 1
+    assert None not in people["first"] | people["second"]
+    assert people["first"].isdisjoint(people["second"])
+
+
+def test_the_join_route_of_a_server_type_links_the_accounts(client, session, remote):
+    _set("hidden")
+    _invite("jellyfin", "emby")
+    form = {"code": CODE, "password": PASSWORD, "confirm_password": PASSWORD}
+
+    client.post("/jf/join", data=form | {"username": "first"})
+    client.post("/jf/join", data=form | {"username": "second"})
+
+    ids = [u.identity_id for u in User.query.order_by(User.username, User.id)]
+    assert ids[0] == ids[1] != ids[2] == ids[3]
+    assert None not in ids
 
 
 # ─── The admin side, the connections and the API ─────────────────────────

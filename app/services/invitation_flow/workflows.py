@@ -10,6 +10,7 @@ from flask import session, url_for
 from flask_babel import gettext as _
 
 from app.models import Invitation, MediaServer
+from app.services.identity_linking import link_accounts_of_join
 from app.services.media.service import get_client_for_media_server
 from app.services.ombi_client import invite_user_to_connections
 
@@ -87,6 +88,7 @@ class InvitationWorkflow(ABC):
         """Process account creation for multiple servers."""
         successful = []
         failed = []
+        joined = []  # the ids of the users of this join
 
         for server in servers:
             try:
@@ -133,6 +135,8 @@ class InvitationWorkflow(ABC):
                             not invitation.unlimited or not invitation.used_by
                         ):
                             invitation.used_by = user  # type: ignore
+                        if user:
+                            joined.append(user.id)
                         mark_server_used(invitation, server.id, user)
 
                     # Invite user to connected external services (Ombi/Overseerr)
@@ -174,6 +178,8 @@ class InvitationWorkflow(ABC):
                     )
                 )
 
+        if not form_data.get("email"):
+            link_accounts_of_join(joined)
         return successful, failed
 
     def _validate_join_form(
