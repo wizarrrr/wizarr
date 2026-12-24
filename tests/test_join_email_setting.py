@@ -323,6 +323,24 @@ def test_a_used_email_is_still_refused(client, session, remote):
     assert list(_emails()) == ["none", "first"]
 
 
+def test_emby_sets_the_policy_on_the_new_account(client, session, remote):
+    _set("hidden")
+    first = _invite("emby", code="FIRST728")
+    second = Invitation(code=CODE, unlimited=True, used=False, allow_downloads=True)
+    second.servers = list(first.servers)
+    db.session.add(second)
+    db.session.commit()
+
+    assert _sign_up(client, "first", code="FIRST728").status_code == 302
+    assert _sign_up(client, "second").status_code == 302
+
+    downloads = {
+        user.username: remote.policies[user.token]["EnableContentDownloading"]
+        for user in User.query.all()
+    }
+    assert downloads == {"first": False, "second": True}
+
+
 # ─── The admin side, the connections and the API ─────────────────────────
 
 

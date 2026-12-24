@@ -48,6 +48,9 @@ def login_screen_policy(server: MediaServer | None) -> dict[str, bool]:
 class JellyfinClient(RestApiMixin):
     """Wrapper around the Jellyfin REST API using credentials from Settings."""
 
+    # The id of the account that the last join of this client created.
+    _joined_user_id: str | None = None
+
     @classmethod
     def check_connection(cls, url: str, token: str) -> tuple[bool, str]:
         from app.services.servers import check_jellyfin
@@ -573,6 +576,7 @@ class JellyfinClient(RestApiMixin):
 
         try:
             user_id = self.create_user(username, password)
+            self._joined_user_id = user_id
             inv = Invitation.query.filter_by(code=code).first()
 
             if inv and inv.libraries:
