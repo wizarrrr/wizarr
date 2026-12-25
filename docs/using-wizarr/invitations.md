@@ -54,6 +54,7 @@ While a person joins, Wizarr keeps a place for them for a maximum of 10 minutes.
 
 - The person keeps the account, the password and the access.
 - Wizarr deletes its own data about the account, also the expiry date: the access does not end any more.
-- The user sync does not add the account again. It comes back when the person joins with a new invitation, or when you click **Add to Wizarr again** on the card of the server (Settings → Servers).
+- The user sync does not add the account again. To get it back, open **Servers** and click **Add to Wizarr again** on the card of the server. This adds all accounts of this server that you removed this way. Their old expiry dates and notes do not come back.
+- On Plex, the account also comes back when the person joins with a new invitation. On the other servers, the name of the account is in use, so the person cannot join again with that name.
 
 This is for accounts that Wizarr does not have to manage, for example when a second Wizarr manages the same server and takes over a person.

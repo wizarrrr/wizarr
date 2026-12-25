@@ -45,7 +45,7 @@
   </div>
   <div class="mt-3 rounded-card bg-surface-2 p-4">
     <p class="text-meta text-fg-muted">
-      {{ _("To keep the selected accounts on their servers, remove them from Wizarr only. They keep their access. Wizarr deletes their expiry date and notes, and does not add them again.") }}
+      {{ _("To keep the selected accounts on their servers, remove them from Wizarr only. Their access then never ends by itself: Wizarr deletes their expiry date and notes. The accounts do not come back to Wizarr until you add them again in Servers.") }}
     </p>
     {{ button(_("Remove from Wizarr only"), "secondary", class="mt-3 w-full sm:w-auto", attrs={"id": "forget_accounts_btn", "hx-post": url_for("admin.remove_from_wizarr"), "hx-disabled-elt": "this", ":disabled": "!selected.length"}) }}
   </div>

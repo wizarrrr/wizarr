@@ -33,7 +33,7 @@
   {% endif %}
   <div class="mt-4 rounded-card bg-surface-2 p-4">
     <p class="text-meta text-fg-muted">
-      {{ _("The account on the server stays. Use this only when the server is gone for good: Wizarr also deletes the expiry date and the notes.") }}
+      {{ _("The account on the server stays. Use this only when the server is gone for good: Wizarr also deletes the expiry date and the notes, and does not add the account again.") }}
     </p>
     {{ button(_("Remove from Wizarr only"), "secondary", class="mt-3 w-full sm:w-auto", attrs={"hx-post": url_for("admin.remove_from_wizarr") , "hx-disabled-elt": "this"}) }}
   </div>
