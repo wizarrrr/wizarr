@@ -166,6 +166,17 @@ def _one_expiry_run_at_a_time(func):
     return wrapper
 
 
+def _expired_now(*, skip_disabled: bool) -> list:
+    """The filter for the users whose end date is in the past at this moment."""
+    conditions = [
+        User.expires.is_not(None),  # not null
+        User.expires < datetime.datetime.now(datetime.UTC),
+    ]
+    if skip_disabled:
+        conditions.append(User.is_disabled.is_(False))
+    return conditions
+
+
 def _record_expiry_event(user: User) -> ExpiredUser | None:
     """Reuse history when an expired account was enabled without extending expiry.
 
@@ -193,8 +204,15 @@ def _record_expiry_event(user: User) -> ExpiredUser | None:
     return event
 
 
-def _claim_expiry(user: User) -> tuple[bool, int | None]:
-    """Record the expiry event in one short transaction of its own.
+def _claim_expiry(user: User, *, skip_disabled: bool) -> tuple[bool, int | None]:
+    """Check the user again and record the expiry event, in one short transaction.
+
+    A run can take minutes, so an admin can change a user after the run made
+    its list. A user that is not expired now, that is disabled now (with
+    ``skip_disabled``) or that is gone is not claimed, and gets no history row.
+    A change that comes after this transaction is too late: the media server
+    can have the request already. Then a disabled user keeps the new end date,
+    and a deleted user is gone.
 
     The unique history row is the claim: when another worker processes the
     same user at the same time, its insert fails here, before any media
@@ -206,6 +224,16 @@ def _claim_expiry(user: User) -> tuple[bool, int | None]:
     """
     user_id = user.id
     try:
+        # This write changes nothing, but it takes the write lock: no other
+        # connection can change the user between this check and the commit.
+        still_expired = User.query.filter(
+            User.id == user_id, *_expired_now(skip_disabled=skip_disabled)
+        ).update({"expires": User.expires}, synchronize_session=False)
+        if not still_expired:
+            db.session.rollback()
+            logging.info("User %s changed during the run. It is skipped.", user_id)
+            return False, None
+        db.session.refresh(user)
         event = _record_expiry_event(user)
         # The flush gave the row its id. Read it before the commit expires it.
         event_id = event.id if event is not None else None
@@ -257,15 +285,12 @@ def delete_user_if_expired() -> list[int]:
     servers rather than assuming a single global server.
 
     No DB write transaction is open during a remote call. For each user:
-    a short transaction records the expiry event, the remote deletion runs,
-    then a short transaction deletes the local row. When the remote deletion
-    fails, the event is removed again and the user is kept for the next run.
+    a short transaction reads the user again (``_claim_expiry``) and records
+    the expiry event, the remote deletion runs, then a short transaction
+    deletes the local row. When the remote deletion fails, the event is
+    removed again and the user is kept for the next run.
     """
-    now = datetime.datetime.now(datetime.UTC)
-    expired_rows = User.query.filter(
-        User.expires.is_not(None),  # not null
-        User.expires < now,
-    ).all()
+    expired_rows = User.query.filter(*_expired_now(skip_disabled=False)).all()
     # End the read before the loop. Each step below commits on its own.
     db.session.commit()
 
@@ -279,7 +304,7 @@ def delete_user_if_expired() -> list[int]:
             logging.info("Expired user is gone already – %s", exc)
             continue
 
-        claimed, event_id = _claim_expiry(user)
+        claimed, event_id = _claim_expiry(user, skip_disabled=False)
         if not claimed:
             continue
 
@@ -412,23 +437,14 @@ def disable_or_delete_user_if_expired() -> list[int]:
     servers rather than assuming a single global server.
 
     No DB write transaction is open during a remote call. For each user:
-    a short transaction records the expiry event, the remote disable or
-    deletion runs, then a short transaction writes the local change. When the
-    remote action fails, the event is removed again and the user is kept for
-    the next run.
+    a short transaction reads the user again (``_claim_expiry``) and records
+    the expiry event, the remote disable or deletion runs, then a short
+    transaction writes the local change. When the remote action fails, the
+    event is removed again and the user is kept for the next run.
     """
     from app.models import Settings
 
-    # Get the expiry action setting, default to delete for backward compatibility
-    expiry_action_setting = Settings.query.filter_by(key="expiry_action").first()
-    expiry_action = expiry_action_setting.value if expiry_action_setting else "delete"
-
-    now = datetime.datetime.now(datetime.UTC)
-    expired_rows = User.query.filter(
-        User.expires.is_not(None),  # not null
-        User.expires < now,
-        User.is_disabled.is_(False),
-    ).all()
+    expired_rows = User.query.filter(*_expired_now(skip_disabled=True)).all()
     # End the read before the loop. Each step below commits on its own.
     db.session.commit()
 
@@ -444,7 +460,12 @@ def disable_or_delete_user_if_expired() -> list[int]:
             logging.info("Expired user is gone already – %s", exc)
             continue
 
-        claimed, event_id = _claim_expiry(user)
+        # Get the expiry action setting for each user: an admin can change it
+        # during the run. Default to delete for backward compatibility.
+        setting = Settings.query.filter_by(key="expiry_action").first()
+        expiry_action = setting.value if setting else "delete"
+
+        claimed, event_id = _claim_expiry(user, skip_disabled=True)
         if not claimed:
             continue
 

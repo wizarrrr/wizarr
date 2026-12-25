@@ -1224,6 +1224,30 @@ class RestApiMixin(MediaClient):
         """
         outbound.redact_exception(exc)
 
+    def _confirms_state(
+        self, answer: Any, user_id: str, field: str, enabled: bool
+    ) -> bool:
+        """True when *answer* is the account *user_id* in the state asked for.
+
+        For ``enable_user`` and ``disable_user``. A status of 200 is not
+        sufficient: the sign-in page of a proxy before the server has it too,
+        and a server can answer 200 and change nothing.
+        """
+        confirmed = (
+            isinstance(answer, dict)
+            and str(answer.get("id")) == str(user_id)
+            and answer.get(field) is enabled
+        )
+        if not confirmed:
+            logging.warning(
+                "%s: the server did not confirm %s=%s for the account %s",
+                type(self).__name__,
+                field,
+                enabled,
+                user_id,
+            )
+        return confirmed
+
     # Confirmed deletes ---------------------------------------------------
 
     def _fetch_all_accounts(self) -> dict[str, Any]:

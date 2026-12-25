@@ -585,7 +585,8 @@ class AudiobookshelfClient(RestApiMixin):
             # Audiobookshelf uses isActive field to enable/disable users
             payload = {"isActive": True}
             response = self.patch(f"/api/users/{user_id}", json=payload)
-            return response.status_code == 200
+            account = response.json().get("user")
+            return self._confirms_state(account, user_id, "isActive", True)
         except Exception as e:
             structlog.get_logger().error(f"Failed to enable Audiobookshelf user: {e}")
             return False
@@ -603,7 +604,8 @@ class AudiobookshelfClient(RestApiMixin):
             # Audiobookshelf uses isActive field to enable/disable users
             payload = {"isActive": False}
             response = self.patch(f"/api/users/{user_id}", json=payload)
-            return response.status_code == 200
+            account = response.json().get("user")
+            return self._confirms_state(account, user_id, "isActive", False)
         except Exception as e:
             structlog.get_logger().error(f"Failed to disable Audiobookshelf user: {e}")
             return False
