@@ -1004,14 +1004,21 @@ def reset_password(code):
     if not token:
         return render_template("password-reset-error.html", error=error, code=code)
 
-    # GET request - show the password reset form
-    if request.method == "GET":
+    needs_special = password_rules.special_needed([token.user.server])
+
+    def _reset_form(error=None):
         return render_template(
             "password-reset-form.html",
             code=code,
             username=token.user.username,
             expires_at=token.expires_at,
+            password_rule=password_rules.special_message() if needs_special else None,
+            error=error,
         )
+
+    # GET request - show the password reset form
+    if request.method == "GET":
+        return _reset_form()
 
     # POST request - process the password reset
     new_password = request.form.get("new_password", "").strip()
@@ -1019,23 +1026,11 @@ def reset_password(code):
 
     # Validate passwords match
     if new_password != confirm_password:
-        return render_template(
-            "password-reset-form.html",
-            code=code,
-            username=token.user.username,
-            expires_at=token.expires_at,
-            error="Passwords do not match",
-        )
+        return _reset_form("Passwords do not match")
 
     # Validate password length
     if not (8 <= len(new_password) <= 128):
-        return render_template(
-            "password-reset-form.html",
-            code=code,
-            username=token.user.username,
-            expires_at=token.expires_at,
-            error="Password must be between 8 and 128 characters",
-        )
+        return _reset_form("Password must be between 8 and 128 characters")
 
     # Use the reset token to change the password
     success, message = use_reset_token(code, new_password)
@@ -1044,10 +1039,4 @@ def reset_password(code):
         return render_template(
             "password-reset-success.html", username=token.user.username
         )
-    return render_template(
-        "password-reset-form.html",
-        code=code,
-        username=token.user.username,
-        expires_at=token.expires_at,
-        error=message,
-    )
+    return _reset_form(message)

@@ -7,6 +7,7 @@ import string
 
 from app.extensions import db
 from app.models import PasswordResetToken, User
+from app.services.password_rules import is_complete, special_message, special_needed
 
 logger = logging.getLogger("wizarr.password_reset")
 
@@ -182,6 +183,10 @@ def use_reset_token(code: str, new_password: str) -> tuple[bool, str]:
             len(new_password),
         )
         return False, "Password must be between 8 and 128 characters"
+
+    # The same rule as the join form
+    if special_needed([token.user.server]) and not is_complete(new_password):
+        return False, special_message()
 
     try:
         logger.info(
