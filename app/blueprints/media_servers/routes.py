@@ -27,7 +27,12 @@ from app.models import (
     invitation_servers,
     invitation_users,
 )
-from app.services import cwng_unseen, left_out_accounts, server_form
+from app.services import (
+    cwng_unseen,
+    left_out_accounts,
+    server_address,
+    server_form,
+)
 from app.services.media.service import (
     HEALTH_TIMEOUT,
     get_all_server_health,
@@ -134,6 +139,7 @@ def edit_server(server_id):
                 render_template(
                     "modals/edit-server.html",
                     server=server,
+                    external_urls_by_address=server_address.as_lines(server.id),
                     error=error_msg,
                     values=server_form.typed_values(request.form),
                     server_types=server_type_choices(server.server_type),
@@ -146,6 +152,12 @@ def edit_server(server_id):
         server.url = data["server_url"]
         server.api_key = data.get("api_key")
         server.external_url = http_url(data.get("external_url"))
+        # A script that posts this form without the field changes nothing.
+        if "external_urls_by_address" in data:
+            server_address.store(
+                server.id,
+                server_address.parse_lines(data["external_urls_by_address"]),
+            )
         # Universal options (work for all server types)
         server.allow_downloads = bool(data.get("allow_downloads"))
         server.allow_live_tv = bool(data.get("allow_live_tv"))
@@ -165,6 +177,7 @@ def edit_server(server_id):
     return render_template(
         "modals/edit-server.html",
         server=server,
+        external_urls_by_address=server_address.as_lines(server.id),
         error="",
         server_types=server_type_choices(server.server_type),
     )
@@ -190,6 +203,7 @@ def delete_server():
         server = MediaServer.query.get(server_id)
         if server:
             left_out_accounts.clear(server.id)
+            server_address.store(server.id, {})
             # Manually clear dependent rows to avoid legacy FK RESTRICT schemas on SQLite
             session_ids = select(ActivitySession.id).where(
                 ActivitySession.server_id == server.id

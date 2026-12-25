@@ -50,6 +50,7 @@
   </div>
   {{ field("server_url", _("URL (Internal)"), value=typed.server_url, id="server_url", required=True, placeholder=None if edit else "https://plex.local") }}
   {{ field("external_url", _("External URL (Optional)"), value=typed.external_url, id="external_url", placeholder=None if edit else "https://media.example.com") }}
+  {{ field("external_urls_by_address", _("Other external URLs (Optional)"), type="textarea", rows=2, value=typed.external_urls_by_address, id="external_urls_by_address", placeholder="join.example.com = https://media.example.com", help=_("For users who open Wizarr on another address, for example at home or on a VPN. One on each line: the address of Wizarr, =, the external URL that they get."), attrs={"autocapitalize": "none", "spellcheck": "false"}) }}
   <div id="api-key-div" x-show="type !== 'romm'">
     {{ field("api_key", _("API Key"), value=typed.api_key, id="api_key", autocomplete="off", attrs={":aria-describedby": "type === 'navidrome' ? 'api-key-navidrome-help' : type === 'cwng' ? 'api-key-cwng-help' : null"}) }}
     <p id="api-key-navidrome-help"

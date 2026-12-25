@@ -32,6 +32,7 @@ from app.models import (
 from app.services.invitation_flow.summary import InviteSummary
 from app.services.invite_code_manager import InviteCodeManager
 from app.services.ombi_client import run_all_importers
+from app.services.server_address import external_url_for_visitor
 from app.services.wizard_access import (
     bundle_steps,
     get_bundle,
@@ -155,7 +156,7 @@ def _get_server_context(
         # Both names give the address for the users: the external URL when
         # the server has one. The internal URL is for Wizarr only. _settings
         # gives the same value for settings.server_url.
-        context["external_url"] = server.external_url or server.url or ""
+        context["external_url"] = external_url_for_visitor(server) or server.url or ""
         context["server_url"] = context["external_url"]
         context["server_name"] = getattr(server, "name", "") or ""
         context["server_type"] = server.server_type
@@ -239,9 +240,10 @@ def _settings() -> dict[str, str | None]:
     # reference ``settings.server_*`` continue to work seamlessly.
     if srv is not None:
         data["server_type"] = srv.server_type
-        data["server_url"] = srv.external_url or srv.url
-        if srv.external_url:
-            data["external_url"] = srv.external_url
+        external_url = external_url_for_visitor(srv)
+        data["server_url"] = external_url or srv.url
+        if external_url:
+            data["external_url"] = external_url
         if getattr(srv, "name", None):
             data["server_name"] = srv.name
 
@@ -867,7 +869,7 @@ def _done_servers(code: str | None) -> list[dict[str, str | None]]:
         {
             "name": server.name,
             "server_type": server.server_type,
-            "url": http_url(server.external_url),
+            "url": http_url(external_url_for_visitor(server)),
         }
         for server in servers
     ]
@@ -901,7 +903,7 @@ def complete():
             )
             if servers:
                 srv = servers[0]  # type: ignore
-                media_server_url = srv.external_url or srv.url
+                media_server_url = external_url_for_visitor(srv) or srv.url
 
     servers = _done_servers(invite_code or session.get("wizard_access"))
 

@@ -22,6 +22,7 @@ from app.services.media.service import (
     invalidate_server_caches,
     list_users_for_server,
 )
+from app.services.server_address import parse_lines, store
 from app.utils.urls import http_url
 
 
@@ -84,6 +85,10 @@ def check_connection(data: dict, *, connect: bool = True) -> tuple[bool, str]:
     external_url = (data.get("external_url") or "").strip()
     if external_url and not http_url(external_url):
         return False, _("External URL must start with http:// or https://")
+    try:
+        parse_lines(data.get("external_urls_by_address"))
+    except ValueError as exc:
+        return False, str(exc)
     add_romm_token(data)
     if not connect:
         return True, ""
@@ -113,8 +118,9 @@ def create_server(data: dict, libraries: list[str] | None = None) -> MediaServer
     server.verified = True
     db.session.add(server)
     db.session.flush()  # gives the server its ID
-    # A new server can reuse the ID of a deleted one.
+    # Also without the field: a new server can reuse the ID of a deleted one.
     left_out_accounts.clear(server.id)
+    store(server.id, parse_lines(data.get("external_urls_by_address")))
     db.session.commit()
 
     if libraries:
