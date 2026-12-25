@@ -14,6 +14,9 @@ romm           PUT /api/users/{id}          the answer: ``id`` and ``enabled``
 jellyfin, emby GET /Users/{id}, then POST   the GET must give the account as
                /Users/{id}/Policy           JSON. The POST has no answer body
                                             (204)
+komga          PATCH /api/v2/users/{id},    the account in the list has no
+               then GET /api/v2/users       library. More tests are in
+                                            test_komga_account_state.py
 ============== ============================ ==================================
 """
 
@@ -94,7 +97,9 @@ def _assert_no_success(user_id):
 
 
 @pytest.mark.parametrize("answer", [_sign_in_page, _redirect_to_sign_in])
-@pytest.mark.parametrize("server_type", [*CONFIRMED_BY_THE_ANSWER, "jellyfin", "emby"])
+@pytest.mark.parametrize(
+    "server_type", [*CONFIRMED_BY_THE_ANSWER, "jellyfin", "emby", "komga"]
+)
 def test_a_sign_in_page_is_not_a_success(server, server_type, answer):
     _assert_no_success(server(server_type, answer))
 
