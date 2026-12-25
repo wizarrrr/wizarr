@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any, cast
 from uuid import uuid4
 
 import frontmatter
@@ -913,7 +914,7 @@ def complete():
                 [invitation.server] if invitation.server else []
             )
             if servers:
-                srv = servers[0]  # type: ignore
+                srv = cast(Any, servers)[0]
                 media_server_url = external_url_for_visitor(srv) or srv.url
 
     servers = _done_servers(invite_code or session.get("wizard_access"))
