@@ -298,6 +298,37 @@ def test_the_password_step_works_again_after_cwng_was_down(
     assert _password_step(browser).status_code == 404
 
 
+# ─── An account that Wizarr could not store ──────────────────────────────────
+
+
+@pytest.mark.parametrize("plex", [False, True])
+def test_an_account_without_a_row_is_deleted(
+    app, session, cwng, fake_plex, monkeypatch, plex
+):
+    """Without a row it has no expiry, and a retry finds the name taken."""
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("database is locked")
+
+    _invite(*(("plex", "cwng") if plex else ("cwng",)))
+    browser = app.test_client()
+    if plex:
+        _plex_step(browser, CODE, plex_user="sam")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(client_base, "store_joined_user", fail)
+        failed = (
+            _password_step(browser) if plex else _join(browser, email="sam@example.com")
+        )
+    assert failed.status_code == 200
+    assert cwng.user("sam") is None
+    assert "locked" not in failed.get_data(as_text=True)
+
+    again = _password_step(browser) if plex else _join(browser, email="sam@example.com")
+    assert again.status_code == 302
+    assert [row.username for row in _rows()] == ["sam"]
+
+
 # ─── The token stays in Wizarr ───────────────────────────────────────────────
 
 ANSWERS = {

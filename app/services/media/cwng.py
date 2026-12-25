@@ -262,6 +262,23 @@ class CwngClient(RestApiMixin):
             logging.error("CWNG: failed to delete user %s: %s", user_id, exc)
             raise
 
+    def delete_new_account(self, user_id: str, username: str) -> None:
+        """Delete an account that ``create_user`` made a moment ago.
+
+        For a join that could not store the row of the account. Without a row
+        it has no expiry, and a retry finds the username taken. A failed
+        delete is logged for the admin and not raised.
+        """
+        try:
+            self.delete_user(user_id)
+        except Exception as exc:
+            logging.error(
+                "CWNG: Wizarr created the account '%s', could not store it, "
+                "and could not delete it (%s). Delete it in CWNG.",
+                username,
+                exc,
+            )
+
     def get_user(self, user_id: str) -> dict[str, Any]:
         details = self.get_user_details(user_id)
         return {
@@ -417,6 +434,7 @@ class CwngClient(RestApiMixin):
         if existing:
             return False, "User or e-mail already exists."
 
+        user_id = None
         try:
             invitation = Invitation.query.filter_by(code=code).first()
             user_id = self.create_user(
@@ -454,4 +472,6 @@ class CwngClient(RestApiMixin):
         except Exception:
             logging.error("CWNG join error", exc_info=True)
             db.session.rollback()
+            if user_id is not None:
+                self.delete_new_account(user_id, username)
             return False, "An unexpected error occurred."
