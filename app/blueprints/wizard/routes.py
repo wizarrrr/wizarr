@@ -29,6 +29,7 @@ from app.models import (
     WizardBundleStep,
     WizardStep,
 )
+from app.services import cwng_unseen, left_out_accounts, server_address
 from app.services.invitation_flow.summary import InviteSummary
 from app.services.invite_code_manager import InviteCodeManager
 from app.services.ombi_client import run_all_importers
@@ -210,8 +211,18 @@ def _settings() -> dict[str, str | None]:
         "server_name",
     }
 
+    # Only Wizarr reads these lists of accounts and addresses. An imported step
+    # can show each value that it gets.
+    PRIVATE_KEYS = {
+        cwng_unseen.SETTING_KEY,
+        left_out_accounts.SETTING_KEY,
+        server_address.SETTING_KEY,
+    }
+
     data: dict[str, str | None] = {
-        s.key: s.value for s in Settings.query.all() if s.key not in LEGACY_KEYS
+        s.key: s.value
+        for s in Settings.query.all()
+        if s.key not in LEGACY_KEYS | PRIVATE_KEYS
     }
 
     # ------------------------------------------------------------------

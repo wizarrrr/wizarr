@@ -179,6 +179,27 @@ def test_the_values_of_the_steps(app, session, host, expected):
         assert settings["external_url"] == settings["server_url"] == expected
 
 
+def test_the_steps_do_not_get_the_lists_that_only_wizarr_reads(app, session):
+    """A step that an admin imported can show each value that it gets."""
+    from app.blueprints.wizard.routes import _settings
+    from app.services import cwng_unseen, left_out_accounts
+
+    keys = {
+        cwng_unseen.SETTING_KEY,
+        left_out_accounts.SETTING_KEY,
+        server_address.SETTING_KEY,
+    }
+    session.add_all([Settings(key=key, value="{}") for key in keys])
+    session.add(Settings(key="discord_id", value="1"))
+    session.commit()
+
+    with app.test_request_context():
+        settings = _settings()
+
+    assert settings["discord_id"] == "1"
+    assert not keys & settings.keys()
+
+
 # --- the server form ---------------------------------------------------------
 
 
