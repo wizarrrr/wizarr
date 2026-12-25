@@ -69,7 +69,7 @@
               hx-swap="outerHTML"
               hx-include="#server_filter,#search_query,#order_sel">
         <option value="">{{ _("All Servers") }}</option>
-        {% for s in servers %}<option value="{{ s.id }}">{{ s.name }} ({{ s.server_type|title }})</option>{% endfor %}
+        {% for s in servers %}<option value="{{ s.id }}">{{ s.name }} ({{ s.server_type|server_type_label }})</option>{% endfor %}
       </select>
       <label for="order_sel" class="sr-only">{{ _("Sort by") }}</label>
       <select id="order_sel"

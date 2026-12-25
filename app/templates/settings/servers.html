@@ -22,7 +22,7 @@
           <div class="min-w-0 flex-1">
             <h2 class="truncate text-heading font-semibold text-fg"
                 title="{{ s.name }}">{{ s.name }}</h2>
-            <p class="truncate text-meta text-fg-muted">{{ s.server_type|title }} · {{ s.url }}</p>
+            <p class="truncate text-meta text-fg-muted">{{ s.server_type|server_type_label }} · {{ s.url }}</p>
           </div>
         </header>
         <div class="mt-4 flex flex-wrap items-center gap-2">

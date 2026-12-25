@@ -27,7 +27,7 @@ from app.models import (
     invitation_servers,
     invitation_users,
 )
-from app.services import server_form
+from app.services import cwng_unseen, server_form
 from app.services.media.service import (
     HEALTH_TIMEOUT,
     get_all_server_health,
@@ -200,6 +200,7 @@ def delete_server():
                 delete(ExpiredUser).where(ExpiredUser.server_id == server.id)
             )
             db.session.execute(delete(User).where(User.server_id == server.id))
+            cwng_unseen.forget_server(server.id)
             # Clear invitation association rows pointing to this server
             db.session.execute(
                 update(invitation_users)

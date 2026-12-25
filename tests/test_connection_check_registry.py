@@ -27,6 +27,7 @@ EXPECTED = {
     "kavita": "check_kavita",
     "navidrome": "check_navidrome",
     "drop": "check_drop",
+    "cwng": "check_cwng",
 }
 
 

@@ -20,7 +20,15 @@ PASSWORD = "Guest-Password-1"  # test fixture, not a real credential
 HX = {"HX-Request": "true"}
 
 # These servers accept an account without an email.
-FREE_TYPES = ["jellyfin", "emby", "audiobookshelf", "romm", "kavita", "navidrome"]
+FREE_TYPES = [
+    "jellyfin",
+    "emby",
+    "audiobookshelf",
+    "romm",
+    "kavita",
+    "navidrome",
+    "cwng",
+]
 # These servers refuse it: the setting has no effect.
 STRICT_TYPES = ["komga", "drop"]
 
@@ -61,7 +69,7 @@ def remote(monkeypatch):
             "set_policy",
             lambda _c, user_id, policy: world.policies.update({user_id: policy}),
         )
-    for by_email in ("audiobookshelf", "romm", "drop"):
+    for by_email in ("audiobookshelf", "romm", "drop", "cwng"):
         patch(
             by_email,
             "create_user",
@@ -483,7 +491,7 @@ def test_the_api_works_for_a_guest_without_an_email(
 
 def test_a_sync_keeps_no_email_as_null(session):
     """Some servers give an empty string for an account without an email."""
-    _invite("audiobookshelf", "romm", "navidrome", "drop")
+    _invite("audiobookshelf", "romm", "navidrome", "drop", "cwng")
     for server in MediaServer.query.all():
         client = CLIENTS[server.server_type](media_server=server)
         user = client._new_user_row({"id": "1", "username": "guest", "email": ""})
@@ -494,7 +502,7 @@ def test_a_sync_keeps_no_email_as_null(session):
         db.session.add(user)
     db.session.commit()
 
-    assert [user.email for user in User.query.all()] == [None] * 4
+    assert [user.email for user in User.query.all()] == [None] * 5
 
 
 def test_the_address_that_kavita_needs_is_not_an_email_of_the_guest(session):

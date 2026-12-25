@@ -315,6 +315,7 @@ def get_server_disable_capabilities() -> dict[str, bool]:
         "romm": True,
         "navidrome": False,  # Not supported
         "drop": False,  # Not supported
+        "cwng": False,  # CWNG cannot disable accounts; expiry deletes them
     }
 
 

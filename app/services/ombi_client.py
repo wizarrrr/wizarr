@@ -173,31 +173,25 @@ def run_all_importers():
     run_user_importer("jellyfin")  # extend when plex/emby needed
 
 
-def delete_user_from_connections(internal_token: str) -> list[dict]:
+def delete_user_from_connections(user: User) -> list[dict]:
     """
-    Delete a user from all connected external services.
+    Delete a user from all external services connected to their media server.
 
     Args:
-        internal_token: User's internal token
+        user: The row of the user. The token is not sufficient, because two
+            servers can give the same account id to two people.
 
     Returns:
         List of results with connection details and success status
     """
     results = []
 
-    # Get the user
-    wiz_user = User.query.filter_by(token=internal_token).first()
-    if not wiz_user:
-        return [{"status": "error", "message": "User not found"}]
-
-    # Get server ID if available
-    server_id = getattr(wiz_user, "server_id", None)
-    if not server_id:
+    if not user.server_id:
         # Try to find connections across all servers for this user
         connections = Connection.query.all()
     else:
         # Get connections for user's server
-        connections = Connection.query.filter_by(media_server_id=server_id).all()
+        connections = Connection.query.filter_by(media_server_id=user.server_id).all()
 
     for connection in connections:
         try:
@@ -206,7 +200,7 @@ def delete_user_from_connections(internal_token: str) -> list[dict]:
             client = client_class()
 
             # Use the client to delete the user
-            result = client.delete_user(wiz_user.username, connection)
+            result = client.delete_user(user.username, connection)
             results.append(
                 {
                     "connection_name": connection.name,

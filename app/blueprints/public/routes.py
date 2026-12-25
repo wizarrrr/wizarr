@@ -18,7 +18,7 @@ from flask_babel import gettext as _
 
 from app.extensions import db, limiter
 from app.models import Invitation, MediaServer, Settings, User, invitation_servers
-from app.services import plex_join
+from app.services import password_rules, plex_join
 from app.services.invitation_flow.summary import InviteSummary
 from app.services.invitation_flow.workflows import INVITE_TEMPLATE
 from app.services.invites import (
@@ -660,12 +660,14 @@ def _create_remaining_accounts(
     from app.services.expiry import calculate_user_expiry
     from app.services.invites import mark_server_used
     from app.services.media.client_base import CLIENTS, store_joined_user
+    from app.services.media.cwng import CwngError
     from app.services.media.navidrome import NavidromeUsernameTaken
     from app.services.media.service import get_client_for_media_server
 
     # Calculate expiry will be done per-server to allow server-specific expiry
 
     failed = []
+    refused = []
     name_taken = False
     created = 0
     for srv in servers:
@@ -676,6 +678,7 @@ def _create_remaining_accounts(
             "kavita",
             "romm",
             "navidrome",
+            "cwng",
         ):
             continue  # unknown server type
 
@@ -684,8 +687,8 @@ def _create_remaining_accounts(
         if _has_account(invitation, srv, plex_user):
             continue
 
-        # The id of a Navidrome account that has no stored row yet.
-        new_navidrome_id = None
+        # The id of a Navidrome or CWNG account that has no stored row yet.
+        new_account_id = None
         client = None
         try:
             client = get_client_for_media_server(srv)
@@ -720,12 +723,24 @@ def _create_remaining_accounts(
                     library_ids=library_ids,
                     allow_downloads=allow_downloads,
                 )
+            elif srv.server_type == "cwng":
+                # Same rule as a CWNG-only invite (CwngClient._do_join): the
+                # invitation decides, not the default of the server.
+                allow_downloads = client._invite_allow_downloads(invitation)
+                permissions["allow_downloads"] = allow_downloads
+                uid = client.create_user(
+                    username,
+                    pw,
+                    email=email or "",
+                    allow_downloads=allow_downloads,
+                )
+                new_account_id = uid
             elif srv.server_type == "navidrome":
                 # The libraries of the invitation, as a Navidrome-only invite
                 # (NavidromeClient._do_join). Navidrome has no download
                 # setting for each user, so the invite flag has no effect.
                 uid = client.create_invited_user(username, pw, email or "", invitation)
-                new_navidrome_id = uid
+                new_account_id = uid
                 permissions["allow_downloads"] = True
             else:
                 uid = client.create_user(username, pw, email=email)
@@ -752,7 +767,7 @@ def _create_remaining_accounts(
                 CLIENTS[srv.server_type]._user_key,
             )
             db.session.commit()
-            new_navidrome_id = None
+            new_account_id = None
 
             invitation.used_by = invitation.used_by or new_user
             mark_server_used(invitation, srv.id, new_user)
@@ -766,11 +781,14 @@ def _create_remaining_accounts(
                 # The existing account stays as it is. The name comes from
                 # Plex, so the invitee cannot choose another one here.
                 name_taken = True
+            elif isinstance(exc, CwngError):
+                # CWNG tells the invitee why, for example its password rules.
+                refused.append(f"{srv.name}: {exc}")
             logging.error("Failed to provision user on %s: %s", srv.name, exc)
-            if new_navidrome_id and client is not None:
+            if new_account_id and client is not None:
                 # No row in Wizarr means no expiry, and a retry would find
                 # the username taken: do not keep the account.
-                client.delete_new_account(new_navidrome_id, username)
+                client.delete_new_account(new_account_id, username)
 
     if failed:
         # No media account was made: remove the directory user that this
@@ -788,6 +806,7 @@ def _create_remaining_accounts(
                 "Wizarr could not create your account on %(servers)s. Try again.",
                 servers=", ".join(failed),
             )
+            error = " ".join([error, *refused])
         return _password_page(code, invitation, plex_user, servers, error=error)
 
     # The Plex step allows one password step only
@@ -822,13 +841,17 @@ def password_prompt(code):
                 error="Passwords do not match or too short (8 chars).",
             )
 
+        needs_special = password_rules.special_needed(servers)
         # Fallback: generate strong password if checkbox ticked or blank
         if request.form.get("generate") or pw.strip() == "":
-            import secrets
-            import string
-
-            pw = "".join(
-                secrets.choice(string.ascii_letters + string.digits) for _ in range(16)
+            pw = password_rules.generate_password(special=needs_special)
+        elif needs_special and not password_rules.is_complete(pw):
+            return _password_page(
+                code,
+                invitation,
+                plex_user,
+                servers,
+                error=password_rules.special_message(),
             )
 
         # Only one redemption of a limited invitation may make accounts.
@@ -981,14 +1004,21 @@ def reset_password(code):
     if not token:
         return render_template("password-reset-error.html", error=error, code=code)
 
-    # GET request - show the password reset form
-    if request.method == "GET":
+    needs_special = password_rules.special_needed([token.user.server])
+
+    def _reset_form(error=None):
         return render_template(
             "password-reset-form.html",
             code=code,
             username=token.user.username,
             expires_at=token.expires_at,
+            password_rule=password_rules.special_message() if needs_special else None,
+            error=error,
         )
+
+    # GET request - show the password reset form
+    if request.method == "GET":
+        return _reset_form()
 
     # POST request - process the password reset
     new_password = request.form.get("new_password", "").strip()
@@ -996,23 +1026,11 @@ def reset_password(code):
 
     # Validate passwords match
     if new_password != confirm_password:
-        return render_template(
-            "password-reset-form.html",
-            code=code,
-            username=token.user.username,
-            expires_at=token.expires_at,
-            error="Passwords do not match",
-        )
+        return _reset_form("Passwords do not match")
 
     # Validate password length
     if not (8 <= len(new_password) <= 128):
-        return render_template(
-            "password-reset-form.html",
-            code=code,
-            username=token.user.username,
-            expires_at=token.expires_at,
-            error="Password must be between 8 and 128 characters",
-        )
+        return _reset_form("Password must be between 8 and 128 characters")
 
     # Use the reset token to change the password
     success, message = use_reset_token(code, new_password)
@@ -1021,10 +1039,4 @@ def reset_password(code):
         return render_template(
             "password-reset-success.html", username=token.user.username
         )
-    return render_template(
-        "password-reset-form.html",
-        code=code,
-        username=token.user.username,
-        expires_at=token.expires_at,
-        error=message,
-    )
+    return _reset_form(message)

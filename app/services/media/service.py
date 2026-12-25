@@ -19,7 +19,7 @@ from flask import current_app
 
 from app.extensions import db
 from app.models import Identity, MediaServer, Settings, User
-from app.services import outbound
+from app.services import cwng_unseen, outbound
 from app.services.identity_linking import delete_empty_identities
 
 from .client_base import CLIENTS, EMAIL_RE
@@ -152,7 +152,7 @@ def _delete_from_companion_apps(user: User) -> None:
     try:
         from app.services.ombi_client import delete_user_from_connections
 
-        connection_results = delete_user_from_connections(user.token)
+        connection_results = delete_user_from_connections(user)
 
         for result in connection_results:
             if result["status"] == "success":
@@ -250,6 +250,18 @@ _SERVER_TYPE_ORDER = (
     "kavita",
 )
 
+# Product names that ``str.title()`` would misspell.
+_SERVER_TYPE_LABELS = {
+    "cwng": "Calibre-Web NextGen",
+}
+
+
+def server_type_label(server_type: str | None) -> str:
+    """Return the product name of *server_type* for the admin UI."""
+    if not server_type:
+        return ""
+    return _SERVER_TYPE_LABELS.get(server_type, server_type.title())
+
 
 def server_type_choices(current: str | None = None) -> list[tuple[str, str]]:
     """Return ``(server_type, label)`` pairs for every registered media client.
@@ -262,7 +274,7 @@ def server_type_choices(current: str | None = None) -> list[tuple[str, str]]:
     names += sorted(n for n in CLIENTS if n not in _SERVER_TYPE_ORDER)
     if current and current not in names:
         names.insert(0, current)
-    return [(name, name.title()) for name in names]
+    return [(name, server_type_label(name)) for name in names]
 
 
 def check_server_connection(server_type: str, url: str, token: str) -> tuple[bool, str]:
@@ -333,8 +345,9 @@ def delete_user(
 
     With ``require_remote`` a failed delete on the media server raises and
     nothing is deleted, so the caller can retry later. A user the server no
-    longer has (404) counts as deleted. Without it, a remote failure is
-    logged and the local row is deleted anyway.
+    longer has counts as deleted (``_is_already_gone``). Without
+    ``require_remote``, a remote failure is logged and the local row is
+    deleted anyway.
 
     Foreign key relationships are handled automatically by SQLite CASCADE/SET NULL:
     - activity_session.wizarr_user_id: CASCADE (auto-deleted)
@@ -352,7 +365,7 @@ def delete_user(
             user_identifier = _get_user_identifier(user, user.server)  # type: ignore
             client.delete_user(user_identifier)
         except Exception as exc:
-            if require_remote and not _is_not_found(exc):
+            if require_remote and not _is_already_gone(user, exc):
                 raise
             logging.error("Remote deletion failed: %s", exc)
 
@@ -404,6 +417,7 @@ def delete_user(
 
 def _delete_user_row(user: User) -> None:
     """Delete the local row, and its identity when this was the last account."""
+    cwng_unseen.forget_user(user.id)
     identity_id = user.identity_id
     db.session.delete(user)
     if identity_id:
@@ -424,6 +438,21 @@ def _is_not_found(exc: Exception) -> bool:
     return getattr(response, "status_code", None) == 404
 
 
+def _is_already_gone(user: User, exc: Exception) -> bool:
+    """True when a failed remote delete says that the account is gone (404).
+
+    Calibre-Web NextGen also answers 404 for an account that the service token
+    cannot see. There the account can still be active, so this is False, and
+    "Needs you" shows the guest to the admin.
+    """
+    if not _is_not_found(exc):
+        return False
+    if user.server is not None and user.server.server_type == "cwng":
+        cwng_unseen.remember([user])
+        return False
+    return True
+
+
 def enable_user(db_id: int, *, commit: bool = True) -> bool:
     """Enable a user on its associated MediaServer."""
     return _set_user_enabled_state(db_id, enabled=True, commit=commit)
@@ -441,7 +470,7 @@ def remove_user_from_server(
 
     With ``require_remote`` a failed delete on the media server raises and
     nothing is deleted, as in ``delete_user``; a user the server no longer has
-    (404) counts as deleted.
+    counts as deleted (``_is_already_gone``).
 
     Args:
         user_id: The ID of the user record to remove
@@ -464,7 +493,7 @@ def remove_user_from_server(
             user_identifier = _get_user_identifier(user, server)
             client.delete_user(user_identifier)
         except Exception as exc:
-            if require_remote and not _is_not_found(exc):
+            if require_remote and not _is_already_gone(user, exc):
                 raise
             logging.error(
                 f"Remote deletion failed for user {user.username} from {server.name}: {exc}"
@@ -615,7 +644,13 @@ def reset_user_password(db_id: int, new_password: str) -> bool:
 
     Returns:
         bool: True if the password was successfully reset on LDAP or media server, False otherwise
+
+    Raises:
+        CwngError: Calibre-Web NextGen refused the password. The message is
+            safe to show to the user.
     """
+    from .cwng import CwngError
+
     user = db.session.get(User, db_id)
     if not user:
         logging.error(f"User with id {db_id} not found")
@@ -683,6 +718,10 @@ def reset_user_password(db_id: int, new_password: str) -> bool:
                 logging.warning(
                     f"Failed to reset password for user {user.username} (id={db_id}) on {user.server.name}"
                 )
+        except CwngError as exc:
+            logging.warning("CWNG refused the new password of user %s: %s", db_id, exc)
+            if not ldap_success:
+                raise
         except Exception as exc:
             logging.error(f"Media server password reset error: {exc}")
 

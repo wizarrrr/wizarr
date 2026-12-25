@@ -783,7 +783,9 @@ def import_historical_activity():
         service = HistoricalDataService(server_id)
         job = service.start_async_import(days_back=days_back, max_results=max_results)
 
-        server_label = server_type.title()
+        from app.services.media.service import server_type_label
+
+        server_label = server_type_label(server_type)
         success_message = _(
             "Historical import job #{job_id} started for {server} (last {days} days)."
         ).format(job_id=job.id, server=server_label, days=days_back)

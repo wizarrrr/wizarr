@@ -738,7 +738,7 @@ def test_shell_keeps_clear_of_the_status_bar(
 
 def _expect_hint_only_for(page: Page, choice, field, value: str, hint: str):
     """The hint shows, also to a screen reader, only for *value*."""
-    choice.select_option("plex" if value == "navidrome" else "discord")
+    choice.select_option("discord" if value == "apprise" else "plex")
     expect(page.get_by_text(hint)).to_be_hidden()
     expect(field).to_have_accessible_description("")
 
@@ -748,7 +748,16 @@ def _expect_hint_only_for(page: Page, choice, field, value: str, hint: str):
     expect(field).to_have_accessible_description(re.compile(re.escape(hint)))
 
 
-def test_server_form_tells_which_password_navidrome_needs(signed_in: Page, admin_url):
+@pytest.mark.parametrize(
+    ("server_type", "hint"),
+    [
+        ("navidrome", 'Enter the password of the Navidrome account "admin".'),
+        ("cwng", "Paste a Calibre-Web NextGen service token"),
+    ],
+)
+def test_server_form_tells_what_the_key_field_needs(
+    signed_in: Page, admin_url, server_type, hint
+):
     signed_in.goto(f"{admin_url}/admin#servers")
     signed_in.get_by_role("button", name="Add Server").first.click()
 
@@ -756,8 +765,8 @@ def test_server_form_tells_which_password_navidrome_needs(signed_in: Page, admin
         signed_in,
         signed_in.locator("#server_type"),
         signed_in.locator("#api_key"),
-        "navidrome",
-        'Enter the password of the Navidrome account "admin".',
+        server_type,
+        hint,
     )
 
 

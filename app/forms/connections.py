@@ -4,6 +4,7 @@ from wtforms.validators import DataRequired, Optional, ValidationError
 
 from app.models import MediaServer
 from app.services.companions import list_companion_types
+from app.services.media.service import server_type_label
 from app.services.outbound import OutboundURL
 
 
@@ -61,6 +62,6 @@ class ConnectionForm(FlaskForm):
 
         # Populate media server choices
         self.media_server_id.choices = [
-            (server.id, f"{server.name} ({server.server_type.title()})")
+            (server.id, f"{server.name} ({server_type_label(server.server_type)})")
             for server in MediaServer.query.order_by(MediaServer.name).all()
         ]

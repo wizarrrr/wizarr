@@ -106,6 +106,7 @@ For invitations that cover multiple media servers, Wizarr automatically creates 
 - **Kavita** - Comic, manga and book server
 - **Navidrome** - Music server
 - **Drop** - Game distribution platform
+- **Calibre-Web NextGen** - eBook library server
 
 ***
 

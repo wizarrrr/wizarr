@@ -45,7 +45,7 @@
               <div class="min-w-0 flex-1">
                 <h3 class="truncate text-body font-semibold text-fg">{{ server.name }}</h3>
                 <p class="text-meta text-fg-muted">
-                  {{ server.type|title }}
+                  {{ server.type|server_type_label }}
                   {% if server.version and server.version != "Unknown" %}· v{{ server.version }}{% endif %}
                 </p>
               </div>
