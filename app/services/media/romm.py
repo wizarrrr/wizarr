@@ -271,16 +271,17 @@ class RommClient(RestApiMixin):
 
         return data.get("id") or data.get("user", {}).get("id")  # type: ignore
 
-    def update_user(self, user_id: str, fields: dict[str, str]) -> requests.Response:
-        """Change the given fields of a RomM account. The other fields stay.
+    def update_user(self, user_id: str, fields: dict[str, str]) -> dict[str, Any]:
+        """Change the given fields of a RomM account, and return the account.
 
         RomM has only a PUT route for this. RomM 3 reads the fields from the
         query, and RomM 4 and later from the form. Each of them ignores the
         other place, and answers 200. So the request has the fields in both.
+        A field that is not in the request stays as it is.
         Do not send a password here: a query can be in the log of a proxy.
         """
         path = f"{self.API_PREFIX}/users/{user_id}"
-        return self.put(path, params=fields, data=fields)
+        return self.put(path, params=fields, data=fields).json()
 
     def enable_user(self, user_id: str) -> bool:
         """Enable a user account on RomM.
@@ -292,8 +293,8 @@ class RommClient(RestApiMixin):
             bool: True if the user was successfully enabled, False otherwise
         """
         try:
-            response = self.update_user(user_id, {"enabled": "true"})
-            return response.status_code == 200
+            account = self.update_user(user_id, {"enabled": "true"})
+            return self._confirms_state(account, user_id, "enabled", True)
         except Exception as e:
             structlog.get_logger().error(f"Failed to enable RomM user: {e}")
             return False
@@ -308,8 +309,8 @@ class RommClient(RestApiMixin):
             bool: True if the user was successfully disabled, False otherwise
         """
         try:
-            response = self.update_user(user_id, {"enabled": "false"})
-            return response.status_code == 200
+            account = self.update_user(user_id, {"enabled": "false"})
+            return self._confirms_state(account, user_id, "enabled", False)
         except Exception as e:
             structlog.get_logger().error(f"Failed to disable RomM user: {e}")
             return False

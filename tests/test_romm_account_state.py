@@ -190,6 +190,19 @@ def test_an_account_that_romm_does_not_have_is_not_a_success(romm):
     assert _is_disabled(user_id) is False
 
 
+def test_the_account_of_wizarr_itself_is_not_a_success(romm):
+    """RomM answers 200, but nobody can disable the own account."""
+    fake, user_id = romm
+    db.session.get(User, user_id).token = "1"
+    db.session.commit()
+
+    assert service.disable_user(user_id) is False
+
+    assert fake.requests == [("PUT", "/api/users/1")]
+    assert fake.users["1"]["enabled"] is True
+    assert _is_disabled(user_id) is False
+
+
 def test_a_romm_that_wants_a_csrf_token_is_not_a_success(start):
     """RomM 3.0.0 to 3.7.2. Wizarr cannot create a guest there either."""
     fake, user_id = start((3, 5, 0))
