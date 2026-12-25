@@ -30,7 +30,7 @@ def _load() -> list[dict]:
     return data if isinstance(data, list) else []
 
 
-def _save(entries: list[dict]) -> None:
+def _save(entries: list[dict], *, commit: bool = True) -> None:
     row = Settings.query.filter_by(key=SETTING_KEY).first()
     if not entries:
         if row is not None:
@@ -39,7 +39,8 @@ def _save(entries: list[dict]) -> None:
         db.session.add(Settings(key=SETTING_KEY, value=json.dumps(entries)))
     else:
         row.value = json.dumps(entries)
-    db.session.commit()
+    if commit:
+        db.session.commit()
 
 
 def remember(users: list[User]) -> None:
@@ -79,11 +80,33 @@ def forget_visible(server_id: int, tokens: set[str]) -> None:
 
 
 def forget_user(user_id: int) -> None:
-    """Drop a guest that Wizarr removed."""
+    """Drop a guest whose row is deleted. The caller commits both."""
+    _forget("user_id", user_id)
+
+
+def forget_server(server_id: int) -> None:
+    """Drop the guests of a deleted server. The caller commits both."""
+    _forget("server_id", server_id)
+
+
+def _forget(field: str, value: int) -> None:
     entries = _load()
-    kept = [entry for entry in entries if entry.get("user_id") != user_id]
+    kept = [entry for entry in entries if entry.get(field) != value]
     if kept != entries:
-        _save(kept)
+        _save(kept, commit=False)
+
+
+def _is_entry_of(entry: dict, user: User) -> bool:
+    """True when the row is still the account of the entry.
+
+    SQLite can give the id of a deleted row to a new person.
+    """
+    return (
+        user.server is not None
+        and user.server.server_type == "cwng"
+        and user.server_id == entry.get("server_id")
+        and user.token == str(entry.get("token"))
+    )
 
 
 def listed() -> list[dict]:
@@ -92,7 +115,7 @@ def listed() -> list[dict]:
     for entry in _load():
         user_id = entry.get("user_id")
         user = db.session.get(User, user_id) if user_id else None
-        if user is None:
+        if user is None or not _is_entry_of(entry, user):
             continue
         live.append(
             {

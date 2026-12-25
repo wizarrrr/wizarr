@@ -10,12 +10,16 @@ import datetime
 
 import pytest
 
-from app.models import Identity, MediaServer, User
+from app.models import Identity, MediaServer, Settings, User
 from app.services import expiry
-from app.services.cwng_unseen import listed
+from app.services.cwng_unseen import SETTING_KEY, listed
 from app.services.media import client_base
 from app.services.media.cwng import CwngClient
-from app.services.media.service import delete_user
+from app.services.media.service import (
+    delete_user,
+    forget_user,
+    remove_user_from_server,
+)
 from tests.cwng_fake import TOKEN, URL, FakeCwng
 
 HX = {"HX-Request": "true"}
@@ -215,6 +219,19 @@ def test_jellyfin_404_still_counts_as_deleted(app, session, monkeypatch):
 # ─── The per-server remove follows the same rule ─────────────────────────────
 
 
+def _unseen_guest(cwng, session, server, name="sam"):
+    """A guest that the last sync did not see: listed() has an entry for it."""
+    user, remote_id = _guest(cwng, session, server, name=name)
+    _hide(cwng, remote_id)
+    CwngClient(media_server=server).list_users()
+    assert [guest["user_id"] for guest in listed()] == [user.id]
+    return user, remote_id
+
+
+def _entries():
+    return Settings.query.filter_by(key=SETTING_KEY).count()
+
+
 def test_a_remove_from_the_server_with_a_404_keeps_the_guest(
     admin_client, session, server, cwng
 ):
@@ -244,4 +261,76 @@ def test_a_confirmed_remove_from_the_server_deletes_the_guest(
     session.expire_all()
     assert User.query.count() == 0
     assert remote_id not in cwng.users
+    assert listed() == []
+
+
+# ─── An entry goes with its row ──────────────────────────────────────────────
+
+
+def _delete_with_the_server(_user, server, admin_client):
+    admin_client.delete(f"/settings/servers/?delete={server.id}", headers=HX)
+
+
+REMOVALS = {
+    "only in Wizarr": lambda user, _server, _client: forget_user(user.id),
+    "only in Wizarr, on the page": lambda user, _server, client: client.post(
+        "/users/remove-from-wizarr", data={"uids": str(user.id)}, headers=HX
+    ),
+    "from one server": lambda user, server, _client: remove_user_from_server(
+        user.id, server.id
+    ),
+    "everywhere": lambda user, _server, _client: delete_user(user.id),
+    "with the server": _delete_with_the_server,
+}
+
+
+@pytest.mark.parametrize("remove", REMOVALS.values(), ids=REMOVALS.keys())
+def test_a_removed_guest_leaves_no_entry(admin_client, session, server, cwng, remove):
+    user, _remote_id = _unseen_guest(cwng, session, server)
+
+    remove(user, server, admin_client)
+
+    session.expire_all()
+    assert User.query.count() == 0
+    assert _entries() == 0
+
+
+def test_a_new_person_with_the_id_of_a_removed_guest_is_not_listed(
+    session, server, cwng
+):
+    """SQLite gives the id of the last row to the next one."""
+    user, _remote_id = _unseen_guest(cwng, session, server)
+    old_id = user.id
+    forget_user(old_id)
+
+    new, _remote_id = _guest(cwng, session, server, name="quinn")
+
+    assert new.id == old_id
+    assert listed() == []
+
+
+def test_the_entry_goes_only_when_the_delete_is_stored(session, server, cwng):
+    """With commit=False the caller owns the transaction."""
+    user, _remote_id = _unseen_guest(cwng, session, server)
+
+    delete_user(user.id, commit=False)
+    session.rollback()
+
+    assert [guest["username"] for guest in listed()] == ["sam"]
+
+
+@pytest.mark.parametrize("change", ["token", "server", "server type"])
+def test_an_entry_of_another_account_is_not_listed(session, server, cwng, change):
+    user, _remote_id = _unseen_guest(cwng, session, server)
+    if change == "token":
+        user.token = "4711"
+    elif change == "server":
+        other = MediaServer(name="Other", server_type="cwng", url=URL, api_key=TOKEN)
+        session.add(other)
+        session.flush()
+        user.server_id = other.id
+    else:
+        server.server_type = "kavita"
+    session.commit()
+
     assert listed() == []

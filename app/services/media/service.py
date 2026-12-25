@@ -407,9 +407,6 @@ def delete_user(
     # Delete from companion apps
     _delete_from_companion_apps(user)
 
-    if user.server is not None and user.server.server_type == "cwng":
-        cwng_unseen.forget_user(user.id)
-
     # Delete the user - SQLite handles all foreign key cascades automatically
     _delete_user_row(user)
     if commit:
@@ -420,6 +417,7 @@ def delete_user(
 
 def _delete_user_row(user: User) -> None:
     """Delete the local row, and its identity when this was the last account."""
+    cwng_unseen.forget_user(user.id)
     identity_id = user.identity_id
     db.session.delete(user)
     if identity_id:
