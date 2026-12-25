@@ -12,6 +12,7 @@ import datetime
 
 from app.extensions import db
 from app.models import ActivitySession, Invitation, Library, User
+from app.services.expiry import can_enable
 from app.services.user_email import current_email, editable_email_accounts
 
 # Days before the expiry that make a person "expiring soon".
@@ -38,7 +39,7 @@ def status(accounts: list[User], now: datetime.datetime) -> str:
     """ "disabled", "expired", "expiring" or "active" for the person."""
     if accounts and all(a.is_disabled for a in accounts):
         return "disabled"
-    dates = [_naive(a.expires) for a in accounts if a.expires]
+    dates = [_naive(a.expires) for a in accounts if a.expires and not a.is_disabled]
     if not dates:
         return "active"
     earliest = min(dates)
@@ -161,4 +162,5 @@ def context(user: User) -> dict:
         "reset_accounts": reset_accounts,
         "reset_account": reset_accounts[0] if reset_accounts else None,
         "permission_types": PERMISSION_TYPES,
+        "can_enable": can_enable,
     }

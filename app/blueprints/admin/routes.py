@@ -8,6 +8,8 @@ from typing import NamedTuple
 from flask import (
     Blueprint,
     Response,
+    abort,
+    get_template_attribute,
     jsonify,
     make_response,
     redirect,
@@ -35,7 +37,12 @@ from app.models import (
     invitation_users,
 )
 from app.services import admin_identity, whats_new
-from app.services.expiry import get_expiring_this_week_users
+from app.services.expiry import (
+    ENABLE_SERVER_TYPES,
+    EnableAccountError,
+    enable_account,
+    get_expiring_this_week_users,
+)
 from app.services.identity_linking import (
     delete_empty_identities,
     link_user_accounts,
@@ -1274,6 +1281,65 @@ def remove_user_from_server_endpoint(user_id: int, server_id: int):
         return response
     # Return error response
     return Response("User or server not found", status=404)
+
+
+@admin_bp.get("/users/<int:user_id>/enable-modal")
+@login_required
+def enable_user_modal(user_id: int) -> str:
+    """Show the form that enables a disabled account."""
+    user = db.get_or_404(User, user_id)
+    if not user.server or user.server.server_type not in ENABLE_SERVER_TYPES:
+        abort(404)
+
+    # Start with the expiry date of the account while it is still valid.
+    now = datetime.datetime.now(datetime.UTC)
+    expires = user.expires and user.expires.replace(tzinfo=datetime.UTC)
+    if not expires or expires <= now:
+        expires = now + datetime.timedelta(days=30)
+    return render_template(
+        "_partials/enable_user_modal.html",
+        user=user,
+        expires=expires,
+        no_expiry=user.expires is None,
+    )
+
+
+@admin_bp.post("/users/<int:user_id>/enable")
+@login_required
+def enable_user_account(user_id: int) -> Response:
+    """Enable a disabled account, with a new expiry date or without one."""
+    user = db.get_or_404(User, user_id)
+    try:
+        enable_account(user, _posted_expiry())
+    except EnableAccountError as exc:
+        alert = get_template_attribute("components/alert.html", "alert")
+        response = Response(alert(str(exc), "danger"))
+        response.headers["HX-Retarget"] = "#enable-error"
+        response.headers["HX-Reswap"] = "innerHTML"
+        return response
+
+    # The person page loads again, and the dialog goes with the old page.
+    response = Response("")
+    response.headers["HX-Trigger"] = "closeModal, refreshUserTable"
+    return response
+
+
+def _posted_expiry() -> datetime.datetime | None:
+    """Read the expiry date from the enable form. None is "No expiry date".
+
+    An empty or wrong date is an error: it must not mean "No expiry date".
+    """
+    if request.form.get("no_expiry"):
+        return None
+    try:
+        # The datetime-local input has the local time of Wizarr.
+        return local_to_utc(
+            datetime.datetime.fromisoformat(request.form.get("expires", ""))
+        )
+    except (ValueError, OverflowError):
+        raise EnableAccountError(
+            _('Choose an expiry date, or select "No expiry date".')
+        ) from None
 
 
 @admin_bp.get("/users/<int:user_id>/delete-modal")

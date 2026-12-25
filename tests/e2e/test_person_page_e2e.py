@@ -8,6 +8,8 @@ app, with CSRF on.
 """
 
 import threading
+from datetime import UTC, datetime, timedelta
+from unittest.mock import Mock
 from urllib.parse import urlparse
 
 import pytest
@@ -15,7 +17,9 @@ from playwright.sync_api import Page, expect  # type: ignore
 from werkzeug.serving import make_server
 
 from app import create_app
+from app.jinja_filters import local_date
 from app.models import MediaServer, User
+from app.services.media import service
 from tests.conftest import TestConfig
 
 
@@ -143,12 +147,64 @@ def test_delete_goes_back_to_people(signed_in: Page, admin_url, local_person, se
     assert session.get(User, user_id) is None
 
 
+def test_a_disabled_account_gets_a_new_date_and_is_enabled(
+    signed_in: Page, admin_url, jellyfin_person, session, monkeypatch
+):
+    remote = Mock(**{"enable_user.return_value": False, "now_playing.return_value": []})
+    monkeypatch.setattr(service, "get_client_for_media_server", lambda _s: remote)
+    now = datetime.now(UTC).replace(tzinfo=None, second=0, microsecond=0)
+    old_date, new_date = now - timedelta(days=2), now + timedelta(days=9)
+    jellyfin_person.is_disabled, jellyfin_person.expires = True, old_date
+    session.commit()
+    user_id = jellyfin_person.id
+
+    def stored():
+        session.expire_all()
+        user = session.get(User, user_id)
+        return user.is_disabled, user.expires
+
+    _open_person(signed_in, admin_url, jellyfin_person)
+    card = signed_in.locator(f'[data-account-id="{user_id}"]')
+    expect(card).to_contain_text("Disabled")
+    card.get_by_role("button", name="Enable account").click()
+    dialog = signed_in.locator("#enable-dialog[open]")
+    date = dialog.get_by_label("Expiry date", exact=True)
+    submit = dialog.get_by_role("button", name="Enable account")
+
+    # A date in the past: the message is in the dialog, and the date stays.
+    typed = local_date(old_date, "%Y-%m-%dT%H:%M")
+    date.fill(typed)
+    submit.click()
+    expect(dialog.get_by_role("alert")).to_contain_text("This date is in the past.")
+    expect(date).to_have_value(typed)
+    remote.enable_user.assert_not_called()
+
+    # The server refuses: the same place, and the admin can try again.
+    date.fill(local_date(new_date, "%Y-%m-%dT%H:%M"))
+    submit.click()
+    expect(dialog.get_by_role("alert")).to_contain_text("Person Jellyfin refused")
+    assert stored() == (True, old_date)
+
+    # "No expiry date" takes the date away, and gives it back.
+    dialog.get_by_label("No expiry date").check()
+    expect(date).to_be_hidden()
+    dialog.get_by_label("No expiry date").uncheck()
+    expect(date).to_be_visible()
+
+    remote.enable_user.return_value = True
+    submit.click()
+
+    # The page loads again without the dialog.
+    expect(signed_in.locator("dialog[open]")).to_have_count(0)
+    expect(card).to_contain_text("Active")
+    expect(signed_in.get_by_role("button", name="Enable account")).to_have_count(0)
+    assert stored() == (False, new_date)
+
+
 def test_person_page_fits_a_phone(signed_in: Page, admin_url, session):
     # The grid of the page had no column size, so the minimum width of the
     # account card (switches, library chips, expiry) made it wider than the
     # screen of a phone.
-    from datetime import UTC, datetime, timedelta
-
     from app.models import ActivitySession, Library
 
     server = MediaServer(
