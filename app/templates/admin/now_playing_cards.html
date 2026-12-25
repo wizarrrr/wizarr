@@ -79,7 +79,10 @@
             </p>
             <p class="flex items-center gap-1.5 text-meta text-fg-muted">
               {{ icon('computer-desktop', 'size-4 shrink-0') }}
-              <span class="truncate">{{ session.client }} · {{ session.device_name }}</span>
+              <span class="truncate">
+                {{- session.client -}}
+                {%- if session.device_name and session.device_name != session.client %} · {{ session.device_name }}{% endif -%}
+              </span>
             </p>
             <p class="mt-2">{{ badge(stream_label, stream_tone, dot=False) }}</p>
             {% if position and duration %}
