@@ -11,6 +11,9 @@
   <input type="hidden" id="invite_page" name="page" value="{{ page or 1 }}">
   {% call table([_("Invitation"), _("Servers"), _("Expires"), _("Used by"), ""], caption=_("Invitations")) %}
     {% for invite in invitations %}
+      {% if invite.max_people %}
+        {% set places = ngettext("%(num)d of %(total)d used", "%(num)d of %(total)d used", invite.places_used, total=invite.max_people) %}
+      {% endif %}
       {% call row(attrs={"data-invite-id": invite.id}) %}
         {% call cell("") %}
           <div class="min-w-0 text-start">
@@ -33,6 +36,12 @@
               {{ invite.servers|map(attribute="name")|join(", ") }}
               {{ " · " }}{{ _("Expires") }}: {{ invite.expires|localized_date if invite.expires else _("Never") }}
             </p>
+            {% if invite.max_people %}
+              <p class="text-meta text-fg-muted md:hidden">
+                <span class="text-fg tabular-nums">{{ places }}</span>
+                {%- if invite.used %}: {{ invite.get_all_users()|map(attribute="username")|unique|join(", ") }}{% endif %}
+              </p>
+            {% endif %}
             <p class="text-meta text-fg-muted">
               {{ _("Libraries") }}: {{ libraries|unique|join(", ") if libraries else _("Default") }}
             </p>
@@ -58,7 +67,10 @@
         {% endcall %}
         {% call cell(_("Used by"), class="text-fg-muted max-md:hidden") %}
           {% set users = invite.get_all_users() if invite.used else [] %}
-          {% if users %}
+          {% if invite.max_people %}
+            <span class="block whitespace-nowrap text-fg tabular-nums">{{ places }}</span>
+            {{ users|map(attribute="username")|unique|join(", ") }}
+          {% elif users %}
             {{ users|map(attribute="username")|join(", ") }}
           {% elif invite.used %}
             {{ _("Used") }}
@@ -69,6 +81,7 @@
         {% call cell("", class="w-px") %}
           <div class="flex items-center justify-end gap-1"
                x-data="copyLink"
+               data-base="{{ public_url or '' }}"
                data-path="/j/{{ invite.code }}">
             <button type="button"
                     class="btn btn-secondary whitespace-nowrap"

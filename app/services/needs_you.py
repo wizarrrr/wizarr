@@ -14,7 +14,8 @@ import datetime
 import os
 from dataclasses import dataclass, field
 
-from app.models import Invitation, MediaServer
+from app.extensions import db
+from app.models import Invitation, MediaServer, invitation_places
 from app.services import admin_identity
 from app.services.expiry import get_expiring_this_week_users
 from app.services.update_check import check_update_available
@@ -83,6 +84,12 @@ def _unused_invites(now: datetime.datetime):
         Invitation.expires.is_not(None),
         Invitation.used.is_not(True),
         Invitation.unlimited.is_not(True),
+        # With a number of people, one used place is a use.
+        Invitation.id.not_in(
+            db.select(invitation_places.c.invite_id).where(
+                invitation_places.c.used_at.is_not(None)
+            )
+        ),
         Invitation.expires > now - INVITES_EXPIRED_WINDOW,
         Invitation.expires <= now + INVITES_ENDING_WINDOW,
     ).order_by(Invitation.expires)

@@ -41,10 +41,13 @@ class ActivityMaintenanceService:
     ) -> int:
         """Delete activity sessions older than the retention window.
 
+        A ``retention_days`` of 0 keeps all sessions. So does a negative
+        number: its cutoff would be in the future.
+
         The service deletes ``batch_size`` sessions (and their snapshots) per
         transaction, so that it holds the write lock for a short time only.
         """
-        if db is None:
+        if db is None or retention_days <= 0:
             return 0
 
         deleted_count = 0

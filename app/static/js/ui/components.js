@@ -31,7 +31,11 @@ function fallbackCopy(text, callback) {
     textarea.style.position = 'fixed';
     textarea.style.opacity = '0';
     textarea.style.left = '-9999px';
-    document.body.appendChild(textarea);
+    // An open dialog makes the page behind it inert: a selection there copies
+    // nothing. So the textarea goes into the dialog.
+    const focused = document.activeElement;
+    const parent = [...document.querySelectorAll('dialog[open]')].pop() ?? document.body;
+    parent.appendChild(textarea);
     try {
         textarea.select();
         textarea.setSelectionRange(0, 99999); // For mobile devices
@@ -46,7 +50,8 @@ function fallbackCopy(text, callback) {
         if (callback) callback(false);
         alert(manualCopyText() + '\n\n' + text);
     } finally {
-        document.body.removeChild(textarea);
+        textarea.remove();
+        focused?.focus({ preventScroll: true });
     }
 }
 

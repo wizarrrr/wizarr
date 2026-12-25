@@ -22,16 +22,20 @@
   {% set new_invite = {"hx-get": "/invite", "hx-target": "#inviteModalContent", "hx-swap": "innerHTML"} %}
   {# hx-history="false": htmx keeps no page snapshot of the admin pages in
      sessionStorage. js/pages/admin-shell.js handles Back and Forward. #}
+  {# In full-screen mode, a phone draws the page under its status bar and its
+     home indicator. The body has padding for them (src/style.css), so the
+     shell is less high. The fixed parts (bar, drawer) add their own padding.
+     In a browser tab, each safe-area-inset is 0. #}
   <div id="admin-shell"
        hx-history="false"
-       class="flex h-dvh bg-canvas text-fg"
+       class="flex h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] bg-canvas text-fg"
        x-data="disclosure"
        @keydown.escape.window="close()">
     <a href="#content"
        data-skip-link
-       class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-3 focus:text-fg focus:shadow-overlay">{{ _("Skip to content") }}</a>
+       class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-[calc(0.75rem+env(safe-area-inset-top))] focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-3 focus:text-fg focus:shadow-overlay">{{ _("Skip to content") }}</a>
     {# Phones: a top bar with the menu button. #}
-    <header class="fixed inset-x-0 top-0 z-30 flex h-16 items-center gap-2 bg-surface px-3 shadow-card lg:hidden">
+    <header class="fixed inset-x-0 top-0 z-30 flex h-[calc(4rem+env(safe-area-inset-top))] items-center gap-2 bg-surface pt-[env(safe-area-inset-top)] pr-[max(0.75rem,env(safe-area-inset-right))] pl-[max(0.75rem,env(safe-area-inset-left))] shadow-card lg:hidden">
       <button type="button"
               id="menu-button"
               class="btn btn-icon btn-ghost"
@@ -58,7 +62,7 @@
     <aside :id="panelId"
            :data-open="String(open)"
            aria-label="{{ _('Main menu') }}"
-           class="fixed inset-y-0 start-0 z-40 hidden w-72 shrink-0 flex-col overflow-y-auto bg-surface px-4 pt-6 pb-4 shadow-overlay data-[open=true]:flex lg:static lg:flex lg:w-[264px] lg:shadow-none">
+           class="fixed inset-y-0 start-0 z-40 hidden w-72 shrink-0 flex-col overflow-y-auto bg-surface px-4 pt-6 pb-4 shadow-overlay data-[open=true]:flex max-lg:pt-[calc(1.5rem+env(safe-area-inset-top))] max-lg:pb-[calc(1rem+env(safe-area-inset-bottom))] max-lg:ltr:pl-[max(1rem,env(safe-area-inset-left))] max-lg:rtl:pr-[max(1rem,env(safe-area-inset-right))] lg:static lg:flex lg:w-[264px] lg:shadow-none">
       <div class="flex items-center justify-between gap-2">
         <a href="{{ url_for('admin.dashboard') }}"
            class="flex min-h-11 items-center gap-3 rounded-control px-2">

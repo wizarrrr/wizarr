@@ -9,7 +9,6 @@ if TYPE_CHECKING:
 
 import requests
 import structlog
-from sqlalchemy import or_
 
 from app.extensions import db
 from app.models import Invitation, User
@@ -312,10 +311,12 @@ class RommClient(RestApiMixin):
             structlog.get_logger().error(f"Failed to disable RomM user: {e}")
             return False
 
-    def delete_user(self, user_id: str):
-        resp = self.delete(f"{self.API_PREFIX}/users/{user_id}")
-        if resp.status_code not in (200, 204):
-            resp.raise_for_status()
+    def delete_user(self, user_id: str) -> None:
+        self._delete_account(f"{self.API_PREFIX}/users/{user_id}", user_id)
+
+    def _is_administrator(self, account: dict[str, Any]) -> bool:
+        # "admin" in RomM 3 and later, "ADMIN" in some answers.
+        return str(account.get("role")).lower() == "admin"
 
     def get_user(self, user_id: str) -> dict[str, Any]:
         """Get user info in legacy format for backward compatibility."""
@@ -457,7 +458,7 @@ class RommClient(RestApiMixin):
     ) -> tuple[bool, str]:
         """Handle public sign-up via invite for RomM servers."""
 
-        if not EMAIL_RE.fullmatch(email):
+        if email and not EMAIL_RE.fullmatch(email):
             return False, "Invalid e-mail address."
         if not 8 <= len(password) <= 128:
             return False, "Password must be 8–128 characters."
@@ -469,7 +470,7 @@ class RommClient(RestApiMixin):
             return False, msg
 
         existing = User.query.filter(
-            or_(User.username == username, User.email == email),
+            self._same_name_or_email(username, email),
             User.server_id == getattr(self, "server_id", None),
         ).first()
         if existing:

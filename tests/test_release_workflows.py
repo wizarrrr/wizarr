@@ -57,6 +57,33 @@ def test_run_scripts_get_their_values_from_the_environment():
     )
 
 
+@pytest.mark.parametrize(
+    ("workflow", "job", "version"),
+    [
+        ("ci.yml", "docker-dev", "dev"),
+        (
+            "release.yml",
+            "stable-release",
+            "${{ steps.version.outputs.tag_name }}",
+        ),
+    ],
+)
+def test_image_has_the_labels_of_wizarr(workflow, job, version):
+    # The image inherits the org.opencontainers.image labels of its uv base
+    # image (GitHub #1479). docker/metadata-action writes the same 8 labels
+    # with the data of this repository, and the highest tag is the version.
+    path = GITHUB_DIR / "workflows" / workflow
+    steps = yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"][job]["steps"]
+    actions = [step.get("uses", "").split("@")[0] for step in steps]
+    build = steps[actions.index("docker/build-push-action")]
+
+    assert build["with"].get("labels") == "${{ steps.meta.outputs.labels }}"
+    before = actions[: actions.index("docker/build-push-action")]
+    meta = steps[before.index("docker/metadata-action")]
+    assert meta["id"] == "meta"
+    assert meta["with"] == {"tags": f"type=raw,value={version}"}
+
+
 # Oldest commit first. git log shows the newest commit first.
 SUBJECTS = [
     r"-n",

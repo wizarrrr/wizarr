@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 10:00+0000\n"
-"PO-Revision-Date: 2026-12-22 10:16+0000\n"
+"POT-Creation-Date: 2026-12-24 10:23+0000\n"
+"PO-Revision-Date: 2026-12-24 10:28+0000\n"
 "Last-Translator: Kisnov <kisnov@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/wizarr/wizarr-"
 "universal/ca/>\n"
@@ -1042,18 +1042,24 @@ msgid "Navidrome"
 msgstr "Navidrome"
 
 msgid "The Navidrome account 'admin' is not an administrator."
-msgstr ""
+msgstr "El compte 'admin' de Navidrome no és administrador."
 
+#, fuzzy
 msgid ""
 "Navidrome answers on /rest, but Wizarr could not sign in on /auth/login. "
 "Wizarr needs /auth/login and /api of Navidrome to manage users. If you use a "
 "reverse proxy, let it pass these paths."
 msgstr ""
+"Navidrome respon a /rest, però Wizarr no ha pogut iniciar la sessió a /auth/"
+"login. Wizarr necessita /auth/login i /api de Navidrome per gestionar els "
+"usuaris. Si fas servir un proxy invers, deixa que hi passin aquests camins."
 
 msgid ""
 "Navidrome refused the password. Wizarr signs in as the Navidrome account "
 "'admin': enter the password of this account."
 msgstr ""
+"Navidrome ha rebutjat la contrasenya. Wizarr inicia la sessió amb el compte "
+"'admin' de Navidrome: introdueix la contrasenya d'aquest compte."
 
 msgid "Invalid API token, or the token does not have the 'user:read' ACL."
 msgstr "El testimoni de l'API no és vàlid o no té l'ACL 'user:read'."
@@ -3021,6 +3027,19 @@ msgstr ""
 msgid "Description"
 msgstr "Descripció"
 
+msgid "Public guide"
+msgstr ""
+
+msgid ""
+"Everyone who has the link can read the steps of this bundle, without an "
+"invitation. The help page of the wizard lists this guide."
+msgstr ""
+
+msgid ""
+"\"Protect Wizard Access\" is on. The public link works only after you turn "
+"that setting off (Settings > General)."
+msgstr ""
+
 #, fuzzy
 msgid "Preset"
 msgstr "Predefinit"
@@ -3087,8 +3106,14 @@ msgstr ""
 "Les etapes que utilitzen categories personalitzades conserven aquí el seu "
 "ordre."
 
+msgid "Public"
+msgstr ""
+
 msgid "Add Step"
 msgstr "Afegeix una etapa"
+
+msgid "Copy the public link"
+msgstr ""
 
 msgid "Preview Wizard"
 msgstr "Previsualitza l'auxiliar"
@@ -3500,6 +3525,9 @@ msgstr "Guia de configuració"
 
 msgid "Select your server to open its setup guide."
 msgstr "Selecciona el teu servidor per obrir-ne la guia de configuració."
+
+msgid "Select a setup guide to open it."
+msgstr ""
 
 #, python-format
 msgid "Open the setup guide for %(name)s"
@@ -4106,33 +4134,40 @@ msgid "Go to Komga"
 msgstr "Ves a Komga"
 
 msgid "What is Navidrome?"
-msgstr ""
+msgstr "Què és Navidrome?"
 
 msgid "Welcome to Our Navidrome Server"
-msgstr ""
+msgstr "Benvingut al nostre servidor de Navidrome"
 
 msgid ""
 "Great news — you now have access to our **music library** through Navidrome!"
 msgstr ""
+"Bones notícies: ara tens accés a la nostra **biblioteca de música** a través "
+"de Navidrome!"
 
 msgid ""
 "Navidrome is a music server. You sign in with the account that you made a "
 "moment ago, and you listen in your browser or in an app."
 msgstr ""
+"Navidrome és un servidor de música. Inicies la sessió amb el compte que "
+"acabes de crear i escoltes la música al navegador o en una aplicació."
 
 msgid "Listen with an app"
-msgstr ""
+msgstr "Escolta amb una aplicació"
 
 msgid ""
 "Navidrome works with the music apps that support Subsonic. In the app, enter "
 "the address of the server, your username and your password."
 msgstr ""
+"Navidrome funciona amb les aplicacions de música compatibles amb Subsonic. A "
+"l'aplicació, introdueix l'adreça del servidor, el teu nom d'usuari i la teva "
+"contrasenya."
 
 msgid "Some apps"
-msgstr ""
+msgstr "Algunes aplicacions"
 
 msgid "Go to Navidrome"
-msgstr ""
+msgstr "Ves a Navidrome"
 
 msgid "What is Plex?"
 msgstr "Què és Plex?"

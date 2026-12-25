@@ -59,6 +59,7 @@ from ...services.media.service import (
     server_type_choices,
     upsert_scanned_libraries,
 )
+from ...services.public_url import public_link
 from ..auth.sessions import sign_in
 
 setup_bp = Blueprint("setup", __name__, url_prefix="/setup")
@@ -338,6 +339,11 @@ def scan_libraries():
     return render_template("setup/_libraries.html", libs=libs, error=error)
 
 
+def _guest_link(invitation: Invitation) -> str:
+    """The link of *invitation* to copy and send."""
+    return public_link(url_for("public.invite", code=invitation.code), request.host_url)
+
+
 @setup_bp.route("/invite", methods=["GET", "POST"])
 @admin_step
 @limiter.limit("30 per minute", methods=["POST"])
@@ -379,9 +385,7 @@ def invite():
         bundles=bundles,
         expiry=request.form.get("expires", DEFAULT_EXPIRY),
         created=created,
-        link=url_for("public.invite", code=created.code, _external=True)
-        if created
-        else None,
+        link=_guest_link(created) if created else None,
         error=error,
     ), (400 if error else 200)
 
@@ -403,9 +407,7 @@ def done():
         # The scan of step 3 adds the rows; the step is done when it is saved.
         libraries_done=bool(libs) and _resume_step() != RESUME_LIBRARIES,
         invitation=invitation,
-        link=url_for("public.invite", code=invitation.code, _external=True)
-        if invitation
-        else None,
+        link=_guest_link(invitation) if invitation else None,
     )
 
 

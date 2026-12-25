@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import PasswordField, StringField
-from wtforms.validators import DataRequired, Email, EqualTo, Length, Regexp
+from wtforms.validators import DataRequired, Email, EqualTo, Length, Optional, Regexp
 
 from app.forms.validators import (
     USERNAME_ALLOWED_CHARS_MESSAGE,
@@ -55,3 +55,19 @@ class JoinForm(FlaskForm):
         validators=[DataRequired(), Length(min=6, max=10)],
         render_kw={"minlength": 6, "maxlength": 10},
     )
+
+
+# app.services.join_email picks the form for the setting of the admin.
+
+
+class JoinFormOptionalEmail(JoinForm):
+    email = StringField(
+        "Email",
+        filters=[strip_filter],
+        validators=[Optional(), Email()],
+    )
+
+
+class JoinFormWithoutEmail(JoinForm):
+    # No field: a value that the browser sends anyway is not read.
+    email = None

@@ -9,9 +9,14 @@ from flask_babel import gettext as _
 
 from app.extensions import db
 from app.models import Identity, Invitation, MediaServer, User
+from app.services.identity_linking import link_accounts_of_join
 from app.services.invites import (
+    Guest,
+    accounts_of_guest,
     claim_invitation,
     is_invite_valid,
+    name_taken_message,
+    needs_plex_sign_in,
     release_invitation,
     unused_servers,
 )
@@ -43,6 +48,11 @@ class InvitationManager:
         if not invitation:
             return None
 
+        if invitation.max_people:
+            # Different people. The accounts of one person get linked in
+            # MediaClient._create_user_with_identity_linking.
+            return None
+
         if invitation.unlimited:
             # For UNLIMITED invitations: only link users with the same EMAIL (same person)
             if not email or "@" not in email:
@@ -56,7 +66,9 @@ class InvitationManager:
 
             # Check if there are any users with the same code but different emails
             other_users = (
-                User.query.filter_by(code=code).filter(User.email != email).first()
+                User.query.filter_by(code=code)
+                .filter(User.email.is_distinct_from(email))
+                .first()
             )
             if other_users:
                 # Other users exist with different emails - don't link
@@ -131,14 +143,22 @@ class InvitationManager:
         if not valid:
             return False, None, [message]
 
+        if needs_plex_sign_in(inv):
+            message = _("Open your invitation link again to sign in with Plex.")
+            return False, None, [message]
+
         # Only one redemption of a limited invitation may make accounts.
         server_ids = [server.id for server in servers_to_process if server]
-        claim = claim_invitation(inv, server_ids)
+        guest = Guest.of(username, email)
+        claim = claim_invitation(inv, server_ids, guest)
         if claim is None:
             return (
                 False,
                 None,
-                [_("This invitation is being used right now. Try again later.")],
+                [
+                    name_taken_message(inv, guest)
+                    or _("This invitation is being used right now. Try again later.")
+                ],
             )
         try:
             # Accounts only on the servers that no redemption used yet.
@@ -173,6 +193,7 @@ class InvitationManager:
 
         errors = []
         success_count = 0
+        joined = set()  # the ids of the users of this join
 
         for server in servers_to_process:
             if not server:
@@ -207,15 +228,23 @@ class InvitationManager:
                         # Only set used_by for unlimited invites if not already set
                         # For limited invites, used_by should track the single user
                         if user and (
-                            not invitation.unlimited or not invitation.used_by
+                            not (invitation.unlimited or invitation.max_people)
+                            or not invitation.used_by
                         ):
                             invitation.used_by = user  # type: ignore
+                        if user:
+                            joined.add(user.id)
                         mark_server_used(invitation, server.id, user)
+                        # With a number of people: also from an earlier request.
+                        joined |= accounts_of_guest(invitation)
                 else:
                     errors.append(f"{server.name} ({server.server_type}): {msg}")
 
             except Exception as e:
                 errors.append(f"{server.name} ({server.server_type}): {e!s}")
+
+        if not email:
+            link_accounts_of_join([*joined])
 
         # Return results
         if success_count > 0:

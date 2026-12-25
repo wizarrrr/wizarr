@@ -22,9 +22,12 @@ from app.services import plex_join
 from app.services.invitation_flow.summary import InviteSummary
 from app.services.invitation_flow.workflows import INVITE_TEMPLATE
 from app.services.invites import (
+    Guest,
     claim_invitation,
     is_invite_valid,
     release_invitation,
+    resume_place,
+    servers_done,
 )
 from app.services.media.jellyfin import login_screen_policy
 from app.services.media.plex import (
@@ -177,8 +180,15 @@ def _plex_login_error(code: str, message: str, status: int = 200):
     )
 
 
-def _plex_servers_used(invitation: Invitation, server_ids: list[int]) -> bool:
-    """True when a limited invitation is used on all these Plex servers."""
+def _plex_servers_used(
+    invitation: Invitation, server_ids: list[int], guest: Guest
+) -> bool:
+    """True when a limited invitation is used on all these Plex servers.
+
+    With a number of people: when *guest* has used it on all of them.
+    """
+    if invitation.max_people:
+        return servers_done(invitation, guest).issuperset(server_ids)
     if invitation.unlimited:
         return False
     used = (
@@ -283,7 +293,18 @@ def join():
                 "There was an issue setting up your access. Please contact your server admin."
             )
 
-            if _plex_servers_used(invitation, plex_server_ids):
+            guest = Guest.of(None, None)
+            if invitation.max_people:
+                try:
+                    username, email = oauth_account(token)
+                except Exception as e:
+                    structlog.get_logger().error(
+                        "Unexpected error during Plex OAuth", code=code, error=str(e)
+                    )
+                    return _plex_login_error(code, setup_error)
+                guest = Guest.of(username, email)
+
+            if _plex_servers_used(invitation, plex_server_ids, guest):
                 # The Plex step of this limited invite is done. The same Plex
                 # account can continue to the next step, also in a new browser.
                 try:
@@ -297,10 +318,14 @@ def join():
                     return _plex_login_error(
                         code, _("This invitation has already been used."), 409
                     )
+                if invitation.max_people:
+                    resume_place(invitation, guest)
             else:
                 # Only one redemption of a limited invitation may share the Plex
                 # servers. handle_oauth_token marks each server that it shares.
-                claim = claim_invitation(invitation, plex_server_ids)
+                claim = claim_invitation(
+                    invitation, plex_server_ids, guest, proven=True
+                )
                 if claim is None:
                     return _plex_login_error(
                         code,
@@ -358,7 +383,7 @@ def join():
         "kavita",
         "komga",
     ):
-        from app.forms.join import JoinForm
+        from app.services.join_email import join_form
 
         # Get server name for the invitation using the new resolver if available
         try:
@@ -378,7 +403,7 @@ def join():
             name_setting = Settings.query.filter_by(key="server_name").first()
             server_name = name_setting.value if name_setting else "Media Server"
 
-        form = JoinForm()
+        form = join_form(invitation, servers)
         form.code.data = code
         return render_template(
             INVITE_TEMPLATE,
@@ -486,7 +511,10 @@ def manifest():
 # ─── Password prompt for multi-server invites ───────────────────────────────
 
 
-def _server_used(invitation: Invitation, server: MediaServer) -> bool:
+def _server_used(invitation: Invitation, server: MediaServer, plex_user: User) -> bool:
+    if invitation.max_people:
+        guest = Guest.of(plex_user.username, plex_user.email)
+        return server.id in servers_done(invitation, guest)
     return bool(
         db.session.execute(
             db.select(invitation_servers.c.used).where(
@@ -534,7 +562,7 @@ def _password_step(
         for s in invitation.servers
         if s.server_type != "plex"
         and not _has_account(invitation, s, plex_user)
-        and (invitation.unlimited or not _server_used(invitation, s))
+        and (invitation.unlimited or not _server_used(invitation, s, plex_user))
     ]
     if not servers:
         return None, "No servers left to provision"
@@ -815,7 +843,8 @@ def password_prompt(code):
         # Only one redemption of a limited invitation may make accounts.
         invited = cast(Any, invitation.servers)
         server_ids = [s.id for s in invited if s.server_type != "plex"]
-        claim = claim_invitation(invitation, server_ids)
+        guest = Guest.of(plex_user.username, plex_user.email)
+        claim = claim_invitation(invitation, server_ids, guest, proven=True)
         if claim is None:
             return (
                 render_template(

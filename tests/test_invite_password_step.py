@@ -115,7 +115,7 @@ def media_client():
         yield client
 
 
-def _mixed_invite(session, code, *, unlimited=False, extra=("jellyfin",)):
+def _mixed_invite(session, code, *, unlimited=False, extra=("jellyfin",), **fields):
     plex = MediaServer(
         name="Plex", server_type="plex", url="http://plex:32400", api_key="plex"
     )
@@ -128,7 +128,7 @@ def _mixed_invite(session, code, *, unlimited=False, extra=("jellyfin",)):
         )
         for server_type in extra
     ]
-    invitation = Invitation(code=code, used=False, unlimited=unlimited)
+    invitation = Invitation(code=code, used=False, unlimited=unlimited, **fields)
     invitation.servers.extend([plex, *others])
     session.add(invitation)
     session.commit()
@@ -719,3 +719,184 @@ def test_mixed_invite_gives_kavita_the_invite_download_role(
     kavita_user = User.query.join(MediaServer).filter_by(server_type="kavita").one()
     assert kavita_user.token == "7"
     assert kavita_user.allow_downloads is download_role
+
+
+# ─── An invitation for a number of people (#487) ────────────────────────────
+
+
+def _places_used(invitation):
+    from app.services.invites import places_used
+
+    db.session.expire_all()
+    return places_used([invitation])[invitation.id]
+
+
+def _sign_in(browser, code, plex_user):
+    return browser.post("/join", data={"code": code, "token": f"token-{plex_user}"})
+
+
+def test_plex_step_and_password_step_take_one_place(
+    app, session, fake_plex, media_client
+):
+    invitation = _mixed_invite(session, "PLACES01", max_people=2)
+    browsers = {name: app.test_client() for name in ("alice", "bob")}
+
+    # Both people do the Plex step first. Then the invitation is full, but
+    # each of them can still do the password step.
+    for number, (name, browser) in enumerate(browsers.items(), start=1):
+        _plex_step(browser, "PLACES01", name)
+        assert _places_used(invitation) == number
+    assert invitation.used is True
+    assert _sign_in(app.test_client(), "PLACES01", "carol").status_code == 404
+    for browser in browsers.values():
+        assert browser.get("/j/PLACES01/password").status_code == 200
+        assert browser.post("/j/PLACES01/password", data=PASSWORD).status_code == 302
+        # The password step is for one time.
+        assert browser.post("/j/PLACES01/password", data=PASSWORD).status_code == 404
+
+    assert _places_used(invitation) == 2
+    assert _accounts("plex") == _accounts("jellyfin") == ["alice", "bob"]
+    assert media_client.created == ["alice", "bob"]
+
+
+def test_plex_steps_of_two_people_at_the_same_time(app, client, session, fake_plex):
+    invitation = _mixed_invite(session, "PLACES02", max_people=2)
+    others = []
+
+    def bob_and_carol_sign_in():
+        for name in ("bob", "carol"):
+            others.extend(
+                _in_other_thread(
+                    lambda name=name: _sign_in(app.test_client(), "PLACES02", name)
+                )
+            )
+
+    def share(email, *_args):
+        if email == "alice@example.com":
+            bob_and_carol_sign_in()
+
+    with patch.object(plex_service, "_invite_user", share):
+        _plex_step(client, "PLACES02", "alice")
+
+    bob, carol = others
+    assert bob.status_code == 302
+    assert carol.status_code == 409
+    assert BUSY_MESSAGE in carol.data
+    assert _accounts("plex") == ["alice", "bob"]
+    assert _places_used(invitation) == 2
+
+
+def test_failed_plex_step_gives_the_place_back(app, session, fake_plex, monkeypatch):
+    invitation = _mixed_invite(session, "PLACES03", max_people=2)
+
+    def refuse_share(*_args):
+        raise plex_service.PlexInvitationError("Plex is down")
+
+    with monkeypatch.context() as broken:
+        broken.setattr(plex_service, "_invite_user", refuse_share)
+        for name in ("alice", "bob", "carol"):
+            assert _sign_in(app.test_client(), "PLACES03", name).status_code == 200
+    assert _places_used(invitation) == 0
+
+    for name in ("carol", "bob"):
+        _plex_step(app.test_client(), "PLACES03", name)
+    assert _places_used(invitation) == 2
+
+
+def test_the_plex_account_opens_the_place_in_a_new_browser(
+    app, client, session, fake_plex, media_client
+):
+    invitation = _mixed_invite(session, "PLACES04", max_people=2, duration="30")
+    _plex_step(client, "PLACES04", "alice")
+    alice = User.query.filter_by(username="alice").one()
+    alice.expires = expires = alice.expires - datetime.timedelta(days=20)
+    session.commit()
+
+    later = app.test_client()
+    _plex_step(later, "PLACES04", "alice")
+    # Another person takes the last place. The place of alice stays.
+    _plex_step(app.test_client(), "PLACES04", "bob")
+    assert later.post("/j/PLACES04/password", data=PASSWORD).status_code == 302
+
+    assert _places_used(invitation) == 2
+    assert media_client.created == ["alice"]
+    # The expiry of alice is the same.
+    session.expire_all()
+    rows = User.query.join(MediaServer).filter(MediaServer.server_type == "plex")
+    assert rows.filter(User.username == "alice").one().expires == expires
+
+
+def test_a_deleted_plex_guest_cannot_use_the_invitation_again(
+    app, client, session, fake_plex
+):
+    invitation = _mixed_invite(session, "PLACES05", max_people=3)
+    _plex_step(client, "PLACES05", "alice")
+    session.delete(User.query.filter_by(username="alice").one())
+    session.commit()
+
+    for browser in (client, app.test_client()):
+        response = _sign_in(browser, "PLACES05", "alice")
+        assert response.status_code == 409
+        assert b"This invitation has already been used." in response.data
+
+    assert _accounts("plex") == []
+    assert _places_used(invitation) == 1
+
+
+def test_retry_shares_only_the_second_plex_server(
+    app, client, session, fake_plex, media_client
+):
+    invitation = _mixed_invite(session, "PLACES06", max_people=2, extra=("plex",))
+    shares = []
+    down = {"Plex": False, "Second": True}
+    max(invitation.servers, key=lambda server: server.id).name = "Second"
+    session.commit()
+
+    def share(email, _code, _user_id, server):
+        if down[server.name]:
+            raise plex_service.PlexInvitationError("Plex is down")
+        shares.append((server.name, email))
+
+    with patch.object(plex_service, "_invite_user", share):
+        assert _sign_in(client, "PLACES06", "alice").status_code == 200
+        assert _places_used(invitation) == 1
+        down["Second"] = False
+        assert _sign_in(client, "PLACES06", "alice").status_code == 302
+
+    names = sorted(name for name, _email in shares)
+    assert names == ["Plex", "Second"]
+    assert _places_used(invitation) == 1
+
+
+def test_password_step_of_another_person_in_the_same_browser(
+    client, session, fake_plex, media_client
+):
+    """The password step works for the person of the last Plex sign-in."""
+    invitation = _mixed_invite(session, "PLACES07", max_people=3)
+    _plex_step(client, "PLACES07", "alice")
+    _plex_step(client, "PLACES07", "bob")
+
+    assert client.post("/j/PLACES07/password", data=PASSWORD).status_code == 302
+
+    assert media_client.created == ["bob"]
+    assert _accounts("jellyfin") == ["bob"]
+    assert _places_used(invitation) == 2
+
+
+def test_each_person_gets_a_directory_account_in_the_password_step(
+    app, session, fake_plex, media_client
+):
+    invitation = _mixed_invite(session, "PLACES08", max_people=2)
+
+    with _ldap() as (_exists, create, _remove):
+        for name in ("alice", "bob"):
+            browser = app.test_client()
+            _plex_step(browser, "PLACES08", name)
+            response = browser.post("/j/PLACES08/password", data=PASSWORD)
+            assert response.status_code == 302
+
+    assert [call.kwargs["username"] for call in create.call_args_list] == [
+        "alice",
+        "bob",
+    ]
+    assert _places_used(invitation) == 2

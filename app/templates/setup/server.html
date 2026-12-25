@@ -88,10 +88,15 @@
         </div>
         <div id="setup-api-key"
              x-show="type && type !== 'plex' && type !== 'romm'">
-          {{ field("api_key", _("API Key") , value=typed.api_key, id="api_key", autocomplete="off", attrs={":disabled": "type === 'plex' || type === 'romm'", "spellcheck": "false"}) }}
-          <p class="text-meta text-fg-muted" x-show="type === 'cwng'" x-cloak>
-            {{ _("Paste a Calibre-Web NextGen service token (starts with cwng_st_). Create it in CWNG under Admin → Service tokens. Needs CWNG v4.1.87 or later.") }}
-          </p>
+          {{ field("api_key", _("API Key") , value=typed.api_key, id="api_key", autocomplete="off", attrs={":disabled": "type === 'plex' || type === 'romm'", ":aria-describedby": "type === 'navidrome' ? 'api-key-navidrome-help' : type === 'cwng' ? 'api-key-cwng-help' : null", "spellcheck": "false"}) }}
+          <p id="api-key-navidrome-help"
+             class="mt-1.5 text-meta text-fg-muted"
+             x-show="type === 'navidrome'"
+             x-cloak>{{ _('Enter the password of the Navidrome account "admin". Navidrome has no API keys.') }}</p>
+          <p id="api-key-cwng-help"
+             class="mt-1.5 text-meta text-fg-muted"
+             x-show="type === 'cwng'"
+             x-cloak>{{ _("Paste a Calibre-Web NextGen service token (starts with cwng_st_). Create it in CWNG under Admin → Service tokens. Needs CWNG v4.1.87 or later.") }}</p>
         </div>
         <div id="setup-romm-credentials"
              class="space-y-5"

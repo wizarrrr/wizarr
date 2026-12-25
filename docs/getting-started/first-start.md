@@ -15,3 +15,17 @@ Until the first admin account exists, any person who opens the instance first ca
 {% endhint %}
 
 If all admin accounts are deleted after the setup, the setup wizard does not open again. Use the recovery tool to create an admin account (see [Password and Passkey Recovery](../using-wizarr/password-passkey-recovery.md)).
+
+## Email on the join form
+
+By default, a guest must give an email to create an account. To change this, go to **Settings → General** and set **Email on the join form**:
+
+| Value | What the guest sees |
+|---|---|
+| **Required** | The email field. The guest must fill it. |
+| **Optional** | The email field. The guest can leave it empty. |
+| **Hidden** | No email field. |
+
+- Komga and Drop refuse an account without an email. If the invitation includes one of them, the email is always required.
+- Wizarr uses the email to match the accounts of one person. Without an email, it links only the accounts that the guest creates in one join. You can link other accounts yourself in **People**.
+- Plex gives the email of the Plex account, so this setting does not change invitations that start with a Plex sign-in.

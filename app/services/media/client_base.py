@@ -21,6 +21,7 @@ from http.cookiejar import DefaultCookiePolicy
 from typing import TYPE_CHECKING, Any
 
 import requests
+from sqlalchemy import ColumnElement, or_
 
 from app.extensions import db
 from app.models import MediaServer, Settings, User
@@ -114,6 +115,18 @@ def register_media_client(name: str):
         return cls
 
     return decorator
+
+
+class NotConfirmedError(RuntimeError):
+    """The server did not confirm that it deleted the account.
+
+    It has no ``response``, so a caller does not read a 404 behind it as
+    "the account is gone". The error of the request is the ``__cause__``.
+    """
+
+
+class ProtectedAccountError(ValueError):
+    """Wizarr manages guests only: it does not touch this account."""
 
 
 def _traceback_worth_logging(exc: Exception) -> bool:
@@ -226,6 +239,10 @@ class MediaClient(ABC):
     # throttle reads this value, so that it does not count such a call as a
     # successful sync.
     remote_errors: int = 0
+
+    # True when a server of this type refuses an account without an e-mail.
+    # Then the join form always asks for it (``app.services.join_email``).
+    needs_email: bool = False
 
     # NOTE: keep *url_key* & *token_key* keyword arguments so older subclass
     # calls (e.g. super().__init__(url_key="server_url")) continue to work.
@@ -582,6 +599,17 @@ class MediaClient(ABC):
         # Return proxy URL with token
         return f"/image-proxy?token={quote_plus(token)}"
 
+    @staticmethod
+    def _same_name_or_email(username: str, email: str) -> ColumnElement[bool]:
+        """Match the users that have this username or this e-mail.
+
+        The e-mail counts only when the guest gave one: two guests without
+        an e-mail are not one person.
+        """
+        if not email:
+            return User.username == username
+        return or_(User.username == username, User.email == email)
+
     def _create_user_with_identity_linking(self, user_kwargs: dict) -> User:
         """Create a User record with intelligent identity linking based on invitation type.
 
@@ -589,6 +617,7 @@ class MediaClient(ABC):
 
         - **Limited invitations**: Always link users with the same code (same person across servers)
         - **Unlimited invitations**: Only link users with same code AND same email (same person across servers)
+        - **Invitations for a number of people**: Only link the accounts that one person got from this invitation
 
         This prevents the bug where different people using the same unlimited invite
         would get incorrectly linked, while still allowing the same person to be
@@ -610,7 +639,17 @@ class MediaClient(ABC):
             invitation = Invitation.query.filter_by(code=code).first()
 
             if invitation:
-                if not invitation.unlimited:
+                if invitation.max_people:
+                    # Only the accounts that this person got from this invitation.
+                    from app.services.invites import accounts_of_guest
+
+                    existing_user = User.query.filter(
+                        User.id.in_(accounts_of_guest(invitation)),
+                        User.identity_id.is_not(None),
+                    ).first()
+                    if existing_user:
+                        user_kwargs["identity_id"] = existing_user.identity_id
+                elif not invitation.unlimited:
                     # LIMITED invites: Always link users with same code (same person across servers)
                     existing_user = User.query.filter_by(code=code).first()
                     if existing_user and existing_user.identity_id:
@@ -680,6 +719,13 @@ class MediaClient(ABC):
 
     @abstractmethod
     def delete_user(self, *args, **kwargs):
+        """Delete the account, or raise when the server does not confirm it.
+
+        The callers remove the Wizarr row when this returns, and also when
+        it raises an error with a 404 response. So do not log an error and
+        return, and do not raise a 404 for an account that can still be
+        there. Never delete an administrator of the server.
+        """
         raise NotImplementedError
 
     def reset_password(self, user_identifier: str, new_password: str) -> bool:  # noqa: ARG002
@@ -1108,6 +1154,14 @@ class RestApiMixin(MediaClient):
             )
             logging.info("→ %s", response.status_code)
             response.raise_for_status()
+            # requests follows a 302 or a 303 with a GET. The answer can be
+            # 200 then (a sign-in page), but nothing was deleted.
+            if (
+                method.upper() == "DELETE"
+                and getattr(response, "history", None)
+                and response.request.method != "DELETE"
+            ):
+                raise NotConfirmedError("The server redirected the delete request")
             return response
         except Exception as e:
             self.remote_errors += 1
@@ -1122,6 +1176,63 @@ class RestApiMixin(MediaClient):
         backend that sends a secret in another place can remove it here too.
         """
         outbound.redact_exception(exc)
+
+    # Confirmed deletes ---------------------------------------------------
+
+    def _fetch_all_accounts(self) -> dict[str, Any]:
+        """Return each account of the server by id.
+
+        Optional. For a server whose ``_fetch_remote_users`` leaves accounts
+        out.
+        """
+        return self._fetch_remote_users()
+
+    def _complete_user_list(self) -> dict[str, Any]:
+        """Return all accounts of the server by id, or raise.
+
+        The error has no 404 response: a 404 for the list does not say that
+        one account is gone. An empty list is an error too, because the
+        account that Wizarr uses is always on it.
+        """
+        try:
+            accounts = self._fetch_all_accounts()
+        except requests.HTTPError as exc:
+            raise NotConfirmedError(f"Could not read the user list: {exc}") from exc
+        if not accounts:
+            raise NotConfirmedError("The server returned an empty user list")
+        return accounts
+
+    def _is_administrator(self, account: dict[str, Any]) -> bool:
+        """True when *account* of the user list is an administrator."""
+        raise NotImplementedError
+
+    def _refuse_administrator(self, account: dict[str, Any], user_id: str) -> None:
+        if self._is_administrator(account):
+            raise ProtectedAccountError(
+                f"Wizarr does not delete the account '{user_id}': "
+                "it is an administrator of the server"
+            )
+
+    def _delete_account(self, path: str, user_id: str) -> None:
+        """Delete the account *user_id* at *path*, for ``delete_user``.
+
+        A 404 means "the account is gone" only when the user list does not
+        have the account. A reverse proxy also answers 404 when the server
+        behind it is down.
+        """
+        account = self._complete_user_list().get(user_id)
+        if account is not None:
+            self._refuse_administrator(account, user_id)
+        try:
+            self.delete(path)
+        except requests.HTTPError as exc:
+            if getattr(exc.response, "status_code", None) != 404:
+                raise
+            if account is not None:
+                raise NotConfirmedError(
+                    f"404 for the account '{user_id}', but it is on the user list"
+                ) from exc
+            logging.info("The account %s is already gone on the server", user_id)
 
     # Convenience helpers ------------------------------------------------
 

@@ -28,6 +28,8 @@ FILTERED_LATEST_BOOKS = 100
 class KomgaClient(RestApiMixin):
     """Wrapper around the Komga REST API using credentials from Settings."""
 
+    needs_email = True  # The e-mail is the login name.
+
     @classmethod
     def check_connection(cls, url: str, token: str) -> tuple[bool, str]:
         from app.services.servers import check_komga
@@ -154,7 +156,10 @@ class KomgaClient(RestApiMixin):
 
     def delete_user(self, user_id: str) -> None:
         """Delete a Komga user."""
-        self.delete(f"/api/v2/users/{user_id}")
+        self._delete_account(f"/api/v2/users/{user_id}", user_id)
+
+    def _is_administrator(self, account: dict[str, Any]) -> bool:
+        return "ADMIN" in (account.get("roles") or [])
 
     def get_user(self, user_id: str) -> dict[str, Any]:
         """Get user info in legacy format for backward compatibility."""

@@ -23,6 +23,24 @@
       <div class="mt-4 flex justify-end">{{ button(_("Apply"), type="submit") }}</div>
     </form>
   {% endcall %}
+  {% call card(_("Activity History")) %}
+    <form method="post"
+          action="{{ url_for('activity.activity_settings') }}"
+          hx-post="{{ url_for('activity.activity_settings') }}"
+          hx-target="#tab-body"
+          hx-swap="innerHTML">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="set_retention">
+      {# The values are RETENTION_CHOICES of app/services/activity/retention.py. #}
+      {{ select("retention_days", _("Keep activity history for"), [
+        (90, _("90 days")),
+        (365, _("1 year")),
+        (730, _("2 years")),
+        (0, _("Keep forever")),
+      ], selected=retention_days, id="activity-retention", help=_("Wizarr deletes older history once a day. This includes imported history.")) }}
+      <div class="mt-4 flex justify-end">{{ button(_("Apply"), type="submit") }}</div>
+    </form>
+  {% endcall %}
   {% call card(_("Data Management"), _("Cleanup live telemetry and import historical sessions from connected servers")) %}
     <div class="flex flex-col gap-4 rounded-control bg-surface-2 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div class="min-w-0">

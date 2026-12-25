@@ -4,6 +4,7 @@
 {% extends "admin/_people.html" %}
 {% from "components/button.html" import button %}
 {% from "components/icon.html" import icon %}
+{% from "components/modal.html" import modal %}
 {% block people_tab %}members{% endblock people_tab %}
 {% block people_actions %}
   {# Manual sync: always gets fresh data from the media servers #}
@@ -124,4 +125,7 @@
       </div>
     </div>
   </div>
+  {# The accounts that their server did not remove (_partials/delete_failed.html) #}
+  {% call modal("delete-failed-dialog", _("Remove user"), size="sm") %}
+  {% endcall %}
 {% endblock people_body %}

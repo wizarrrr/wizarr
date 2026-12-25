@@ -147,7 +147,7 @@ def general_settings():
         flash(_("Settings saved successfully!"), "success")
         # Reload settings from database and create a fresh form to display updated values
         current = _load_settings()
-        form = GeneralSettingsForm(data=current)
+        form = GeneralSettingsForm(formdata=None, data=current)
 
     app_version = os.getenv("APP_VERSION", "dev")
 

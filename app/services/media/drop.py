@@ -42,6 +42,8 @@ def _error_message(response: requests.Response) -> str:
 class DropClient(RestApiMixin):
     """Drop media server client using System token authentication."""
 
+    needs_email = True
+
     @classmethod
     def check_connection(cls, url: str, token: str) -> tuple[bool, str]:
         from app.services.servers import check_drop
@@ -251,12 +253,13 @@ class DropClient(RestApiMixin):
     def delete_user(self, user_id: str):
         """Delete a Drop user."""
         try:
-            resp = self.delete(f"/api/v1/admin/users/{user_id}")
-            if resp.status_code not in (200, 204):
-                resp.raise_for_status()
+            self._delete_account(f"/api/v1/admin/users/{user_id}", user_id)
         except Exception as exc:
             logging.error("Drop: failed to delete user – %s", exc)
             raise
+
+    def _is_administrator(self, account: dict[str, Any]) -> bool:
+        return bool(account.get("admin"))
 
     def get_user(self, user_id: str) -> dict[str, Any]:
         """Get user info in legacy format for backward compatibility."""

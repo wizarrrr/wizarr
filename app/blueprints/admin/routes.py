@@ -3,7 +3,7 @@ import logging
 import math
 import os
 from collections import defaultdict
-from urllib.parse import urlparse
+from typing import NamedTuple
 
 from flask import (
     Blueprint,
@@ -41,14 +41,18 @@ from app.services.identity_linking import (
     link_user_accounts,
     primary_account,
 )
-from app.services.invites import create_invite
+from app.services.invites import create_invite, places_used
+from app.services.media.delete_failure import failure_reason, server_is_unreachable
 from app.services.media.service import (
     EMAIL_RE,
     delete_user,
+    forget_user,
     get_now_playing_all_servers,
+    has_remote_account,
     scan_libraries_for_server,
     upsert_scanned_libraries,
 )
+from app.services.public_url import browser_base, get_public_url, public_link
 from app.services.update_check import (
     check_update_available,
     get_manifest_last_fetch,
@@ -210,10 +214,7 @@ def invite():
                 ldap_enabled=ldap_enabled,
             ), 400
 
-        current_url = request.headers.get("HX-Current-URL")
-        parsed_url = urlparse(current_url)
-        host_url = f"{parsed_url.scheme}://{parsed_url.netloc}"
-        link = f"{host_url}/j/{invite.code}"
+        link = public_link(f"/j/{invite.code}", browser_base())
 
         invitations = Invitation.query.order_by(Invitation.created.desc()).all()
         response = make_response(
@@ -374,6 +375,7 @@ def invite_table():
             )
         ).fetchall()
         flags = {(r.invite_id, r.server_id): bool(r.used) for r in raw_flags}
+    used_places = places_used(invites)
 
     # ------------------------------------------------------------------
     # 4. Time context (timezone aware strongly recommended)
@@ -465,6 +467,12 @@ def invite_table():
             # Optional: if you track per-server user redemption, attach here.
             # setattr(srv, "used_by", <User or None>)
 
+        if inv.max_people:
+            # The flag of a server says that one person used it. This
+            # invitation is used when all places are taken.
+            all_used = stored_used
+            inv.places_used = used_places[inv.id]
+
         inv.used = any_used
         inv.all_used = all_used
 
@@ -502,6 +510,7 @@ def invite_table():
         total_pages=total_pages,
         start_index=offset + 1 if invites else 0,
         end_index=offset + len(invites),
+        public_url=get_public_url(),
     )
 
 
@@ -1069,17 +1078,139 @@ def unlink_account():
     return response
 
 
+class _KeptAccount(NamedTuple):
+    """An account that its media server did not remove."""
+
+    user_id: int
+    username: str
+    server_name: str
+    server_type: str | None
+    reason: str
+
+
+def _kept_account(user: User, reason: str = "") -> _KeptAccount:
+    server = user.server
+    return _KeptAccount(
+        user.id,
+        user.username,
+        server.name if server else _("Local"),
+        server.server_type if server else None,
+        reason,
+    )
+
+
+def _delete_accounts(user_ids: list[int]) -> tuple[int, list[_KeptAccount]]:
+    """Delete accounts, each one only once its server confirms.
+
+    A server that cannot be reached or refuses the delete keeps the Wizarr row,
+    so the account can be found and removed on the next try. Returns the number
+    of removed accounts, and each account that was not removed.
+    """
+    removed = 0
+    kept: list[_KeptAccount] = []
+    # server id: reason. A try can take the full timeout, so ask a server that
+    # does not answer only one time.
+    unreachable: dict[int, str] = {}
+    for uid in user_ids:
+        user = db.session.get(User, uid)
+        if user is None:
+            continue
+        if user.server_id in unreachable and has_remote_account(user):
+            kept.append(_kept_account(user, unreachable[user.server_id]))
+            continue
+        # Read the names now: the rollback expires the row.
+        account, server_id = _kept_account(user), user.server_id
+        try:
+            delete_user(uid, require_remote=True)
+            removed += 1
+        except Exception as exc:
+            db.session.rollback()
+            logging.warning(
+                "Kept %s on %s, the server did not remove it: %s",
+                account.username,
+                account.server_name,
+                exc,
+            )
+            account = account._replace(reason=failure_reason(exc))
+            if server_is_unreachable(exc):
+                unreachable[server_id] = account.reason
+            kept.append(account)
+    return removed, kept
+
+
+def _delete_failed_response(
+    kept: list[_KeptAccount],
+    removed: int = 0,
+    *,
+    dialog: str = "delete-user-dialog",
+    retry: tuple[str, str] = ("admin.process_user_deletion", "server_accounts"),
+):
+    """Show the accounts that a delete did not remove in a dialog of the page.
+
+    ``dialog`` is a modal() of the page that sent the request. ``retry`` is the
+    endpoint for "Try again" and the name of its field.
+    """
+    endpoint, field = retry
+    response = make_response(
+        render_template(
+            "_partials/delete_failed.html",
+            kept=kept,
+            removed=removed,
+            retry_url=url_for(endpoint),
+            retry_field=field,
+        )
+    )
+    response.headers["HX-Retarget"] = f"#{dialog}-body"
+    response.headers["HX-Reswap"] = "innerHTML"
+    response.headers["HX-Trigger"] = "refreshUserTable"
+    return response
+
+
+def _users_removed_response() -> Response:
+    """All accounts are gone: close the dialog and load the table again.
+
+    On the person page, js/pages/person.js opens People on "usersRemoved". Do
+    not send closeModal: it would load the deleted person again (404).
+    """
+    response = Response("")
+    response.headers["HX-Trigger"] = "refreshUserTable"
+    # After the (empty) swap: js/ui/dialog.js opens a dialog that gets a swap.
+    response.headers["HX-Trigger-After-Settle"] = "ui:close-dialog, usersRemoved"
+    return response
+
+
+def _posted_ids(field: str) -> list[int]:
+    return [int(value) for value in request.form.getlist(field) if value.isdecimal()]
+
+
 @admin_bp.post("/users/bulk-delete")
 @login_required
 def bulk_delete_users():
-    ids = request.form.getlist("uids")
-    for uid in ids:
-        delete_user(int(uid))
+    removed, kept = _delete_accounts(_posted_ids("uids"))
+    if kept:
+        return _delete_failed_response(
+            kept,
+            removed,
+            dialog="delete-failed-dialog",
+            retry=("admin.bulk_delete_users", "uids"),
+        )
+    return _users_removed_response()
 
-    # Trigger user table refresh to preserve filters/sorting
-    response = Response("")
-    response.headers["HX-Trigger"] = "refreshUserTable"
-    return response
+
+@admin_bp.post("/users/remove-from-wizarr")
+@login_required
+def remove_from_wizarr():
+    """Remove accounts from Wizarr only: the way out for a server that is gone.
+
+    No request goes to the media server, LDAP or a companion app.
+    """
+    # The names of the fields of the two dialogs that have this action.
+    ids = _posted_ids("uids") or _posted_ids("server_accounts")
+    if not ids:
+        return Response("No accounts selected", status=400)
+    for uid in ids:
+        forget_user(uid)
+    return _users_removed_response()
 
 
 @admin_bp.post("/users/<int:user_id>/remove-from-server/<int:server_id>")
@@ -1088,7 +1219,20 @@ def remove_user_from_server_endpoint(user_id: int, server_id: int):
     """Remove a user from a specific server while preserving other server accounts."""
     from app.services.media.service import remove_user_from_server
 
-    success = remove_user_from_server(user_id, server_id)
+    user = db.session.get(User, user_id)
+    account = _kept_account(user) if user else None
+    try:
+        success = remove_user_from_server(user_id, server_id, require_remote=True)
+    except Exception as exc:
+        db.session.rollback()
+        logging.warning(
+            "Kept user %s on server %s, the server did not remove it: %s",
+            user_id,
+            server_id,
+            exc,
+        )
+        assert account is not None  # without a user there is no remote call
+        return _delete_failed_response([account._replace(reason=failure_reason(exc))])
 
     if success:
         # Trigger user table refresh to show updated server badges
@@ -1130,20 +1274,16 @@ def delete_user_modal(user_id: int):
 @login_required
 def process_user_deletion():
     """Process the user deletion based on selected server accounts."""
-    selected_accounts = request.form.getlist("server_accounts")
+    selected_accounts = _posted_ids("server_accounts")
 
     if not selected_accounts:
         return Response("No accounts selected", status=400)
 
     # Remove users from their respective servers
-    for account_id in selected_accounts:
-        delete_user(int(account_id))
-
-    # No closeModal: it would load the deleted person again (404).
-    # js/pages/person.js closes the dialog and opens People.
-    response = Response("")
-    response.headers["HX-Trigger"] = "refreshUserTable"
-    return response
+    removed, kept = _delete_accounts(selected_accounts)
+    if kept:
+        return _delete_failed_response(kept, removed)
+    return _users_removed_response()
 
 
 @admin_bp.get("/users/<int:user_id>/reset-password-modal")
@@ -1166,7 +1306,7 @@ def reset_password_modal(user_id: int):
     if existing_token and existing_token.is_valid():
         # Token exists and is valid - show it
         reset_path = f"/reset/{existing_token.code}"
-        reset_url = request.url_root.rstrip("/") + reset_path
+        reset_url = public_link(reset_path, request.url_root)
         expires_at = existing_token.expires_at.strftime("%Y-%m-%d %H:%M UTC")
 
         return render_template(
@@ -1209,7 +1349,7 @@ def generate_reset_link(user_id: int):
 
         # Generate the full reset URL
         reset_path = f"/reset/{token.code}"
-        reset_url = request.url_root.rstrip("/") + reset_path
+        reset_url = public_link(reset_path, request.url_root)
 
         # Format expiry time
         expires_at = token.expires_at.strftime("%Y-%m-%d %H:%M UTC")

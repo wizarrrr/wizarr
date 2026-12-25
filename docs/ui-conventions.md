@@ -156,7 +156,12 @@ shows its column name: give each `cell()` its column label.
   `<form method="dialog">`: some tests expect pages without a form.
 - htmx: load content with `hx-get` and `hx-target="#<id>-body"`. The swap
   opens the dialog. To close it from the server, send the response header
-  `HX-Trigger: ui:close-dialog`.
+  `HX-Trigger: ui:close-dialog`. For a request from inside the dialog with
+  `hx-swap="none"`, use `HX-Trigger-After-Settle`: htmx sends its swap event
+  also for an empty swap, and that opens the dialog again.
+- To show an error in a dialog, send it with `HX-Retarget: #<id>-body` and
+  `HX-Reswap: innerHTML`. `tests/test_response_targets.py` fails for a
+  target that no template has.
 - A side sheet (a dialog at the end side, full height; full screen on
   phones): add the class `ui-sheet` to a `ui-dialog`. Example: the
   create-invite sheet in `modals/invite_sheet.html`.
@@ -239,7 +244,8 @@ translates them. Put `x-cloak` on elements that start hidden.
 | Home | `#nowPlayingContent`, `#latestInvitesContainer`, `#serverHealthContainer` (+ their `hx-trigger` polling), `#newInviteBtn`, `#invite-modal` | `home.html` JS, `tests/test_now_playing_errors.py` |
 | What's new | `#whats-new` (and `#whats-new-body`), `#whats-new-loader`, `#whats-new-button`, `#account-menu-button`, `data-edition`, `data-seen-url`, `data-pending` | `js/pages/whats-new.js`, `tests/test_whats_new.py`, `tests/e2e/test_whats_new_e2e.py` |
 | Invitations | `#invite-dialog`, `#inviteModalContent`, the `HX-Target` switch in `modals/invite.html`, `/invite/table` filters | `tests/test_invite_table_*.py`, `tests/test_invite_library_*.py` |
-| Users | `#server_filter`, `#search_query`, `#order_sel`, `#users_page`, `refreshUserTable` trigger, `/hx/users/sync` | `users.html`, `tests/test_user_*.py` |
+| Users | `#server_filter`, `#search_query`, `#order_sel`, `#users_page`, `refreshUserTable` trigger, `/hx/users/sync`, `#delete-failed-dialog` | `users.html`, `tests/test_user_*.py` |
+| Person page | `#person-page`, `#delete-user-dialog`, `usersRemoved` trigger, `[data-kept-person]`, `[data-delete-problem]` | `js/pages/person.js`, `_partials/delete_failed.html`, `tests/e2e/test_delete_refused_e2e.py` |
 | Settings | `#tab-body`, every tab `hx-get` URL, `#create-server-modal`, `#step-modal` | `tests/e2e/test_auth_flows_csrf_e2e.py`, settings JS |
 | Setup wizard | `#setup-progress`, `#setup-server-form`, the `server_type` radios, `#api_key`, `#api_key_plex`, `[data-plex-signin]`, `#plex-signin-status`, `#server_name`, `#connection-result`, `#setup-libraries`, `#link`, `#setup-summary`, the `#setup-*` buttons | `tests/test_setup_wizard.py`, `tests/e2e/test_setup_wizard_e2e.py`, `js/pages/setup.js` |
 | Login / profile | `#username`, `#password`, `#password-login`, `#passkey-login`, `#current-password`, `#new-password`, `#confirm-password`, `#password-result` | `tests/e2e/test_auth_flows_csrf_e2e.py`, `tests/test_passkey_2fa.py` |

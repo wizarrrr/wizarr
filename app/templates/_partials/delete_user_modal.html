@@ -1,6 +1,8 @@
 {# The body of the "Delete user" dialog of the person page
    (GET /users/<id>/delete-modal). The admin picks the server accounts to
-   remove. The Alpine component deleteAccounts is in js/pages/person.js. #}
+   remove. The Alpine component deleteAccounts is in js/pages/person.js.
+   When a server does not remove an account, _partials/delete_failed.html
+   replaces this form. #}
 {% from "components/button.html" import button %}
 {% from "components/form.html" import checkbox %}
 {% from "components/modal.html" import modal_actions %}
@@ -9,13 +11,12 @@
       hx-swap="none"
       hx-include="this"
       hx-disabled-elt="find button[type='submit']"
-      data-person-delete
       x-data="deleteAccounts">
   <div class="flex items-center gap-3 rounded-card bg-surface-2 p-3">
     {{ avatar(display_name) }}
     <div class="min-w-0">
       <p class="truncate font-semibold text-fg">{{ display_name }}</p>
-      <p class="truncate text-meta text-fg-muted">{{ user_email or _("Home User") }}</p>
+      <p class="truncate text-meta text-fg-muted">{{ user_email or (_("Home User") if "plex" in accounts|map(attribute="server.server_type")|list else _("No email")) }}</p>
     </div>
   </div>
   <p class="mt-4 text-body text-fg">{{ _("Select which servers to remove the user from:") }}</p>

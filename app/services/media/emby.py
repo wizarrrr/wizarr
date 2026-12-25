@@ -2,10 +2,9 @@ import logging
 from typing import TYPE_CHECKING
 
 import structlog
-from sqlalchemy import or_
 
 from app.extensions import db
-from app.models import Invitation, MediaServer, User
+from app.models import Invitation, MediaServer
 
 from .auth_headers import media_browser_auth_headers
 from .client_base import get_http_session, register_media_client
@@ -308,13 +307,9 @@ class EmbyClient(JellyfinClient):
         if not current_server:
             return success, message
 
-        # Get the user that was just created
-        user = User.query.filter(
-            or_(User.username == username, User.email == email),
-            User.server_id == server_id,
-        ).first()
-
-        if not user:
+        # The id of the account that was just created
+        user_id = self._joined_user_id
+        if not user_id:
             return success, message
 
         # Determine download, live TV, and mobile uploads settings using universal columns
@@ -334,11 +329,11 @@ class EmbyClient(JellyfinClient):
 
         # Update the user policy with download, live TV, and mobile uploads settings
         try:
-            current_policy = self.get(f"/Users/{user.token}").json().get("Policy", {})
+            current_policy = self.get(f"/Users/{user_id}").json().get("Policy", {})
             current_policy["EnableContentDownloading"] = allow_downloads
             current_policy["EnableLiveTvAccess"] = allow_live_tv
             current_policy["AllowCameraUpload"] = allow_mobile_uploads
-            self.set_policy(user.token, current_policy)
+            self.set_policy(user_id, current_policy)
         except Exception as e:
             logging.error(
                 f"Failed to set Emby download/live TV/mobile uploads permissions for user {username}: {e!s}"
