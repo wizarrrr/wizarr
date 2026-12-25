@@ -13,6 +13,9 @@ from app.services.media import (
     service,
 )
 from app.services.media.client_base import CLIENTS, MediaClient, store_joined_user
+from tests.test_cwng_unseen_guests import _guest, _hide, cwng  # noqa: F401
+from tests.test_cwng_unseen_guests import server as cwng_server  # noqa: F401
+from tests.test_plex_pending_invite_sync import world  # noqa: F401
 
 
 class FakeClient(MediaClient):
@@ -220,3 +223,60 @@ def test_a_stored_value_that_is_not_json_does_not_stop_the_sync(session):
     _sync(server, "ana")
 
     assert _names(server) == ["ana"]
+
+
+def test_a_cwng_account_that_the_token_cannot_see_stays_left_out(
+    session,
+    cwng,  # noqa: F811
+    cwng_server,  # noqa: F811
+):
+    """CWNG lists readers only. An account that is not listed can still exist."""
+    user, account_id = _guest(cwng, session, cwng_server)
+    cwng.add_user("bo", password="Password-1", roles={"viewer": True})
+    client = CLIENTS["cwng"](media_server=cwng_server)
+    service.forget_user(user.id)
+
+    _hide(cwng, account_id)
+    client.list_users()
+    cwng.users[account_id]["roles"]["upload"] = False
+    client.list_users()
+
+    assert _names(cwng_server) == ["bo"]
+
+
+def test_a_plex_guest_who_accepts_the_invite_later_stays_left_out(world):  # noqa: F811
+    (guest,) = world.guest_rows()
+    service.forget_user(guest.id)
+    world.sync()
+
+    world.accept()
+    world.sync()
+
+    assert world.guest_rows() == []
+
+
+def test_an_account_removed_during_the_sync_stays_left_out(session):
+    """The sync reads the list again after its last remote call, in the lock."""
+    server = _server(session)
+    _sync(server, "ana", "bo", "gone")
+    left_out_accounts.add(server.id, "old")
+    session.commit()
+
+    class SlowClient(FakeClient):
+        def _keys_not_to_prune(self, keys):
+            # Another process.
+            with db.engine.begin() as other:
+                other.execute(db.text("DELETE FROM user WHERE username = 'ana'"))
+                other.execute(
+                    db.text("UPDATE settings SET value = :value WHERE key = :key"),
+                    {
+                        "value": json.dumps({str(server.id): ["ana", "old"]}),
+                        "key": left_out_accounts.SETTING_KEY,
+                    },
+                )
+            return ()
+
+    _sync(server, "ana", "bo", client=SlowClient)
+
+    assert _names(server) == ["bo"]
+    assert left_out_accounts.keys(server.id) == {"ana"}

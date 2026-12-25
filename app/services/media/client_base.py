@@ -438,6 +438,14 @@ class MediaClient(ABC):
         can_prune = True
         kept_keys: Collection[str] = ()
         not_listed = {key for key, _ in prunable.values()}
+        # The same question for a left out account: is it gone, or can the
+        # server only not list it now? An empty list says nothing.
+        left_out_not_listed = (
+            left_out_accounts.keys(server_id) - remote_users.keys()
+            if remote_users
+            else set()
+        )
+        not_listed |= left_out_not_listed
         if not_listed:
             try:
                 kept_keys = self._keys_not_to_prune(not_listed)
@@ -497,10 +505,10 @@ class MediaClient(ABC):
 
             # A left out account that has a row is in Wizarr (it joined
             # again). One that the server does not list is gone, except when
-            # the server lists no account at all.
+            # the backend keeps its key.
             no_longer = left_out & known_keys
-            if remote_users:
-                no_longer |= left_out - remote_users.keys()
+            if can_prune:
+                no_longer |= left_out_not_listed.difference(kept_keys)
             if no_longer:
                 with db.session.no_autoflush:
                     left_out_accounts.discard(server_id, no_longer)
@@ -574,8 +582,9 @@ class MediaClient(ABC):
     def _keys_not_to_prune(self, keys: set[str]) -> Collection[str]:  # noqa: ARG002
         """Return the keys of ``keys`` whose rows ``list_users`` must keep.
 
-        Optional. ``keys`` are the keys of stored rows that the server does
-        not list, so ``list_users`` is about to delete these rows. It calls
+        Optional. ``keys`` are the keys of stored rows and of left out
+        accounts (``left_out_accounts``) that the server does not list, so
+        ``list_users`` is about to delete these rows and entries. It calls
         this only when there is such a row, after the other remote calls
         and before the first database write. A remote call is permitted
         here. Raise when the answer is not known: then the sync deletes no
