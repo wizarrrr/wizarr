@@ -152,7 +152,7 @@ def _delete_from_companion_apps(user: User) -> None:
     try:
         from app.services.ombi_client import delete_user_from_connections
 
-        connection_results = delete_user_from_connections(user.token)
+        connection_results = delete_user_from_connections(user)
 
         for result in connection_results:
             if result["status"] == "success":
