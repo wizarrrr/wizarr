@@ -1029,12 +1029,14 @@ def invalidate_server_caches(server_id: int | None = None) -> None:
     Call this when a server is created, edited or deleted. The next user sync
     of that server runs, and the next health and now-playing calls fetch new
     data. The image proxy forgets the old origin and auth headers of the
-    server, and the next Plex call makes a new connection.
+    server, and the next Plex call makes a new connection. A RomM without an
+    activity API is asked for its sessions again.
     """
     # Local imports: plex.py imports this module.
     from app.services.image_proxy import ImageProxyService
     from app.services.media.navidrome import NavidromeClient
     from app.services.media.plex import clear_plex_connection_cache
+    from app.services.media.romm import forget_missing_activity_api
 
     with _user_sync_state_lock:
         if server_id is None:
@@ -1057,6 +1059,7 @@ def invalidate_server_caches(server_id: int | None = None) -> None:
     # server are not known here, so clear all entries. This is cheap: each
     # Plex server connects again one time on its next call.
     clear_plex_connection_cache()
+    forget_missing_activity_api()
 
 
 # ---------------------------------------------------------------------------

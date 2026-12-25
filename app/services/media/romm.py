@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import logging
+import threading
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -9,9 +10,11 @@ if TYPE_CHECKING:
 
 import requests
 import structlog
+from cachetools import TTLCache
 
 from app.extensions import db
 from app.models import Invitation, User
+from app.services import outbound
 from app.services.invites import is_invite_valid
 
 from .client_base import (
@@ -52,6 +55,20 @@ needs:
 # server that pages its users.
 USER_PAGE_SIZE = 100
 USER_PAGE_CAP = 1000
+
+# The URLs of the servers without an activity API (RomM before 5.0). Wizarr
+# reads the sessions every 30 seconds, and again for the dashboard, so it does
+# not ask such a server again for this time. Then it sees an update of RomM.
+# TTLCache is not thread-safe: the lock guards each read and write.
+_ACTIVITY_API_RETRY = 3600  # seconds
+_no_activity_api: TTLCache = TTLCache(maxsize=32, ttl=_ACTIVITY_API_RETRY)
+_no_activity_api_lock = threading.Lock()
+
+
+def forget_missing_activity_api() -> None:
+    """Ask each server for its sessions again. For a server edit or delete."""
+    with _no_activity_api_lock:
+        _no_activity_api.clear()
 
 
 @register_media_client("romm")
@@ -398,14 +415,20 @@ class RommClient(RestApiMixin):
         can tell a failed poll from a server with no sessions. Entries that
         cannot be read are skipped. Returns [] when the server reports no
         sessions, or when RomM itself answers 404 because it is older than
-        5.0 and has no activity API.
+        5.0 and has no activity API. Such a server is not asked again for
+        ``_ACTIVITY_API_RETRY`` seconds.
         """
+        with _no_activity_api_lock:
+            if self.url in _no_activity_api:
+                return []
         try:
-            response = self.get(f"{self.API_PREFIX}/activity")
+            response = self.get(
+                f"{self.API_PREFIX}/activity", expected_error=self._is_missing_route
+            )
         except requests.HTTPError as exc:
             if not self._is_missing_route(exc.response):
                 raise
-            logging.debug("RomM: no /api/activity on this server (needs RomM 5.0+)")
+            self._remember_missing_activity_api()
             return []
 
         entries = response.json()
@@ -420,6 +443,19 @@ class RommClient(RestApiMixin):
                 # One bad entry must not hide the other sessions.
                 logging.warning("RomM: failed to read a session – %s", exc)
         return sessions
+
+    def _remember_missing_activity_api(self) -> None:
+        with _no_activity_api_lock:
+            # Two polls at the same time write one line.
+            is_known = self.url in _no_activity_api
+            _no_activity_api[self.url] = True
+        if not is_known:
+            logging.warning(
+                "RomM at %s shows no active sessions: it has no /api/activity, "
+                "which needs RomM 5.0 or later. Wizarr asks again in %d minutes.",
+                outbound.redact_urls(self.url or ""),
+                _ACTIVITY_API_RETRY // 60,
+            )
 
     @staticmethod
     def _is_missing_route(response: requests.Response | None) -> bool:

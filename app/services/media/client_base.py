@@ -16,7 +16,7 @@ import os
 import re
 import threading
 from abc import ABC, abstractmethod
-from collections.abc import Collection
+from collections.abc import Callable, Collection
 from http.cookiejar import DefaultCookiePolicy
 from typing import TYPE_CHECKING, Any
 
@@ -1178,12 +1178,21 @@ class RestApiMixin(MediaClient):
     # Thin wrappers around ``requests`` so subclasses never import it
     # ------------------------------------------------------------------
 
-    def _request(self, method: str, path: str, **kwargs):
+    def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        expected_error: Callable[[Any], bool] | None = None,
+        **kwargs,
+    ):
         """Make HTTP request with consistent error handling and logging.
 
         The call uses the shared pooled session, so it reuses TCP/TLS
         connections. A ``timeout`` keyword overrides ``self.timeout`` for this
-        call only.
+        call only. ``expected_error`` gets the response of a failed request.
+        When it returns True, the error is raised without the ERROR line,
+        because the caller handles it.
         """
         if self.url is None:
             raise ValueError("Media server URL is not configured")
@@ -1213,7 +1222,8 @@ class RestApiMixin(MediaClient):
         except Exception as e:
             self.remote_errors += 1
             self._redact_error(e)
-            logging.error("Request failed: %s", e)
+            if not (expected_error and expected_error(getattr(e, "response", None))):
+                logging.error("Request failed: %s", e)
             raise
 
     def _redact_error(self, exc: Exception) -> None:
