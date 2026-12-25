@@ -63,15 +63,19 @@ def _host(address: str) -> str | None:
     try:
         parts = urlsplit(address)
         port = parts.port  # raises for a port that is not a number
+        host = parts.hostname or ""
+        if ":" not in host:
+            # A browser sends an international name in ASCII (xn--...).
+            host = host.encode("idna").decode()
     except ValueError:
         return None
-    host = parts.hostname
-    if not host or "@" in parts.netloc or any(char.isspace() for char in host):
+    if not host or "@" in parts.netloc or "*" in host or any(map(str.isspace, host)):
         return None
     if ":" in host:
         host = f"[{host}]"
     # A browser does not send the standard port of the scheme.
-    if port is None or port == {"http": 80, "https": 443}.get(parts.scheme):
+    standard = {"http": (80,), "https": (443,)}.get(parts.scheme, (80, 443))
+    if port is None or port in standard:
         return host
     return f"{host}:{port}"
 

@@ -52,6 +52,9 @@ def _form(server=None, **more):
         ("Join.VPN.example.com=" + VPN, {"join.vpn.example.com": VPN}),
         ("https://join.vpn.example.com/ = " + VPN, {"join.vpn.example.com": VPN}),
         ("https://join.example.com:443 = " + VPN, {"join.example.com": VPN}),
+        # A browser sends no standard port, and an international name in ASCII.
+        ("join.example.com:443 = " + VPN, {"join.example.com": VPN}),
+        ("jöin.example = " + VPN, {"xn--jin-sna.example": VPN}),
         ("192.168.1.5:5690 = " + VPN, {"192.168.1.5:5690": VPN}),
         ("[fd00::1]:5690 = " + VPN, {"[fd00::1]:5690": VPN}),
         ("a.example = https://x.example/?a=b", {"a.example": "https://x.example/?a=b"}),
@@ -76,6 +79,8 @@ def test_parse_lines(app, text, expected):
         "join.example.com:port = https://media.example.com",
         "user@join.example.com = https://media.example.com",
         "two words = https://media.example.com",
+        "*.example.com = https://media.example.com",
+        "join..example.com = https://media.example.com",
         f"a.example = {MAIN}\nA.example = {VPN}",
     ],
 )
