@@ -25,6 +25,7 @@
       {% set progress_percent = (session.progress * 100) | round(1) %}
       {% set duration = session.duration_ms %}
       {% set position = session.position_ms %}
+      {% set device_name = session.device_name if session.device_name != session.client %}
       {% set ti = session.transcoding_info or {} %}
       {% set is_transcoding = ti.is_transcoding %}
       {% set direct_play = ti.direct_play %}
@@ -79,10 +80,7 @@
             </p>
             <p class="flex items-center gap-1.5 text-meta text-fg-muted">
               {{ icon('computer-desktop', 'size-4 shrink-0') }}
-              <span class="truncate">
-                {{- session.client -}}
-                {%- if session.device_name and session.device_name != session.client %} · {{ session.device_name }}{% endif -%}
-              </span>
+              <span class="truncate">{{ session.client }}{% if device_name %} · {{ device_name }}{% endif %}</span>
             </p>
             <p class="mt-2">{{ badge(stream_label, stream_tone, dot=False) }}</p>
             {% if position and duration %}
@@ -126,7 +124,7 @@
             {{ row(_("Title"), session.media_title) }}
             {{ row(_("User"), session.user_name) }}
             {{ row(_("Client"), session.client) }}
-            {{ row(_("Device"), session.device_name) }}
+            {% if device_name %}{{ row(_("Device"), device_name) }}{% endif %}
             {{ row(_("Server"), session.server_name) }}
             {{ row(_("State"), session.state|capitalize) }}
             {% if session.server_type == "audiobookshelf" %}
