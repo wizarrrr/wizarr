@@ -660,12 +660,14 @@ def _create_remaining_accounts(
     from app.services.expiry import calculate_user_expiry
     from app.services.invites import mark_server_used
     from app.services.media.client_base import CLIENTS, store_joined_user
+    from app.services.media.cwng import CwngError
     from app.services.media.navidrome import NavidromeUsernameTaken
     from app.services.media.service import get_client_for_media_server
 
     # Calculate expiry will be done per-server to allow server-specific expiry
 
     failed = []
+    refused = []
     name_taken = False
     created = 0
     for srv in servers:
@@ -722,7 +724,10 @@ def _create_remaining_accounts(
                     allow_downloads=allow_downloads,
                 )
             elif srv.server_type == "cwng":
-                allow_downloads = permissions["allow_downloads"]
+                # Same rule as a CWNG-only invite (CwngClient._do_join): the
+                # invitation decides, not the default of the server.
+                allow_downloads = client._invite_allow_downloads(invitation)
+                permissions["allow_downloads"] = allow_downloads
                 uid = client.create_user(
                     username,
                     pw,
@@ -775,6 +780,9 @@ def _create_remaining_accounts(
                 # The existing account stays as it is. The name comes from
                 # Plex, so the invitee cannot choose another one here.
                 name_taken = True
+            elif isinstance(exc, CwngError):
+                # CWNG tells the invitee why, for example its password rules.
+                refused.append(f"{srv.name}: {exc}")
             logging.error("Failed to provision user on %s: %s", srv.name, exc)
             if new_navidrome_id and client is not None:
                 # No row in Wizarr means no expiry, and a retry would find
@@ -797,6 +805,7 @@ def _create_remaining_accounts(
                 "Wizarr could not create your account on %(servers)s. Try again.",
                 servers=", ".join(failed),
             )
+            error = " ".join([error, *refused])
         return _password_page(code, invitation, plex_user, servers, error=error)
 
     # The Plex step allows one password step only

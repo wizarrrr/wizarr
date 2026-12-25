@@ -15,7 +15,7 @@ from app.models import Invitation, MediaServer, Settings, User
 from app.services import invites
 from app.services.media import client_base
 from app.services.media.cwng import CwngClient
-from tests.cwng_fake import TOKEN, URL, FakeCwng
+from tests.cwng_fake import PASSWORD_REFUSED, TOKEN, URL, FakeCwng
 from tests.test_invite_password_step import _plex_step
 from tests.test_invite_password_step import fake_plex as fake_plex  # a fixture
 
@@ -239,6 +239,45 @@ def test_a_failed_join_takes_no_place(app, session, cwng):
 
 
 # ─── After a Plex sign-in ────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("server_default", [False, True])
+@pytest.mark.parametrize("allowed", [False, True])
+@pytest.mark.parametrize("plex", [False, True])
+def test_the_invitation_decides_about_downloads(
+    app, session, cwng, fake_plex, plex, allowed, server_default
+):
+    """The same rule with and without Plex: the switch of the invitation."""
+    servers = ("plex", "cwng") if plex else ("cwng",)
+    _invite(*servers, allow_downloads=allowed, server_default=server_default)
+    browser = app.test_client()
+
+    if plex:
+        _plex_step(browser, CODE, plex_user="sam")
+        response = _password_step(browser)
+    else:
+        response = _join(browser, email="sam@example.com")
+
+    assert response.status_code == 302
+    assert cwng.user("sam")["roles"]["download"] is allowed
+    assert _rows()[0].allow_downloads is allowed
+
+
+def test_the_password_step_says_why_cwng_refused(app, session, cwng, fake_plex):
+    _invite("plex", "cwng", duration="7")
+    browser = app.test_client()
+    _plex_step(browser, CODE, plex_user="sam")
+
+    refused = _password_step(browser, WEAK)
+
+    assert refused.status_code == 200
+    page = refused.get_data(as_text=True)
+    assert "could not create your account on Books" in page
+    assert PASSWORD_REFUSED.replace("'", "&#39;") in page
+    assert _password_step(browser).status_code == 302
+    [row] = _rows()
+    assert row.username == "sam"
+    assert row.expires is not None
 
 
 @pytest.mark.parametrize("people", [None, 2])
