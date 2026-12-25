@@ -38,6 +38,7 @@ FORM_SERVERS = [
     "romm",
     "navidrome",
     "drop",
+    "cwng",
 ]
 
 

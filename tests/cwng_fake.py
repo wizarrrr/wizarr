@@ -6,8 +6,11 @@ The answers follow the CWNG v4.1.87+ service-token contract
 - ``Authorization: Bearer cwng_st_...``; a wrong or revoked token is 401.
 - ``GET /api/v1/admin/users`` returns ``{"items": [...]}`` of reader
   accounts only. Guest and trusted accounts are omitted.
-- ``POST /api/v1/admin/users`` returns 201. A taken name or email is 400.
-  Blocked roles are 403.
+- ``POST /api/v1/admin/users`` returns 201. A taken name or email is 400,
+  also in other letters. No email is fine: CWNG stores NULL. Blocked roles
+  are 403.
+- A password must follow the rules of CWNG. This fake has the default rules:
+  8 characters, a small and a capital letter, a digit and a special character.
 - ``POST /api/v1/admin/users/<id>`` updates a reader.
 - ``POST /api/v1/admin/users/<id>/delete`` returns 204. Hidden accounts
   and missing ids are 404.
@@ -27,6 +30,9 @@ import requests
 URL = "http://cwng.lan:8083"
 TOKEN = "cwng_st_test_token_not_a_real_secret"
 BLOCKED_ROLES = ("admin", "upload", "edit", "delete_books")
+
+_PASSWORD_RULES = re.compile(r"^(?=.{8,}$)(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[^\w\s])")
+PASSWORD_REFUSED = "Password doesn't comply with password validation rules"
 
 _USER_PATH = re.compile(r"^/api/v1/admin/users/(\d+)$")
 _DELETE_PATH = re.compile(r"^/api/v1/admin/users/(\d+)/delete$")
@@ -65,6 +71,9 @@ class FakeCwng:
         self.passwords: dict[int, str] = {}
         self.next_id = 1
         self.calls: list[tuple[str, str, dict]] = []
+        # The answer to each request while CWNG is down: an error to raise, or
+        # (status, body) of the proxy before it.
+        self.down: Exception | tuple[int, object] | None = None
         self.add_user(
             "admin",
             password="Admin-Password-1",
@@ -139,7 +148,9 @@ class FakeCwng:
         method = method.upper()
         path = unquote(urlsplit(url).path)
         self.calls.append((method, path, kwargs))
-        status, body = self._answer(method, path, kwargs)
+        if isinstance(self.down, Exception):
+            raise self.down
+        status, body = self.down or self._answer(method, path, kwargs)
         return _response(url, status, body)
 
     def handle_http(self, method, path, headers, body_bytes):
@@ -204,13 +215,16 @@ class FakeCwng:
                     "A service token can't grant these roles: " + ", ".join(asked),
                     403,
                 )
-        if self.user(name) or (
-            data.get("email")
-            and any(u["email"] == data.get("email") for u in self.users.values())
-        ):
+        if self._is_taken("name", name):
             return _error("invalid_request", "This username is already taken", 400)
-        if len(password) < 8:
-            return _error("invalid_request", "Password does not meet the rules", 400)
+        if not _PASSWORD_RULES.match(password):
+            return _error("invalid_request", PASSWORD_REFUSED, 400)
+        if self._is_taken("email", data.get("email")):
+            return _error(
+                "invalid_request",
+                "Found an existing account for this Email address",
+                400,
+            )
         user_id = self.add_user(
             name,
             password=password,
@@ -218,6 +232,12 @@ class FakeCwng:
             roles=roles if isinstance(roles, dict) else {"viewer": True},
         )
         return 201, self._serialize(self.users[user_id])
+
+    def _is_taken(self, field, value):
+        value = (value or "").strip().lower()
+        return bool(value) and any(
+            user[field].lower() == value for user in self.users.values()
+        )
 
     def _visible(self, user_id):
         user = self.users.get(user_id)
@@ -247,6 +267,8 @@ class FakeCwng:
                 return _error(
                     "invalid_request", "password must be a non-empty string", 400
                 )
+            if not _PASSWORD_RULES.match(password):
+                return _error("invalid_request", PASSWORD_REFUSED, 400)
             self.passwords[user_id] = password
         return 200, self._serialize(user)
 
