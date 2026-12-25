@@ -26,6 +26,7 @@ class FakeJellyfin:
         self.plugin = plugin
         self.plugin_accepts = plugin_accepts
         self.fail_paths: set[str] = set()
+        self.lose_policy_answer = False
         self.policies: dict[str, dict] = {}
         self.names: dict[str, str] = {}
         self.sessions: set[str] = set()
@@ -68,6 +69,10 @@ class FakeJellyfin:
         if method == "GET":
             return 200, {"Id": user_id, "Policy": self.policies[user_id]}
         self.policies[user_id] = body
+        if self.lose_policy_answer and body["AuthenticationProviderId"] != (
+            DEFAULT_PROVIDER
+        ):
+            return 504, None  # a proxy gave up, but Jellyfin did the change
         return 204, None
 
     def sign_in(self, body, headers):
@@ -202,5 +207,13 @@ def test_refused_user_keeps_the_jellyfin_login(client, directory, jellyfin):
 def test_error_does_not_fail_the_join(client, directory, jellyfin):
     fake = jellyfin()
     fake.fail_paths = {"/Auth/Providers"}
+
+    assert _join(client, fake) == (DEFAULT_PROVIDER, DEFAULT_RESET)
+
+
+def test_lost_answer_does_not_leave_a_refused_user_on_ldap(client, directory, jellyfin):
+    """Jellyfin can do the change when Wizarr only gets an error for it."""
+    fake = jellyfin(plugin_accepts=False)
+    fake.lose_policy_answer = True
 
     assert _join(client, fake) == (DEFAULT_PROVIDER, DEFAULT_RESET)

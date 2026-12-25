@@ -569,6 +569,12 @@ class JellyfinClient(RestApiMixin):
             if LDAP_PROVIDER_ID not in {provider["Id"] for provider in providers}:
                 return False
             old_policy = self.get(f"/Users/{user_id}").json()["Policy"]
+        except Exception:
+            logging.exception("Jellyfin: could not set the LDAP login of %s", username)
+            return False
+
+        try:
+            # After an error, Jellyfin can have done the change (a lost answer).
             self.set_policy(
                 user_id,
                 {
@@ -577,11 +583,6 @@ class JellyfinClient(RestApiMixin):
                     "PasswordResetProviderId": LDAP_PROVIDER_ID,
                 },
             )
-        except Exception:
-            logging.exception("Jellyfin: could not set the LDAP login of %s", username)
-            return False
-
-        try:
             token = self._sign_in(username, password)
         except Exception:
             logging.warning(
