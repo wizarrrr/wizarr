@@ -11,6 +11,7 @@ from app.services.invites import is_invite_valid
 from .auth_headers import media_browser_auth_headers
 from .client_base import (
     EMAIL_RE,
+    ClientCapabilities,
     RestApiMixin,
     get_http_session,
     register_media_client,
@@ -50,6 +51,7 @@ class JellyfinClient(RestApiMixin):
 
     # The id of the account that the last join of this client created.
     _joined_user_id: str | None = None
+    capabilities = ClientCapabilities(disable=True)
 
     @classmethod
     def check_connection(cls, url: str, token: str) -> tuple[bool, str]:

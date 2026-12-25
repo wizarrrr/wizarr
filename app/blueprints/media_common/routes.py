@@ -106,9 +106,9 @@ def create_media_blueprint(server_type: str, url_prefix: str) -> Blueprint:
         if form.validate_on_submit():
             success, redirect_code, errors = InvitationManager.process_invitation(
                 code=form.code.data or "",
-                username=form.username.data or "",
-                password=form.password.data or "",
-                confirm_password=form.confirm_password.data or "",
+                username=form.data.get("username") or "",
+                password=form.data.get("password") or "",
+                confirm_password=form.data.get("confirm_password") or "",
                 email=form.data.get("email") or "",
             )
 
