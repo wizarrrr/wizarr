@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:23+0000\n"
+"POT-Creation-Date: 2026-12-25 10:33+0000\n"
 "PO-Revision-Date: 2025-11-03 20:07+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/wizarr/wizarr-"
@@ -58,6 +58,12 @@ msgid "Activity tracking is {state}. The change can take up to 15 seconds."
 msgstr ""
 "Il tracciamento delle attività è {state}. La modifica può richiedere fino a "
 "15 secondi."
+
+msgid "Choose one of the listed periods."
+msgstr ""
+
+msgid "Settings saved successfully!"
+msgstr "Impostazioni salvate con successo!"
 
 msgid "Monitoring restarted"
 msgstr "Monitoraggio riavviato"
@@ -430,6 +436,28 @@ msgstr ""
 msgid "Apply"
 msgstr "Applica"
 
+msgid "Activity History"
+msgstr ""
+
+msgid "Keep activity history for"
+msgstr ""
+
+msgid "90 days"
+msgstr ""
+
+msgid "1 year"
+msgstr ""
+
+msgid "2 years"
+msgstr ""
+
+msgid "Keep forever"
+msgstr ""
+
+msgid ""
+"Wizarr deletes older history once a day. This includes imported history."
+msgstr ""
+
 msgid "Data Management"
 msgstr "Gestione dati"
 
@@ -538,6 +566,9 @@ msgstr "presto"
 
 msgid "Enter a valid email address, or leave the field empty."
 msgstr "Inserisci un indirizzo email valido oppure lascia il campo vuoto."
+
+msgid "Local"
+msgstr "Locale"
 
 msgid "Admin created"
 msgstr "Amministratore creato"
@@ -705,9 +736,6 @@ msgstr "Errore"
 
 msgid "Library scan failed"
 msgstr "Scansione della libreria fallita"
-
-msgid "Settings saved successfully!"
-msgstr "Impostazioni salvate con successo!"
 
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
@@ -936,6 +964,19 @@ msgstr ""
 msgid "Too many attempts. Wait %(seconds)s seconds and try again."
 msgstr "Troppi tentativi. Attendi %(seconds)s secondi e riprova."
 
+msgid "Open your invitation link again to sign in with Plex."
+msgstr "Apri di nuovo il link del tuo invito per accedere con Plex."
+
+#, python-format
+msgid "Enter a number of people from 2 to %(max)d."
+msgstr ""
+
+msgid "This e-mail address has already been used with this invitation."
+msgstr ""
+
+msgid "This username is already taken. Choose another username."
+msgstr "Questo nome utente è già in uso. Scegline un altro."
+
 msgid ""
 "Wizarr does not connect to link-local or cloud metadata addresses "
 "(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
@@ -960,6 +1001,21 @@ msgid ""
 msgstr ""
 "Il server ha reindirizzato a un altro host o porta. Wizarr non lo segue. "
 "Inserisci l'indirizzo a cui il server reindirizza."
+
+#, python-format
+msgid "This address is not correct. Use an address like %(example)s."
+msgstr ""
+
+msgid "Remove the user name and the password from the address."
+msgstr ""
+
+msgid "The port must be a number from 1 to 65535."
+msgstr ""
+
+#, python-format
+msgid ""
+"Give only the address, not a full link. Use an address like %(example)s."
+msgstr ""
 
 msgid "External URL must start with http:// or https://"
 msgstr "L'URL esterno deve iniziare con http:// o https://"
@@ -1112,11 +1168,23 @@ msgstr ""
 msgid "No default steps found for server type: {}"
 msgstr "Nessun passaggio predefinito trovato per il tipo di server: {}"
 
-msgid "This username is already taken. Choose another username."
-msgstr "Questo nome utente è già in uso. Scegline un altro."
-
 msgid "Please correct the highlighted fields."
 msgstr "Correggi i campi evidenziati."
+
+msgid "Wizarr could not reach the server."
+msgstr ""
+
+msgid "This account is an administrator on the server. Remove it there."
+msgstr ""
+
+msgid "Wizarr could not save the change."
+msgstr ""
+
+msgid "The server refused the request. Check its API key in Wizarr."
+msgstr ""
+
+msgid "The server did not confirm that it removed the account."
+msgstr ""
 
 msgid "Admin"
 msgstr "Admin"
@@ -1329,6 +1397,9 @@ msgstr "Inserisci il tuo nome utente"
 msgid "Email"
 msgstr "Email"
 
+msgid "optional"
+msgstr "(facoltativo)"
+
 msgid "Enter your email"
 msgstr "Inserisci la tua email"
 
@@ -1491,9 +1562,6 @@ msgstr "Accesso in corso"
 
 msgid "Nothing to finish"
 msgstr "Nulla da completare"
-
-msgid "Open your invitation link again to sign in with Plex."
-msgstr "Apri di nuovo il link del tuo invito per accedere con Plex."
 
 msgid "All set"
 msgstr "Tutto pronto"
@@ -1763,9 +1831,6 @@ msgstr "Qui compare cosa guarda questa persona."
 msgid "Account Details"
 msgstr "Dettagli account"
 
-msgid "Local"
-msgstr "Locale"
-
 msgid "Allow Downloads"
 msgstr "Consenti download"
 
@@ -1949,6 +2014,9 @@ msgstr "(facoltativo)"
 msgid "Agent URL"
 msgstr "URL agente"
 
+msgid "For a webhook, enter json://host/path, or jsons://host/path for HTTPS."
+msgstr ""
+
 msgid "Notification Events"
 msgstr "Eventi di notifica"
 
@@ -2109,14 +2177,25 @@ msgstr "Impostazioni Avanzate"
 msgid "Invite Code String"
 msgstr "Codice di invito"
 
-msgid "optional"
-msgstr "(facoltativo)"
-
 msgid "E.g. XMFGEJIKNQ"
 msgstr "Es. XMFGEJIKNQ"
 
-msgid "Unlimited Usages"
-msgstr "Usi illimitati"
+msgid "Who can use the link"
+msgstr ""
+
+msgid "One person"
+msgstr ""
+
+msgid "A number of people"
+msgstr ""
+
+msgid "Number of people"
+msgstr ""
+
+msgid ""
+"From 2 to 1000. Each person takes one place, on one server or on many. A "
+"place stays used when you delete the guest."
+msgstr ""
 
 msgid "in days"
 msgstr "(in giorni)"
@@ -2353,6 +2432,11 @@ msgstr "URL (interno)"
 msgid "External URL (Optional)"
 msgstr "URL esterno (facoltativo)"
 
+msgid ""
+"Enter the password of the Navidrome account \"admin\". Navidrome has no API "
+"keys."
+msgstr ""
+
 msgid "RomM Username"
 msgstr "Nome utente"
 
@@ -2460,6 +2544,15 @@ msgstr "Primo server (predefinito)"
 msgid "The server the invite is for"
 msgstr "Il server per cui è l'invito"
 
+msgid "Required"
+msgstr ""
+
+msgid "Optional"
+msgstr ""
+
+msgid "Hidden"
+msgstr ""
+
 msgid "Display"
 msgstr "Visualizzazione"
 
@@ -2468,6 +2561,14 @@ msgstr "Configura come l'applicazione appare agli utenti"
 
 msgid "Display Name"
 msgstr "Nome visualizzato"
+
+msgid "Public Address"
+msgstr ""
+
+msgid ""
+"Links for guests start with this address. Leave it empty to use the address "
+"in your browser."
+msgstr ""
 
 msgid "Join Page Posters"
 msgstr "Poster della pagina di iscrizione"
@@ -2479,6 +2580,14 @@ msgstr ""
 "Il server da cui provengono i poster sullo sfondo della pagina pubblica di "
 "iscrizione. \"Il server per cui è l'invito\" non mostra nulla senza un "
 "invito valido."
+
+msgid "Email on the join form"
+msgstr ""
+
+msgid ""
+"Guests of Komga and Drop always need an email. Without an email, Wizarr "
+"cannot match the accounts of one person."
+msgstr ""
 
 msgid "Access Control"
 msgstr "Controllo accessi"
@@ -3284,6 +3393,9 @@ msgstr "Crea un link per invitare persone al tuo server."
 msgid "After this time, nobody can use the link."
 msgstr "Dopo questo tempo, nessuno può usare il link."
 
+msgid "Unlimited Usages"
+msgstr "Usi illimitati"
+
 msgid "Off: one person can use the link. On: any number of people can use it."
 msgstr ""
 "Off: una sola persona può usare il link. On: un numero illimitato di persone "
@@ -3396,6 +3508,12 @@ msgstr "Nessun utente in scadenza questa settimana"
 msgid "Used by"
 msgstr "Usato"
 
+#, python-format
+msgid "%(num)d of %(total)d used"
+msgid_plural "%(num)d of %(total)d used"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Bundle"
 msgstr "Pacchetto"
 
@@ -3417,6 +3535,9 @@ msgstr "Seleziona %(name)s"
 
 msgid "Home User"
 msgstr "Home Utente"
+
+msgid "No email"
+msgstr ""
 
 #, python-format
 msgid "Open %(name)s"

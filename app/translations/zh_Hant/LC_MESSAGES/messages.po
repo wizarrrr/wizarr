@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:23+0000\n"
+"POT-Creation-Date: 2026-12-25 10:33+0000\n"
 "PO-Revision-Date: 2025-11-03 20:11+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
@@ -60,6 +60,12 @@ msgstr ""
 
 #, python-brace-format
 msgid "Activity tracking is {state}. The change can take up to 15 seconds."
+msgstr ""
+
+msgid "Choose one of the listed periods."
+msgstr ""
+
+msgid "Settings saved successfully!"
 msgstr ""
 
 #, fuzzy
@@ -424,6 +430,28 @@ msgstr ""
 msgid "Apply"
 msgstr ""
 
+msgid "Activity History"
+msgstr ""
+
+msgid "Keep activity history for"
+msgstr ""
+
+msgid "90 days"
+msgstr ""
+
+msgid "1 year"
+msgstr ""
+
+msgid "2 years"
+msgstr ""
+
+msgid "Keep forever"
+msgstr ""
+
+msgid ""
+"Wizarr deletes older history once a day. This includes imported history."
+msgstr ""
+
 msgid "Data Management"
 msgstr ""
 
@@ -520,6 +548,9 @@ msgid "soon"
 msgstr ""
 
 msgid "Enter a valid email address, or leave the field empty."
+msgstr ""
+
+msgid "Local"
 msgstr ""
 
 #, fuzzy
@@ -673,9 +704,6 @@ msgid "Error"
 msgstr ""
 
 msgid "Library scan failed"
-msgstr ""
-
-msgid "Settings saved successfully!"
 msgstr ""
 
 #, python-format
@@ -892,6 +920,19 @@ msgstr ""
 msgid "Too many attempts. Wait %(seconds)s seconds and try again."
 msgstr ""
 
+msgid "Open your invitation link again to sign in with Plex."
+msgstr ""
+
+#, python-format
+msgid "Enter a number of people from 2 to %(max)d."
+msgstr ""
+
+msgid "This e-mail address has already been used with this invitation."
+msgstr ""
+
+msgid "This username is already taken. Choose another username."
+msgstr ""
+
 msgid ""
 "Wizarr does not connect to link-local or cloud metadata addresses "
 "(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
@@ -910,6 +951,21 @@ msgstr ""
 msgid ""
 "The server redirected to a different host or port. Wizarr does not follow "
 "it. Enter the address that the server redirects to."
+msgstr ""
+
+#, python-format
+msgid "This address is not correct. Use an address like %(example)s."
+msgstr ""
+
+msgid "Remove the user name and the password from the address."
+msgstr ""
+
+msgid "The port must be a number from 1 to 65535."
+msgstr ""
+
+#, python-format
+msgid ""
+"Give only the address, not a full link. Use an address like %(example)s."
 msgstr ""
 
 msgid "External URL must start with http:// or https://"
@@ -1046,10 +1102,22 @@ msgstr ""
 msgid "No default steps found for server type: {}"
 msgstr ""
 
-msgid "This username is already taken. Choose another username."
+msgid "Please correct the highlighted fields."
 msgstr ""
 
-msgid "Please correct the highlighted fields."
+msgid "Wizarr could not reach the server."
+msgstr ""
+
+msgid "This account is an administrator on the server. Remove it there."
+msgstr ""
+
+msgid "Wizarr could not save the change."
+msgstr ""
+
+msgid "The server refused the request. Check its API key in Wizarr."
+msgstr ""
+
+msgid "The server did not confirm that it removed the account."
 msgstr ""
 
 msgid "Admin"
@@ -1264,6 +1332,10 @@ msgstr ""
 msgid "Email"
 msgstr "電子郵件"
 
+#, fuzzy
+msgid "optional"
+msgstr "(可選)"
+
 msgid "Enter your email"
 msgstr ""
 
@@ -1431,9 +1503,6 @@ msgid "Signing you in"
 msgstr ""
 
 msgid "Nothing to finish"
-msgstr ""
-
-msgid "Open your invitation link again to sign in with Plex."
 msgstr ""
 
 msgid "All set"
@@ -1707,9 +1776,6 @@ msgstr ""
 msgid "Account Details"
 msgstr ""
 
-msgid "Local"
-msgstr ""
-
 #, fuzzy
 msgid "Allow Downloads"
 msgstr "下載"
@@ -1901,6 +1967,9 @@ msgstr "(可選)"
 msgid "Agent URL"
 msgstr ""
 
+msgid "For a webhook, enter json://host/path, or jsons://host/path for HTTPS."
+msgstr ""
+
 #, fuzzy
 msgid "Notification Events"
 msgstr "邀請"
@@ -2073,15 +2142,25 @@ msgstr "進階選項"
 msgid "Invite Code String"
 msgstr "邀請代碼"
 
-#, fuzzy
-msgid "optional"
-msgstr "(可選)"
-
 msgid "E.g. XMFGEJIKNQ"
 msgstr ""
 
-msgid "Unlimited Usages"
-msgstr "無限制使用"
+msgid "Who can use the link"
+msgstr ""
+
+msgid "One person"
+msgstr ""
+
+msgid "A number of people"
+msgstr ""
+
+msgid "Number of people"
+msgstr ""
+
+msgid ""
+"From 2 to 1000. Each person takes one place, on one server or on many. A "
+"place stays used when you delete the guest."
+msgstr ""
 
 #, fuzzy
 msgid "in days"
@@ -2313,6 +2392,11 @@ msgstr ""
 msgid "External URL (Optional)"
 msgstr ""
 
+msgid ""
+"Enter the password of the Navidrome account \"admin\". Navidrome has no API "
+"keys."
+msgstr ""
+
 #, fuzzy
 msgid "RomM Username"
 msgstr "用戶名稱"
@@ -2423,6 +2507,15 @@ msgstr ""
 msgid "The server the invite is for"
 msgstr ""
 
+msgid "Required"
+msgstr ""
+
+msgid "Optional"
+msgstr ""
+
+msgid "Hidden"
+msgstr ""
+
 msgid "Display"
 msgstr ""
 
@@ -2432,12 +2525,28 @@ msgstr ""
 msgid "Display Name"
 msgstr ""
 
+msgid "Public Address"
+msgstr ""
+
+msgid ""
+"Links for guests start with this address. Leave it empty to use the address "
+"in your browser."
+msgstr ""
+
 msgid "Join Page Posters"
 msgstr ""
 
 msgid ""
 "Which server's posters fill the background of the public join page. 'The "
 "server the invite is for' shows nothing without a valid invite."
+msgstr ""
+
+msgid "Email on the join form"
+msgstr ""
+
+msgid ""
+"Guests of Komga and Drop always need an email. Without an email, Wizarr "
+"cannot match the accounts of one person."
 msgstr ""
 
 msgid "Access Control"
@@ -3221,6 +3330,9 @@ msgstr ""
 msgid "After this time, nobody can use the link."
 msgstr ""
 
+msgid "Unlimited Usages"
+msgstr "無限制使用"
+
 msgid "Off: one person can use the link. On: any number of people can use it."
 msgstr ""
 
@@ -3320,6 +3432,11 @@ msgstr ""
 msgid "Used by"
 msgstr "已使用"
 
+#, python-format
+msgid "%(num)d of %(total)d used"
+msgid_plural "%(num)d of %(total)d used"
+msgstr[0] ""
+
 #, fuzzy
 msgid "Bundle"
 msgstr "建立"
@@ -3344,6 +3461,9 @@ msgstr ""
 
 msgid "Home User"
 msgstr "家庭使用者"
+
+msgid "No email"
+msgstr ""
 
 #, python-format
 msgid "Open %(name)s"
