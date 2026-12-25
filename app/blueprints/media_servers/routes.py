@@ -63,7 +63,7 @@ def list_servers():
 def add_left_out_accounts(server_id):
     """Add the accounts again that an admin removed from Wizarr only."""
     server = MediaServer.query.get_or_404(server_id)
-    left_out_accounts.clear(server.id)
+    left_out_accounts.add_again(server.id)
     db.session.commit()
     sync_users(server, force=True)
     return redirect(url_for("media_servers.list_servers"))

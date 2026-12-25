@@ -381,7 +381,15 @@ def delete_user(
             ).count()
 
             # Only delete from LDAP if this is the last user with this username
-            if other_users_count == 0:
+            if other_users_count == 0 and left_out_accounts.needs_ldap_user(
+                user.username
+            ):
+                logging.info(
+                    "Kept the LDAP user %s: an account that was removed from "
+                    "Wizarr only can need it",
+                    user.username,
+                )
+            elif other_users_count == 0:
                 ldap_config = LDAPConfiguration.query.filter_by(enabled=True).first()
                 if ldap_config:
                     from app.services.ldap.client import LDAPClient
@@ -433,7 +441,11 @@ def forget_user(db_id: int) -> None:
         logging.info("Removing user %s from Wizarr only", db_id)
         client = CLIENTS.get(user.server.server_type) if user.server else None
         if client:
-            left_out_accounts.add(user.server_id, getattr(user, client._user_key))
+            left_out_accounts.add(
+                user.server_id,
+                getattr(user, client._user_key),
+                user.username if user.is_ldap_user else None,
+            )
         _delete_user_row(user)
         db.session.commit()
 

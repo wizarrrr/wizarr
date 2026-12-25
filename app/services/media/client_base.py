@@ -185,7 +185,9 @@ def store_joined_user(user_kwargs: dict, key_column: str = "token") -> User:
     if server_id and key:
         lock_user_rows(server_id)
         # Who joins with an invitation is in Wizarr again.
-        left_out_accounts.discard(server_id, [key])
+        left_out = left_out_accounts.discard(server_id, [key])
+        if left_out.get(key, {}).get("ldap_user"):
+            user_kwargs = {**user_kwargs, "is_ldap_user": True}
         row = (
             User.query.filter_by(server_id=server_id, **{key_column: key})
             .order_by(User.id)
@@ -441,7 +443,7 @@ class MediaClient(ABC):
         # The same question for a left out account: is it gone, or can the
         # server only not list it now? An empty list says nothing.
         left_out_not_listed = (
-            left_out_accounts.keys(server_id) - remote_users.keys()
+            left_out_accounts.entries(server_id).keys() - remote_users.keys()
             if remote_users
             else set()
         )
@@ -464,7 +466,7 @@ class MediaClient(ABC):
             # Read this before the first change of a row. A query writes the
             # changes so far (autoflush), and then SQLite can give a new row
             # the id of a row that is deleted here.
-            left_out = left_out_accounts.keys(server_id)
+            left_out = left_out_accounts.entries(server_id)
             known_users = self._get_server_users()
             # A row with an id from before the fetch and a different key is
             # a new row. A join that took the row gave it a new creation
@@ -492,7 +494,9 @@ class MediaClient(ABC):
 
             known_keys = {getattr(row, self._user_key) for row in synced_users}
             for key, remote_user in remote_users.items():
-                if key not in known_keys and key not in left_out:
+                if key not in known_keys and (
+                    key not in left_out or left_out[key].get("add_again")
+                ):
                     row = self._new_user_row(remote_user)
                     setattr(row, self._user_key, key)
                     row.server_id = server_id
@@ -500,13 +504,17 @@ class MediaClient(ABC):
                     synced_users.append(row)
 
             for row in synced_users:
-                remote_user = remote_users[getattr(row, self._user_key)]
-                self._apply_remote_user(row, remote_user, context)
+                key = getattr(row, self._user_key)
+                self._apply_remote_user(row, remote_users[key], context)
+                if left_out.get(key, {}).get("ldap_user"):
+                    row.is_ldap_user = True
 
-            # A left out account that has a row is in Wizarr (it joined
-            # again). One that the server does not list is gone, except when
-            # the backend keeps its key.
-            no_longer = left_out & known_keys
+            # A left out account that has a row is in Wizarr (it joined or was
+            # added again). One that the server does not list is gone, except
+            # when the backend keeps its key.
+            no_longer = left_out.keys() & {
+                getattr(row, self._user_key) for row in synced_users
+            }
             if can_prune:
                 no_longer |= left_out_not_listed.difference(kept_keys)
             if no_longer:
