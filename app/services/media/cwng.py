@@ -96,6 +96,8 @@ def _download_allowed(remote_user: dict[str, Any]) -> bool:
 class CwngClient(RestApiMixin):
     """CWNG client that authenticates with a service token."""
 
+    password_needs_special = True  # The default rules of CWNG.
+
     @classmethod
     def check_connection(cls, url: str, token: str) -> tuple[bool, str]:
         from app.services.servers import check_cwng

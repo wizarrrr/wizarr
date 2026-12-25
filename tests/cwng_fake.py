@@ -9,8 +9,9 @@ The answers follow the CWNG v4.1.87+ service-token contract
 - ``POST /api/v1/admin/users`` returns 201. A taken name or email is 400,
   also in other letters. No email is fine: CWNG stores NULL. Blocked roles
   are 403.
-- A password must follow the rules of CWNG. This fake has the default rules:
-  8 characters, a small and a capital letter, a digit and a special character.
+- A password must follow the rules of CWNG (valid_password in cps/helper.py).
+  This fake has the default rules: 8 characters, a small and a capital letter,
+  a digit and a special character. ``min_length`` makes them stricter.
 - ``POST /api/v1/admin/users/<id>`` updates a reader.
 - ``POST /api/v1/admin/users/<id>/delete`` returns 204. Hidden accounts
   and missing ids are 404.
@@ -23,6 +24,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from urllib.parse import unquote, urlsplit
 
 import requests
@@ -31,7 +33,6 @@ URL = "http://cwng.lan:8083"
 TOKEN = "cwng_st_test_token_not_a_real_secret"
 BLOCKED_ROLES = ("admin", "upload", "edit", "delete_books")
 
-_PASSWORD_RULES = re.compile(r"^(?=.{8,}$)(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[^\w\s])")
 PASSWORD_REFUSED = "Password doesn't comply with password validation rules"
 
 _USER_PATH = re.compile(r"^/api/v1/admin/users/(\d+)$")
@@ -61,12 +62,26 @@ def _error(code, message, status):
     return status, {"error": {"code": code, "message": message}}
 
 
+def password_ok(password, min_length=8):
+    """The default rules. Special is ``[^\\p{Letter}\\s0-9]`` in CWNG."""
+    kinds = [unicodedata.category(character) for character in password]
+    return (
+        len(password) >= min_length
+        and {"Lu", "Ll", "Nd"} <= set(kinds)
+        and any(
+            not kind.startswith("L") and not re.match(r"[\s0-9]", character)
+            for kind, character in zip(kinds, password, strict=True)
+        )
+    )
+
+
 class FakeCwng:
     """Keeps users, and answers as CWNG does for a service token."""
 
     def __init__(self, *, token=TOKEN, mail_configured=False):
         self.token = token
         self.mail_configured = mail_configured
+        self.min_length = 8
         self.users: dict[int, dict] = {}
         self.passwords: dict[int, str] = {}
         self.next_id = 1
@@ -217,7 +232,7 @@ class FakeCwng:
                 )
         if self._is_taken("name", name):
             return _error("invalid_request", "This username is already taken", 400)
-        if not _PASSWORD_RULES.match(password):
+        if not password_ok(password, self.min_length):
             return _error("invalid_request", PASSWORD_REFUSED, 400)
         if self._is_taken("email", data.get("email")):
             return _error(
@@ -267,7 +282,7 @@ class FakeCwng:
                 return _error(
                     "invalid_request", "password must be a non-empty string", 400
                 )
-            if not _PASSWORD_RULES.match(password):
+            if not password_ok(password, self.min_length):
                 return _error("invalid_request", PASSWORD_REFUSED, 400)
             self.passwords[user_id] = password
         return 200, self._serialize(user)

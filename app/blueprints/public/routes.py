@@ -18,7 +18,7 @@ from flask_babel import gettext as _
 
 from app.extensions import db, limiter
 from app.models import Invitation, MediaServer, Settings, User, invitation_servers
-from app.services import plex_join
+from app.services import password_rules, plex_join
 from app.services.invitation_flow.summary import InviteSummary
 from app.services.invitation_flow.workflows import INVITE_TEMPLATE
 from app.services.invites import (
@@ -841,13 +841,17 @@ def password_prompt(code):
                 error="Passwords do not match or too short (8 chars).",
             )
 
+        needs_special = password_rules.special_needed(servers)
         # Fallback: generate strong password if checkbox ticked or blank
         if request.form.get("generate") or pw.strip() == "":
-            import secrets
-            import string
-
-            pw = "".join(
-                secrets.choice(string.ascii_letters + string.digits) for _ in range(16)
+            pw = password_rules.generate_password(special=needs_special)
+        elif needs_special and not password_rules.is_complete(pw):
+            return _password_page(
+                code,
+                invitation,
+                plex_user,
+                servers,
+                error=password_rules.special_message(),
             )
 
         # Only one redemption of a limited invitation may make accounts.

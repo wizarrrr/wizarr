@@ -244,6 +244,10 @@ class MediaClient(ABC):
     # Then the join form always asks for it (``app.services.join_email``).
     needs_email: bool = False
 
+    # True when a server of this type refuses a password without a special
+    # character. Then Wizarr asks for one (``app.services.password_rules``).
+    password_needs_special: bool = False
+
     # NOTE: keep *url_key* & *token_key* keyword arguments so older subclass
     # calls (e.g. super().__init__(url_key="server_url")) continue to work.
 

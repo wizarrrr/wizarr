@@ -21,8 +21,6 @@ from tests.test_invite_password_step import fake_plex as fake_plex  # a fixture
 
 CODE = "CWNGJOIN"
 PASSWORD = "Invitee-Password-1"
-# The join form accepts it. The default rules of CWNG do not: no special character.
-WEAK = "InviteePassword1"
 OFFLINE = requests.ConnectionError("offline")
 
 
@@ -163,14 +161,17 @@ def test_a_name_in_other_letters_is_taken(app, session, cwng):
 
 
 def test_the_guest_sees_why_cwng_refused_the_password(app, session, cwng):
+    """An admin can set stricter rules than the join form knows."""
     _invite("cwng")
     browser = app.test_client()
+    cwng.min_length = 30
 
-    refused = _join(browser, email="sam@example.com", password=WEAK)
+    refused = _join(browser, email="sam@example.com")
 
     assert refused.status_code == 200
     assert "comply with password validation rules" in refused.get_data(as_text=True)
     assert _rows() == []
+    cwng.min_length = 8
     assert _join(browser, email="sam@example.com").status_code == 302
 
 
@@ -267,13 +268,15 @@ def test_the_password_step_says_why_cwng_refused(app, session, cwng, fake_plex):
     _invite("plex", "cwng", duration="7")
     browser = app.test_client()
     _plex_step(browser, CODE, plex_user="sam")
+    cwng.min_length = 30
 
-    refused = _password_step(browser, WEAK)
+    refused = _password_step(browser)
 
     assert refused.status_code == 200
     page = refused.get_data(as_text=True)
     assert "could not create your account on Books" in page
     assert PASSWORD_REFUSED.replace("'", "&#39;") in page
+    cwng.min_length = 8
     assert _password_step(browser).status_code == 302
     [row] = _rows()
     assert row.username == "sam"
