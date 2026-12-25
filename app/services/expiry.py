@@ -7,9 +7,11 @@ import threading
 import time
 from pathlib import Path
 
+from flask_babel import gettext as _
+
 from app.extensions import db
 from app.models import ExpiredUser, Invitation, User, invitation_servers
-from app.services.media.service import delete_user, disable_user
+from app.services.media.service import delete_user, disable_user, enable_user
 
 try:
     import fcntl
@@ -18,6 +20,11 @@ except ImportError:  # pragma: no cover - Windows
 
 EXPIRY_LOCK_FILENAME = "wizarr-expiry.lock"
 _expiry_thread_lock = threading.Lock()
+
+# The server types whose client can enable an account again. Not the same as
+# get_server_disable_capabilities(): Kavita and Komga only lose their library
+# access, and enable_user() of their clients cannot give it back.
+ENABLE_SERVER_TYPES = frozenset({"audiobookshelf", "emby", "jellyfin", "romm"})
 
 
 def calculate_user_expiry(
@@ -358,6 +365,66 @@ def _disable_expired_user(user: User) -> bool:
     db.session.flush()
     db.session.commit()
     return True
+
+
+class EnableAccountError(Exception):
+    """An account stays disabled. The text tells the admin why."""
+
+
+def can_enable(user: User) -> bool:
+    """True for a disabled account on a server type that can enable it."""
+    return bool(
+        user.is_disabled
+        and user.server
+        and user.server.server_type in ENABLE_SERVER_TYPES
+    )
+
+
+def enable_account(user: User, expires: datetime.datetime | None) -> None:
+    """Enable a disabled account and set its new expiry date.
+
+    ``expires`` is an aware datetime in the future, or None for no expiry
+    date. The expiry job takes an account that is enabled with a date in the
+    past, and deletes it when the Expiry Action is "delete". So the state and
+    the date change in one commit, after the media server did its part. Until
+    then the account is disabled in the database, and the job skips it.
+
+    Raises EnableAccountError, and changes nothing in Wizarr, when the account
+    cannot be enabled, the date is not in the future, or the server does not
+    confirm.
+    """
+    if not can_enable(user):
+        raise EnableAccountError(
+            _("Wizarr cannot enable this account now. Load the page again.")
+        )
+    if expires is not None and expires <= datetime.datetime.now(datetime.UTC):
+        raise EnableAccountError(_("This date is in the past. Choose a later date."))
+
+    server_name = user.server.name
+    if not enable_user(user.id, commit=False):
+        db.session.rollback()
+        raise EnableAccountError(
+            _(
+                "%(server)s refused the request or did not answer. Nothing changed in Wizarr. Check the server, and then try again.",
+                server=server_name,
+            )
+        )
+    user.expires = expires
+    _forget_expiry_events(user)
+    db.session.commit()
+
+
+def _forget_expiry_events(user: User) -> None:
+    """Remove the history of an account that has access again.
+
+    People > Expired shows each event as a deleted user. SQLite can give the
+    id of a deleted user to a new one, so an event from before this account
+    is about another person and stays.
+    """
+    events = ExpiredUser.query.filter_by(original_user_id=user.id)
+    if user.created_at is not None:
+        events = events.filter(ExpiredUser.deleted_at >= user.created_at)
+    events.delete()
 
 
 @_one_expiry_run_at_a_time

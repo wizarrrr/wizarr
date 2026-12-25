@@ -48,6 +48,15 @@ The list also shows how many places are used, for example "2 of 5 used".
 
 While a person joins, Wizarr keeps a place for them for a maximum of 10 minutes. When few places are left, another person can see that the invitation is in use, and can try again later.
 
+## Enable a disabled account
+
+When **Expiry Action** is **Disable User**, Wizarr disables an account when its access ends. To give the access back, open the person in **People** and click **Enable account** on the card of the account. Then choose a new expiry date, or select **No expiry date**.
+
+- A person can have more than one disabled account. Each account has its own button and its own expiry date.
+- When the media server refuses the request or does not answer, nothing changes in Wizarr. Try again later.
+- The button is not there for Kavita and Komga. There, Wizarr removes the library access and cannot give it back.
+- Use this button, also when you enabled the account on the media server itself. Wizarr does not see that change: it shows the account as **Disabled**, and the access does not end any more.
+
 ## Remove a person, keep the account
 
 **Delete user** on the page of a person removes the accounts that you select from their media servers. To keep an account on its server, select it and click **Remove from Wizarr only**:

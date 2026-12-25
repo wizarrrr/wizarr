@@ -134,6 +134,9 @@
                   {{ badge(_("Active"), "success") }}
                 {% endif %}
               </header>
+              {% if can_enable(account) %}
+                {{ button(_("Enable account"), "secondary", class="mt-4 w-full", attrs={"hx-get": url_for('admin.enable_user_modal', user_id=account.id), "hx-target": "#enable-dialog-body", "hx-swap": "innerHTML"}) }}
+              {% endif %}
               {% if server and server.server_type in permission_types %}
                 <div class="mt-4 divide-y divide-line">
                   {% set permissions = [("allow_downloads", _("Allow Downloads"), True)] %}
@@ -292,6 +295,8 @@
   {% call modal("nickname-dialog", _("Edit nickname"), size="sm") %}
   {% endcall %}
   {% call modal("reset-dialog", _("Reset password")) %}
+  {% endcall %}
+  {% call modal("enable-dialog", _("Enable account"), size="sm") %}
   {% endcall %}
   {% call modal("delete-user-dialog", _("Remove user"), size="sm") %}
   {% endcall %}

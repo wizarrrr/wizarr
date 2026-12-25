@@ -121,6 +121,10 @@ The **Invitation defaults** in the settings have no effect on the API.
 
 When the media server refuses the request or does not answer, the status is `502`, the JSON body has an `error`, and the user stays in Wizarr. Try again later. A disable that fails never deletes the user. An account that the server no longer has counts as deleted, but not on Calibre-Web NextGen: see [Calibre-Web NextGen](cwng/README.md).
 
+### Enable a User
+
+`POST /api/users/{id}/enable` enables the account on the media server, but keeps the expiry date. Wizarr disables an account with an expiry date in the past again (or deletes it, if **Expiry Action** is now **Delete User**), so change the date first with `PUT /api/users/{id}/update-expiry`.
+
 ### Activity Statistics
 
 Three endpoints give the playback statistics of the **Activity** tab:
