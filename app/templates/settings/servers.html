@@ -61,6 +61,14 @@
             <p class="text-meta text-fg-muted">{{ _("No libraries available") }}</p>
           {% endif %}
         </div>
+        {% if left_out_counts.get(s.id) %}
+          <div class="mt-4 rounded-card bg-surface-2 p-3" data-left-out>
+            <p class="text-meta text-fg-muted">
+              {{ ngettext("%(num)d account was removed from Wizarr only.", "%(num)d accounts were removed from Wizarr only.", left_out_counts[s.id]) }}
+            </p>
+            {{ button(_("Add to Wizarr again"), "secondary", class="mt-2 w-full", attrs={"hx-post": url_for('media_servers.add_left_out_accounts', server_id=s.id), "hx-target": "#content", "hx-swap": "innerHTML", "hx-disabled-elt": "this"}) }}
+          </div>
+        {% endif %}
         <div class="mt-auto flex items-center gap-2 pt-5">
           {{ button(_("Edit Server"), "secondary", icon="pencil", class="flex-1", attrs={"hx-get": url_for('media_servers.edit_server', server_id=s.id), "hx-target": "#create-server-modal", "hx-swap": "innerHTML"}) }}
           {{ icon_button(_("Delete"), "trash", "danger", attrs={"hx-delete": url_for('media_servers.delete_server', delete=s.id), "hx-target": "#content", "hx-swap": "innerHTML", "hx-confirm": _("Delete the server %(name)s? Its users, libraries and activity are deleted too.", name=s.name), "data-confirm-dialog": "", "data-confirm-label": _("Delete")}) }}

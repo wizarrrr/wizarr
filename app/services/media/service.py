@@ -19,7 +19,7 @@ from flask import current_app
 
 from app.extensions import db
 from app.models import Identity, MediaServer, Settings, User
-from app.services import outbound
+from app.services import left_out_accounts, outbound
 from app.services.identity_linking import delete_empty_identities
 
 from .client_base import CLIENTS, EMAIL_RE
@@ -411,9 +411,15 @@ def _delete_user_row(user: User) -> None:
 
 
 def forget_user(db_id: int) -> None:
-    """Remove a user from Wizarr only. The account on the server stays."""
+    """Remove a user from Wizarr only. The account on the server stays.
+
+    The user sync leaves the account out from now on.
+    """
     if user := db.session.get(User, db_id):
         logging.info("Removing user %s from Wizarr only", db_id)
+        client = CLIENTS.get(user.server.server_type) if user.server else None
+        if client:
+            left_out_accounts.add(user.server_id, getattr(user, client._user_key))
         _delete_user_row(user)
         db.session.commit()
 
