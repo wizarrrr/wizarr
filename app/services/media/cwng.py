@@ -393,6 +393,12 @@ class CwngClient(RestApiMixin):
         }
 
     def get_readonly_statistics(self) -> dict[str, Any]:
+        """Return the counts for the health check.
+
+        This raises when CWNG does not answer or refuses the token, so that
+        Home shows the server as offline.
+        """
+        self._list_users()
         user_count = self.get_user_count()
         server_info = self.get_server_info()
         return {

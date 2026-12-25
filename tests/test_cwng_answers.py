@@ -128,6 +128,24 @@ def test_a_failed_sync_changes_nothing(session, server, cwng, guest, answer):
     assert listed() == []
 
 
+# ─── Server health ───────────────────────────────────────────────────────────
+
+
+@every_answer
+def test_the_health_check_sees_a_server_with_a_problem(
+    admin_client, server, cwng, answer
+):
+    assert "error" not in service.get_all_server_health(use_cache=False)[server.id]
+    cwng.down = answer
+
+    health = service.get_all_server_health(use_cache=False)[server.id]
+
+    assert health["error"]
+    card = admin_client.get("/needs-you-card").get_data(as_text=True)
+    assert "Books" in card
+    assert TOKEN not in card
+
+
 # ─── The API ─────────────────────────────────────────────────────────────────
 
 
