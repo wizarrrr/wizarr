@@ -134,8 +134,11 @@ def test_a_stored_value_that_is_not_json_does_not_break_a_page(app, session):
     ("host", "expected", "other"),
     [("join.vpn.example.com", VPN, MAIN), ("join.example.com", MAIN, VPN)],
 )
-def test_the_done_page_and_the_login_link(client, session, host, expected, other):
-    server = _server(session, {"join.vpn.example.com": VPN})
+@pytest.mark.parametrize("server_type", ["jellyfin", "plex"])
+def test_the_done_page_and_the_login_link(
+    client, session, server_type, host, expected, other
+):
+    server = _server(session, {"join.vpn.example.com": VPN}, server_type=server_type)
     invitation = Invitation(code="ADDRESS123", used=False, unlimited=True)
     invitation.servers.append(server)
     session.add(invitation)
