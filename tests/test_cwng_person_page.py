@@ -3,7 +3,7 @@
 import pytest
 from flask import render_template_string
 
-from app.models import Identity, MediaServer, PasswordResetToken, User
+from app.models import Identity, MediaServer, PasswordResetToken, Settings, User
 from app.services.media import client_base
 from app.services.person_page import PERMISSION_TYPES, RESET_TYPES, context
 from tests.cwng_fake import TOKEN, URL, FakeCwng
@@ -136,6 +136,16 @@ def test_reset_password_modal_and_post_work_for_cwng(
     reset_paths = [path for method, path, _kwargs in cwng.calls if method == "POST"]
     assert f"/api/v1/admin/users/{user_id}" in reset_paths
     assert f"/api/v1/admin/users/{user_id}/reset-password" not in reset_paths
+
+
+def test_the_reset_link_uses_the_public_address(admin_client, session, server, cwng):
+    session.add(Settings(key="public_url", value="https://join.example.com"))
+    user, _user_id = _reader(cwng, session, server)
+
+    page = admin_client.post(f"/users/{user.id}/generate-reset-link")
+
+    code = PasswordResetToken.query.filter_by(user_id=user.id).one().code
+    assert f"https://join.example.com/reset/{code}" in page.get_data(as_text=True)
 
 
 def test_person_with_jellyfin_and_cwng_can_reset_either(

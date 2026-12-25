@@ -103,9 +103,9 @@ The `status` becomes `used` only when all places are used. One person takes one 
 ### Delete or Disable a User
 
 - `DELETE /api/users/{id}` deletes the account on the media server, and then the user in Wizarr.
-- `POST /api/users/{id}/disable` disables the account on the media server. Plex, Navidrome and Drop cannot disable an account: there, Wizarr deletes the user.
+- `POST /api/users/{id}/disable` disables the account on the media server. Plex, Navidrome, Drop and Calibre-Web NextGen cannot disable an account: there, Wizarr deletes the user.
 
-When the media server refuses the request or does not answer, the status is `502`, the JSON body has an `error`, and the user stays in Wizarr. Try again later. A disable that fails never deletes the user. An account that the server no longer has counts as deleted.
+When the media server refuses the request or does not answer, the status is `502`, the JSON body has an `error`, and the user stays in Wizarr. Try again later. A disable that fails never deletes the user. An account that the server no longer has counts as deleted, but not on Calibre-Web NextGen: see [Calibre-Web NextGen](cwng/README.md).
 
 ### Activity Statistics
 

@@ -13,6 +13,7 @@ scan and the user sync are patched, or the URL goes to a local listener.
 import contextlib
 import re
 import threading
+from html import unescape
 from unittest.mock import patch
 
 import pytest
@@ -401,13 +402,24 @@ def test_step_2_offers_every_registered_server_type(setup_admin):
     assert "js/plex-oauth.js" in page
 
 
-def test_step_2_tells_which_password_navidrome_needs(setup_admin):
-    html = setup_admin.get("/setup/server").get_data(as_text=True)
+@pytest.mark.parametrize("page", ["/setup/server", "/settings/servers/create"])
+@pytest.mark.parametrize(
+    ("server_type", "text"),
+    [
+        ("navidrome", "the Navidrome account"),
+        ("cwng", "Paste a Calibre-Web NextGen service token"),
+    ],
+)
+def test_the_key_field_tells_what_a_server_needs(setup_admin, page, server_type, text):
+    html = setup_admin.get(page).get_data(as_text=True)
 
-    hint = re.search(r'<p id="api-key-navidrome-help"(.*?)</p>', html, re.S)
+    hint_id = f"api-key-{server_type}-help"
+    hint = re.search(rf'<p id="{hint_id}"(.*?)</p>', html, re.S)
     assert hint
-    assert "x-show=\"type === 'navidrome'\"" in hint.group(1)
-    assert "the Navidrome account" in hint.group(1)
+    assert f"x-show=\"type === '{server_type}'\"" in hint.group(1)
+    assert text in hint.group(1)
+    [described_by] = re.findall(r':aria-describedby="(type[^"]*)"', unescape(html))
+    assert f"type === '{server_type}' ? '{hint_id}'" in described_by
 
 
 def test_test_connection_shows_the_result(setup_admin):

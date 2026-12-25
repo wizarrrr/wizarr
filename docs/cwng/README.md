@@ -18,11 +18,12 @@ This works with **CWNG v4.1.87 or later**. Upstream Calibre-Web and Calibre-Web-
 
 The token can only manage ordinary reader accounts. It cannot see or change Guest, or accounts with the admin, upload, edit, delete books, or auto-approve roles, and it cannot grant those roles.
 
-If a guest later gets upload, edit, delete or admin rights in CWNG, the token can no longer see that account. Wizarr keeps the guest and the expiry date, and Home shows a **Needs you** item. A delete then answers 404, so expiry also keeps the guest. Check CWNG, then remove the guest from Wizarr if they should leave.
+If a guest later gets upload, edit, delete or admin rights in CWNG, the token can no longer see that account. Wizarr keeps the guest and the expiry date, and Home shows a **Needs you** item. A delete then answers 404, so expiry also keeps the guest. Check CWNG. If the guest should leave, delete the account in CWNG, delete the guest in **People**, and then select **Remove from Wizarr only**.
 
 ## Invitations
 
-- **Account**: the invited user gets a CWNG account with the username, password and email from the invitation form.
+- **Account**: the invited user gets a CWNG account with the username, password and email from the invitation form. CWNG accepts an account without an email, so the setting **Email on the join form** applies.
+- **Password rules**: CWNG checks the password with its own rules. A new CWNG also asks for a special character, and the invitation form does not. When CWNG refuses the password, the guest sees the reason. If another server of the same invitation made an account, the guest continues without the CWNG account, and can open the link again to try once more.
 - **Reading**: Wizarr always grants the viewer role. A fresh CWNG install otherwise gives a new user no rights, not even reading.
 - **Downloads**: the invitation **Allow Downloads** switch maps to the CWNG `download` role.
 - **Libraries**: CWNG has no library mapping for a service token. Every reader sees the catalog the server already allows.

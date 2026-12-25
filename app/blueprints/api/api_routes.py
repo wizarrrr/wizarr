@@ -532,7 +532,7 @@ class UserDisableResource(Resource):
     def post(self, user_id):
         """Disable a specific user by ID.
 
-        This disables the account on the media server. A server type that cannot disable accounts (Plex, Navidrome, Drop) deletes the user instead. A disable that fails never deletes the user: the user stays as it is and the answer is 502.
+        This disables the account on the media server. A server type that cannot disable accounts (Plex, Navidrome, Drop, Calibre-Web NextGen) deletes the user instead. A disable that fails never deletes the user: the user stays as it is and the answer is 502.
         """
         # Find user first, outside try block
         user = db.session.get(User, user_id)
