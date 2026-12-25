@@ -367,6 +367,15 @@ def test_a_failed_join_makes_no_row_and_shows_no_secret(
         assert secret not in caplog.text
 
 
+def test_a_refusal_without_a_reason_shows_the_status(app, session, cwng):
+    _invite("cwng")
+    cwng.down = (403, "<html>Forbidden</html>")
+
+    refused = _join(app.test_client(), email="sam@example.com")
+
+    assert "Calibre-Web NextGen returned HTTP 403" in refused.get_data(as_text=True)
+
+
 def test_expired_invitation_makes_no_account(app, session, cwng):
     yesterday = datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=1)
     _invite("cwng", expires=yesterday)

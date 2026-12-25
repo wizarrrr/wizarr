@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Any
 
 import requests
 import structlog
+from flask_babel import gettext as _
 
 from app.extensions import db
 from app.models import Invitation, User
@@ -48,7 +49,7 @@ class CwngError(Exception):
 def _error_message(response: requests.Response | None) -> str:
     """Return the reason that CWNG gives in an error response."""
     if response is None:
-        return "Calibre-Web NextGen returned an error"
+        return _("Calibre-Web NextGen returned an error")
     try:
         body = response.json()
     except ValueError:
@@ -59,7 +60,9 @@ def _error_message(response: requests.Response | None) -> str:
             return str(error["message"])
         if body.get("message"):
             return str(body["message"])
-    return f"Calibre-Web NextGen returned HTTP {response.status_code}"
+    return _(
+        "Calibre-Web NextGen returned HTTP %(status)s", status=response.status_code
+    )
 
 
 def _roles_payload(allow_downloads: bool) -> dict[str, bool]:
