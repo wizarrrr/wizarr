@@ -100,6 +100,20 @@ The answers of `GET /api/invitations` and `POST /api/invitations` have two field
 
 The `status` becomes `used` only when all places are used. One person takes one place, on one server or on many. When you delete a guest, the place stays used. See [Invitations](using-wizarr/invitations.md).
 
+### Label, Name and Message
+
+`POST /api/invitations` takes three optional texts, and the answers of `GET /api/invitations` and `POST /api/invitations` have them:
+
+| Field | Description |
+| --- | --- |
+| `label` | A note for the admins, 100 characters or fewer. Guests never see it. |
+| `guest_name` | The name of the guest for the [wizard steps](using-wizarr/customise-steps.md#variables-of-the-invitation), 100 characters or fewer. |
+| `guest_message` | The message for the guest for the wizard steps, 1000 characters or fewer. |
+
+Everybody who has the link can read `guest_name` and `guest_message`. Without a text, the value is `null`. A text that is too long gives the status `400`.
+
+The **Invitation defaults** in the settings have no effect on the API.
+
 ### Delete or Disable a User
 
 - `DELETE /api/users/{id}` deletes the account on the media server, and then the user in Wizarr.

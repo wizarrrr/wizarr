@@ -1,12 +1,33 @@
 {#- The invitations table of People (POST /invite/table). invite.status comes
-    from the route: expired, used, unlimited or active. The copy buttons use
+    from the route: expired, used, unlimited or active. invite.people has one
+    entry for each person who used the invitation. The copy buttons use
     the Alpine component copyLink (js/pages/people.js). -#}
 {% from "components/badge.html" import badge, invite_status %}
 {% from "components/button.html" import icon_button %}
 {% from "components/icon.html" import icon %}
 {% from "components/table.html" import cell, empty_row, row, table %}
-{% from "admin/_macros.html" import server_logo %}
+{% from "admin/_macros.html" import person_link, server_logo %}
 {% from "tables/_pagination.html" import pager %}
+{# The names of the people, each a link to the page of the person. The first
+   five always show; the "+7" button shows the other names. #}
+{% macro names(people) -%}
+  {% set first, others = people[:5], people[5:] %}
+  <span class="wrap-anywhere" {% if others %}x-data="disclosure"{% endif %}>
+    {%- for person in first %}{{ ", " if not loop.first }}{{ person_link(person.id, person.name) }}{% endfor %}
+    {%- if others -%}
+      <span x-bind="panel" x-cloak>
+        {%- for person in others %}, {{ person_link(person.id, person.name) }}{% endfor -%}
+      </span>
+      <button type="button"
+              class="relative ms-1 cursor-pointer rounded-control bg-surface-3 px-2 font-semibold text-fg after:absolute after:-inset-x-1 after:-inset-y-3 hover:bg-surface-4 focus-visible:outline-2 focus-visible:outline-ring"
+              x-bind="trigger">
+        <span x-show="!open" aria-hidden="true">+{{ others|length }}</span>
+        <span x-show="open" x-cloak aria-hidden="true">{{ _("Show less") }}</span>
+        <span class="sr-only">{{ ngettext("Show all %(num)d name", "Show all %(num)d names", people|length) }}</span>
+      </button>
+    {%- endif -%}
+  </span>
+{%- endmacro %}
 <div id="invite_table">
   <input type="hidden" id="invite_page" name="page" value="{{ page or 1 }}">
   {% call table([_("Invitation"), _("Servers"), _("Expires"), _("Used by"), ""], caption=_("Invitations")) %}
@@ -21,6 +42,9 @@
               <span class="font-mono text-body font-bold tracking-wide text-fg">{{ invite.code }}</span>
               {{ invite_status(invite.status) }}
             </div>
+            {% if invite.label %}
+              <p class="mt-0.5 text-body text-fg wrap-anywhere" data-invite-label>{{ invite.label }}</p>
+            {% endif %}
             <p class="mt-0.5 text-meta text-fg-muted">
               {{ _("Created") }}: {{ invite.created|localized_date }}
               {%- if invite.duration %}{{ " · " }}{{ ngettext("%(num)d day", "%(num)d days", invite.duration|int) }}{% endif %}
@@ -36,10 +60,14 @@
               {{ invite.servers|map(attribute="name")|join(", ") }}
               {{ " · " }}{{ _("Expires") }}: {{ invite.expires|localized_date if invite.expires else _("Never") }}
             </p>
-            {% if invite.max_people %}
-              <p class="text-meta text-fg-muted md:hidden">
-                <span class="text-fg tabular-nums">{{ places }}</span>
-                {%- if invite.used %}: {{ invite.get_all_users()|map(attribute="username")|unique|join(", ") }}{% endif %}
+            {% if invite.max_people or invite.people %}
+              <p class="text-meta text-fg-muted md:hidden" data-invite-people>
+                {% if invite.max_people %}
+                  <span class="text-fg tabular-nums">{{ places }}</span>
+                {%- else %}
+                  {{ _("Used by") }}
+                {%- endif %}
+                {%- if invite.people %}: {{ names(invite.people) }}{% endif %}
               </p>
             {% endif %}
             <p class="text-meta text-fg-muted">
@@ -66,16 +94,13 @@
           {% endif %}
         {% endcall %}
         {% call cell(_("Used by"), class="text-fg-muted max-md:hidden") %}
-          {% set users = invite.get_all_users() if invite.used else [] %}
           {% if invite.max_people %}
             <span class="block whitespace-nowrap text-fg tabular-nums">{{ places }}</span>
-            {{ users|map(attribute="username")|unique|join(", ") }}
-          {% elif users %}
-            {{ users|map(attribute="username")|join(", ") }}
-          {% elif invite.used %}
-            {{ _("Used") }}
-          {% else %}
-            {{ _("Not used yet") }}
+          {% endif %}
+          {% if invite.people %}
+            {{ names(invite.people) }}
+          {% elif not invite.max_people %}
+            {{ _("Used") if invite.used else _("Not used yet") }}
           {% endif %}
         {% endcall %}
         {% call cell("", class="w-px") %}

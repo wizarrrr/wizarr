@@ -98,7 +98,9 @@ def _table(client):
     response = client.post("/invite/table")
     assert response.status_code == 200
     html = response.get_data(as_text=True)
-    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+    # A name is a link: remove the tag without a space.
+    html_text = re.sub(r"</?a\b[^>]*>", "", html)
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html_text))
     return html, text
 
 

@@ -421,7 +421,7 @@ def test_invitation_places_migration_up_and_down(migration_app, temp_db):
             )
             before = {table: rows(conn, table) for table in tables}
 
-        upgrade()
+        upgrade(revision="20261224_invitation_places")
 
         with engine.begin() as conn:
             after = {table: rows(conn, table) for table in tables}
@@ -472,3 +472,59 @@ def test_there_is_one_migration_head():
     config = Config()
     config.set_main_option("script_location", "migrations")
     assert len(ScriptDirectory.from_config(config).get_heads()) == 1
+
+
+def test_invitation_texts_migration_up_and_down(migration_app, temp_db):
+    """The three new columns are empty, and all other values stay."""
+
+    def rows(conn, table):
+        return [
+            dict(row)
+            for row in conn.execute(text(f"SELECT * FROM {table}")).mappings()  # noqa: S608
+        ]
+
+    new = {"label": None, "guest_name": None, "guest_message": None}
+    tables = ("invitation", "invitation_server", "invitation_place", "invite_library")
+    with migration_app.app_context():
+        upgrade(revision="20261224_invitation_places")
+        engine = create_engine(temp_db)
+        with engine.begin() as conn:
+            for statement in (
+                "INSERT INTO media_server (id, name, server_type, url, verified,"
+                " allow_downloads, allow_live_tv, allow_mobile_uploads, created_at)"
+                " VALUES (1, 'One', 'jellyfin', 'http://one', 1, 0, 0, 0,"
+                " '2026-12-01 00:00:00')",
+                "INSERT INTO library (id, external_id, name, enabled, server_id)"
+                " VALUES (1, 'movies', 'Movies', 1, 1)",
+                "INSERT INTO invitation (id, code, used, created, unlimited,"
+                " max_people, duration) VALUES"
+                " (1, 'OPEN01', 0, '2026-12-01 00:00:00', 0, NULL, NULL),"
+                " (2, 'FIVE01', 0, '2026-12-01 00:00:00', 0, 5, '30')",
+                "INSERT INTO invitation_server VALUES (1, 1, 0, NULL, NULL),"
+                " (2, 1, 1, '2026-12-02 00:00:00', NULL)",
+                "INSERT INTO invite_library VALUES (1, 1), (2, 1)",
+                "INSERT INTO invitation_place (id, invite_id, username, browser,"
+                " used_at, servers_done) VALUES"
+                " ('a', 2, 'ann', 'x', '2026-12-02 00:00:00', '[1]')",
+            ):
+                conn.execute(text(statement))
+            before = {table: rows(conn, table) for table in tables}
+
+        upgrade()
+
+        with engine.begin() as conn:
+            after = {table: rows(conn, table) for table in tables}
+            assert after["invitation"] == [row | new for row in before["invitation"]]
+            assert after | {"invitation": before["invitation"]} == before
+            conn.execute(text("UPDATE invitation SET label = 'x', guest_name = 'y'"))
+
+        downgrade(revision="20261224_invitation_places")
+
+        with engine.connect() as conn:
+            assert {table: rows(conn, table) for table in tables} == before
+
+        # And up again.
+        upgrade()
+        with engine.connect() as conn:
+            after = rows(conn, "invitation")
+            assert after == [row | new for row in before["invitation"]]
