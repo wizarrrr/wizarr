@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:23+0000\n"
+"POT-Creation-Date: 2026-12-25 10:33+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,134 +17,142 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/activity/api/blueprint.py:127 app/activity/api/helpers.py:89
+#: app/activity/api/blueprint.py:132 app/activity/api/helpers.py:89
 msgid "Failed to load settings"
 msgstr ""
 
-#: app/activity/api/blueprint.py:265
+#: app/activity/api/blueprint.py:271
 msgid "Failed to load dashboard data"
 msgstr ""
 
-#: app/activity/api/blueprint.py:288
+#: app/activity/api/blueprint.py:294
 msgid "Failed to load history data"
 msgstr ""
 
-#: app/activity/api/blueprint.py:399
+#: app/activity/api/blueprint.py:405
 msgid "Failed to load activity data"
 msgstr ""
 
-#: app/activity/api/blueprint.py:464
+#: app/activity/api/blueprint.py:470
 msgid "Failed to load activity summary"
 msgstr ""
 
-#: app/activity/api/blueprint.py:485
+#: app/activity/api/blueprint.py:491
 msgid "Failed to get activity statistics"
 msgstr ""
 
-#: app/activity/api/blueprint.py:494
+#: app/activity/api/blueprint.py:500
 msgid "Database not available"
 msgstr ""
 
-#: app/activity/api/blueprint.py:508
+#: app/activity/api/blueprint.py:514
 msgid "Failed to get session details"
 msgstr ""
 
-#: app/activity/api/blueprint.py:631
+#: app/activity/api/blueprint.py:637
 msgid "Failed to export activity data"
 msgstr ""
 
-#: app/activity/api/blueprint.py:647
+#: app/activity/api/blueprint.py:653
 msgid "enabled"
 msgstr ""
 
-#: app/activity/api/blueprint.py:647
+#: app/activity/api/blueprint.py:653
 msgid "disabled"
 msgstr ""
 
-#: app/activity/api/blueprint.py:650
+#: app/activity/api/blueprint.py:656
 #, python-brace-format
 msgid "Activity tracking is {state}. The change can take up to 15 seconds."
 msgstr ""
 
-#: app/activity/api/blueprint.py:660
+#: app/activity/api/blueprint.py:664
+msgid "Choose one of the listed periods."
+msgstr ""
+
+#: app/activity/api/blueprint.py:668 app/blueprints/settings/routes.py:147
+msgid "Settings saved successfully!"
+msgstr ""
+
+#: app/activity/api/blueprint.py:677
 msgid "Monitoring restarted"
 msgstr ""
 
-#: app/activity/api/blueprint.py:663
+#: app/activity/api/blueprint.py:680
 msgid "Monitor not available"
 msgstr ""
 
-#: app/activity/api/blueprint.py:673
+#: app/activity/api/blueprint.py:692
 #, python-brace-format
 msgid "Cleaned up {} old activity records"
 msgstr ""
 
-#: app/activity/api/blueprint.py:686
+#: app/activity/api/blueprint.py:705
 #, python-brace-format
 msgid "Ended {} stale sessions"
 msgstr ""
 
-#: app/activity/api/blueprint.py:690
+#: app/activity/api/blueprint.py:709
 msgid "Unknown action"
 msgstr ""
 
-#: app/activity/api/blueprint.py:696
+#: app/activity/api/blueprint.py:715
 msgid "Failed to update settings"
 msgstr ""
 
-#: app/activity/api/blueprint.py:711
+#: app/activity/api/blueprint.py:730
 #, python-brace-format
 msgid "Activity data has been successfully deleted ({} records)."
 msgstr ""
 
-#: app/activity/api/blueprint.py:716
+#: app/activity/api/blueprint.py:735
 #, python-brace-format
 msgid "Failed to delete activity data: {}"
 msgstr ""
 
-#: app/activity/api/blueprint.py:736 app/activity/api/blueprint.py:795
+#: app/activity/api/blueprint.py:755 app/activity/api/blueprint.py:814
 msgid "Please select a media server."
 msgstr ""
 
-#: app/activity/api/blueprint.py:747
+#: app/activity/api/blueprint.py:766
 msgid "Media server not found."
 msgstr ""
 
-#: app/activity/api/blueprint.py:758
+#: app/activity/api/blueprint.py:777
 msgid ""
 "Historical data import is currently only supported for Plex, Jellyfin, "
 "Emby, and AudiobookShelf servers."
 msgstr ""
 
-#: app/activity/api/blueprint.py:769
+#: app/activity/api/blueprint.py:788
 #, python-brace-format
 msgid "Historical import job #{job_id} started for {server} (last {days} days)."
 msgstr ""
 
-#: app/activity/api/blueprint.py:779
+#: app/activity/api/blueprint.py:798
 #, python-brace-format
 msgid "Failed to import historical data: {}"
 msgstr ""
 
-#: app/activity/api/blueprint.py:802
+#: app/activity/api/blueprint.py:821
 #, python-brace-format
 msgid "Successfully cleared {} historical entries."
 msgstr ""
 
-#: app/activity/api/blueprint.py:809 app/activity/api/blueprint.py:818
+#: app/activity/api/blueprint.py:828 app/activity/api/blueprint.py:837
 #, python-brace-format
 msgid "Failed to clear historical data: {}"
 msgstr ""
 
-#: app/activity/api/blueprint.py:810
+#: app/activity/api/blueprint.py:829
 msgid "Unknown error"
 msgstr ""
 
-#: app/activity/api/blueprint.py:848
+#: app/activity/api/blueprint.py:867
 msgid "Cannot remove a job that is still queued or running."
 msgstr ""
 
-#: app/activity/api/blueprint.py:876
+#: app/activity/api/blueprint.py:895
 msgid "An internal error has occurred."
 msgstr ""
 
@@ -173,7 +181,7 @@ msgstr ""
 #: app/activity/templates/activity/history_tab.html:23
 #: app/templates/admin/invites.html:13
 #: app/templates/admin/now_playing_cards.html:127
-#: app/templates/admin/users.html:62 app/templates/setup/_macros.html:7
+#: app/templates/admin/users.html:63 app/templates/setup/_macros.html:7
 #: app/templates/tables/expired_user_card.html:22
 #: app/templates/tables/expired_user_card.html:52
 msgid "Server"
@@ -201,7 +209,7 @@ msgstr ""
 #: app/activity/templates/activity/_activity_table.html:66
 #: app/activity/templates/activity/_session_details.html:33
 #: app/templates/admin/now_playing_cards.html:152 app/templates/invite.html:101
-#: app/templates/modals/invite_content.html:165
+#: app/templates/modals/invite_content.html:185
 msgid "Duration"
 msgstr ""
 
@@ -224,7 +232,7 @@ msgstr ""
 #: app/activity/templates/activity/_activity_table.html:30
 #: app/activity/templates/activity/_session_details.html:29
 #: app/activity/templates/activity/_session_details.html:31
-#: app/blueprints/admin/routes.py:418 app/templates/admin/user.html:267
+#: app/blueprints/admin/routes.py:420 app/templates/admin/user.html:267
 #: app/templates/tables/expired_user_card.html:27
 msgid "Unknown"
 msgstr ""
@@ -278,9 +286,9 @@ msgid "Range"
 msgstr ""
 
 #: app/activity/templates/activity/_historical_jobs.html:35
-#: app/templates/admin/users.html:35 app/templates/invite.html:103
+#: app/templates/admin/users.html:36 app/templates/invite.html:103
 #: app/templates/tables/expiring_user_card.html:20
-#: app/templates/tables/invite_card.html:23
+#: app/templates/tables/invite_card.html:26
 #, python-format
 msgid "%(num)d day"
 msgid_plural "%(num)d days"
@@ -293,6 +301,7 @@ msgstr ""
 
 #: app/activity/templates/activity/_historical_jobs.html:36
 #: app/templates/components/badge.html:17
+#: app/templates/modals/invite_content.html:169
 msgid "Unlimited"
 msgstr ""
 
@@ -352,14 +361,14 @@ msgid "Raw stream payload"
 msgstr ""
 
 #: app/activity/templates/activity/_session_details.html:65
-#: app/templates/admin.html:72 app/templates/admin.html:245
-#: app/templates/admin.html:246 app/templates/admin/needs_you_card.html:104
+#: app/templates/admin.html:76 app/templates/admin.html:249
+#: app/templates/admin.html:250 app/templates/admin/needs_you_card.html:104
 #: app/templates/admin/needs_you_card.html:105
 #: app/templates/admin/now_playing_cards.html:119
 #: app/templates/components/alert.html:21
 #: app/templates/components/modal.html:27
 #: app/templates/modals/invite_content.html:20
-#: app/templates/modals/invite_content.html:204
+#: app/templates/modals/invite_content.html:224
 #: app/templates/modals/password-reset-link.html:45
 #: app/templates/public/_inapp_escape.html:21
 #: app/templates/servers/_server_form.html:31
@@ -460,7 +469,7 @@ msgid "No server data available"
 msgstr ""
 
 #: app/activity/templates/activity/history_tab.html:11
-#: app/templates/admin/invites.html:21 app/templates/admin/users.html:70
+#: app/templates/admin/invites.html:21 app/templates/admin/users.html:71
 msgid "All Servers"
 msgstr ""
 
@@ -495,7 +504,7 @@ msgid "Audiobooks"
 msgstr ""
 
 #: app/activity/templates/activity/history_tab.html:31
-#: app/templates/admin/users.html:73
+#: app/templates/admin/users.html:74
 msgid "Sort by"
 msgstr ""
 
@@ -524,7 +533,7 @@ msgid "Playback · Direct play first"
 msgstr ""
 
 #: app/activity/templates/activity/history_tab.html:39
-#: app/activity/templates/activity/settings_tab.html:93
+#: app/activity/templates/activity/settings_tab.html:111
 msgid "Refresh"
 msgstr ""
 
@@ -600,115 +609,144 @@ msgid ""
 msgstr ""
 
 #: app/activity/templates/activity/settings_tab.html:23
+#: app/activity/templates/activity/settings_tab.html:41
 msgid "Apply"
 msgstr ""
 
 #: app/activity/templates/activity/settings_tab.html:26
+msgid "Activity History"
+msgstr ""
+
+#: app/activity/templates/activity/settings_tab.html:35
+msgid "Keep activity history for"
+msgstr ""
+
+#: app/activity/templates/activity/settings_tab.html:36
+msgid "90 days"
+msgstr ""
+
+#: app/activity/templates/activity/settings_tab.html:37
+msgid "1 year"
+msgstr ""
+
+#: app/activity/templates/activity/settings_tab.html:38
+msgid "2 years"
+msgstr ""
+
+#: app/activity/templates/activity/settings_tab.html:39
+msgid "Keep forever"
+msgstr ""
+
+#: app/activity/templates/activity/settings_tab.html:40
+msgid "Wizarr deletes older history once a day. This includes imported history."
+msgstr ""
+
+#: app/activity/templates/activity/settings_tab.html:44
 msgid "Data Management"
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:26
+#: app/activity/templates/activity/settings_tab.html:44
 msgid ""
 "Cleanup live telemetry and import historical sessions from connected "
 "servers"
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:29
+#: app/activity/templates/activity/settings_tab.html:47
 msgid "Live Activity Data"
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:30
+#: app/activity/templates/activity/settings_tab.html:48
 msgid "Remove all current monitoring records."
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:38
+#: app/activity/templates/activity/settings_tab.html:56
 msgid ""
 "Are you sure you want to delete all activity monitoring data? This action"
 " cannot be undone."
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:40
-#: app/activity/templates/activity/settings_tab.html:42
+#: app/activity/templates/activity/settings_tab.html:58
+#: app/activity/templates/activity/settings_tab.html:60
 msgid "Delete Live Data"
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:46
+#: app/activity/templates/activity/settings_tab.html:64
 msgid "Historical Data Import"
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:46
+#: app/activity/templates/activity/settings_tab.html:64
 msgid ""
 "Fetch watched history from Plex, Jellyfin, Emby, or AudiobookShelf to "
 "enrich analytics and dashboards"
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:47
+#: app/activity/templates/activity/settings_tab.html:65
 msgid "Select a server..."
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:63
+#: app/activity/templates/activity/settings_tab.html:81
 msgid "Compatible Servers"
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:70
+#: app/activity/templates/activity/settings_tab.html:88
 msgid "Import Range (days)"
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:70
+#: app/activity/templates/activity/settings_tab.html:88
 msgid "Choose how many days of history to fetch (1–365)"
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:71
+#: app/activity/templates/activity/settings_tab.html:89
 msgid "Result Limit (optional)"
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:71
+#: app/activity/templates/activity/settings_tab.html:89
 msgid "Leave empty for unlimited"
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:71
+#: app/activity/templates/activity/settings_tab.html:89
 msgid ""
 "Default is unlimited – set a number to restrict how many entries are "
 "imported"
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:74
+#: app/activity/templates/activity/settings_tab.html:92
 msgid "Import Historical Data"
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:79
+#: app/activity/templates/activity/settings_tab.html:97
 msgid "Importing..."
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:84
+#: app/activity/templates/activity/settings_tab.html:102
 msgid ""
 "No verified Plex, Jellyfin, Emby, or AudiobookShelf servers available. "
 "Add and verify a server to enable historical imports."
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:90
+#: app/activity/templates/activity/settings_tab.html:108
 msgid "Import Jobs"
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:91
+#: app/activity/templates/activity/settings_tab.html:109
 msgid "Track queued, running, and recently completed imports"
 msgstr ""
 
-#: app/activity/templates/activity/settings_tab.html:104
+#: app/activity/templates/activity/settings_tab.html:122
 msgid "Loading recent jobs..."
 msgstr ""
 
-#: app/blueprints/admin/routes.py:421 app/templates/admin/user.html:228
+#: app/blueprints/admin/routes.py:423 app/templates/admin/user.html:228
 #: app/templates/admin/user.html:233 app/templates/invite.html:96
 #: app/templates/modals/invite_content.html:9
-#: app/templates/setup/invite.html:53 app/templates/tables/invite_card.html:34
-#: app/templates/tables/invite_card.html:56
+#: app/templates/setup/invite.html:53 app/templates/tables/invite_card.html:37
+#: app/templates/tables/invite_card.html:65
 #: app/templates/tables/user_card.html:57
 #: app/templates/tables/user_card.html:76
 msgid "Never"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:514 app/templates/admin/_people.html:9
+#: app/blueprints/admin/routes.py:523 app/templates/admin/_people.html:9
 #: app/templates/admin/user.html:18 app/templates/components/badge.html:16
 #: app/templates/tables/expired_user_card.html:26
 #: app/templates/tables/expired_user_card.html:52
@@ -716,31 +754,36 @@ msgstr ""
 msgid "Expired"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:522
+#: app/blueprints/admin/routes.py:531
 #, python-format
 msgid "in %(n)d d"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:524
+#: app/blueprints/admin/routes.py:533
 msgid "in 1 d"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:526
+#: app/blueprints/admin/routes.py:535
 #, python-format
 msgid "in %(n)d h"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:528
+#: app/blueprints/admin/routes.py:537
 #, python-format
 msgid "in %(n)d m"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:529
+#: app/blueprints/admin/routes.py:538
 msgid "soon"
 msgstr ""
 
-#: app/blueprints/admin/routes.py:780
+#: app/blueprints/admin/routes.py:789
 msgid "Enter a valid email address, or leave the field empty."
+msgstr ""
+
+#: app/blueprints/admin/routes.py:1096 app/templates/admin/user.html:127
+#: app/templates/admin/user.html:224 app/templates/tables/user_card.html:69
+msgid "Local"
 msgstr ""
 
 #: app/blueprints/admin_accounts/routes.py:68
@@ -887,42 +930,42 @@ msgstr ""
 msgid "Invalid form data: %(errors)s"
 msgstr ""
 
-#: app/blueprints/public/routes.py:283
+#: app/blueprints/public/routes.py:293
 msgid ""
 "There was an issue setting up your access. Please contact your server "
 "admin."
 msgstr ""
 
-#: app/blueprints/public/routes.py:298
-#: app/services/invitation_flow/manager.py:196
-#: app/services/invitation_manager.py:147
+#: app/blueprints/public/routes.py:319
+#: app/services/invitation_flow/manager.py:218
+#: app/services/invitation_manager.py:167
 msgid "This invitation has already been used."
 msgstr ""
 
-#: app/blueprints/public/routes.py:307 app/blueprints/public/routes.py:815
-#: app/services/invitation_flow/manager.py:187
-#: app/services/invitation_manager.py:141
+#: app/blueprints/public/routes.py:332 app/blueprints/public/routes.py:844
+#: app/services/invitation_flow/manager.py:209
+#: app/services/invitation_manager.py:160
 msgid "This invitation is being used right now. Try again later."
 msgstr ""
 
-#: app/blueprints/public/routes.py:599 app/blueprints/public/routes.py:755
+#: app/blueprints/public/routes.py:627 app/blueprints/public/routes.py:783
 msgid ""
 "Your Plex username is already used by another account on this server. Ask"
 " the server admin for help."
 msgstr ""
 
-#: app/blueprints/public/routes.py:625
-#: app/services/invitation_flow/workflows.py:321
-#: app/services/media/navidrome.py:44
+#: app/blueprints/public/routes.py:653
+#: app/services/invitation_flow/workflows.py:339
+#: app/services/media/navidrome.py:48
 msgid "Your account could not be created. Contact the server administrator."
 msgstr ""
 
-#: app/blueprints/public/routes.py:760
+#: app/blueprints/public/routes.py:788
 #, python-format
 msgid "Wizarr could not create your account on %(servers)s. Try again."
 msgstr ""
 
-#: app/blueprints/settings/routes.py:87 app/blueprints/setup/routes.py:231
+#: app/blueprints/settings/routes.py:87 app/blueprints/setup/routes.py:232
 msgid "Server URL"
 msgstr ""
 
@@ -937,7 +980,7 @@ msgstr ""
 msgid "Username/Password"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:93 app/blueprints/setup/routes.py:234
+#: app/blueprints/settings/routes.py:93 app/blueprints/setup/routes.py:235
 #, python-brace-format
 msgid "Missing required fields: {fields}"
 msgstr ""
@@ -949,12 +992,8 @@ msgstr ""
 msgid "Error"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:110 app/blueprints/setup/routes.py:331
+#: app/blueprints/settings/routes.py:110 app/blueprints/setup/routes.py:332
 msgid "Library scan failed"
-msgstr ""
-
-#: app/blueprints/settings/routes.py:147
-msgid "Settings saved successfully!"
 msgstr ""
 
 #: app/blueprints/settings/routes.py:174
@@ -994,17 +1033,17 @@ msgstr ""
 msgid "Failed to list LDAP users: %(error)s"
 msgstr ""
 
-#: app/blueprints/setup/routes.py:123
+#: app/blueprints/setup/routes.py:124
 msgid ""
 "This Wizarr instance has no admin account. On the server, run the "
 "recovery tool and choose option 4 to create one."
 msgstr ""
 
-#: app/blueprints/setup/routes.py:207
+#: app/blueprints/setup/routes.py:208
 msgid "Admin account created – welcome!"
 msgstr ""
 
-#: app/blueprints/setup/routes.py:229
+#: app/blueprints/setup/routes.py:230
 #: app/templates/servers/_server_form.html:43
 #: app/templates/settings/wizard/_macros.html:117
 #: app/templates/settings/wizard/_macros.html:144
@@ -1012,7 +1051,7 @@ msgstr ""
 msgid "Server Type"
 msgstr ""
 
-#: app/blueprints/setup/routes.py:305
+#: app/blueprints/setup/routes.py:306
 msgid "Choose at least one library."
 msgstr ""
 
@@ -1073,98 +1112,98 @@ msgstr ""
 msgid "This bundle has no steps to preview."
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:82
+#: app/blueprints/wizard_admin/routes.py:83
 msgid ""
 "Cannot save the change because it conflicts with other wizard data. "
 "Refresh the page and try again."
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:251
+#: app/blueprints/wizard_admin/routes.py:252
 #, python-format
 msgid "Cleaned up %(num)d orphaned step"
 msgid_plural "Cleaned up %(num)d orphaned steps"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/blueprints/wizard_admin/routes.py:324
+#: app/blueprints/wizard_admin/routes.py:327
 msgid "Step created"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:400
+#: app/blueprints/wizard_admin/routes.py:403
 msgid "Preset step created successfully"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:408
+#: app/blueprints/wizard_admin/routes.py:411
 #, python-brace-format
 msgid "Error creating preset: {}"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:447
+#: app/blueprints/wizard_admin/routes.py:450
 msgid "Step updated"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:485
+#: app/blueprints/wizard_admin/routes.py:488
 msgid "Step deleted"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:567
+#: app/blueprints/wizard_admin/routes.py:570
 msgid "Bundle created"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:600
+#: app/blueprints/wizard_admin/routes.py:603
 msgid "Bundle updated"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:630
+#: app/blueprints/wizard_admin/routes.py:633
 msgid "Bundle deleted"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:774
+#: app/blueprints/wizard_admin/routes.py:777
 msgid "Steps added"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:786
+#: app/blueprints/wizard_admin/routes.py:789
 msgid "Orphaned step removed"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:804
+#: app/blueprints/wizard_admin/routes.py:807
 #, python-brace-format
 msgid "No steps found for server type: {}"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:829
-#: app/blueprints/wizard_admin/routes.py:867
-#: app/blueprints/wizard_admin/routes.py:872
+#: app/blueprints/wizard_admin/routes.py:832
+#: app/blueprints/wizard_admin/routes.py:870
+#: app/blueprints/wizard_admin/routes.py:875
 #, python-brace-format
 msgid "Export failed: {}"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:917
+#: app/blueprints/wizard_admin/routes.py:920
 #, python-brace-format
 msgid "Successfully imported {} items"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:921
+#: app/blueprints/wizard_admin/routes.py:924
 #, python-brace-format
 msgid " and updated {} existing items"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:926
-#: app/blueprints/wizard_admin/routes.py:933
+#: app/blueprints/wizard_admin/routes.py:929
+#: app/blueprints/wizard_admin/routes.py:936
 #, python-brace-format
 msgid "Import failed: {}"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:931
+#: app/blueprints/wizard_admin/routes.py:934
 msgid "Invalid JSON file"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:996 app/services/wizard_reset.py:119
+#: app/blueprints/wizard_admin/routes.py:999 app/services/wizard_reset.py:119
 #, python-brace-format
 msgid "Reset {} steps for {} (deleted {}, imported {})"
 msgstr ""
 
-#: app/blueprints/wizard_admin/routes.py:1006 app/services/wizard_reset.py:134
+#: app/blueprints/wizard_admin/routes.py:1009 app/services/wizard_reset.py:134
 #, python-brace-format
 msgid "Failed to reset steps: {}"
 msgstr ""
@@ -1188,7 +1227,7 @@ msgid "Username"
 msgstr ""
 
 #: app/forms/admin.py:45 app/templates/choose-password.html:60
-#: app/templates/invite.html:174 app/templates/login.html:38
+#: app/templates/invite.html:177 app/templates/login.html:38
 #: app/templates/modals/create-admin.html:9 app/templates/profile.html:9
 #: app/templates/setup/admin_account.html:21
 msgid "Password"
@@ -1239,6 +1278,25 @@ msgstr ""
 msgid "Too many attempts. Wait %(seconds)s seconds and try again."
 msgstr ""
 
+#: app/services/invitation_manager.py:147
+#: app/templates/plex-oauth-callback.html:15
+msgid "Open your invitation link again to sign in with Plex."
+msgstr ""
+
+#: app/services/invites.py:84
+#, python-format
+msgid "Enter a number of people from 2 to %(max)d."
+msgstr ""
+
+#: app/services/invites.py:730
+msgid "This e-mail address has already been used with this invitation."
+msgstr ""
+
+#: app/services/invitation_flow/workflows.py:312 app/services/invites.py:736
+#: app/services/media/navidrome.py:46
+msgid "This username is already taken. Choose another username."
+msgstr ""
+
 #: app/services/outbound.py:71
 msgid ""
 "Wizarr does not connect to link-local or cloud metadata addresses "
@@ -1262,6 +1320,24 @@ msgstr ""
 msgid ""
 "The server redirected to a different host or port. Wizarr does not follow"
 " it. Enter the address that the server redirects to."
+msgstr ""
+
+#: app/services/public_url.py:41
+#, python-format
+msgid "This address is not correct. Use an address like %(example)s."
+msgstr ""
+
+#: app/services/public_url.py:55
+msgid "Remove the user name and the password from the address."
+msgstr ""
+
+#: app/services/public_url.py:63
+msgid "The port must be a number from 1 to 65535."
+msgstr ""
+
+#: app/services/public_url.py:71
+#, python-format
+msgid "Give only the address, not a full link. Use an address like %(example)s."
 msgstr ""
 
 #: app/services/server_form.py:85
@@ -1436,27 +1512,42 @@ msgstr ""
 msgid "No default steps found for server type: {}"
 msgstr ""
 
-#: app/services/invitation_flow/workflows.py:294
-#: app/services/media/navidrome.py:42
-msgid "This username is already taken. Choose another username."
+#: app/services/invitation_flow/workflows.py:317
+msgid "Please correct the highlighted fields."
 msgstr ""
 
-#: app/services/invitation_flow/workflows.py:299
-msgid "Please correct the highlighted fields."
+#: app/services/media/delete_failure.py:42
+msgid "Wizarr could not reach the server."
+msgstr ""
+
+#: app/services/media/delete_failure.py:45
+msgid "This account is an administrator on the server. Remove it there."
+msgstr ""
+
+#: app/services/media/delete_failure.py:47
+msgid "Wizarr could not save the change."
+msgstr ""
+
+#: app/services/media/delete_failure.py:49
+msgid "The server refused the request. Check its API key in Wizarr."
+msgstr ""
+
+#: app/services/media/delete_failure.py:50
+msgid "The server did not confirm that it removed the account."
 msgstr ""
 
 #: app/templates/admin.html:10
 msgid "Admin"
 msgstr ""
 
-#: app/templates/admin.html:16 app/templates/admin.html:277
+#: app/templates/admin.html:16 app/templates/admin.html:281
 msgid "Home"
 msgstr ""
 
 #: app/templates/admin.html:18 app/templates/admin/needs_you_card.html:59
 #: app/templates/settings/servers.html:12
 #: app/templates/tables/invite_card.html:12
-#: app/templates/tables/invite_card.html:41
+#: app/templates/tables/invite_card.html:50
 #: app/templates/tables/user_card.html:24
 #: app/templates/tables/user_card.html:63
 msgid "Servers"
@@ -1467,103 +1558,103 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: app/templates/admin.html:32
+#: app/templates/admin.html:36
 msgid "Skip to content"
 msgstr ""
 
-#: app/templates/admin.html:38
+#: app/templates/admin.html:42
 msgid "Menu"
 msgstr ""
 
-#: app/templates/admin.html:49 app/templates/admin.html:50
-#: app/templates/admin.html:81 app/templates/admin/home.html:15
+#: app/templates/admin.html:53 app/templates/admin.html:54
+#: app/templates/admin.html:85 app/templates/admin/home.html:15
 #: app/templates/admin/invites.html:8
 msgid "New Invite"
 msgstr ""
 
-#: app/templates/admin.html:60
+#: app/templates/admin.html:64
 msgid "Main menu"
 msgstr ""
 
-#: app/templates/admin.html:83
+#: app/templates/admin.html:87
 msgid "Sections"
 msgstr ""
 
-#: app/templates/admin.html:109
+#: app/templates/admin.html:113
 msgid "support development"
 msgstr ""
 
-#: app/templates/admin.html:110
+#: app/templates/admin.html:114
 #, python-format
 msgid "If you like Wizarr, please %(support)s."
 msgstr ""
 
-#: app/templates/admin.html:113
+#: app/templates/admin.html:117
 msgid "Thank you"
 msgstr ""
 
-#: app/templates/admin.html:145 app/templates/public/macros.html:49
+#: app/templates/admin.html:149 app/templates/public/macros.html:49
 #: app/templates/setup/_macros.html:7
 msgid "Account"
 msgstr ""
 
-#: app/templates/admin.html:160
+#: app/templates/admin.html:164
 msgid "Profile"
 msgstr ""
 
-#: app/templates/admin.html:171
+#: app/templates/admin.html:175
 msgid "What's new"
 msgstr ""
 
-#: app/templates/admin.html:179 app/templates/logout.html:6
+#: app/templates/admin.html:183 app/templates/logout.html:6
 #: app/templates/logout.html:10 app/templates/logout.html:16
 msgid "Logout"
 msgstr ""
 
-#: app/templates/admin.html:187 app/templates/admin.html:188
+#: app/templates/admin.html:191 app/templates/admin.html:192
 msgid "Dark mode"
 msgstr ""
 
-#: app/templates/admin.html:209 app/templates/admin/needs_you_card.html:65
+#: app/templates/admin.html:213 app/templates/admin/needs_you_card.html:65
 msgid "Duplicate admin accounts"
 msgstr ""
 
-#: app/templates/admin.html:211 app/templates/admin/needs_you_card.html:67
+#: app/templates/admin.html:215 app/templates/admin/needs_you_card.html:67
 msgid ""
 "These admin accounts have the same name or the same LDAP entry. Each line"
 " is one person. Delete the accounts that are not in use in Settings > "
 "Admins."
 msgstr ""
 
-#: app/templates/admin.html:234 app/templates/admin/needs_you_card.html:92
+#: app/templates/admin.html:238 app/templates/admin/needs_you_card.html:92
 msgid ""
 "Wizarr receives requests through a reverse proxy, but TRUST_PROXY_HEADERS"
 " is off. The rate limits then count all visitors together. Set "
 "TRUST_PROXY_HEADERS=true when only the proxy can reach Wizarr."
 msgstr ""
 
-#: app/templates/admin.html:236 app/templates/admin/needs_you_card.html:94
+#: app/templates/admin.html:240 app/templates/admin/needs_you_card.html:94
 msgid ""
 "The proxy uses HTTPS, but Wizarr sends the sign-in cookies without the "
 "Secure attribute."
 msgstr ""
 
-#: app/templates/admin.html:241 app/templates/admin.html:259
+#: app/templates/admin.html:245 app/templates/admin.html:263
 #: app/templates/admin/needs_you_card.html:99
 #: app/templates/admin/needs_you_card.html:153
 msgid "Read more"
 msgstr ""
 
-#: app/templates/admin.html:255 app/templates/admin/needs_you_card.html:147
+#: app/templates/admin.html:259 app/templates/admin/needs_you_card.html:147
 msgid "A new update is available!"
 msgstr ""
 
-#: app/templates/admin.html:272 app/templates/error/404.html:3
+#: app/templates/admin.html:276 app/templates/error/404.html:3
 #: app/templates/error/404.html:9
 msgid "Something's missing."
 msgstr ""
 
-#: app/templates/admin.html:272 app/templates/error/404.html:12
+#: app/templates/admin.html:276 app/templates/error/404.html:12
 msgid "Sorry, we can't find that page. It doesn't seem to exist!"
 msgstr ""
 
@@ -1598,17 +1689,17 @@ msgstr ""
 msgid "Choose a password for the remaining servers"
 msgstr ""
 
-#: app/templates/choose-password.html:60 app/templates/invite.html:174
+#: app/templates/choose-password.html:60 app/templates/invite.html:177
 msgid "Create a password"
 msgstr ""
 
-#: app/templates/choose-password.html:61 app/templates/invite.html:175
+#: app/templates/choose-password.html:61 app/templates/invite.html:178
 #: app/templates/password-reset-form.html:25
 #: app/templates/setup/admin_account.html:22
 msgid "Confirm Password"
 msgstr ""
 
-#: app/templates/choose-password.html:61 app/templates/invite.html:175
+#: app/templates/choose-password.html:61 app/templates/invite.html:178
 msgid "Confirm your password"
 msgstr ""
 
@@ -1677,7 +1768,7 @@ msgstr ""
 #: app/templates/invite.html:78 app/templates/settings/servers.html:55
 #: app/templates/setup/_macros.html:7 app/templates/setup/done.html:45
 #: app/templates/setup/libraries.html:15 app/templates/setup/libraries.html:19
-#: app/templates/tables/invite_card.html:37
+#: app/templates/tables/invite_card.html:46
 msgid "Libraries"
 msgstr ""
 
@@ -1692,8 +1783,8 @@ msgstr[1] ""
 #: app/templates/setup/invite.html:53
 #: app/templates/tables/expiring_user_card.html:18
 #: app/templates/tables/invite_card.html:12
-#: app/templates/tables/invite_card.html:34
-#: app/templates/tables/invite_card.html:51
+#: app/templates/tables/invite_card.html:37
+#: app/templates/tables/invite_card.html:60
 #: app/templates/tables/user_card.html:24
 #: app/templates/tables/user_card.html:57
 #: app/templates/tables/user_card.html:75
@@ -1722,7 +1813,7 @@ msgstr ""
 msgid "Previous"
 msgstr ""
 
-#: app/templates/invite.html:153 app/templates/invite.html:177
+#: app/templates/invite.html:153 app/templates/invite.html:180
 msgid "Create Account"
 msgstr ""
 
@@ -1739,21 +1830,25 @@ msgid "Enter your username"
 msgstr ""
 
 #: app/templates/admin/user.html:193 app/templates/admin/user.html:196
-#: app/templates/invite.html:173
+#: app/templates/invite.html:174
 msgid "Email"
 msgstr ""
 
-#: app/templates/invite.html:173
+#: app/templates/invite.html:174 app/templates/modals/invite_content.html:163
+msgid "optional"
+msgstr ""
+
+#: app/templates/invite.html:175
 msgid "Enter your email"
 msgstr ""
 
-#: app/templates/admin/user.html:259 app/templates/invite.html:176
+#: app/templates/admin/user.html:259 app/templates/invite.html:179
 #: app/templates/tables/expired_user_card.html:25
 #: app/templates/tables/expired_user_card.html:52
 msgid "Invite Code"
 msgstr ""
 
-#: app/templates/invite.html:176
+#: app/templates/invite.html:179
 msgid "Enter invite code"
 msgstr ""
 
@@ -1836,21 +1931,21 @@ msgid "Do you want to sign out?"
 msgstr ""
 
 #: app/templates/components/modal.html:48 app/templates/logout.html:19
-#: app/templates/modals/_notification_agent_form.html:44
+#: app/templates/modals/_notification_agent_form.html:48
 #: app/templates/modals/bundle-add-steps.html:22
 #: app/templates/modals/connection-form.html:28
 #: app/templates/modals/create-admin.html:12
 #: app/templates/modals/create-api-key.html:44
 #: app/templates/modals/edit-admin.html:12
 #: app/templates/modals/edit-identity.html:10
-#: app/templates/modals/invite_content.html:173
+#: app/templates/modals/invite_content.html:193
 #: app/templates/modals/password-reset-link.html:53
 #: app/templates/modals/wizard-bundle-form.html:15
 #: app/templates/modals/wizard-import-form.html:21
 #: app/templates/modals/wizard-preset-form.html:17
 #: app/templates/modals/wizard-simple-step-form.html:15
 #: app/templates/modals/wizard-step-form.html:16
-#: app/templates/servers/_server_form.html:84
+#: app/templates/servers/_server_form.html:88
 #: app/templates/settings/connections/form.html:38
 #: app/templates/settings/passkeys/passkey_add_form.html:9
 #: app/templates/settings/passkeys/passkey_register.html:29
@@ -1982,10 +2077,6 @@ msgstr ""
 msgid "Nothing to finish"
 msgstr ""
 
-#: app/templates/plex-oauth-callback.html:15
-msgid "Open your invitation link again to sign in with Plex."
-msgstr ""
-
 #: app/templates/plex-oauth-callback.html:16
 msgid "All set"
 msgstr ""
@@ -2034,7 +2125,7 @@ msgstr ""
 msgid "Change Password"
 msgstr ""
 
-#: app/templates/admin/_people.html:7 app/templates/admin/users.html:42
+#: app/templates/admin/_people.html:7 app/templates/admin/users.html:43
 #: app/templates/tables/user_card.html:24
 msgid "Members"
 msgstr ""
@@ -2095,13 +2186,13 @@ msgstr ""
 
 #: app/templates/admin/home.html:32 app/templates/admin/home.html:39
 #: app/templates/admin/home.html:44 app/templates/admin/invites.html:34
-#: app/templates/admin/users.html:122
+#: app/templates/admin/users.html:123
 #: app/templates/modals/invite_content.html:93
 #: app/templates/wizard/steps.html:86
 msgid "Loading…"
 msgstr ""
 
-#: app/templates/admin/invites.html:39 app/templates/tables/invite_card.html:84
+#: app/templates/admin/invites.html:39 app/templates/tables/invite_card.html:97
 msgid "Delete invite"
 msgstr ""
 
@@ -2133,7 +2224,7 @@ msgid "Reverse proxy"
 msgstr ""
 
 #: app/templates/admin/needs_you_card.html:116
-#: app/templates/admin/users.html:20
+#: app/templates/admin/users.html:21
 #, python-format
 msgid "%(num)d user expiring within the next week"
 msgid_plural "%(num)d users expiring within the next week"
@@ -2330,7 +2421,7 @@ msgstr ""
 msgid "Unknown error occurred"
 msgstr ""
 
-#: app/templates/admin/user.html:17 app/templates/admin/users.html:19
+#: app/templates/admin/user.html:17 app/templates/admin/users.html:20
 #: app/templates/tables/user_card.html:16
 msgid "Expiring soon"
 msgstr ""
@@ -2369,23 +2460,18 @@ msgstr ""
 msgid "Account Details"
 msgstr ""
 
-#: app/templates/admin/user.html:127 app/templates/admin/user.html:224
-#: app/templates/tables/user_card.html:69
-msgid "Local"
-msgstr ""
-
 #: app/templates/admin/user.html:138
 #: app/templates/modals/invite_content.html:58
 #: app/templates/modals/invite_content.html:62
 #: app/templates/modals/invite_content.html:68
 #: app/templates/modals/invite_content.html:72
-#: app/templates/servers/_server_form.html:64
-#: app/templates/setup/server.html:103
+#: app/templates/servers/_server_form.html:68
+#: app/templates/setup/server.html:107
 msgid "Allow Downloads"
 msgstr ""
 
-#: app/templates/admin/user.html:140 app/templates/servers/_server_form.html:65
-#: app/templates/setup/server.html:105
+#: app/templates/admin/user.html:140 app/templates/servers/_server_form.html:69
+#: app/templates/setup/server.html:109
 msgid "Allow Live TV"
 msgstr ""
 
@@ -2468,7 +2554,7 @@ msgstr ""
 msgid "Wizard bundle"
 msgstr ""
 
-#: app/templates/admin/user.html:280 app/templates/admin/users.html:98
+#: app/templates/admin/user.html:280 app/templates/admin/users.html:99
 #: app/templates/partials/api_keys_grid.html:23
 #: app/templates/settings/admins.html:33
 #: app/templates/settings/connections.html:58
@@ -2476,80 +2562,80 @@ msgstr ""
 #: app/templates/settings/passkeys/passkey_list.html:21
 #: app/templates/settings/servers.html:66
 #: app/templates/settings/wizard/_macros.html:54
-#: app/templates/settings/wizard/bundles.html:84
+#: app/templates/settings/wizard/bundles.html:85
 msgid "Delete"
 msgstr ""
 
-#: app/templates/admin/user.html:287
+#: app/templates/admin/user.html:287 app/templates/admin/users.html:129
 msgid "Remove user"
 msgstr ""
 
-#: app/templates/admin/users.html:10
+#: app/templates/admin/users.html:11
 msgid "Sync"
 msgstr ""
 
-#: app/templates/admin/users.html:10
+#: app/templates/admin/users.html:11
 msgid "Sync users from media servers"
 msgstr ""
 
-#: app/templates/admin/users.html:48 app/templates/admin/users.html:54
+#: app/templates/admin/users.html:49 app/templates/admin/users.html:55
 msgid "Search users..."
 msgstr ""
 
-#: app/templates/admin/users.html:81
+#: app/templates/admin/users.html:82
 msgid "Name (A-Z)"
 msgstr ""
 
-#: app/templates/admin/users.html:82
+#: app/templates/admin/users.html:83
 msgid "Name (Z-A)"
 msgstr ""
 
-#: app/templates/admin/users.html:83
+#: app/templates/admin/users.html:84
 msgid "Invited (oldest first)"
 msgstr ""
 
-#: app/templates/admin/users.html:84
+#: app/templates/admin/users.html:85
 msgid "Invited (newest first)"
 msgstr ""
 
-#: app/templates/admin/users.html:85
+#: app/templates/admin/users.html:86
 msgid "Expires (soonest first)"
 msgstr ""
 
-#: app/templates/admin/users.html:86
+#: app/templates/admin/users.html:87
 msgid "Expires (latest first)"
 msgstr ""
 
-#: app/templates/admin/users.html:94
+#: app/templates/admin/users.html:95
 msgid "Selected"
 msgstr ""
 
-#: app/templates/admin/users.html:96
+#: app/templates/admin/users.html:97
 msgid "Link"
 msgstr ""
 
-#: app/templates/admin/users.html:96
+#: app/templates/admin/users.html:97
 msgid "Link the selected accounts to one person"
 msgstr ""
 
-#: app/templates/admin/users.html:97
+#: app/templates/admin/users.html:98
 msgid "Unlink"
 msgstr ""
 
-#: app/templates/admin/users.html:98
+#: app/templates/admin/users.html:99
 msgid "Delete the selected users from their media servers? This cannot be undone."
 msgstr ""
 
-#: app/templates/admin/users.html:104
+#: app/templates/admin/users.html:105
 msgid "Plex API request limit reached. Please try again later."
 msgstr ""
 
-#: app/templates/admin/users.html:105
+#: app/templates/admin/users.html:106
 msgid "An error occurred. Please try again later."
 msgstr ""
 
 #: app/templates/components/badge.html:15
-#: app/templates/tables/invite_card.html:64
+#: app/templates/tables/invite_card.html:76
 msgid "Used"
 msgstr ""
 
@@ -2588,7 +2674,7 @@ msgstr ""
 #: app/templates/modals/_notification_agent_form.html:17
 #: app/templates/servers/_server_form.html:41
 #: app/templates/settings/wizard/_macros.html:129
-#: app/templates/setup/server.html:100
+#: app/templates/setup/server.html:104
 #: app/templates/tables/expired_user_card.html:13
 #: app/templates/tables/expired_user_card.html:52
 #: app/templates/tables/user_card.html:24
@@ -2639,16 +2725,20 @@ msgstr ""
 msgid "Agent URL"
 msgstr ""
 
-#: app/templates/modals/_notification_agent_form.html:39
+#: app/templates/modals/_notification_agent_form.html:40
+msgid "For a webhook, enter json://host/path, or jsons://host/path for HTTPS."
+msgstr ""
+
+#: app/templates/modals/_notification_agent_form.html:43
 msgid "Notification Events"
 msgstr ""
 
-#: app/templates/modals/_notification_agent_form.html:40
+#: app/templates/modals/_notification_agent_form.html:44
 #: app/templates/settings/notifications.html:49
 msgid "User Joined"
 msgstr ""
 
-#: app/templates/modals/_notification_agent_form.html:41
+#: app/templates/modals/_notification_agent_form.html:45
 #: app/templates/settings/notifications.html:50
 msgid "Update Available"
 msgstr ""
@@ -2659,7 +2749,7 @@ msgid "Add steps to bundle"
 msgstr ""
 
 #: app/templates/modals/bundle-add-steps.html:15
-#: app/templates/settings/wizard/bundles.html:100
+#: app/templates/settings/wizard/bundles.html:101
 #: app/templates/settings/wizard/steps.html:41
 msgid "Untitled"
 msgstr ""
@@ -2674,12 +2764,12 @@ msgid "Add"
 msgstr ""
 
 #: app/templates/modals/connection-form.html:25
-#: app/templates/setup/server.html:119
+#: app/templates/setup/server.html:123
 msgid "Testing connection..."
 msgstr ""
 
 #: app/templates/modals/connection-form.html:29
-#: app/templates/settings/ldap.html:31 app/templates/setup/server.html:116
+#: app/templates/settings/ldap.html:31 app/templates/setup/server.html:120
 msgid "Test Connection"
 msgstr ""
 
@@ -2804,7 +2894,7 @@ msgid "Never expires"
 msgstr ""
 
 #: app/templates/modals/invite_content.html:13
-#: app/templates/modals/invite_content.html:174
+#: app/templates/modals/invite_content.html:194
 #: app/templates/setup/invite.html:65
 msgid "Create Invitation"
 msgstr ""
@@ -2829,8 +2919,8 @@ msgstr ""
 
 #: app/templates/modals/invite_content.html:60
 #: app/templates/modals/invite_content.html:70
-#: app/templates/servers/_server_form.html:66
-#: app/templates/setup/server.html:108
+#: app/templates/servers/_server_form.html:70
+#: app/templates/setup/server.html:112
 msgid "Allow Mobile Uploads"
 msgstr ""
 
@@ -2882,60 +2972,73 @@ msgid "Invite Code String"
 msgstr ""
 
 #: app/templates/modals/invite_content.html:163
-msgid "optional"
-msgstr ""
-
-#: app/templates/modals/invite_content.html:163
 msgid "E.g. XMFGEJIKNQ"
 msgstr ""
 
-#: app/templates/modals/invite_content.html:164
-#: app/templates/setup/invite.html:55
-msgid "Unlimited Usages"
+#: app/templates/modals/invite_content.html:167
+msgid "Who can use the link"
 msgstr ""
 
-#: app/templates/modals/invite_content.html:165
+#: app/templates/modals/invite_content.html:169
+msgid "One person"
+msgstr ""
+
+#: app/templates/modals/invite_content.html:169
+msgid "A number of people"
+msgstr ""
+
+#: app/templates/modals/invite_content.html:182
+msgid "Number of people"
+msgstr ""
+
+#: app/templates/modals/invite_content.html:182
+msgid ""
+"From 2 to 1000. Each person takes one place, on one server or on many. A "
+"place stays used when you delete the guest."
+msgstr ""
+
+#: app/templates/modals/invite_content.html:185
 msgid "in days"
 msgstr ""
 
-#: app/templates/modals/invite_content.html:165
+#: app/templates/modals/invite_content.html:185
 msgid ""
 "When set, invited user(s) will be removed from the Plex server after a "
 "number of days. (1-999)"
 msgstr ""
 
-#: app/templates/modals/invite_content.html:167
+#: app/templates/modals/invite_content.html:187
 msgid "Create LDAP User"
 msgstr ""
 
-#: app/templates/modals/invite_content.html:167
+#: app/templates/modals/invite_content.html:187
 msgid "Automatically create an LDAP user when this invitation is accepted"
 msgstr ""
 
-#: app/templates/modals/invite_content.html:182
+#: app/templates/modals/invite_content.html:202
 #: app/templates/setup/invite.html:20
 msgid "Successfully generated an Invitation!"
 msgstr ""
 
-#: app/templates/modals/invite_content.html:185
+#: app/templates/modals/invite_content.html:205
 #: app/templates/setup/invite.html:22
 msgid "Invitation Link"
 msgstr ""
 
-#: app/templates/modals/invite_content.html:194
+#: app/templates/modals/invite_content.html:214
 #: app/templates/modals/password-reset-link.html:24
 #: app/templates/setup/done.html:58 app/templates/setup/invite.html:31
 msgid "Copy"
 msgstr ""
 
-#: app/templates/modals/invite_content.html:199
-#: app/templates/settings/wizard/bundles.html:68
+#: app/templates/modals/invite_content.html:219
+#: app/templates/settings/wizard/bundles.html:69
 #: app/templates/setup/done.html:60 app/templates/setup/invite.html:36
-#: app/templates/tables/invite_card.html:83
+#: app/templates/tables/invite_card.html:96
 msgid "Link has been copied to clipboard!"
 msgstr ""
 
-#: app/templates/modals/invite_content.html:205
+#: app/templates/modals/invite_content.html:225
 msgid "Create Another"
 msgstr ""
 
@@ -3066,7 +3169,7 @@ msgstr ""
 #: app/templates/partials/api_keys_grid.html:14
 #: app/templates/settings/admins.html:18 app/templates/settings/admins.html:28
 #: app/templates/settings/passkeys/admin_passkeys.html:17
-#: app/templates/tables/invite_card.html:22
+#: app/templates/tables/invite_card.html:25
 msgid "Created"
 msgstr ""
 
@@ -3198,30 +3301,37 @@ msgid "URL (Internal)"
 msgstr ""
 
 #: app/templates/servers/_server_form.html:52
-#: app/templates/setup/server.html:99
+#: app/templates/setup/server.html:103
 msgid "External URL (Optional)"
 msgstr ""
 
-#: app/templates/servers/_server_form.html:57
-#: app/templates/setup/server.html:95
+#: app/templates/servers/_server_form.html:58
+#: app/templates/setup/server.html:94
+msgid ""
+"Enter the password of the Navidrome account \"admin\". Navidrome has no "
+"API keys."
+msgstr ""
+
+#: app/templates/servers/_server_form.html:61
+#: app/templates/setup/server.html:99
 msgid "RomM Username"
 msgstr ""
 
-#: app/templates/servers/_server_form.html:59
-#: app/templates/setup/server.html:97
+#: app/templates/servers/_server_form.html:63
+#: app/templates/setup/server.html:101
 msgid "RomM Password"
 msgstr ""
 
-#: app/templates/servers/_server_form.html:67
-#: app/templates/setup/server.html:111
+#: app/templates/servers/_server_form.html:71
+#: app/templates/setup/server.html:115
 msgid "Hide new users from login screens"
 msgstr ""
 
-#: app/templates/servers/_server_form.html:71
+#: app/templates/servers/_server_form.html:75
 msgid "Scan Libraries"
 msgstr ""
 
-#: app/templates/servers/_server_form.html:74
+#: app/templates/servers/_server_form.html:78
 #: app/templates/setup/libraries.html:33
 msgid "Scanning..."
 msgstr ""
@@ -3350,98 +3460,130 @@ msgstr ""
 msgid "The server the invite is for"
 msgstr ""
 
-#: app/templates/settings/general.html:9
+#: app/templates/settings/general.html:8
+msgid "Required"
+msgstr ""
+
+#: app/templates/settings/general.html:8
+msgid "Optional"
+msgstr ""
+
+#: app/templates/settings/general.html:8
+msgid "Hidden"
+msgstr ""
+
+#: app/templates/settings/general.html:10
 msgid "Display"
 msgstr ""
 
-#: app/templates/settings/general.html:9
+#: app/templates/settings/general.html:10
 msgid "Configure how your application appears to users"
 msgstr ""
 
-#: app/templates/settings/general.html:11
+#: app/templates/settings/general.html:12
 msgid "Display Name"
 msgstr ""
 
-#: app/templates/settings/general.html:16
+#: app/templates/settings/general.html:13
+msgid "Public Address"
+msgstr ""
+
+#: app/templates/settings/general.html:13
+msgid ""
+"Links for guests start with this address. Leave it empty to use the "
+"address in your browser."
+msgstr ""
+
+#: app/templates/settings/general.html:18
 msgid "Join Page Posters"
 msgstr ""
 
-#: app/templates/settings/general.html:16
+#: app/templates/settings/general.html:18
 msgid ""
 "Which server's posters fill the background of the public join page. 'The "
 "server the invite is for' shows nothing without a valid invite."
 msgstr ""
 
-#: app/templates/settings/general.html:19
+#: app/templates/settings/general.html:23
+msgid "Email on the join form"
+msgstr ""
+
+#: app/templates/settings/general.html:23
+msgid ""
+"Guests of Komga and Drop always need an email. Without an email, Wizarr "
+"cannot match the accounts of one person."
+msgstr ""
+
+#: app/templates/settings/general.html:26
 msgid "Access Control"
 msgstr ""
 
-#: app/templates/settings/general.html:19
+#: app/templates/settings/general.html:26
 msgid "Manage user access and permissions"
 msgstr ""
 
-#: app/templates/settings/general.html:20
+#: app/templates/settings/general.html:27
 msgid "Protect Wizard Access"
 msgstr ""
 
-#: app/templates/settings/general.html:20
+#: app/templates/settings/general.html:27
 msgid "Control access to the wizard setup process"
 msgstr ""
 
-#: app/templates/settings/general.html:22
+#: app/templates/settings/general.html:29
 msgid "User Management"
 msgstr ""
 
-#: app/templates/settings/general.html:22
+#: app/templates/settings/general.html:29
 msgid "Configure how users are managed when invitations expire"
 msgstr ""
 
-#: app/templates/settings/general.html:28
+#: app/templates/settings/general.html:35
 msgid "Expiry Action"
 msgstr ""
 
-#: app/templates/settings/general.html:28
+#: app/templates/settings/general.html:35
 msgid "Choose what happens to users when their invitation expires"
 msgstr ""
 
-#: app/templates/settings/general.html:32
+#: app/templates/settings/general.html:39
 msgid "Server Capabilities"
 msgstr ""
 
-#: app/templates/settings/general.html:38
+#: app/templates/settings/general.html:45
 msgid "Supports Disable:"
 msgstr ""
 
-#: app/templates/settings/general.html:46
+#: app/templates/settings/general.html:53
 msgid "Delete Only:"
 msgstr ""
 
-#: app/templates/settings/general.html:53
+#: app/templates/settings/general.html:60
 msgid ""
 "If 'Disable User' is selected but the server does not support it, the "
 "user will be deleted instead."
 msgstr ""
 
-#: app/templates/settings/general.html:59
-#: app/templates/settings/general.html:64
+#: app/templates/settings/general.html:66
+#: app/templates/settings/general.html:71
 msgid "Clean Expired Users"
 msgstr ""
 
-#: app/templates/settings/general.html:61
+#: app/templates/settings/general.html:68
 msgid "Immediately process all expired users based on the expiry action above"
 msgstr ""
 
-#: app/templates/settings/general.html:64
+#: app/templates/settings/general.html:71
 msgid ""
 "Are you sure you want to clean all expired users? This action cannot be "
 "undone."
 msgstr ""
 
-#: app/templates/settings/general.html:73
+#: app/templates/settings/general.html:80
 msgid "Version"
 msgstr ""
 
-#: app/templates/settings/general.html:77 app/templates/settings/ldap.html:84
+#: app/templates/settings/general.html:84 app/templates/settings/ldap.html:84
 msgid "Save Settings"
 msgstr ""
 
@@ -4078,7 +4220,7 @@ msgid "Add Preset"
 msgstr ""
 
 #: app/templates/settings/wizard/_sub_nav.html:37
-#: app/templates/settings/wizard/bundles.html:138
+#: app/templates/settings/wizard/bundles.html:139
 msgid "Create Bundle"
 msgstr ""
 
@@ -4122,64 +4264,64 @@ msgstr ""
 msgid "Add Step"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:59
 #: app/templates/settings/wizard/bundles.html:60
+#: app/templates/settings/wizard/bundles.html:61
 msgid "Copy the public link"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:71
+#: app/templates/settings/wizard/bundles.html:72
 #: app/templates/settings/wizard/steps.html:16
 msgid "Preview Wizard"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:72
+#: app/templates/settings/wizard/bundles.html:73
 #, python-format
 msgid "Export %(bundle_name)s Bundle"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:73
+#: app/templates/settings/wizard/bundles.html:74
 msgid "Edit bundle"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:78
+#: app/templates/settings/wizard/bundles.html:79
 msgid "Delete bundle"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:82
+#: app/templates/settings/wizard/bundles.html:83
 msgid "Are you sure you want to delete this bundle?"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:113
+#: app/templates/settings/wizard/bundles.html:114
 msgid "Orphaned Steps"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:115
+#: app/templates/settings/wizard/bundles.html:116
 msgid ""
 "These entries no longer have an associated step. Remove them to keep the "
 "bundle tidy."
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:120
+#: app/templates/settings/wizard/bundles.html:121
 msgid "Step deleted (orphaned)"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:121
+#: app/templates/settings/wizard/bundles.html:122
 msgid "Remove orphaned step"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:125
+#: app/templates/settings/wizard/bundles.html:126
 msgid "Are you sure you want to remove this orphaned step?"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:127
+#: app/templates/settings/wizard/bundles.html:128
 msgid "Remove"
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:137
+#: app/templates/settings/wizard/bundles.html:138
 msgid "No bundles found."
 msgstr ""
 
-#: app/templates/settings/wizard/bundles.html:143
+#: app/templates/settings/wizard/bundles.html:144
 #: app/templates/settings/wizard/steps.html:55
 msgid "Wizard Steps"
 msgstr ""
@@ -4394,6 +4536,10 @@ msgid "After this time, nobody can use the link."
 msgstr ""
 
 #: app/templates/setup/invite.html:55
+msgid "Unlimited Usages"
+msgstr ""
+
+#: app/templates/setup/invite.html:55
 msgid "Off: one person can use the link. On: any number of people can use it."
 msgstr ""
 
@@ -4403,7 +4549,7 @@ msgid ""
 "libraries of each invitation later."
 msgstr ""
 
-#: app/templates/setup/libraries.html:38 app/templates/setup/server.html:125
+#: app/templates/setup/libraries.html:38 app/templates/setup/server.html:129
 msgid "Save and continue"
 msgstr ""
 
@@ -4459,13 +4605,13 @@ msgstr ""
 msgid "Sign in with Plex to fill in the token, or paste it."
 msgstr ""
 
-#: app/templates/setup/server.html:99
+#: app/templates/setup/server.html:103
 msgid ""
 "The public address of the server. Invited users open it when they are "
 "done."
 msgstr ""
 
-#: app/templates/setup/server.html:100
+#: app/templates/setup/server.html:104
 msgid "Invited users see this name. Leave it empty to use the server type."
 msgstr ""
 
@@ -4519,27 +4665,34 @@ msgid "No users expiring this week"
 msgstr ""
 
 #: app/templates/tables/invite_card.html:12
-#: app/templates/tables/invite_card.html:59
+#: app/templates/tables/invite_card.html:68
 msgid "Used by"
 msgstr ""
 
-#: app/templates/tables/invite_card.html:24
+#: app/templates/tables/invite_card.html:15
+#, python-format
+msgid "%(num)d of %(total)d used"
+msgid_plural "%(num)d of %(total)d used"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/templates/tables/invite_card.html:27
 msgid "Bundle"
 msgstr ""
 
-#: app/templates/tables/invite_card.html:37
+#: app/templates/tables/invite_card.html:46
 msgid "Default"
 msgstr ""
 
-#: app/templates/tables/invite_card.html:66
+#: app/templates/tables/invite_card.html:78
 msgid "Not used yet"
 msgstr ""
 
-#: app/templates/tables/invite_card.html:78
+#: app/templates/tables/invite_card.html:91
 msgid "Copy Link"
 msgstr ""
 
-#: app/templates/tables/invite_card.html:89
+#: app/templates/tables/invite_card.html:102
 msgid "There are currently no invitations."
 msgstr ""
 
@@ -4550,6 +4703,10 @@ msgstr ""
 
 #: app/templates/tables/user_card.html:54
 msgid "Home User"
+msgstr ""
+
+#: app/templates/tables/user_card.html:54
+msgid "No email"
 msgstr ""
 
 #: app/templates/tables/user_card.html:88
