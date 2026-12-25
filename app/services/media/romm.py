@@ -271,9 +271,16 @@ class RommClient(RestApiMixin):
 
         return data.get("id") or data.get("user", {}).get("id")  # type: ignore
 
-    def update_user(self, user_id: str, patch: dict[str, Any]):
-        """PATCH selected fields on a RomM user object."""
-        return self.patch(f"{self.API_PREFIX}/users/{user_id}", json=patch).json()
+    def update_user(self, user_id: str, fields: dict[str, str]) -> requests.Response:
+        """Change the given fields of a RomM account. The other fields stay.
+
+        RomM has only a PUT route for this. RomM 3 reads the fields from the
+        query, and RomM 4 and later from the form. Each of them ignores the
+        other place, and answers 200. So the request has the fields in both.
+        Do not send a password here: a query can be in the log of a proxy.
+        """
+        path = f"{self.API_PREFIX}/users/{user_id}"
+        return self.put(path, params=fields, data=fields)
 
     def enable_user(self, user_id: str) -> bool:
         """Enable a user account on RomM.
@@ -285,9 +292,7 @@ class RommClient(RestApiMixin):
             bool: True if the user was successfully enabled, False otherwise
         """
         try:
-            # RomM uses enabled field to enable/disable users
-            payload = {"enabled": True}
-            response = self.patch(f"/api/users/{user_id}", json=payload)
+            response = self.update_user(user_id, {"enabled": "true"})
             return response.status_code == 200
         except Exception as e:
             structlog.get_logger().error(f"Failed to enable RomM user: {e}")
@@ -303,9 +308,7 @@ class RommClient(RestApiMixin):
             bool: True if the user was successfully disabled, False otherwise
         """
         try:
-            # RomM uses enabled field to enable/disable users
-            payload = {"enabled": False}
-            response = self.patch(f"/api/users/{user_id}", json=payload)
+            response = self.update_user(user_id, {"enabled": "false"})
             return response.status_code == 200
         except Exception as e:
             structlog.get_logger().error(f"Failed to disable RomM user: {e}")
