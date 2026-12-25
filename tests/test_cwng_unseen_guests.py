@@ -210,3 +210,38 @@ def test_jellyfin_404_still_counts_as_deleted(app, session, monkeypatch):
     monkeypatch.setattr(service, "get_client_for_media_server", lambda _s: _Gone())
     delete_user(user.id, require_remote=True)
     assert session.get(User, user.id) is None
+
+
+# ─── The per-server remove follows the same rule ─────────────────────────────
+
+
+def test_a_remove_from_the_server_with_a_404_keeps_the_guest(
+    admin_client, session, server, cwng
+):
+    user, remote_id = _guest(cwng, session, server)
+    _hide(cwng, remote_id)
+
+    response = admin_client.post(
+        f"/users/{user.id}/remove-from-server/{server.id}", headers=HX
+    )
+
+    session.expire_all()
+    assert session.get(User, user.id) is not None
+    assert remote_id in cwng.users
+    assert [guest["username"] for guest in listed()] == ["sam"]
+    body = response.get_data(as_text=True)
+    assert "could not be removed" in body
+    assert "sam" in body
+
+
+def test_a_confirmed_remove_from_the_server_deletes_the_guest(
+    admin_client, session, server, cwng
+):
+    user, remote_id = _guest(cwng, session, server)
+
+    admin_client.post(f"/users/{user.id}/remove-from-server/{server.id}", headers=HX)
+
+    session.expire_all()
+    assert User.query.count() == 0
+    assert remote_id not in cwng.users
+    assert listed() == []
