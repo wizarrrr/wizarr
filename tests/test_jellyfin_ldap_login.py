@@ -27,6 +27,7 @@ class FakeJellyfin:
         self.plugin_accepts = plugin_accepts
         self.fail_paths: set[str] = set()
         self.lose_policy_answer = False
+        self.signs_in_as: str | None = None
         self.policies: dict[str, dict] = {}
         self.names: dict[str, str] = {}
         self.sessions: set[str] = set()
@@ -84,7 +85,9 @@ class FakeJellyfin:
         if body["Pw"] != PASSWORD or (ldap and not self.plugin_accepts):
             return 401, None
         self.sessions.add("session-token")
-        return 200, {"AccessToken": "session-token"}
+        # An id can have another form in this answer: no dashes, other case.
+        account = self.signs_in_as or user_id.replace("-", "").upper()
+        return 200, {"AccessToken": "session-token", "User": {"Id": account}}
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -217,3 +220,15 @@ def test_lost_answer_does_not_leave_a_refused_user_on_ldap(client, directory, je
     fake.lose_policy_answer = True
 
     assert _join(client, fake) == (DEFAULT_PROVIDER, DEFAULT_RESET)
+
+
+def test_sign_in_to_another_account_is_no_success(client, directory, jellyfin, caplog):
+    fake = jellyfin()
+    fake.signs_in_as = "USER2"
+
+    assert _join(client, fake) == (DEFAULT_PROVIDER, DEFAULT_RESET)
+    assert fake.sessions == set()
+    warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+    assert any(
+        "USER2" in text and "LDAP Username Attribute" in text for text in warnings
+    )

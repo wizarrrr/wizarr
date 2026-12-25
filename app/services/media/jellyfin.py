@@ -40,6 +40,11 @@ SIGN_IN_AUTHORIZATION = (
 )
 
 
+def _plain_id(account_id: str | None) -> str:
+    """An id without dashes and in small letters: Jellyfin accepts all forms."""
+    return (account_id or "").replace("-", "").lower()
+
+
 def login_screen_policy(server: MediaServer | None) -> dict[str, bool]:
     """Return the policy field that shows or hides a new user on login screens.
 
@@ -562,7 +567,8 @@ class JellyfinClient(RestApiMixin):
 
         The plugin can refuse the user, for example when its search filter asks
         for a group. So this tries a sign-in, and puts the old policy back when
-        it fails. Return True when the plugin signs in the user from now on.
+        it fails or opens another account. Return True when the plugin signs in
+        the user from now on.
         """
         try:
             providers = self.get("/Auth/Providers").json()
@@ -583,37 +589,52 @@ class JellyfinClient(RestApiMixin):
                     "PasswordResetProviderId": LDAP_PROVIDER_ID,
                 },
             )
-            token = self._sign_in(username, password)
+            token, signed_in_id = self._sign_in(username, password)
         except Exception:
             logging.warning(
                 "Jellyfin: the LDAP plugin did not sign in %s. The account keeps "
                 "its Jellyfin password.",
                 username,
             )
+        else:
             try:
-                self.set_policy(user_id, old_policy)
+                self.post("/Sessions/Logout", headers=media_browser_auth_headers(token))
             except Exception:
-                logging.exception(
-                    "Jellyfin: could not restore the login of %s. Set the "
-                    "authentication provider in the Jellyfin dashboard.",
-                    username,
+                logging.warning(
+                    "Jellyfin: could not end the test session of %s", username
                 )
-            return False
+            if _plain_id(signed_in_id) == _plain_id(user_id):
+                return True
+            logging.warning(
+                "Jellyfin: the LDAP plugin signed in %s to another account (id %s). "
+                "The new account (id %s) keeps its Jellyfin password. In the "
+                "settings of the plugin, check that the LDAP Username Attribute "
+                "has the user name (for example uid). Then check if Jellyfin has "
+                "an account that nobody needs.",
+                username,
+                signed_in_id,
+                user_id,
+            )
 
         try:
-            self.post("/Sessions/Logout", headers=media_browser_auth_headers(token))
+            self.set_policy(user_id, old_policy)
         except Exception:
-            logging.warning("Jellyfin: could not end the test session of %s", username)
-        return True
+            logging.exception(
+                "Jellyfin: could not restore the login of %s. Set the "
+                "authentication provider in the Jellyfin dashboard.",
+                username,
+            )
+        return False
 
-    def _sign_in(self, username: str, password: str) -> str:
-        """Sign in as this user and return the access token of the new session."""
-        return self.post(
+    def _sign_in(self, username: str, password: str) -> tuple[str, str | None]:
+        """Sign in. Return the access token and the id of the account."""
+        answer = self.post(
             "/Users/AuthenticateByName",
             json={"Username": username, "Pw": password},
             # None leaves out the API key: this is a request of the user.
             headers={"Authorization": SIGN_IN_AUTHORIZATION, "X-Emby-Token": None},
-        ).json()["AccessToken"]
+        ).json()
+        return answer["AccessToken"], (answer.get("User") or {}).get("Id")
 
     # --- public sign-up ---------------------------------------------
 

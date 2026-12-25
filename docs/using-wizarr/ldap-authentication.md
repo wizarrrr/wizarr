@@ -219,7 +219,7 @@ When a user accepts an invitation with LDAP enabled:
 
 When the plugin is installed, Wizarr sets the **Authentication Provider** and the **Password Reset Provider** of the new Jellyfin account to `LDAP-Authentication`. The account then uses the LDAP password, and password changes in Jellyfin go through the plugin.
 
-Wizarr tests this with one sign-in. If the plugin refuses the user, the account keeps its own Jellyfin password, and Wizarr writes a warning to the log. This happens, for example, when the plugin's search filter asks for a group, because Wizarr does not add users to groups. Add the user to the group, and then change the provider in the Jellyfin dashboard.
+Wizarr tests this with one sign-in. If the plugin refuses the user, the account keeps its own Jellyfin password, and Wizarr writes a warning to the log. This happens, for example, when the plugin's search filter asks for a group, because Wizarr does not add users to groups. Add the user to the group, and then change the provider in the Jellyfin dashboard. The account also keeps its own password when the sign-in opens another Jellyfin account. Then check that the **LDAP Username Attribute** of the plugin has the user name, for example `uid`.
 
 ### Example LDAP User
 
