@@ -204,7 +204,8 @@ When a user accepts an invitation with LDAP enabled:
 1. User fills in registration form (username, email, password)
 2. **LDAP user created** in `ou=people,dc=example,dc=com`
 3. Media server accounts created (Plex/Jellyfin/Emby)
-4. User proceeds to setup wizard
+4. If Jellyfin has the [LDAP plugin](https://github.com/jellyfin/jellyfin-plugin-ldapauth), the new Jellyfin account uses it to sign in (see below)
+5. User proceeds to setup wizard
 
 > **⚠️ IMPORTANT - Password Management**: After creating LDAP users, you must manually add them to the `lldap_password_manager` group in LLDAP's web UI if you want them to be able to change their own passwords. Without this group membership, users cannot update their passwords.
 >
@@ -213,6 +214,12 @@ When a user accepts an invitation with LDAP enabled:
 > 2. Go to **Groups** → **lldap_password_manager**
 > 3. Add the user to this group
 > 4. Click **Save**
+
+### Jellyfin LDAP Plugin
+
+When the plugin is installed, Wizarr sets the **Authentication Provider** and the **Password Reset Provider** of the new Jellyfin account to `LDAP-Authentication`. The account then uses the LDAP password, and password changes in Jellyfin go through the plugin.
+
+Wizarr tests this with one sign-in. If the plugin refuses the user, the account keeps its own Jellyfin password, and Wizarr writes a warning to the log. This happens, for example, when the plugin's search filter asks for a group, because Wizarr does not add users to groups. Add the user to the group, and then change the provider in the Jellyfin dashboard. The account also keeps its own password when the sign-in opens another Jellyfin account. Then check that the **LDAP Username Attribute** of the plugin has the user name, for example `uid`.
 
 ### Example LDAP User
 

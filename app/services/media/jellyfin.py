@@ -30,6 +30,20 @@ NOW_PLAYING_POSTER_PARAMS = "maxHeight=400&quality=85"
 # The now-playing card shows the backdrop blurred, so a small image is enough.
 NOW_PLAYING_BACKDROP_PARAMS = "maxWidth=480&quality=60"
 
+# The id of the Jellyfin LDAP plugin in GET /Auth/Providers. Jellyfin uses the
+# .NET class name of a provider as its id.
+LDAP_PROVIDER_ID = "Jellyfin.Plugin.LDAP_Auth.LdapAuthenticationProviderPlugin"
+# Jellyfin asks for the name of the app and of the device at a sign-in.
+SIGN_IN_AUTHORIZATION = (
+    'MediaBrowser Client="Wizarr", Device="Wizarr", '
+    'DeviceId="wizarr-ldap-check", Version="1.0"'
+)
+
+
+def _plain_id(account_id: str | None) -> str:
+    """An id without dashes and in small letters: Jellyfin accepts all forms."""
+    return (account_id or "").replace("-", "").lower()
+
 
 def login_screen_policy(server: MediaServer | None) -> dict[str, bool]:
     """Return the policy field that shows or hides a new user on login screens.
@@ -544,6 +558,83 @@ class JellyfinClient(RestApiMixin):
         current = self.get(f"/Users/{user_id}").json()["Policy"]
         current.update(policy_patch)
         self.set_policy(user_id, current)
+
+    def use_ldap_login(self, user_id: str, username: str, password: str) -> bool:
+        """Let the Jellyfin LDAP plugin sign in *user_id*, if it accepts the user.
+
+        An account from the API keeps its own password in Jellyfin. The plugin
+        then ignores it, so a password change does not reach the directory.
+
+        The plugin can refuse the user, for example when its search filter asks
+        for a group. So this tries a sign-in, and puts the old policy back when
+        it fails or opens another account. Return True when the plugin signs in
+        the user from now on.
+        """
+        try:
+            providers = self.get("/Auth/Providers").json()
+            if LDAP_PROVIDER_ID not in {provider["Id"] for provider in providers}:
+                return False
+            old_policy = self.get(f"/Users/{user_id}").json()["Policy"]
+        except Exception:
+            logging.exception("Jellyfin: could not set the LDAP login of %s", username)
+            return False
+
+        try:
+            # After an error, Jellyfin can have done the change (a lost answer).
+            self.set_policy(
+                user_id,
+                {
+                    **old_policy,
+                    "AuthenticationProviderId": LDAP_PROVIDER_ID,
+                    "PasswordResetProviderId": LDAP_PROVIDER_ID,
+                },
+            )
+            token, signed_in_id = self._sign_in(username, password)
+        except Exception:
+            logging.warning(
+                "Jellyfin: the LDAP plugin did not sign in %s. The account keeps "
+                "its Jellyfin password.",
+                username,
+            )
+        else:
+            try:
+                self.post("/Sessions/Logout", headers=media_browser_auth_headers(token))
+            except Exception:
+                logging.warning(
+                    "Jellyfin: could not end the test session of %s", username
+                )
+            if _plain_id(signed_in_id) == _plain_id(user_id):
+                return True
+            logging.warning(
+                "Jellyfin: the LDAP plugin signed in %s to another account (id %s). "
+                "The new account (id %s) keeps its Jellyfin password. In the "
+                "settings of the plugin, check that the LDAP Username Attribute "
+                "has the user name (for example uid). Then check if Jellyfin has "
+                "an account that nobody needs.",
+                username,
+                signed_in_id,
+                user_id,
+            )
+
+        try:
+            self.set_policy(user_id, old_policy)
+        except Exception:
+            logging.exception(
+                "Jellyfin: could not restore the login of %s. Set the "
+                "authentication provider in the Jellyfin dashboard.",
+                username,
+            )
+        return False
+
+    def _sign_in(self, username: str, password: str) -> tuple[str, str | None]:
+        """Sign in. Return the access token and the id of the account."""
+        answer = self.post(
+            "/Users/AuthenticateByName",
+            json={"Username": username, "Pw": password},
+            # None leaves out the API key: this is a request of the user.
+            headers={"Authorization": SIGN_IN_AUTHORIZATION, "X-Emby-Token": None},
+        ).json()
+        return answer["AccessToken"], (answer.get("User") or {}).get("Id")
 
     # --- public sign-up ---------------------------------------------
 

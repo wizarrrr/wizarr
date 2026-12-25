@@ -8,8 +8,8 @@ in the Plex step and in the password step.
 
 import datetime
 import threading
-from contextlib import contextmanager
-from unittest.mock import patch
+from contextlib import contextmanager, nullcontext
+from unittest.mock import call, patch
 
 import pytest
 
@@ -589,6 +589,28 @@ def test_partly_failed_attempt_keeps_the_ldap_user(
     create.assert_called_once()
     assert _accounts("jellyfin") == ["alice"]
     assert _accounts("emby") == ["alice"]
+
+
+@pytest.mark.parametrize("ldap", [True, False])
+def test_new_accounts_use_the_ldap_login_only_with_an_ldap_user(
+    client, session, fake_plex, media_client, ldap
+):
+    """An error of the LDAP login does not fail the step (#1539)."""
+    _mixed_invite(session, "LDAP05")
+    _plex_step(client, "LDAP05")
+
+    with (
+        _ldap() if ldap else nullcontext(),
+        patch.object(
+            media_client, "use_ldap_login", create=True, side_effect=RuntimeError
+        ) as login,
+    ):
+        response = client.post("/j/LDAP05/password", data=PASSWORD)
+
+    assert response.status_code == 302
+    assert _accounts("jellyfin") == ["alice"]
+    expected = [call("uid-alice", "alice", PASSWORD["password"])] if ldap else []
+    assert login.call_args_list == expected
 
 
 def test_password_step_follows_the_person_not_a_reused_row_id(

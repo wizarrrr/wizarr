@@ -27,13 +27,19 @@ from app.models import (
     invitation_servers,
     invitation_users,
 )
-from app.services import cwng_unseen, server_form
+from app.services import (
+    cwng_unseen,
+    left_out_accounts,
+    server_address,
+    server_form,
+)
 from app.services.media.service import (
     HEALTH_TIMEOUT,
     get_all_server_health,
     invalidate_server_caches,
     scan_libraries_for_server,
     server_type_choices,
+    sync_users,
     upsert_scanned_libraries,
 )
 from app.utils.urls import http_url
@@ -45,9 +51,22 @@ media_servers_bp = Blueprint("media_servers", __name__, url_prefix="/settings/se
 @login_required
 def list_servers():
     servers = MediaServer.query.order_by(MediaServer.name).all()
-    if request.headers.get("HX-Request"):
-        return render_template("settings/servers.html", servers=servers)
-    return render_template("settings/servers.html", servers=servers)
+    return render_template(
+        "settings/servers.html",
+        servers=servers,
+        left_out_counts=left_out_accounts.counts(),
+    )
+
+
+@media_servers_bp.post("/<int:server_id>/add-left-out")
+@login_required
+def add_left_out_accounts(server_id):
+    """Add the accounts again that an admin removed from Wizarr only."""
+    server = MediaServer.query.get_or_404(server_id)
+    left_out_accounts.add_again(server.id)
+    db.session.commit()
+    sync_users(server, force=True)
+    return redirect(url_for("media_servers.list_servers"))
 
 
 @media_servers_bp.route("/create", methods=["GET", "POST"])
@@ -120,6 +139,7 @@ def edit_server(server_id):
                 render_template(
                     "modals/edit-server.html",
                     server=server,
+                    external_urls_by_address=server_address.as_lines(server.id),
                     error=error_msg,
                     values=server_form.typed_values(request.form),
                     server_types=server_type_choices(server.server_type),
@@ -132,6 +152,12 @@ def edit_server(server_id):
         server.url = data["server_url"]
         server.api_key = data.get("api_key")
         server.external_url = http_url(data.get("external_url"))
+        # A script that posts this form without the field changes nothing.
+        if "external_urls_by_address" in data:
+            server_address.store(
+                server.id,
+                server_address.parse_lines(data["external_urls_by_address"]),
+            )
         # Universal options (work for all server types)
         server.allow_downloads = bool(data.get("allow_downloads"))
         server.allow_live_tv = bool(data.get("allow_live_tv"))
@@ -151,6 +177,7 @@ def edit_server(server_id):
     return render_template(
         "modals/edit-server.html",
         server=server,
+        external_urls_by_address=server_address.as_lines(server.id),
         error="",
         server_types=server_type_choices(server.server_type),
     )
@@ -175,6 +202,8 @@ def delete_server():
     if server_id is not None:
         server = MediaServer.query.get(server_id)
         if server:
+            left_out_accounts.clear(server.id)
+            server_address.store(server.id, {})
             # Manually clear dependent rows to avoid legacy FK RESTRICT schemas on SQLite
             session_ids = select(ActivitySession.id).where(
                 ActivitySession.server_id == server.id

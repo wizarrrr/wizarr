@@ -358,10 +358,42 @@ class FormBasedWorkflow(InvitationWorkflow):
                 {"is_ldap_user": True}, synchronize_session=False
             )
             db.session.commit()
+            self._use_ldap_login(successful, form_data, invitation.code)
 
         if successful:
             return self._create_success_result(invitation, successful, failed)
         return self._create_server_error_result(invitation, servers, failed)
+
+    def _use_ldap_login(
+        self,
+        successful: list[ServerResult],
+        form_data: dict[str, Any],
+        invitation_code: str,
+    ) -> None:
+        """Connect the new media accounts to the new directory user.
+
+        The accounts work without it, so an error does not fail the join.
+        """
+        from app.services.invites import find_joined_user
+
+        username = form_data.get("username", "")
+        for result in successful:
+            try:
+                user = find_joined_user(
+                    invitation_code,
+                    result.server.id,
+                    username=username,
+                    email=form_data.get("email", ""),
+                )
+                if user:
+                    client = get_client_for_media_server(result.server)
+                    client.use_ldap_login(
+                        user.token, username, form_data.get("password", "")
+                    )
+            except Exception:
+                self.logger.exception(
+                    "Could not set the LDAP login on server %s", result.server.name
+                )
 
     def _create_auth_error_result(
         self,

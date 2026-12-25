@@ -25,7 +25,7 @@ from sqlalchemy import ColumnElement, or_
 
 from app.extensions import db
 from app.models import MediaServer, Settings, User
-from app.services import outbound
+from app.services import left_out_accounts, outbound
 from app.services.notifications import notify
 
 if TYPE_CHECKING:
@@ -184,6 +184,10 @@ def store_joined_user(user_kwargs: dict, key_column: str = "token") -> User:
     row = None
     if server_id and key:
         lock_user_rows(server_id)
+        # Who joins with an invitation is in Wizarr again.
+        left_out = left_out_accounts.discard(server_id, [key])
+        if left_out.get(key, {}).get("ldap_user"):
+            user_kwargs = {**user_kwargs, "is_ldap_user": True}
         row = (
             User.query.filter_by(server_id=server_id, **{key_column: key})
             .order_by(User.id)
@@ -373,6 +377,8 @@ class MediaClient(ABC):
           it, so a join cannot add a row between the read and the commit.
           A join that comes later finds the row of the sync
           (``store_joined_user``).
+        - An account that the admin removed from Wizarr only gets no row
+          (``left_out_accounts``).
         - A database error rolls back the whole sync.
 
         Do not override this method in a backend. A test in
@@ -434,6 +440,14 @@ class MediaClient(ABC):
         can_prune = True
         kept_keys: Collection[str] = ()
         not_listed = {key for key, _ in prunable.values()}
+        # The same question for a left out account: is it gone, or can the
+        # server only not list it now? An empty list says nothing.
+        left_out_not_listed = (
+            left_out_accounts.entries(server_id).keys() - remote_users.keys()
+            if remote_users
+            else set()
+        )
+        not_listed |= left_out_not_listed
         if not_listed:
             try:
                 kept_keys = self._keys_not_to_prune(not_listed)
@@ -449,6 +463,10 @@ class MediaClient(ABC):
 
         try:
             lock_user_rows(server_id)
+            # Read this before the first change of a row. A query writes the
+            # changes so far (autoflush), and then SQLite can give a new row
+            # the id of a row that is deleted here.
+            left_out = left_out_accounts.entries(server_id)
             known_users = self._get_server_users()
             # A row with an id from before the fetch and a different key is
             # a new row. A join that took the row gave it a new creation
@@ -476,7 +494,9 @@ class MediaClient(ABC):
 
             known_keys = {getattr(row, self._user_key) for row in synced_users}
             for key, remote_user in remote_users.items():
-                if key not in known_keys:
+                if key not in known_keys and (
+                    key not in left_out or left_out[key].get("add_again")
+                ):
                     row = self._new_user_row(remote_user)
                     setattr(row, self._user_key, key)
                     row.server_id = server_id
@@ -484,8 +504,22 @@ class MediaClient(ABC):
                     synced_users.append(row)
 
             for row in synced_users:
-                remote_user = remote_users[getattr(row, self._user_key)]
-                self._apply_remote_user(row, remote_user, context)
+                key = getattr(row, self._user_key)
+                self._apply_remote_user(row, remote_users[key], context)
+                if left_out.get(key, {}).get("ldap_user"):
+                    row.is_ldap_user = True
+
+            # A left out account that has a row is in Wizarr (it joined or was
+            # added again). One that the server does not list is gone, except
+            # when the backend keeps its key.
+            no_longer = left_out.keys() & {
+                getattr(row, self._user_key) for row in synced_users
+            }
+            if can_prune:
+                no_longer |= left_out_not_listed.difference(kept_keys)
+            if no_longer:
+                with db.session.no_autoflush:
+                    left_out_accounts.discard(server_id, no_longer)
 
             db.session.commit()
             logging.info("%s: synced %d users to the database", name, len(remote_users))
@@ -556,8 +590,9 @@ class MediaClient(ABC):
     def _keys_not_to_prune(self, keys: set[str]) -> Collection[str]:  # noqa: ARG002
         """Return the keys of ``keys`` whose rows ``list_users`` must keep.
 
-        Optional. ``keys`` are the keys of stored rows that the server does
-        not list, so ``list_users`` is about to delete these rows. It calls
+        Optional. ``keys`` are the keys of stored rows and of left out
+        accounts (``left_out_accounts``) that the server does not list, so
+        ``list_users`` is about to delete these rows and entries. It calls
         this only when there is such a row, after the other remote calls
         and before the first database write. A remote call is permitted
         here. Raise when the answer is not known: then the sync deletes no
@@ -1040,6 +1075,14 @@ class MediaClient(ABC):
                 logging.warning(f"Failed to send join notification: {e}")
 
         return success, message
+
+    def use_ldap_login(self, user_id: str, username: str, password: str) -> bool:  # noqa: ARG002
+        """Let the media server sign in this user with LDAP, if it can.
+
+        Called after a join that also made a directory user. Return True when
+        the server uses LDAP for the user from now on.
+        """
+        return False
 
     @abstractmethod
     def _do_join(

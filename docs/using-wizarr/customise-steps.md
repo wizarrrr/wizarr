@@ -351,6 +351,17 @@ Your server is available at: {{ server_url }}
 
 Before and after the join, these are the name and the address of the server of the invitation.
 
+When your users reach the server on more than one address, for example at home and on a VPN, add the others in **Other external URLs** (Servers → edit the server), one on each line:
+
+```
+wizarr.home.example.com = https://media.home.example.com
+wizarr.vpn.example.com = https://media.vpn.example.com
+```
+
+A user who opens Wizarr on `wizarr.vpn.example.com` then gets `https://media.vpn.example.com` in the steps and on the last page. On all other addresses of Wizarr, the user gets the external URL. An address without a port is for all ports. When you set a [Public Address](../getting-started/reverse-proxy.md#public-address-for-links), all invitation links start with it, so a user who opens a link is on that address. Behind a reverse proxy, Wizarr must know the address that the user opened: see [Reverse Proxy](../getting-started/reverse-proxy.md).
+
+These URLs are not secret: a person with an invitation can find them.
+
 ### Variables of the Invitation
 
 These variables come from the invitation of the guest:
