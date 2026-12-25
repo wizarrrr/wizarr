@@ -1041,6 +1041,14 @@ class MediaClient(ABC):
 
         return success, message
 
+    def use_ldap_login(self, user_id: str, username: str, password: str) -> bool:  # noqa: ARG002
+        """Let the media server sign in this user with LDAP, if it can.
+
+        Called after a join that also made a directory user. Return True when
+        the server uses LDAP for the user from now on.
+        """
+        return False
+
     @abstractmethod
     def _do_join(
         self,
