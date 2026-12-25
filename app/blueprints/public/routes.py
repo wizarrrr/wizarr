@@ -772,6 +772,15 @@ def _create_remaining_accounts(
             invitation.used_by = invitation.used_by or new_user
             mark_server_used(invitation, srv.id, new_user)
             created += 1
+            if is_ldap_user:
+                # As in the join form. The account works without it.
+                try:
+                    client.use_ldap_login(uid, username, pw)
+                except Exception:
+                    structlog.get_logger().exception(
+                        "Invite password step: LDAP login not set",
+                        server=srv.name,
+                    )
         except Exception as exc:
             db.session.rollback()
             failed.append(srv.name)
