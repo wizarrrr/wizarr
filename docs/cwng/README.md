@@ -23,11 +23,12 @@ If a guest later gets upload, edit, delete or admin rights in CWNG, the token ca
 ## Invitations
 
 - **Account**: the invited user gets a CWNG account with the username, password and email from the invitation form. CWNG accepts an account without an email, so the setting **Email on the join form** applies.
-- **Password rules**: CWNG checks the password with its own rules. A new CWNG also asks for a special character, and the invitation form does not. When CWNG refuses the password, the guest sees the reason. If another server of the same invitation made an account, the guest continues without the CWNG account, and can open the link again to try once more.
+- **Password rules**: a new CWNG refuses a password without a special character. For an invitation with CWNG, the form asks for one too, before Wizarr makes the first account. A special character is not a letter, not a space and not a digit: `!`, `-` and `_` are special, `é` is not.
+- **Stricter rules**: you can set stricter password rules in CWNG, for example a longer minimum. Wizarr does not know them. When CWNG refuses the password, the guest sees the reason. If another server of the same invitation made an account, the guest continues without the CWNG account, and can open the link again to try once more.
 - **Reading**: Wizarr always grants the viewer role. A fresh CWNG install otherwise gives a new user no rights, not even reading.
 - **Downloads**: the invitation **Allow Downloads** switch maps to the CWNG `download` role.
 - **Libraries**: CWNG has no library mapping for a service token. Every reader sees the catalog the server already allows.
-- **Password reset**: Wizarr sets the new password the user chose.
+- **Password reset**: Wizarr sets the new password the user chose. The page of the reset link tells the password rule. When CWNG refuses the password, the page shows the reason, and the user can use the link again.
 - **Expiry**: CWNG cannot disable an account. When access ends, Wizarr deletes the reader account.
 
 ## Paths that Wizarr needs
