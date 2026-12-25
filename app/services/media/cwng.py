@@ -22,7 +22,12 @@ import structlog
 from app.extensions import db
 from app.models import Invitation, User
 from app.services.invites import is_invite_valid
-from app.services.media.client_base import EMAIL_RE, RestApiMixin, register_media_client
+from app.services.media.client_base import (
+    EMAIL_RE,
+    NotConfirmedError,
+    RestApiMixin,
+    register_media_client,
+)
 from app.services.media.user_details import MediaUserDetails
 from app.services.media.utils import (
     LibraryAccessHelper,
@@ -231,10 +236,16 @@ class CwngClient(RestApiMixin):
         return str(user_id)
 
     def update_user(self, user_id: str, updates: dict[str, Any]) -> dict[str, Any]:
-        """Update email, roles, language or password of a reader."""
+        """Update email, roles, language or password of a reader.
+
+        CWNG answers with the account. Anything else, for example a sign-in
+        page before CWNG, raises: then nothing was changed.
+        """
         response = self.post(f"{USERS_PATH}/{user_id}", json=updates)
         body = response.json()
-        return body if isinstance(body, dict) else {}
+        if not isinstance(body, dict) or str(body.get("id")) != str(user_id):
+            raise ValueError(f"CWNG did not confirm the update of user {user_id}")
+        return body
 
     def enable_user(self, user_id: str) -> bool:  # noqa: ARG002
         structlog.get_logger().warning("CWNG does not support enabling users")
@@ -247,9 +258,13 @@ class CwngClient(RestApiMixin):
         return False
 
     def delete_user(self, user_id: str) -> None:
-        """Delete a reader. Hidden accounts answer 404 and are left alone."""
+        """Delete a reader. Hidden accounts answer 404 and are left alone.
+
+        CWNG confirms with a 204. A redirect to a sign-in page before CWNG
+        gives a 200, but nothing was deleted then.
+        """
         try:
-            self.post(f"{USERS_PATH}/{user_id}/delete")
+            response = self.post(f"{USERS_PATH}/{user_id}/delete")
         except requests.HTTPError as exc:
             status = getattr(exc.response, "status_code", None)
             if status == 404:
@@ -261,6 +276,10 @@ class CwngClient(RestApiMixin):
                 raise
             logging.error("CWNG: failed to delete user %s: %s", user_id, exc)
             raise
+        if response.status_code != 204:
+            raise NotConfirmedError(
+                f"CWNG answered {response.status_code} to the delete of user {user_id}"
+            )
 
     def delete_new_account(self, user_id: str, username: str) -> None:
         """Delete an account that ``create_user`` made a moment ago.
@@ -310,10 +329,7 @@ class CwngClient(RestApiMixin):
     def reset_password(self, user_identifier: str, new_password: str) -> bool:
         """Set the password the user chose. Needs no mail on the CWNG side."""
         try:
-            self.post(
-                f"{USERS_PATH}/{user_identifier}",
-                json={"password": new_password},
-            )
+            self.update_user(user_identifier, {"password": new_password})
             return True
         except Exception as exc:
             logging.error(
@@ -327,11 +343,9 @@ class CwngClient(RestApiMixin):
         self, _user_identifier: str, _permissions: dict[str, bool]
     ) -> bool:
         try:
-            self.post(
-                f"{USERS_PATH}/{_user_identifier}",
-                json={
-                    "roles": _roles_payload(_permissions.get("allow_downloads", False))
-                },
+            self.update_user(
+                _user_identifier,
+                {"roles": _roles_payload(_permissions.get("allow_downloads", False))},
             )
             return True
         except Exception as exc:
