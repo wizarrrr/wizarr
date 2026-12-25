@@ -262,12 +262,10 @@ def enabled_library_names(server_id: int) -> set[str] | None:
     never been scanned), so every library may be used. Libraries are matched
     by name because ``external_id`` holds Plex's global section id, not the
     key that ``library.sections()`` returns.
+
+    A database error is raised: it must not look like "every library".
     """
-    try:
-        libraries = Library.query.filter_by(server_id=server_id).all()
-    except Exception as exc:
-        logging.debug(f"Cannot read the enabled libraries of server {server_id}: {exc}")
-        return None
+    libraries = Library.query.filter_by(server_id=server_id).all()
     if not libraries:
         return None
     return {library.name for library in libraries if library.enabled and library.name}

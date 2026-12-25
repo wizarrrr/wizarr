@@ -25,6 +25,7 @@ import markdown
 from flask import render_template_string
 
 from app.services.media.service import get_media_client
+from app.services.media.utils import enabled_library_names
 from app.services.wizard_templates import (
     plain_text,
     render_wizard_template,
@@ -168,13 +169,7 @@ def widget_library_names(server, requested: object = None) -> set[str] | None:
     """
     if requested is not None and str(requested).strip():
         return {name.strip() for name in str(requested).split(",") if name.strip()}
-
-    from app.models import Library
-
-    libraries = Library.query.filter_by(server_id=server.id).all()
-    if not libraries:
-        return None
-    return {library.name for library in libraries if library.enabled}
+    return enabled_library_names(server.id)
 
 
 class CollectionMediaWidget(RecentlyAddedMediaWidget):
