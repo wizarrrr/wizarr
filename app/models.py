@@ -138,6 +138,11 @@ class Invitation(db.Model):
     # The number of people that can join. None: "unlimited" decides between
     # one person and any number. See invitation_places.
     max_people = db.Column(db.Integer, nullable=True)
+    # A note for the admins. A guest must never see it.
+    label = db.Column(db.String(100), nullable=True)
+    # Texts for the wizard steps: everybody who has the link can read them.
+    guest_name = db.Column(db.String(100), nullable=True)
+    guest_message = db.Column(db.String(1000), nullable=True)
     duration = db.Column(db.String, nullable=True)
     specific_libraries = db.Column(db.String, nullable=True)
     plex_allow_sync = db.Column(db.Boolean, default=False, nullable=True)

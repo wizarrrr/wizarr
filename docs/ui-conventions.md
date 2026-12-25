@@ -243,7 +243,7 @@ translates them. Put `x-cloak` on elements that start hidden.
 | Admin shell | `#content`, `.nav-btn`, `.mobile-nav-btn`, `hx-push-url` hashes, the hash loaders | `highlightNav()` in `admin.html`, deep links |
 | Home | `#nowPlayingContent`, `#latestInvitesContainer`, `#serverHealthContainer` (+ their `hx-trigger` polling), `#newInviteBtn`, `#invite-modal` | `home.html` JS, `tests/test_now_playing_errors.py` |
 | What's new | `#whats-new` (and `#whats-new-body`), `#whats-new-loader`, `#whats-new-button`, `#account-menu-button`, `data-edition`, `data-seen-url`, `data-pending` | `js/pages/whats-new.js`, `tests/test_whats_new.py`, `tests/e2e/test_whats_new_e2e.py` |
-| Invitations | `#invite-dialog`, `#inviteModalContent`, the `HX-Target` switch in `modals/invite.html`, `/invite/table` filters | `tests/test_invite_table_*.py`, `tests/test_invite_library_*.py` |
+| Invitations | `#invite-dialog`, `#inviteModalContent`, `#invite-error` (`js/pages/invite-sheet.js`), the `HX-Target` switch in `modals/invite.html`, `/invite/table` filters | `tests/test_invite_table_*.py`, `tests/test_invite_library_*.py` |
 | Users | `#server_filter`, `#search_query`, `#order_sel`, `#users_page`, `refreshUserTable` trigger, `/hx/users/sync`, `#delete-failed-dialog` | `users.html`, `tests/test_user_*.py` |
 | Person page | `#person-page`, `#delete-user-dialog`, `usersRemoved` trigger, `[data-kept-person]`, `[data-delete-problem]` | `js/pages/person.js`, `_partials/delete_failed.html`, `tests/e2e/test_delete_refused_e2e.py` |
 | Settings | `#tab-body`, every tab `hx-get` URL, `#create-server-modal`, `#step-modal` | `tests/e2e/test_auth_flows_csrf_e2e.py`, settings JS |

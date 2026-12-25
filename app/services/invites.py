@@ -20,6 +20,7 @@ from app.models import (
 )
 from app.services import browser_id
 from app.services.admin_identity import identity_key
+from app.services.invite_texts import invite_texts
 from app.services.plex_restrictions import PlexRestrictions
 
 MIN_CODESIZE = 6  # Minimum allowed invite code length
@@ -192,6 +193,7 @@ def create_invite(form: Any) -> Invitation:
             else None
         ),
         **restrictions.invitation_columns(),
+        **invite_texts(form),
     )
     db.session.add(invite)
     db.session.flush()  # so invite.id exists, but not yet committed

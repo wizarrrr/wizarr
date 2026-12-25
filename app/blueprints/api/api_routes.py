@@ -23,6 +23,7 @@ from app.models import (
     WebAuthnCredential,
 )
 from app.services.expiry import get_server_disable_capabilities
+from app.services.invite_texts import invite_texts
 from app.services.invites import create_invite, parse_max_people, places_used
 from app.services.media.service import (
     delete_user,
@@ -732,6 +733,9 @@ class InvitationsListResource(Resource):
                     {
                         "id": invitation.id,
                         "code": invitation.code,
+                        "label": invitation.label,
+                        "guest_name": invitation.guest_name,
+                        "guest_message": invitation.guest_message,
                         "url": _generate_invitation_url(invitation.code),
                         "status": _calculate_invitation_status(invitation),
                         "created": invitation.created.isoformat()
@@ -831,6 +835,7 @@ class InvitationsListResource(Resource):
 
             try:
                 restriction_fields = form_fields_from_api(data.get("plex_restrictions"))
+                texts = invite_texts(data)
                 max_people = parse_max_people(data.get("max_people"))
                 if max_people and data.get("unlimited"):
                     raise ValueError(
@@ -860,6 +865,7 @@ class InvitationsListResource(Resource):
                     "allow_mobile_uploads": data.get("allow_mobile_uploads", False),
                     "wizard_bundle_id": data.get("wizard_bundle_id"),
                     **restriction_fields,
+                    **texts,
                 }
             )
 
@@ -872,6 +878,9 @@ class InvitationsListResource(Resource):
                     "invitation": {
                         "id": invitation.id,
                         "code": invitation.code,
+                        "label": invitation.label,
+                        "guest_name": invitation.guest_name,
+                        "guest_message": invitation.guest_message,
                         "url": _generate_invitation_url(invitation.code),
                         "expires": invitation.expires.isoformat()
                         if invitation.expires

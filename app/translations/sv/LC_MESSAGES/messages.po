@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:23+0000\n"
+"POT-Creation-Date: 2026-12-25 10:33+0000\n"
 "PO-Revision-Date: 2026-12-24 10:29+0000\n"
 "Last-Translator: bittin1ddc447d824349b2 "
 "<bittin1ddc447d824349b2@users.noreply.hosted.weblate.org>\n"
@@ -58,6 +58,12 @@ msgstr "inaktiverad"
 msgid "Activity tracking is {state}. The change can take up to 15 seconds."
 msgstr ""
 "Aktivitetsspårning är {state}. Förändringen kan ta upp till 15 sekunder."
+
+msgid "Choose one of the listed periods."
+msgstr ""
+
+msgid "Settings saved successfully!"
+msgstr "Inställningar sparade framgångsrikt!"
 
 msgid "Monitoring restarted"
 msgstr "Övervakning omstartad"
@@ -427,6 +433,28 @@ msgstr ""
 msgid "Apply"
 msgstr "Tillämpa"
 
+msgid "Activity History"
+msgstr ""
+
+msgid "Keep activity history for"
+msgstr ""
+
+msgid "90 days"
+msgstr ""
+
+msgid "1 year"
+msgstr ""
+
+msgid "2 years"
+msgstr ""
+
+msgid "Keep forever"
+msgstr ""
+
+msgid ""
+"Wizarr deletes older history once a day. This includes imported history."
+msgstr ""
+
 msgid "Data Management"
 msgstr "Hantering av uppgifter"
 
@@ -535,6 +563,9 @@ msgstr "snart"
 
 msgid "Enter a valid email address, or leave the field empty."
 msgstr "Ange en giltig e-postadress, eller lämna fältet tomt."
+
+msgid "Local"
+msgstr "Lokalt"
 
 msgid "Admin created"
 msgstr "Administratör skapad"
@@ -699,9 +730,6 @@ msgstr "Fel"
 
 msgid "Library scan failed"
 msgstr "Bibliotek hittades inte"
-
-msgid "Settings saved successfully!"
-msgstr "Inställningar sparade framgångsrikt!"
 
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
@@ -928,6 +956,19 @@ msgstr ""
 msgid "Too many attempts. Wait %(seconds)s seconds and try again."
 msgstr "För många försök. Vänta %(seconds)s sekunder och försök igen."
 
+msgid "Open your invitation link again to sign in with Plex."
+msgstr "Öppna din inbjudan länk igen för att logga in med Plex."
+
+#, python-format
+msgid "Enter a number of people from 2 to %(max)d."
+msgstr ""
+
+msgid "This e-mail address has already been used with this invitation."
+msgstr ""
+
+msgid "This username is already taken. Choose another username."
+msgstr "Användarnamnet är redan upptaget. Välj ett annat användarnamn."
+
 msgid ""
 "Wizarr does not connect to link-local or cloud metadata addresses "
 "(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
@@ -952,6 +993,21 @@ msgid ""
 msgstr ""
 "Servern omdirigeras till en annan värddator eller port. Wizarr följer den "
 "inte. Skriv in adressen som servern omdirigerar till."
+
+#, python-format
+msgid "This address is not correct. Use an address like %(example)s."
+msgstr ""
+
+msgid "Remove the user name and the password from the address."
+msgstr ""
+
+msgid "The port must be a number from 1 to 65535."
+msgstr ""
+
+#, python-format
+msgid ""
+"Give only the address, not a full link. Use an address like %(example)s."
+msgstr ""
 
 msgid "External URL must start with http:// or https://"
 msgstr "Extern webbadress måste börja med http:// eller https://"
@@ -1110,11 +1166,23 @@ msgstr ""
 msgid "No default steps found for server type: {}"
 msgstr "Inga standardsteg hittades för servertyp: {}"
 
-msgid "This username is already taken. Choose another username."
-msgstr "Användarnamnet är redan upptaget. Välj ett annat användarnamn."
-
 msgid "Please correct the highlighted fields."
 msgstr "Rätta de markerade fälten."
+
+msgid "Wizarr could not reach the server."
+msgstr ""
+
+msgid "This account is an administrator on the server. Remove it there."
+msgstr ""
+
+msgid "Wizarr could not save the change."
+msgstr ""
+
+msgid "The server refused the request. Check its API key in Wizarr."
+msgstr ""
+
+msgid "The server did not confirm that it removed the account."
+msgstr ""
 
 msgid "Admin"
 msgstr "Administratör"
@@ -1325,6 +1393,9 @@ msgstr "Ange ditt användarnamn"
 msgid "Email"
 msgstr "Epost"
 
+msgid "optional"
+msgstr "valfritt"
+
 msgid "Enter your email"
 msgstr "Ange din e- post"
 
@@ -1487,9 +1558,6 @@ msgstr "Jag skriver in dig."
 
 msgid "Nothing to finish"
 msgstr "Inget att avsluta"
-
-msgid "Open your invitation link again to sign in with Plex."
-msgstr "Öppna din inbjudan länk igen för att logga in med Plex."
 
 msgid "All set"
 msgstr "Alla inställda"
@@ -1758,9 +1826,6 @@ msgstr "Vad denna person tittar på visar här."
 msgid "Account Details"
 msgstr "Kontouppgifter"
 
-msgid "Local"
-msgstr "Lokalt"
-
 msgid "Allow Downloads"
 msgstr "Tillåt nedladdningar"
 
@@ -1943,6 +2008,9 @@ msgstr "Lösenord(valfritt)"
 msgid "Agent URL"
 msgstr "Agentwebbadress"
 
+msgid "For a webhook, enter json://host/path, or jsons://host/path for HTTPS."
+msgstr ""
+
 msgid "Notification Events"
 msgstr "Anmälningshändelser"
 
@@ -2104,14 +2172,25 @@ msgstr "Avancerade inställningar"
 msgid "Invite Code String"
 msgstr "Inbjudningskod"
 
-msgid "optional"
-msgstr "valfritt"
-
 msgid "E.g. XMFGEJIKNQ"
 msgstr "T.ex. XMFGEJIKNQ"
 
-msgid "Unlimited Usages"
-msgstr "Obegränsad användning"
+msgid "Who can use the link"
+msgstr ""
+
+msgid "One person"
+msgstr ""
+
+msgid "A number of people"
+msgstr ""
+
+msgid "Number of people"
+msgstr ""
+
+msgid ""
+"From 2 to 1000. Each person takes one place, on one server or on many. A "
+"place stays used when you delete the guest."
+msgstr ""
 
 msgid "in days"
 msgstr "i dagar"
@@ -2345,6 +2424,11 @@ msgstr "Webbadress (intern)"
 msgid "External URL (Optional)"
 msgstr "Extern webbadress (valfri)"
 
+msgid ""
+"Enter the password of the Navidrome account \"admin\". Navidrome has no API "
+"keys."
+msgstr ""
+
 msgid "RomM Username"
 msgstr "RomM- användarnamn"
 
@@ -2453,6 +2537,15 @@ msgstr "Första servern (standard)"
 msgid "The server the invite is for"
 msgstr "Servern inbjudan är för"
 
+msgid "Required"
+msgstr ""
+
+msgid "Optional"
+msgstr ""
+
+msgid "Hidden"
+msgstr ""
+
 msgid "Display"
 msgstr "Skärm"
 
@@ -2461,6 +2554,14 @@ msgstr "Anpassa hur ditt program visas för användare"
 
 msgid "Display Name"
 msgstr "Visa namn"
+
+msgid "Public Address"
+msgstr ""
+
+msgid ""
+"Links for guests start with this address. Leave it empty to use the address "
+"in your browser."
+msgstr ""
 
 msgid "Join Page Posters"
 msgstr "Gå med i sidaffischer"
@@ -2471,6 +2572,14 @@ msgid ""
 msgstr ""
 "Vilken servers affischer fyller bakgrunden till den offentliga sidan. ' "
 "Servern inbjudan är för' visar ingenting utan en giltig inbjudan."
+
+msgid "Email on the join form"
+msgstr ""
+
+msgid ""
+"Guests of Komga and Drop always need an email. Without an email, Wizarr "
+"cannot match the accounts of one person."
+msgstr ""
 
 msgid "Access Control"
 msgstr "Åtkomstkontroll"
@@ -3270,6 +3379,9 @@ msgstr "Gör en länk för att bjuda in folk till din server."
 msgid "After this time, nobody can use the link."
 msgstr "Efter den här tiden kan ingen använda länken."
 
+msgid "Unlimited Usages"
+msgstr "Obegränsad användning"
+
 msgid "Off: one person can use the link. On: any number of people can use it."
 msgstr "Av: en person kan använda länken. På: alla personer kan använda den."
 
@@ -3380,6 +3492,12 @@ msgstr "Inga användare som löper ut denna vecka"
 msgid "Used by"
 msgstr "Används av"
 
+#, python-format
+msgid "%(num)d of %(total)d used"
+msgid_plural "%(num)d of %(total)d used"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Bundle"
 msgstr "Bundel"
 
@@ -3401,6 +3519,9 @@ msgstr "Välj %(name)s"
 
 msgid "Home User"
 msgstr "Hemma användare"
+
+msgid "No email"
+msgstr ""
 
 #, python-format
 msgid "Open %(name)s"

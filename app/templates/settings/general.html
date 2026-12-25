@@ -5,6 +5,8 @@
 {% from "components/icon.html" import icon %}
 {% set expiry_labels = {"delete": _("Delete User"), "disable": _("Disable User (if supported)")} %}
 {% set poster_labels = {"": _("First server (default)"), "invite": _("The server the invite is for")} %}
+{% set expires_labels = {"day": _("1 day"), "week": _("1 week"), "month": _("1 month"), "never": _("Never")} %}
+{% set people_labels = {"one": _("One person"), "number": _("A number of people"), "unlimited": _("Unlimited")} %}
 {% set email_labels = {"required": _("Required"), "optional": _("Optional"), "hidden": _("Hidden")} %}
 {% call html_form(url_for('settings.general_settings'), class="space-y-6", attrs={"hx-post": url_for('settings.general_settings'), "hx-target": "#tab-body", "hx-swap": "innerHTML"}) %}
   {% call card(_("Display"), _("Configure how your application appears to users")) %}
@@ -23,16 +25,38 @@
       {{ select("join_email", _("Email on the join form"), email_options, selected=form.join_email.data, help=_("Guests of Komga and Drop always need an email. Without an email, Wizarr cannot match the accounts of one person."), error=form.join_email.errors|first) }}
     </div>
   {% endcall %}
+  {% call card(_("Invitation defaults"), _("New invitations start with these values. You can change them for each invitation.")) %}
+    <div class="space-y-4">
+      {% set expires_options = [] %}
+      {% for value, text in form.invite_default_expires.choices %}
+        {% set ignored = expires_options.append((value, expires_labels.get(value, text))) %}
+      {% endfor %}
+      {{ select("invite_default_expires", _("Expiration"), expires_options, selected=form.invite_default_expires.data, help=_("How long a new link can be used to join."), error=form.invite_default_expires.errors|first) }}
+      {{ field("invite_default_duration", _("Duration") ~ " (" ~ _("in days") ~ ")", type="number", value=form.invite_default_duration.data, help=_("How many days each person keeps access. Leave empty for no limit. (1-999)"), error=form.invite_default_duration.errors|first, attrs={"inputmode": "numeric", "min": "1", "max": "999"}) }}
+      {% set people_options = [] %}
+      {% for value, text in form.invite_default_people.choices %}
+        {% set ignored = people_options.append((value, people_labels.get(value, text))) %}
+      {% endfor %}
+      <div class="space-y-4"
+           x-data="disclosure({{ (form.invite_default_people.data == 'number')|tojson }})">
+        {{ select("invite_default_people", _("Who can use the link"), people_options, selected=form.invite_default_people.data, error=form.invite_default_people.errors|first, attrs={"@change": "open = $el.value === 'number'"}) }}
+        {# The number goes with the form only when it is chosen. #}
+        <fieldset x-show="open" x-cloak :disabled="!open">
+          {{ field("invite_default_max_people", _("Number of people"), type="number", value=form.invite_default_max_people.data, required=True, help=_("From 2 to 1000. Each person takes one place, on one server or on many. A place stays used when you delete the guest."), error=form.invite_default_max_people.errors|first, attrs={"inputmode": "numeric", "min": "2", "max": "1000"}) }}
+        </fieldset>
+      </div>
+    </div>
+  {% endcall %}
   {% call card(_("Access Control"), _("Manage user access and permissions")) %}
     {{ toggle("wizard_acl_enabled", _("Protect Wizard Access"), checked=form.wizard_acl_enabled.data, help=_("Control access to the wizard setup process")) }}
   {% endcall %}
-  {% call card(_("User Management"), _("Configure how users are managed when invitations expire")) %}
+  {% call card(_("User Management"), _("Configure what happens to users when their access expires")) %}
     <div class="space-y-4">
       {% set expiry_options = [] %}
       {% for value, text in form.expiry_action.choices %}
         {% set ignored = expiry_options.append((value, expiry_labels.get(value, text))) %}
       {% endfor %}
-      {{ select("expiry_action", _("Expiry Action"), expiry_options, selected=form.expiry_action.data, help=_("Choose what happens to users when their invitation expires"), error=form.expiry_action.errors|first) }}
+      {{ select("expiry_action", _("Expiry Action"), expiry_options, selected=form.expiry_action.data, help=_("Choose what happens to users when their expiry date passes. Users only have an expiry date if they joined with an invitation that has a Duration, or if you set one for them."), error=form.expiry_action.errors|first) }}
       <div x-data="disclosure">
         <button type="button" class="btn btn-ghost -ms-4" x-bind="trigger">
           {{ icon("question-mark-circle") }}

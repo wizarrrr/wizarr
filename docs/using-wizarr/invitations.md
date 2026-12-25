@@ -2,6 +2,15 @@
 
 An invitation is a link that lets a person make an account on your media servers. You choose the servers, the libraries and the duration when you create it.
 
+## Label
+
+**Label** is a note for you, for example "Cousin of Anna". It helps you to find an invitation again, because the code is random. You see it in the list of **People** > **Invitations**, when you delete the invitation, and on the page of each person who used it. Guests never see it.
+
+## Expiration and duration
+
+* **Expiration** is how long the link can be used to join. After that time, the link stops. It changes nothing for the people who joined.
+* **Duration** (under **Advanced Options**) is how many days each person keeps access. Then Wizarr deletes or disables the account: see **Expiry Action** in **Settings** > **General**.
+
 ## Who can use the link
 
 Open **Advanced Options** when you create an invitation, and choose one of these values:
@@ -12,9 +21,23 @@ Open **Advanced Options** when you create an invitation, and choose one of these
 
 You cannot change this choice later. Delete the invitation and create a new one.
 
+## Who used an invitation
+
+The list in **People** > **Invitations** shows the name of each person who used an invitation. A name opens the page of that person. A person with an account on more than one server is one name. When there are more than five names, use the button with the number, for example **+7**, to see all of them.
+
+## A name and a message for the guest
+
+Under **Advanced Options**, you can write the **Name of the guest** and a **Message for the guest**. The wizard shows them where a step has the variables `{{ guest_name }}` and `{{ guest_message }}`. See [Variables of the invitation](customise-steps.md#variables-of-the-invitation).
+
+Everybody who has the link can read the name and the message. When many people use the link, all of them see the same name.
+
+## Defaults for new invitations
+
+In **Settings** > **General** > **Invitation defaults**, you choose the values that a new invitation starts with: the expiration, the duration, and who can use the link. You can change them for each invitation. The defaults have no effect on the [API](../API.md).
+
 ## An invitation for a number of people
 
-The list in **People** > **Invitations** shows how many places are used and who joined, for example "2 of 5 used".
+The list also shows how many places are used, for example "2 of 5 used".
 
 * **One person takes one place**, also when the invitation has more than one server.
 * **A place stays used.** When you delete a guest, or when the access of a guest ends, the place does not become free. Create a new invitation to invite one more person.

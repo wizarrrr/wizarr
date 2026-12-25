@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:23+0000\n"
+"POT-Creation-Date: 2026-12-25 10:33+0000\n"
 "PO-Revision-Date: 2026-12-02 13:54+0000\n"
 "Last-Translator: 万玉玺 "
 "<wanyuxi88d6d13adf3f084cd6@users.noreply.hosted.weblate.org>\n"
@@ -57,6 +57,12 @@ msgstr "已禁用"
 #, python-brace-format
 msgid "Activity tracking is {state}. The change can take up to 15 seconds."
 msgstr "活动跟踪{state}。更改最多可能需要 15 秒才能生效。"
+
+msgid "Choose one of the listed periods."
+msgstr ""
+
+msgid "Settings saved successfully!"
+msgstr "设置保存成功！"
 
 msgid "Monitoring restarted"
 msgstr "活动跟踪已重新启动"
@@ -417,6 +423,28 @@ msgstr "关闭此项将停止后台服务器检查和活动历史更新。现有
 msgid "Apply"
 msgstr "应用"
 
+msgid "Activity History"
+msgstr ""
+
+msgid "Keep activity history for"
+msgstr ""
+
+msgid "90 days"
+msgstr ""
+
+msgid "1 year"
+msgstr ""
+
+msgid "2 years"
+msgstr ""
+
+msgid "Keep forever"
+msgstr ""
+
+msgid ""
+"Wizarr deletes older history once a day. This includes imported history."
+msgstr ""
+
 msgid "Data Management"
 msgstr "数据管理"
 
@@ -517,6 +545,9 @@ msgstr "很快"
 
 msgid "Enter a valid email address, or leave the field empty."
 msgstr "请输入有效的电子邮箱地址，或将该字段留空。"
+
+msgid "Local"
+msgstr "本地"
 
 msgid "Admin created"
 msgstr "管理员创建"
@@ -668,9 +699,6 @@ msgstr "错误"
 
 msgid "Library scan failed"
 msgstr "媒体库扫描失败"
-
-msgid "Settings saved successfully!"
-msgstr "设置保存成功！"
 
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
@@ -878,6 +906,19 @@ msgstr "此页面已失效或您的会话已过期。请重新加载页面并重
 msgid "Too many attempts. Wait %(seconds)s seconds and try again."
 msgstr "尝试次数过多。请等待 %(seconds)s 秒后重试。"
 
+msgid "Open your invitation link again to sign in with Plex."
+msgstr "再次打开你的邀请链接，使用 Plex 登录。"
+
+#, python-format
+msgid "Enter a number of people from 2 to %(max)d."
+msgstr ""
+
+msgid "This e-mail address has already been used with this invitation."
+msgstr ""
+
+msgid "This username is already taken. Choose another username."
+msgstr "该用户名已被占用。请选择其他用户名。"
+
 msgid ""
 "Wizarr does not connect to link-local or cloud metadata addresses "
 "(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
@@ -901,6 +942,21 @@ msgid ""
 msgstr ""
 "服务器重定向到了其他主机或端口。Wizarr 不会跟随重定向。请输入服务器重定向到的"
 "地址。"
+
+#, python-format
+msgid "This address is not correct. Use an address like %(example)s."
+msgstr ""
+
+msgid "Remove the user name and the password from the address."
+msgstr ""
+
+msgid "The port must be a number from 1 to 65535."
+msgstr ""
+
+#, python-format
+msgid ""
+"Give only the address, not a full link. Use an address like %(example)s."
+msgstr ""
 
 msgid "External URL must start with http:// or https://"
 msgstr "外部 URL 必须以 http:// 或 https:// 开头"
@@ -1039,11 +1095,23 @@ msgstr "您的用户、邀请和设置没有任何改变，旧链接仍会打开
 msgid "No default steps found for server type: {}"
 msgstr "没有找到服务器类型 {} 的默认步骤"
 
-msgid "This username is already taken. Choose another username."
-msgstr "该用户名已被占用。请选择其他用户名。"
-
 msgid "Please correct the highlighted fields."
 msgstr "请更正高亮的字段。"
+
+msgid "Wizarr could not reach the server."
+msgstr ""
+
+msgid "This account is an administrator on the server. Remove it there."
+msgstr ""
+
+msgid "Wizarr could not save the change."
+msgstr ""
+
+msgid "The server refused the request. Check its API key in Wizarr."
+msgstr ""
+
+msgid "The server did not confirm that it removed the account."
+msgstr ""
 
 msgid "Admin"
 msgstr "管理员"
@@ -1248,6 +1316,9 @@ msgstr "输入您的用户名"
 msgid "Email"
 msgstr "邮件"
 
+msgid "optional"
+msgstr "可选"
+
 msgid "Enter your email"
 msgstr "输入您的邮箱地址"
 
@@ -1406,9 +1477,6 @@ msgstr "正在为你登录"
 
 msgid "Nothing to finish"
 msgstr "没有待完成的事项"
-
-msgid "Open your invitation link again to sign in with Plex."
-msgstr "再次打开你的邀请链接，使用 Plex 登录。"
 
 msgid "All set"
 msgstr "全部完成"
@@ -1672,9 +1740,6 @@ msgstr "此用户的观看记录会显示在这里。"
 msgid "Account Details"
 msgstr "账户详情"
 
-msgid "Local"
-msgstr "本地"
-
 msgid "Allow Downloads"
 msgstr "允许下载"
 
@@ -1854,6 +1919,9 @@ msgstr "密码（可选）"
 msgid "Agent URL"
 msgstr "代理URL"
 
+msgid "For a webhook, enter json://host/path, or jsons://host/path for HTTPS."
+msgstr ""
+
 msgid "Notification Events"
 msgstr "通知事件"
 
@@ -2010,14 +2078,25 @@ msgstr "高级选项"
 msgid "Invite Code String"
 msgstr "邀请代码"
 
-msgid "optional"
-msgstr "可选"
-
 msgid "E.g. XMFGEJIKNQ"
 msgstr "例如XMFGEJIKNQ"
 
-msgid "Unlimited Usages"
-msgstr "不限制使用次数"
+msgid "Who can use the link"
+msgstr ""
+
+msgid "One person"
+msgstr ""
+
+msgid "A number of people"
+msgstr ""
+
+msgid "Number of people"
+msgstr ""
+
+msgid ""
+"From 2 to 1000. Each person takes one place, on one server or on many. A "
+"place stays used when you delete the guest."
+msgstr ""
 
 msgid "in days"
 msgstr "以天为单位"
@@ -2237,6 +2316,11 @@ msgstr "URL（内部）"
 msgid "External URL (Optional)"
 msgstr "外部 URL（可选）"
 
+msgid ""
+"Enter the password of the Navidrome account \"admin\". Navidrome has no API "
+"keys."
+msgstr ""
+
 msgid "RomM Username"
 msgstr "RomM 用户名"
 
@@ -2342,6 +2426,15 @@ msgstr "首个服务器（默认）"
 msgid "The server the invite is for"
 msgstr "此邀请所对应的服务器"
 
+msgid "Required"
+msgstr ""
+
+msgid "Optional"
+msgstr ""
+
+msgid "Hidden"
+msgstr ""
+
 msgid "Display"
 msgstr "显示设置"
 
@@ -2350,6 +2443,14 @@ msgstr "配置您的应用程序呈现给用户的外观方式"
 
 msgid "Display Name"
 msgstr "显示名称"
+
+msgid "Public Address"
+msgstr ""
+
+msgid ""
+"Links for guests start with this address. Leave it empty to use the address "
+"in your browser."
+msgstr ""
 
 msgid "Join Page Posters"
 msgstr "加入页面海报"
@@ -2360,6 +2461,14 @@ msgid ""
 msgstr ""
 "选择哪台服务器的海报作为公开加入页面的背景。如果没有有效的邀请，“邀请所对应的"
 "服务器”将不显示任何内容。"
+
+msgid "Email on the join form"
+msgstr ""
+
+msgid ""
+"Guests of Komga and Drop always need an email. Without an email, Wizarr "
+"cannot match the accounts of one person."
+msgstr ""
 
 msgid "Access Control"
 msgstr "访问控制"
@@ -3123,6 +3232,9 @@ msgstr "创建一个链接，邀请他人加入您的服务器。"
 msgid "After this time, nobody can use the link."
 msgstr "到期后，任何人都无法使用此链接。"
 
+msgid "Unlimited Usages"
+msgstr "不限制使用次数"
+
 msgid "Off: one person can use the link. On: any number of people can use it."
 msgstr "关闭：一人可使用此链接。开启：任意人数均可使用。"
 
@@ -3223,6 +3335,11 @@ msgstr "本周没有即将到期的用户"
 msgid "Used by"
 msgstr "使用者"
 
+#, python-format
+msgid "%(num)d of %(total)d used"
+msgid_plural "%(num)d of %(total)d used"
+msgstr[0] ""
+
 msgid "Bundle"
 msgstr "向导组合包"
 
@@ -3244,6 +3361,9 @@ msgstr "选择 %(name)s"
 
 msgid "Home User"
 msgstr "家庭用户"
+
+msgid "No email"
+msgstr ""
 
 #, python-format
 msgid "Open %(name)s"

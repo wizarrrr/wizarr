@@ -5,6 +5,7 @@
  *   off until one is selected), the chosen expiry and the live preview.
  * - The library picker of a server loads one time (POST /invite/scan-libraries);
  *   its hx-trigger asks isLibraryDropdownLoaded() before each click.
+ * - When the server refuses the form, its error shows above the form.
  */
 function register() {
     window.Alpine.data('inviteForm', () => ({
@@ -32,7 +33,26 @@ window.isLibraryDropdownLoaded = function (id) {
     return document.getElementById(id)?.dataset.loaded === 'true';
 };
 
+// The answer to a wrong form has status 400, and htmx does not show such an
+// answer by itself. It is a new sheet with the error. Take only the error: the
+// form keeps the servers, the libraries and the texts of the admin.
+document.addEventListener('htmx:beforeSwap', (event) => {
+    const { target, xhr } = event.detail;
+    if (target?.id !== 'inviteModalContent' || xhr.status !== 400) return;
+    // request-guard.js shows the other errors with this status.
+    if (xhr.getResponseHeader('X-Wizarr-Request-Error')) return;
+    event.detail.shouldSwap = true;
+    event.detail.isError = false;
+    event.detail.target = document.getElementById('invite-error');
+    event.detail.selectOverride = '#invite-error > *';
+});
+
 document.addEventListener('htmx:afterSwap', (event) => {
+    if (event.detail?.target?.id === 'invite-error') {
+        // The button is at the end of the sheet, the error at the start.
+        event.detail.target.scrollIntoView({ block: 'center' });
+        return;
+    }
     // A history restore has no target.
     const menu = event.detail?.target?.closest?.('[id^="libMenu"]');
     if (menu && event.detail.target.classList.contains('dropdown-content')) {

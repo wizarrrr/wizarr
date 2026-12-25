@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:23+0000\n"
-"PO-Revision-Date: 2026-12-24 10:28+0000\n"
+"POT-Creation-Date: 2026-12-25 10:33+0000\n"
+"PO-Revision-Date: 2026-12-25 11:05+0000\n"
 "Last-Translator: Kisnov <kisnov@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/wizarr/wizarr-"
 "universal/ca/>\n"
@@ -57,6 +57,12 @@ msgstr "desactivat"
 msgid "Activity tracking is {state}. The change can take up to 15 seconds."
 msgstr ""
 "El seguiment d'activitat està {state}. El canvi pot trigar fins a 15 segons."
+
+msgid "Choose one of the listed periods."
+msgstr ""
+
+msgid "Settings saved successfully!"
+msgstr "Configuració guardada amb èxit!"
 
 msgid "Monitoring restarted"
 msgstr "S'ha reiniciat el monitoreig"
@@ -435,6 +441,28 @@ msgstr ""
 msgid "Apply"
 msgstr "Aplica"
 
+msgid "Activity History"
+msgstr ""
+
+msgid "Keep activity history for"
+msgstr ""
+
+msgid "90 days"
+msgstr ""
+
+msgid "1 year"
+msgstr ""
+
+msgid "2 years"
+msgstr ""
+
+msgid "Keep forever"
+msgstr ""
+
+msgid ""
+"Wizarr deletes older history once a day. This includes imported history."
+msgstr ""
+
 msgid "Data Management"
 msgstr "Gestió de dades"
 
@@ -543,6 +571,9 @@ msgstr "aviat"
 
 msgid "Enter a valid email address, or leave the field empty."
 msgstr "Introdueix una adreça electrònica vàlida o deixa el camp buit."
+
+msgid "Local"
+msgstr "Local"
 
 msgid "Admin created"
 msgstr "Admin creat"
@@ -714,9 +745,6 @@ msgstr "Error"
 
 msgid "Library scan failed"
 msgstr "Error en l'escaneig de la biblioteca"
-
-msgid "Settings saved successfully!"
-msgstr "Configuració guardada amb èxit!"
 
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
@@ -951,6 +979,19 @@ msgstr ""
 msgid "Too many attempts. Wait %(seconds)s seconds and try again."
 msgstr "Massa intents. Espera %(seconds)s segons i torna-ho a provar."
 
+msgid "Open your invitation link again to sign in with Plex."
+msgstr "Torna a obrir l'enllaç d'invitació per iniciar la sessió amb Plex."
+
+#, python-format
+msgid "Enter a number of people from 2 to %(max)d."
+msgstr ""
+
+msgid "This e-mail address has already been used with this invitation."
+msgstr ""
+
+msgid "This username is already taken. Choose another username."
+msgstr "Aquest nom d'usuari ja està en ús. Tria un altre nom d'usuari."
+
 msgid ""
 "Wizarr does not connect to link-local or cloud metadata addresses "
 "(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
@@ -975,6 +1016,21 @@ msgid ""
 msgstr ""
 "El servidor ha redirigit a un amfitrió o port diferent. Wizarr no segueix la "
 "redirecció. Introdueix l'adreça a la qual redirigeix el servidor."
+
+#, python-format
+msgid "This address is not correct. Use an address like %(example)s."
+msgstr ""
+
+msgid "Remove the user name and the password from the address."
+msgstr ""
+
+msgid "The port must be a number from 1 to 65535."
+msgstr ""
+
+#, python-format
+msgid ""
+"Give only the address, not a full link. Use an address like %(example)s."
+msgstr ""
 
 msgid "External URL must start with http:// or https://"
 msgstr "L'URL extern ha de començar per http:// o https://"
@@ -1134,11 +1190,23 @@ msgid "No default steps found for server type: {}"
 msgstr ""
 "No s'ha trobat cap etapa predeterminada per al tipus de servidor següent: {}"
 
-msgid "This username is already taken. Choose another username."
-msgstr "Aquest nom d'usuari ja està en ús. Tria un altre nom d'usuari."
-
 msgid "Please correct the highlighted fields."
 msgstr "Si us plau, corregeix els camps ressaltats."
+
+msgid "Wizarr could not reach the server."
+msgstr ""
+
+msgid "This account is an administrator on the server. Remove it there."
+msgstr ""
+
+msgid "Wizarr could not save the change."
+msgstr ""
+
+msgid "The server refused the request. Check its API key in Wizarr."
+msgstr ""
+
+msgid "The server did not confirm that it removed the account."
+msgstr ""
 
 msgid "Admin"
 msgstr "Administrador"
@@ -1358,6 +1426,9 @@ msgstr "Introdueix el teu nom d'usuari"
 msgid "Email"
 msgstr "Correu electrònic"
 
+msgid "optional"
+msgstr "opcional"
+
 msgid "Enter your email"
 msgstr "Introdueix el teu correu electrònic"
 
@@ -1524,9 +1595,6 @@ msgstr "S'està iniciant la sessió"
 
 msgid "Nothing to finish"
 msgstr "No hi ha res per completar"
-
-msgid "Open your invitation link again to sign in with Plex."
-msgstr "Torna a obrir l'enllaç d'invitació per iniciar la sessió amb Plex."
 
 msgid "All set"
 msgstr "Tot a punt"
@@ -1801,9 +1869,6 @@ msgstr "Aquí es mostra el que mira aquesta persona."
 msgid "Account Details"
 msgstr "Detalls del compte"
 
-msgid "Local"
-msgstr "Local"
-
 msgid "Allow Downloads"
 msgstr "Permet les baixades"
 
@@ -1990,6 +2055,9 @@ msgstr "Contrasenya (opcional)"
 msgid "Agent URL"
 msgstr "URL de l'agent"
 
+msgid "For a webhook, enter json://host/path, or jsons://host/path for HTTPS."
+msgstr ""
+
 msgid "Notification Events"
 msgstr "Esdeveniments de notificació"
 
@@ -2150,14 +2218,25 @@ msgstr "Opcions avançades"
 msgid "Invite Code String"
 msgstr "Convida cadena de codi"
 
-msgid "optional"
-msgstr "opcional"
-
 msgid "E.g. XMFGEJIKNQ"
 msgstr "P. ex. XMFGEJIKNQ"
 
-msgid "Unlimited Usages"
-msgstr "Usos il·limitats"
+msgid "Who can use the link"
+msgstr ""
+
+msgid "One person"
+msgstr ""
+
+msgid "A number of people"
+msgstr ""
+
+msgid "Number of people"
+msgstr ""
+
+msgid ""
+"From 2 to 1000. Each person takes one place, on one server or on many. A "
+"place stays used when you delete the guest."
+msgstr ""
 
 msgid "in days"
 msgstr "en dies"
@@ -2395,6 +2474,11 @@ msgstr "URL (intern)"
 msgid "External URL (Optional)"
 msgstr "URL extern (opcional)"
 
+msgid ""
+"Enter the password of the Navidrome account \"admin\". Navidrome has no API "
+"keys."
+msgstr ""
+
 msgid "RomM Username"
 msgstr "Nom d'usuari de RomM"
 
@@ -2504,6 +2588,15 @@ msgstr "Primer servidor (predeterminat)"
 msgid "The server the invite is for"
 msgstr "El servidor al qual correspon la invitació"
 
+msgid "Required"
+msgstr ""
+
+msgid "Optional"
+msgstr ""
+
+msgid "Hidden"
+msgstr ""
+
 msgid "Display"
 msgstr "Visualització"
 
@@ -2512,6 +2605,14 @@ msgstr "Configura com veuen l'aplicació els usuaris"
 
 msgid "Display Name"
 msgstr "Nom visible"
+
+msgid "Public Address"
+msgstr ""
+
+msgid ""
+"Links for guests start with this address. Leave it empty to use the address "
+"in your browser."
+msgstr ""
 
 msgid "Join Page Posters"
 msgstr "Pòsters de la pàgina d'unió"
@@ -2523,6 +2624,14 @@ msgstr ""
 "Tria de quin servidor són els pòsters que omplen el fons de la pàgina "
 "pública per unir-se. «El servidor de la invitació» no mostra res sense una "
 "invitació vàlida."
+
+msgid "Email on the join form"
+msgstr ""
+
+msgid ""
+"Guests of Komga and Drop always need an email. Without an email, Wizarr "
+"cannot match the accounts of one person."
+msgstr ""
 
 msgid "Access Control"
 msgstr "Control d'accés"
@@ -3028,17 +3137,22 @@ msgid "Description"
 msgstr "Descripció"
 
 msgid "Public guide"
-msgstr ""
+msgstr "Guia pública"
 
 msgid ""
 "Everyone who has the link can read the steps of this bundle, without an "
 "invitation. The help page of the wizard lists this guide."
 msgstr ""
+"Tothom qui tingui l'enllaç pot llegir les etapes d'aquest paquet sense cap "
+"invitació. La pàgina d'ajuda de l'auxiliar mostra aquesta guia."
 
+#, fuzzy
 msgid ""
 "\"Protect Wizard Access\" is on. The public link works only after you turn "
 "that setting off (Settings > General)."
 msgstr ""
+"«Protegeix l'accés a l'auxiliar» està activat. L'enllaç públic només "
+"funciona després de desactivar aquesta opció (Configuració > General)."
 
 #, fuzzy
 msgid "Preset"
@@ -3106,14 +3220,15 @@ msgstr ""
 "Les etapes que utilitzen categories personalitzades conserven aquí el seu "
 "ordre."
 
+#, fuzzy
 msgid "Public"
-msgstr ""
+msgstr "Públic"
 
 msgid "Add Step"
 msgstr "Afegeix una etapa"
 
 msgid "Copy the public link"
-msgstr ""
+msgstr "Copia l'enllaç públic"
 
 msgid "Preview Wizard"
 msgstr "Previsualitza l'auxiliar"
@@ -3338,6 +3453,9 @@ msgstr "Crea un enllaç per convidar gent al teu servidor."
 msgid "After this time, nobody can use the link."
 msgstr "Després d'aquest temps, ningú no podrà fer servir l'enllaç."
 
+msgid "Unlimited Usages"
+msgstr "Usos il·limitats"
+
 msgid "Off: one person can use the link. On: any number of people can use it."
 msgstr ""
 "Desactivat: només una persona pot fer servir l'enllaç. Activat: el pot fer "
@@ -3454,6 +3572,12 @@ msgstr "Cap usuari no caduca aquesta setmana"
 msgid "Used by"
 msgstr "Utilitzada per"
 
+#, python-format
+msgid "%(num)d of %(total)d used"
+msgid_plural "%(num)d of %(total)d used"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Bundle"
 msgstr "Paquet"
 
@@ -3475,6 +3599,9 @@ msgstr "Selecciona %(name)s"
 
 msgid "Home User"
 msgstr "Usuari local"
+
+msgid "No email"
+msgstr ""
 
 #, python-format
 msgid "Open %(name)s"
@@ -3527,7 +3654,7 @@ msgid "Select your server to open its setup guide."
 msgstr "Selecciona el teu servidor per obrir-ne la guia de configuració."
 
 msgid "Select a setup guide to open it."
-msgstr ""
+msgstr "Selecciona una guia de configuració per obrir-la."
 
 #, python-format
 msgid "Open the setup guide for %(name)s"
