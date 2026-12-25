@@ -69,10 +69,10 @@ class RecentlyAddedMediaWidget(WizardWidget):
         # margin on every item rather than a gap on the track: a flex gap is
         # drawn between items but not after the last one, so one half came out
         # a gap narrower than the other and the reset jumped. The CSS lives in
-        # style.css, since step HTML is sanitised and drops <style> blocks.
+        # style.css.
         template = """
-        {%- macro poster(item) -%}
-        <div class="carousel-item">
+        {%- macro poster(item, is_repeat) -%}
+        <div class="carousel-item"{% if is_repeat %} aria-hidden="true"{% endif %}>
             {% if item.thumb %}
             <img src="{{ item.thumb }}" alt="{{ item.title }}"
                  decoding="async"
@@ -94,10 +94,10 @@ class RecentlyAddedMediaWidget(WizardWidget):
         <div class="media-carousel-widget not-prose my-6">
             {% if items %}
             {# Every copy is 40 posters, repeating a short list and trimming the
-               last repeat, so the fixed duration in style.css is always 3s per
-               poster and one copy (5600px) is always wider than the strip. The
-               sanitiser drops an inline animation-duration, so the length is
-               what we control. Lists longer than 40 are kept whole. #}
+               last repeat, so one copy (5600px) is always wider than the strip.
+               Lists longer than 40 are kept whole. The loop is 3s per poster.
+               A screen reader gets each poster one time: the repeats are
+               aria-hidden, and "reduce motion" does not show them. #}
             {% set per_copy = 40 %}
             {% if items|length < per_copy %}
             {% set run = (items * ((per_copy / items|length)|round(0, 'ceil')|int))[:per_copy] %}
@@ -105,10 +105,10 @@ class RecentlyAddedMediaWidget(WizardWidget):
             {% set run = items %}
             {% endif %}
             <div class="carousel-container">
-                <div class="carousel-track animate-scroll">
-                    {% for item in run %}{{ poster(item) }}{% endfor %}
+                <div class="carousel-track animate-scroll" style="animation-duration: {{ run|length * 3 }}s">
+                    {% for item in run %}{{ poster(item, loop.index > items|length) }}{% endfor %}
                     {# Second copy is what makes the reset invisible. #}
-                    {% for item in run %}{{ poster(item) }}{% endfor %}
+                    {% for item in run %}{{ poster(item, true) }}{% endfor %}
                 </div>
             </div>
 
