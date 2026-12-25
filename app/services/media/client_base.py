@@ -25,7 +25,7 @@ from sqlalchemy import ColumnElement, or_
 
 from app.extensions import db
 from app.models import MediaServer, Settings, User
-from app.services import outbound
+from app.services import left_out_accounts, outbound
 from app.services.notifications import notify
 
 if TYPE_CHECKING:
@@ -184,6 +184,8 @@ def store_joined_user(user_kwargs: dict, key_column: str = "token") -> User:
     row = None
     if server_id and key:
         lock_user_rows(server_id)
+        # Who joins with an invitation is in Wizarr again.
+        left_out_accounts.discard(server_id, [key])
         row = (
             User.query.filter_by(server_id=server_id, **{key_column: key})
             .order_by(User.id)
@@ -373,6 +375,8 @@ class MediaClient(ABC):
           it, so a join cannot add a row between the read and the commit.
           A join that comes later finds the row of the sync
           (``store_joined_user``).
+        - An account that the admin removed from Wizarr only gets no row
+          (``left_out_accounts``).
         - A database error rolls back the whole sync.
 
         Do not override this method in a backend. A test in
@@ -449,6 +453,10 @@ class MediaClient(ABC):
 
         try:
             lock_user_rows(server_id)
+            # Read this before the first change of a row. A query writes the
+            # changes so far (autoflush), and then SQLite can give a new row
+            # the id of a row that is deleted here.
+            left_out = left_out_accounts.keys(server_id)
             known_users = self._get_server_users()
             # A row with an id from before the fetch and a different key is
             # a new row. A join that took the row gave it a new creation
@@ -476,7 +484,7 @@ class MediaClient(ABC):
 
             known_keys = {getattr(row, self._user_key) for row in synced_users}
             for key, remote_user in remote_users.items():
-                if key not in known_keys:
+                if key not in known_keys and key not in left_out:
                     row = self._new_user_row(remote_user)
                     setattr(row, self._user_key, key)
                     row.server_id = server_id
@@ -486,6 +494,16 @@ class MediaClient(ABC):
             for row in synced_users:
                 remote_user = remote_users[getattr(row, self._user_key)]
                 self._apply_remote_user(row, remote_user, context)
+
+            # A left out account that has a row is in Wizarr (it joined
+            # again). One that the server does not list is gone, except when
+            # the server lists no account at all.
+            no_longer = left_out & known_keys
+            if remote_users:
+                no_longer |= left_out - remote_users.keys()
+            if no_longer:
+                with db.session.no_autoflush:
+                    left_out_accounts.discard(server_id, no_longer)
 
             db.session.commit()
             logging.info("%s: synced %d users to the database", name, len(remote_users))

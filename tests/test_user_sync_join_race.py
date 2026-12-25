@@ -802,7 +802,8 @@ def test_number_of_queries_does_not_grow_with_the_users(session, server, users):
     )
     db.session.rollback()
 
-    # The ids before the fetch, the lock, the rows, and the rows to return.
-    assert len(sync) == 4, sync
-    # The lock and the lookup of a row of the sync.
-    assert len(join) == 2, join
+    # The ids before the fetch, the lock, the left out accounts, the rows, and
+    # the rows to return.
+    assert len(sync) == 5, sync
+    # The lock, the left out accounts and the lookup of a row of the sync.
+    assert len(join) == 3, join

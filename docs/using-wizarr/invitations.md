@@ -47,3 +47,13 @@ The list also shows how many places are used, for example "2 of 5 used".
 * **When all places are used**, the link shows the same page as an invitation that has already been used. The page does not show the number.
 
 While a person joins, Wizarr keeps a place for them for a maximum of 10 minutes. When few places are left, another person can see that the invitation is in use, and can try again later.
+
+## Remove a person, keep the account
+
+**Delete user** on the page of a person removes the accounts that you select from their media servers. To keep an account on its server, select it and click **Remove from Wizarr only**:
+
+- The person keeps the account, the password and the access.
+- Wizarr deletes its own data about the account, also the expiry date: the access does not end any more.
+- The user sync does not add the account again. It comes back when the person joins with a new invitation, or when you click **Add to Wizarr again** on the card of the server (Settings → Servers).
+
+This is for accounts that Wizarr does not have to manage, for example when a second Wizarr manages the same server and takes over a person.

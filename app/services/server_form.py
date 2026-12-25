@@ -16,6 +16,7 @@ from flask_babel import gettext as _
 
 from app.extensions import db
 from app.models import Library, MediaServer
+from app.services import left_out_accounts
 from app.services.media.service import (
     check_server_connection,
     invalidate_server_caches,
@@ -111,6 +112,9 @@ def create_server(data: dict, libraries: list[str] | None = None) -> MediaServer
     server.hide_users_from_login = bool(data.get("hide_users_from_login"))
     server.verified = True
     db.session.add(server)
+    db.session.flush()  # gives the server its ID
+    # A new server can reuse the ID of a deleted one.
+    left_out_accounts.clear(server.id)
     db.session.commit()
 
     if libraries:

@@ -1231,9 +1231,11 @@ def bulk_delete_users():
 @admin_bp.post("/users/remove-from-wizarr")
 @login_required
 def remove_from_wizarr():
-    """Remove accounts from Wizarr only: the way out for a server that is gone.
+    """Remove accounts from Wizarr only. The accounts on the servers stay.
 
-    No request goes to the media server, LDAP or a companion app.
+    For people that Wizarr does not have to manage, and the way out for a
+    server that is gone. No request goes to the media server, LDAP or a
+    companion app. The user sync does not add the accounts again.
     """
     # The names of the fields of the two dialogs that have this action.
     ids = _posted_ids("uids") or _posted_ids("server_accounts")
