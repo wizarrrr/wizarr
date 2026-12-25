@@ -422,7 +422,7 @@ def check_cwng(url: str, token: str) -> tuple[bool, str]:
     Calibre-Web and Calibre-Web-Automated have no such endpoint.
     """
     try:
-        if not token or not token.startswith("cwng_st_"):
+        if not (token.startswith("cwng_st_") and token.isprintable()):
             return False, _(
                 "Enter a Calibre-Web NextGen service token "
                 "(starts with cwng_st_). Create one in CWNG under "
@@ -436,16 +436,6 @@ def check_cwng(url: str, token: str) -> tuple[bool, str]:
         response = outbound.get(
             f"{url.rstrip('/')}/api/v1/admin/users", headers=headers, timeout=10
         )
-        if response.status_code == 200:
-            payload = response.json()
-            if not isinstance(payload, dict) or not isinstance(
-                payload.get("items"), list
-            ):
-                return False, _(
-                    "The server did not answer as Calibre-Web NextGen. "
-                    "Check the URL, and use CWNG v4.1.87 or later."
-                )
-            return True, ""
         if response.status_code in (401, 403):
             return False, _("Invalid or revoked Calibre-Web NextGen service token.")
         if response.status_code == 404:
@@ -454,6 +444,15 @@ def check_cwng(url: str, token: str) -> tuple[bool, str]:
                 "or later; upstream Calibre-Web is not supported."
             )
         response.raise_for_status()
+        try:
+            payload = response.json()
+        except ValueError:  # for example a sign-in page
+            payload = None
+        if not isinstance(payload, dict) or not isinstance(payload.get("items"), list):
+            return False, _(
+                "The server did not answer as Calibre-Web NextGen. "
+                "Check the URL, and use CWNG v4.1.87 or later."
+            )
         return True, ""
     except req_exc.ConnectionError:
         return False, _("Could not connect to Calibre-Web NextGen.")

@@ -1,15 +1,17 @@
 """Calibre-Web NextGen that is down, slow, or answers something unexpected."""
 
 import datetime
+import logging
 
 import pytest
 import requests
 
 from app.models import MediaServer, User
-from app.services import expiry
+from app.services import expiry, outbound
 from app.services.cwng_unseen import listed
 from app.services.media import client_base, service
 from app.services.media.cwng import CwngClient
+from app.services.servers import check_cwng
 from tests.cwng_fake import TOKEN, URL, FakeCwng
 
 ANSWERS = {
@@ -30,6 +32,9 @@ every_answer = pytest.mark.parametrize("answer", ANSWERS.values(), ids=ANSWERS.k
 def cwng(monkeypatch):
     fake = FakeCwng()
     monkeypatch.setattr(client_base, "get_http_session", lambda: fake)
+    monkeypatch.setattr(
+        outbound, "get", lambda url, **kwargs: fake.request("GET", url, **kwargs)
+    )
     return fake
 
 
@@ -144,6 +149,45 @@ def test_the_health_check_sees_a_server_with_a_problem(
     card = admin_client.get("/needs-you-card").get_data(as_text=True)
     assert "Books" in card
     assert TOKEN not in card
+
+
+# ─── The connection check ────────────────────────────────────────────────────
+
+
+@every_answer
+def test_the_connection_check_refuses_it(app, cwng, caplog, answer):
+    caplog.set_level(logging.DEBUG)
+    cwng.down = answer
+
+    with app.test_request_context():
+        ok, message = check_cwng(URL, TOKEN)
+
+    assert ok is False
+    assert message
+    assert TOKEN not in message
+    assert TOKEN not in caplog.text
+
+
+@pytest.mark.parametrize("answer", [ANSWERS["sign-in page"], (204, "")])
+def test_the_connection_check_names_a_wrong_address(app, cwng, answer):
+    cwng.down = answer
+
+    with app.test_request_context():
+        ok, message = check_cwng(URL, TOKEN)
+
+    assert ok is False
+    assert "did not answer as Calibre-Web NextGen" in message
+
+
+@pytest.mark.parametrize("token", ["", "wrong", f"{TOKEN}\n", f"{TOKEN}\nx"])
+def test_the_connection_check_asks_for_a_service_token(app, cwng, token):
+    with app.test_request_context():
+        ok, message = check_cwng(URL, token)
+
+    assert ok is False
+    assert message.startswith("Enter a Calibre-Web NextGen service token")
+    assert TOKEN not in message
+    assert cwng.calls == []
 
 
 # ─── The API ─────────────────────────────────────────────────────────────────
