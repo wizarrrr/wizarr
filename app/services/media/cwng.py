@@ -332,11 +332,18 @@ class CwngClient(RestApiMixin):
         )
 
     def reset_password(self, user_identifier: str, new_password: str) -> bool:
-        """Set the password the user chose. Needs no mail on the CWNG side."""
+        """Set the password the user chose. Needs no mail on the CWNG side.
+
+        A refused password raises ``CwngError`` with the reason of CWNG, for
+        example its password rules.
+        """
         try:
             self.update_user(user_identifier, {"password": new_password})
             return True
         except Exception as exc:
+            response = getattr(exc, "response", None)
+            if getattr(response, "status_code", None) == 400:
+                raise CwngError(_error_message(response)) from exc
             logging.error(
                 "CWNG: failed to reset password for user %s: %s",
                 user_identifier,

@@ -169,6 +169,7 @@ def use_reset_token(code: str, new_password: str) -> tuple[bool, str]:
     Returns:
         Tuple of (success: bool, message: str)
     """
+    from app.services.media.cwng import CwngError
     from app.services.media.service import reset_user_password
 
     # Validate token
@@ -216,6 +217,9 @@ def use_reset_token(code: str, new_password: str) -> tuple[bool, str]:
         )
         return False, "Failed to reset password on media server"
 
+    except CwngError as exc:
+        # The user can use the link again with another password.
+        return False, str(exc)
     except Exception as e:
         logger.error(
             "[error    ] Error using reset token %s: %s [app.services.password_reset]",

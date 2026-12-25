@@ -644,7 +644,13 @@ def reset_user_password(db_id: int, new_password: str) -> bool:
 
     Returns:
         bool: True if the password was successfully reset on LDAP or media server, False otherwise
+
+    Raises:
+        CwngError: Calibre-Web NextGen refused the password. The message is
+            safe to show to the user.
     """
+    from .cwng import CwngError
+
     user = db.session.get(User, db_id)
     if not user:
         logging.error(f"User with id {db_id} not found")
@@ -712,6 +718,10 @@ def reset_user_password(db_id: int, new_password: str) -> bool:
                 logging.warning(
                     f"Failed to reset password for user {user.username} (id={db_id}) on {user.server.name}"
                 )
+        except CwngError as exc:
+            logging.warning("CWNG refused the new password of user %s: %s", db_id, exc)
+            if not ldap_success:
+                raise
         except Exception as exc:
             logging.error(f"Media server password reset error: {exc}")
 
