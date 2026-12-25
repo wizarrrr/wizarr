@@ -43,6 +43,10 @@ def _response(status, body=None):
 class FakeServer:
     """The user API of Jellyfin, Emby, Audiobookshelf and RomM.
 
+    RomM gets the state as JSON (PATCH) or as a form (PUT). The answer to a
+    change has the account and its state: RomM gives the account itself, and
+    Audiobookshelf gives it in "user".
+
     ``down`` is the answer to each request while the server is down: an error
     or a status. ``during`` runs in the middle of each change.
     """
@@ -53,7 +57,7 @@ class FakeServer:
         self.during = None
         self.calls = []
 
-    def request(self, method, url, json=None, **_kwargs):
+    def request(self, method, url, json=None, data=None, **_kwargs):
         self.calls.append((method, urlsplit(url).path))
         if isinstance(self.down, Exception):
             raise self.down
@@ -65,11 +69,18 @@ class FakeServer:
             return _response(200, [account] if is_list else account)
         if self.during:
             self.during()
-        if method != "DELETE":
+        if method == "PUT":
+            self.enabled = data["enabled"] == "true"
+        elif method != "DELETE":
             self.enabled = json.get(
                 "isActive", json.get("enabled", not json.get("IsDisabled"))
             )
-        return _response(200)
+        account = {
+            "id": self.calls[-1][1].rsplit("/", 1)[-1],
+            "enabled": self.enabled,
+            "isActive": self.enabled,
+        }
+        return _response(200, {**account, "user": account})
 
 
 @pytest.fixture
