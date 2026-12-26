@@ -22,7 +22,7 @@
     {% set other_steps = real_steps
       | rejectattr('step.category', 'equalto', 'pre_invite')
       | rejectattr('step.category', 'equalto', 'post_invite')
-    | list %}
+      | list %}
     {% if other_steps %}
       {% set columns = columns + [("other", _("Additional Categories"), _("Steps that use custom categories keep their order here."), "", other_steps)] %}
     {% endif %}
