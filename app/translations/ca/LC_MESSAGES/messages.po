@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-12-25 10:33+0000\n"
-"PO-Revision-Date: 2026-12-25 11:05+0000\n"
+"PO-Revision-Date: 2026-12-26 09:59+0000\n"
 "Last-Translator: Kisnov <kisnov@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/wizarr/wizarr-"
 "universal/ca/>\n"
@@ -59,7 +59,7 @@ msgstr ""
 "El seguiment d'activitat està {state}. El canvi pot trigar fins a 15 segons."
 
 msgid "Choose one of the listed periods."
-msgstr ""
+msgstr "Tria un dels períodes de la llista."
 
 msgid "Settings saved successfully!"
 msgstr "Configuració guardada amb èxit!"
@@ -442,26 +442,28 @@ msgid "Apply"
 msgstr "Aplica"
 
 msgid "Activity History"
-msgstr ""
+msgstr "Historial d'activitat"
 
 msgid "Keep activity history for"
-msgstr ""
+msgstr "Conserva l'historial d'activitat durant"
 
 msgid "90 days"
-msgstr ""
+msgstr "90 dies"
 
 msgid "1 year"
-msgstr ""
+msgstr "1 any"
 
 msgid "2 years"
-msgstr ""
+msgstr "2 anys"
 
 msgid "Keep forever"
-msgstr ""
+msgstr "Conserva per sempre"
 
 msgid ""
 "Wizarr deletes older history once a day. This includes imported history."
 msgstr ""
+"Wizarr elimina l'historial més antic un cop al dia. Això inclou l'historial "
+"importat."
 
 msgid "Data Management"
 msgstr "Gestió de dades"
@@ -984,10 +986,10 @@ msgstr "Torna a obrir l'enllaç d'invitació per iniciar la sessió amb Plex."
 
 #, python-format
 msgid "Enter a number of people from 2 to %(max)d."
-msgstr ""
+msgstr "Introdueix un nombre de persones entre 2 i %(max)d."
 
 msgid "This e-mail address has already been used with this invitation."
-msgstr ""
+msgstr "Aquesta adreça electrònica ja s'ha utilitzat amb aquesta invitació."
 
 msgid "This username is already taken. Choose another username."
 msgstr "Aquest nom d'usuari ja està en ús. Tria un altre nom d'usuari."
@@ -1020,17 +1022,20 @@ msgstr ""
 #, python-format
 msgid "This address is not correct. Use an address like %(example)s."
 msgstr ""
+"Aquesta adreça no és correcta. Fes servir una adreça com ara %(example)s."
 
 msgid "Remove the user name and the password from the address."
-msgstr ""
+msgstr "Treu el nom d'usuari i la contrasenya de l'adreça."
 
 msgid "The port must be a number from 1 to 65535."
-msgstr ""
+msgstr "El port ha de ser un nombre entre 1 i 65535."
 
 #, python-format
 msgid ""
 "Give only the address, not a full link. Use an address like %(example)s."
 msgstr ""
+"Indica només l'adreça, no un enllaç complet. Fes servir una adreça com ara %"
+"(example)s."
 
 msgid "External URL must start with http:// or https://"
 msgstr "L'URL extern ha de començar per http:// o https://"
@@ -1194,19 +1199,19 @@ msgid "Please correct the highlighted fields."
 msgstr "Si us plau, corregeix els camps ressaltats."
 
 msgid "Wizarr could not reach the server."
-msgstr ""
+msgstr "Wizarr no ha pogut connectar amb el servidor."
 
 msgid "This account is an administrator on the server. Remove it there."
-msgstr ""
+msgstr "Aquest compte és administrador al servidor. Elimina'l des d'allà."
 
 msgid "Wizarr could not save the change."
-msgstr ""
+msgstr "Wizarr no ha pogut guardar el canvi."
 
 msgid "The server refused the request. Check its API key in Wizarr."
-msgstr ""
+msgstr "El servidor ha rebutjat la petició. Comprova'n la clau API a Wizarr."
 
 msgid "The server did not confirm that it removed the account."
-msgstr ""
+msgstr "El servidor no ha confirmat que hagi eliminat el compte."
 
 msgid "Admin"
 msgstr "Administrador"
@@ -2057,6 +2062,8 @@ msgstr "URL de l'agent"
 
 msgid "For a webhook, enter json://host/path, or jsons://host/path for HTTPS."
 msgstr ""
+"Per a un webhook, introdueix json://host/path, o jsons://host/path per a "
+"HTTPS."
 
 msgid "Notification Events"
 msgstr "Esdeveniments de notificació"
@@ -2222,21 +2229,23 @@ msgid "E.g. XMFGEJIKNQ"
 msgstr "P. ex. XMFGEJIKNQ"
 
 msgid "Who can use the link"
-msgstr ""
+msgstr "Qui pot fer servir l'enllaç"
 
 msgid "One person"
-msgstr ""
+msgstr "Una persona"
 
 msgid "A number of people"
-msgstr ""
+msgstr "Diverses persones"
 
 msgid "Number of people"
-msgstr ""
+msgstr "Nombre de persones"
 
 msgid ""
 "From 2 to 1000. Each person takes one place, on one server or on many. A "
 "place stays used when you delete the guest."
 msgstr ""
+"De 2 a 1000. Cada persona ocupa una plaça, tant si és en un servidor com en "
+"molts. La plaça continua ocupada encara que eliminis el convidat."
 
 msgid "in days"
 msgstr "en dies"
@@ -2478,6 +2487,8 @@ msgid ""
 "Enter the password of the Navidrome account \"admin\". Navidrome has no API "
 "keys."
 msgstr ""
+"Introdueix la contrasenya del compte \"admin\" de Navidrome. Navidrome no té "
+"claus API."
 
 msgid "RomM Username"
 msgstr "Nom d'usuari de RomM"
@@ -2589,13 +2600,14 @@ msgid "The server the invite is for"
 msgstr "El servidor al qual correspon la invitació"
 
 msgid "Required"
-msgstr ""
+msgstr "Obligatori"
 
+#, fuzzy
 msgid "Optional"
-msgstr ""
+msgstr "Opcional"
 
 msgid "Hidden"
-msgstr ""
+msgstr "Ocult"
 
 msgid "Display"
 msgstr "Visualització"
@@ -2607,12 +2619,14 @@ msgid "Display Name"
 msgstr "Nom visible"
 
 msgid "Public Address"
-msgstr ""
+msgstr "Adreça pública"
 
 msgid ""
 "Links for guests start with this address. Leave it empty to use the address "
 "in your browser."
 msgstr ""
+"Els enllaços per als convidats comencen amb aquesta adreça. Deixa-la buida "
+"per fer servir l'adreça del navegador."
 
 msgid "Join Page Posters"
 msgstr "Pòsters de la pàgina d'unió"
@@ -2626,12 +2640,14 @@ msgstr ""
 "invitació vàlida."
 
 msgid "Email on the join form"
-msgstr ""
+msgstr "Correu electrònic al formulari d'inscripció"
 
 msgid ""
 "Guests of Komga and Drop always need an email. Without an email, Wizarr "
 "cannot match the accounts of one person."
 msgstr ""
+"Els convidats de Komga i Drop sempre necessiten un correu electrònic. Sense "
+"correu electrònic, Wizarr no pot associar els comptes d'una mateixa persona."
 
 msgid "Access Control"
 msgstr "Control d'accés"
@@ -3572,11 +3588,11 @@ msgstr "Cap usuari no caduca aquesta setmana"
 msgid "Used by"
 msgstr "Utilitzada per"
 
-#, python-format
+#, fuzzy, python-format
 msgid "%(num)d of %(total)d used"
 msgid_plural "%(num)d of %(total)d used"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(num)d de %(total)d utilitzat"
+msgstr[1] "%(num)d de %(total)d utilitzats"
 
 msgid "Bundle"
 msgstr "Paquet"
@@ -3601,7 +3617,7 @@ msgid "Home User"
 msgstr "Usuari local"
 
 msgid "No email"
-msgstr ""
+msgstr "Sense correu electrònic"
 
 #, python-format
 msgid "Open %(name)s"
