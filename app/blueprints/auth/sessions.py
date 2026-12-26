@@ -37,7 +37,7 @@ def renew_session() -> None:
 
 def _new_session_id() -> None:
     """Give the session a new id. The session keeps all its data."""
-    current_app.session_interface.regenerate(session)  # ty: ignore[unresolved-attribute]
+    current_app.session_interface.regenerate(session)  # ty: ignore[missing-attribute]
 
 
 def sign_in(user, remember: bool = False) -> None:

@@ -49,7 +49,9 @@
         {% for tint in ["bg-plex/25", "bg-jellyfin/25", "bg-emby/25", "bg-abs/25"] %}
           <div class="relative overflow-hidden rounded-sm {{ tint }}">
             <span class="absolute inset-x-1 bottom-1 h-0.5 rounded-full bg-surface-4"></span>
-            {% if loop.first %}<span class="absolute start-1 bottom-1 h-0.5 w-1/2 rounded-full bg-accent"></span>{% endif %}
+            {% if loop.first %}
+              <span class="absolute start-1 bottom-1 h-0.5 w-1/2 rounded-full bg-accent"></span>
+            {% endif %}
           </div>
         {% endfor %}
       </div>
