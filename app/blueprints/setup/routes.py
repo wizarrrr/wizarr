@@ -211,7 +211,7 @@ def onboarding():
 
     # The other steps are for a signed-in admin.
     if not current_user.is_authenticated:
-        return current_app.login_manager.unauthorized()  # ty: ignore[unresolved-attribute]
+        return current_app.login_manager.unauthorized()  # ty: ignore[missing-attribute]
     return redirect(_next_step_url())
 
 

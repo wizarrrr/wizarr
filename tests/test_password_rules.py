@@ -75,9 +75,10 @@ def test_the_join_form_asks_before_the_first_account(
     refused = _join(browser, email=MAIL, password=password)
 
     assert refused.status_code == 200
-    page = refused.get_data(as_text=True)
+    # The formatter can change the white space between the attributes.
+    page = " ".join(refused.get_data(as_text=True).split())
     assert (
-        f'id="password-error"\n   class="mt-1.5 text-meta font-medium text-danger">{RULE}'
+        f'id="password-error" class="mt-1.5 text-meta font-medium text-danger">{RULE}'
         in page
     )
     assert (jellyfin, _creates(cwng), User.query.count()) == ([], [], 0)

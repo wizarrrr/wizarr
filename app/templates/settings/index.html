@@ -15,19 +15,19 @@
   {% set first_tab = first_tab|default("general") %}
   {% set groups = [
     (_("Wizarr"), [
-      ("general", url_for('settings.general_settings'), _("General"), "cog"),
-      ("wizard", url_for('wizard_admin.list_steps'), _("Wizard"), "sparkles"),
-      ("alerts", url_for('notify.list_agents'), _("Alerts"), "bell"),
-    ]),
+        ("general", url_for('settings.general_settings'), _("General"), "cog"),
+        ("wizard", url_for('wizard_admin.list_steps'), _("Wizard"), "sparkles"),
+        ("alerts", url_for('notify.list_agents'), _("Alerts"), "bell"),
+      ]),
     (_("Connections"), [
-      ("connections", url_for('connections.list_connections'), _("Connections"), "link"),
-      ("activity", url_for('activity.activity_settings'), _("Activity"), "chart-bar"),
-    ]),
+        ("connections", url_for('connections.list_connections'), _("Connections"), "link"),
+        ("activity", url_for('activity.activity_settings'), _("Activity"), "chart-bar"),
+      ]),
     (_("Access"), [
-      ("admins", url_for('admin_accounts.list_admins'), _("Admins"), "shield-check"),
-      ("ldap", url_for('settings.ldap_settings'), _("LDAP"), "users"),
-      ("api-keys", url_for('api_keys.list_api_keys'), _("API Keys"), "key"),
-    ] + ([("audit", "/plus/audit/", _("Audit"), "document-text")] if is_plus_enabled else [])),
+        ("admins", url_for('admin_accounts.list_admins'), _("Admins"), "shield-check"),
+        ("ldap", url_for('settings.ldap_settings'), _("LDAP"), "users"),
+        ("api-keys", url_for('api_keys.list_api_keys'), _("API Keys"), "key"),
+      ] + ([("audit", "/plus/audit/", _("Audit"), "document-text")] if is_plus_enabled else [])),
   ] %}
   <div class="{{ 'min-h-dvh bg-canvas px-4 py-6 text-fg sm:px-6 lg:px-10 lg:py-10' if full_page }}">
     <header class="mb-6">
