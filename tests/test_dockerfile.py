@@ -62,3 +62,19 @@ def test_runtime_image_does_not_ship_static_build_inputs():
         assert re.search(
             r"rm -rf [^&]*" + re.escape(path) + r"(\s|$)", build.group(0)
         ), path
+
+
+def test_builds_leave_out_fuzzy_translations():
+    # A fuzzy entry is an automatic guess that no translator checked. The
+    # flag showed "Never" for "Servers" (GitHub #1042).
+    root = DOCKERFILE.parent
+    dockerfile = re.search(r"^RUN .*pybabel compile.*$", DOCKERFILE.read_text(), re.M)
+    dev = re.search(
+        r"^.*\"pybabel\", \"compile\".*$", (root / "dev.py").read_text(), re.M
+    )
+    assert dockerfile
+    assert dev
+
+    for command in (dockerfile.group(0), dev.group(0)):
+        words = re.findall(r"[\w./-]+", command)
+        assert not {"-f", "--use-fuzzy"} & set(words), command

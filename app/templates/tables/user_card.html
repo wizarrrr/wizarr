@@ -51,7 +51,7 @@
                  hx-push-url="#user/{{ user.id }}"
                  class="block truncate rounded-sm font-semibold text-fg underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                  data-person-name>{{ name }}</a>
-              <p class="truncate text-meta text-fg-muted">{{ user.email or _("Home User") }}</p>
+              <p class="truncate text-meta text-fg-muted">{{ user.email or (_("Home User") if user.server and user.server.server_type == "plex" else _("No email")) }}</p>
               <p class="mt-1 flex flex-wrap items-center gap-2 text-meta text-fg-muted md:hidden">
                 {{ status_badge(user.is_disabled, expires) }}
                 <span>{{ _("Expires") }}: {{ expires|localized_date if expires else _("Never") }}</span>

@@ -4,8 +4,8 @@ import time
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlparse
 
+import requests
 import structlog
-from sqlalchemy import or_
 
 from app.extensions import db
 from app.models import Invitation, User
@@ -13,6 +13,7 @@ from app.services.invites import is_invite_valid
 
 from .client_base import (
     EMAIL_RE,
+    NotConfirmedError,
     RestApiMixin,
     get_http_session,
     register_media_client,
@@ -34,6 +35,10 @@ _JWT_TOKEN_CACHE = {}
 # Kavita AgeRating.NotApplicable (-1) means no age restriction. 0 is
 # AgeRating.Unknown, which hides every series that has an age rating.
 NO_AGE_RESTRICTION = {"ageRating": -1, "includeUnknowns": True}
+
+# Kavita needs an address for each account. A guest who gave none gets
+# <username>@wizarr.local, which Wizarr does not store as an e-mail.
+NO_EMAIL_DOMAIN = "@wizarr.local"
 
 # The Kavita roles that let a user download files.
 DOWNLOAD_ROLES = frozenset({"Download", "Admin"})
@@ -60,7 +65,7 @@ class KavitaClient(RestApiMixin):
             - POST /api/Account/invite - Send user invitation
             - POST /api/Account/confirm-email - Confirm email and set password
             - POST /api/Account/update - Update user details (username, email, roles, libraries)
-            - DELETE /api/Users/delete-user?username={username} - Delete user by username
+            - DELETE /api/Users/delete-user?userId={id}&username={username} - Delete user
 
         Library Management:
             - GET  /api/Library/libraries - List all libraries
@@ -74,7 +79,7 @@ class KavitaClient(RestApiMixin):
 
     Important Notes:
         - User creation uses invite-based flow (invite -> confirm-email)
-        - User deletion requires username, not user ID
+        - User deletion reads the username up to v0.9.1.4 and the user ID from v0.9.2
         - Disabling users is done by removing all library access
         - JWT tokens are cached for 1 hour to reduce authentication calls
         - Series listing requires POST with FilterDto (even for basic queries)
@@ -263,7 +268,7 @@ class KavitaClient(RestApiMixin):
         only works for the initial admin user. For subsequent users, we must use
         the /api/Account/invite endpoint followed by /api/Account/confirm-email.
         """
-        user_email = email or f"{username}@wizarr.local"
+        user_email = email or f"{username}{NO_EMAIL_DOMAIN}"
 
         try:
             logging.info(f"Sending invite to {user_email} on Kavita")
@@ -376,59 +381,60 @@ class KavitaClient(RestApiMixin):
             raise Exception(f"Failed to create user in Kavita: {exc}") from exc
 
     def delete_user(self, user_identifier: str) -> None:
-        """Delete a user from Kavita.
+        """Delete a user from Kavita, or raise when Kavita does not confirm it.
 
-        Kavita **only** accepts the *username* on `DELETE /api/Users/delete-user`.
-        However, internally Wizarr often stores the remote *numeric id* in the
-        `User.token` column.  To stay compatible we accept *either* value:
-
-        1. If the caller passes a string containing non-digits, we treat it as
-           the username directly.
-        2. If it looks like a purely numeric id we first resolve it to the
-           corresponding username via `GET /api/Users`.
-
-        Once we have the username we forward the request to Kavita.
-
-        API Endpoints used:
-        - GET /api/Users - Get all users (if resolving ID to username)
-        - DELETE /api/Users/delete-user?username={username} - Delete user by username
-
-        Args:
-            user_identifier: Either a username (string) or user ID (numeric string)
+        Kavita: ``DELETE /api/Users/delete-user`` (UsersController.cs). It
+        reads ``username`` up to v0.9.1.4 and ``userId`` from v0.9.2, so the
+        request has both. They come from one account of the current user
+        list: the stored name can be old, or be the name of another person.
         """
-
-        if not user_identifier.isdigit():
-            username = user_identifier
-        else:
-            username = None
-            try:
-                users = self.get("/api/Users").json()
-                if isinstance(users, list):
-                    for u in users:
-                        if str(u.get("id")) == user_identifier:
-                            username = u.get("username") or u.get("userName")
-                            break
-                if not username:
-                    logging.warning(
-                        "Could not map Kavita user-id %s to username – aborting deletion",
-                        user_identifier,
-                    )
-                    return
-            except Exception as exc:
-                logging.error(
-                    "Failed to resolve Kavita user-id %s → username: %s",
-                    user_identifier,
-                    exc,
-                )
-                return
+        account = self._account_with_key(self._complete_user_list(), user_identifier)
+        if account is None:
+            logging.info("Kavita: no user %s on the server to delete", user_identifier)
+            return
+        self._refuse_administrator(account, user_identifier)
 
         try:
-            self.delete(f"/api/Users/delete-user?username={username}")
-            logging.info("Deleted Kavita user '%s'", username)
-        except Exception as exc:
-            logging.error(
-                "Remote deletion failed for Kavita user '%s': %s", username, exc
+            self.delete(
+                "/api/Users/delete-user",
+                params={
+                    "userId": account["id"],
+                    "username": account.get("username") or account.get("userName"),
+                },
             )
+        except requests.HTTPError as exc:
+            # The account was on the list a moment ago. So a 404 is an old
+            # path, a proxy or a new API, and not "the account is gone".
+            raise NotConfirmedError(
+                f"Kavita did not delete the account {account['id']}: {exc}"
+            ) from exc
+        logging.info("Deleted Kavita user %s", account["id"])
+
+    @staticmethod
+    def _account_with_key(accounts: dict[str, dict], key: str) -> dict | None:
+        """Return the account of a stored key, or None when it is not there.
+
+        The key is the Kavita id. Only a row for which Wizarr never got the
+        id has the username or the e-mail address there (``create_user``).
+        """
+        if key.isdigit():
+            return accounts.get(key)
+        matches = [
+            account
+            for account in accounts.values()
+            if key
+            in (
+                account.get("username"),
+                account.get("userName"),
+                account.get("email"),
+            )
+        ]
+        if len(matches) > 1:
+            raise NotConfirmedError(f"Kavita has {len(matches)} accounts for '{key}'")
+        return matches[0] if matches else None
+
+    def _is_administrator(self, account: dict) -> bool:
+        return "Admin" in (account.get("roles") or [])
 
     def get_user(self, username: str) -> dict | None:
         """Get user info in legacy format for backward compatibility."""
@@ -632,9 +638,9 @@ class KavitaClient(RestApiMixin):
             structlog.get_logger().error(f"Failed to disable Kavita user: {e}")
             return False
 
-    def _fetch_remote_users(self) -> dict[str, dict]:
-        """Return the Kavita users by id."""
-        response = self.get("/api/Users")
+    def _fetch_remote_users(self, **kwargs) -> dict[str, dict]:
+        """Return the Kavita users by id. *kwargs* go to the request."""
+        response = self.get("/api/Users", **kwargs)
 
         # Kavita sometimes returns empty body when JWT is expired
         if not response.text or not response.text.strip():
@@ -646,11 +652,19 @@ class KavitaClient(RestApiMixin):
 
         return {str(u["id"]): u for u in kavita_users}
 
+    def _fetch_all_accounts(self) -> dict[str, dict]:
+        # Without includePending, Kavita leaves out an account that did not
+        # confirm its e-mail address.
+        return self._fetch_remote_users(params={"includePending": "true"})
+
     def _new_user_row(self, remote_user: dict) -> User:
+        email = remote_user.get("email", "empty")
+        if (email or "").endswith(NO_EMAIL_DOMAIN):
+            email = None
         return User(
             username=remote_user.get("username")
             or remote_user.get("userName", "kavita-user"),
-            email=remote_user.get("email", "empty"),
+            email=email,
             code="empty",
         )
 
@@ -698,7 +712,7 @@ class KavitaClient(RestApiMixin):
             return False, msg
 
         existing = User.query.filter(
-            or_(User.username == username, User.email == email),
+            self._same_name_or_email(username, email),
             User.server_id == getattr(self, "server_id", None),
         ).first()
         if existing:
@@ -736,7 +750,7 @@ class KavitaClient(RestApiMixin):
             self._create_user_with_identity_linking(
                 {
                     "username": username,
-                    "email": email or "empty",
+                    "email": email,
                     "token": user_identifier,
                     "code": code,
                     "expires": expires,

@@ -1,5 +1,9 @@
 # Reverse Proxy
 
+## Use a subdomain
+
+Give Wizarr its own subdomain, for example `wizarr.example.com`. This is the supported setup. A path on another site, for example `example.com/wizarr`, does not work: the pages of Wizarr request addresses that start at the root of the domain.
+
 ## Trusted proxy headers
 
 When Wizarr runs behind a reverse proxy such as Nginx, Traefik, Caddy, SWAG, or Nginx Proxy Manager, the browser may connect to the proxy over HTTPS while the proxy connects to Wizarr over plain HTTP.
@@ -39,6 +43,22 @@ A passkey works at one address only. Passkeys need HTTPS and a domain name. Wiza
 To move Wizarr to a new address, set the two environment variables. Or remove all passkeys (in the admin settings or with the recovery tool), then register the passkeys again at the new address.
 
 We recommend that you set both variables when Wizarr is behind a reverse proxy.
+
+## Public address for links
+
+You can open Wizarr at a private address, for example `http://192.168.1.5:5690`, while your guests open it at a public address, for example `https://join.example.com`. Then type the public address in **Settings → General → Public Address**.
+
+These links then start with the public address:
+
+- invitation links, also of the invitations that you made before
+- password reset links
+- links of public guides (**Settings → Wizard → Custom Bundles**)
+
+Type only the address, with `http://` or `https://`. Do not type a full link, for example `https://join.example.com/j/ABC123`.
+
+If the field is empty, the links start with the address that you have open in your browser. Behind a reverse proxy, password reset links and the links of the setup wizard need the [trusted proxy headers](#trusted-proxy-headers) for this.
+
+The public address does not change where you sign in, and it does not change the address of your passkeys.
 
 ## Rate limits
 
@@ -199,8 +219,6 @@ For more information, please refer to the [Traefik documentation](https://doc.tr
 
 ## Caddy
 
-{% tabs %}
-{% tab title="Subdomain" %}
 Add the following site block to your Caddyfile:
 
 ```
@@ -208,37 +226,3 @@ wizarr.example.com {
     reverse_proxy http://127.0.0.1:5690
 }
 ```
-{% endtab %}
-
-{% tab title="Path" %}
-You need the [response replacement](https://github.com/caddyserver/replace-response) module to use this config.
-
-Add the following site block to your Caddyfile:
-
-```
-plex.example.com {
-    redir /wizarr /wizarr/admin
-
-    handle_path /wizarr/* {
-        replace {
-            "href=\"/"      "href=\"/wizarr/"
-            "action=\"/"    "action=\"/wizarr/"
-            "\"/static"       "\"/wizarr/static"
-            "hx-post=\"/"   "hx-post=\"/wizarr/"
-            "hx-get=\"/"    "hx-get=\"/wizarr/"
-            "scan=\"/"      "href=\"/wizarr/"
-            "/scan"         "/wizarr/scan"
-            # include in join code path copy
-            "navigator.clipboard.writeText(url + \"/j/\" + invite_code);" "navigator.clipboard.writeText(url + \"/wizarr/j/\" + invite_code);"
-        }
-
-        # Your wizarr backend
-        reverse_proxy http://127.0.0.1:5690
-    }
-    # Your main service that you want at /
-    reverse_proxy http://127.0.0.1:5055
-}
-```
-
-{% endtab %}
-{% endtabs %}

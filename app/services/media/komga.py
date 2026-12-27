@@ -28,6 +28,8 @@ FILTERED_LATEST_BOOKS = 100
 class KomgaClient(RestApiMixin):
     """Wrapper around the Komga REST API using credentials from Settings."""
 
+    needs_email = True  # The e-mail is the login name.
+
     @classmethod
     def check_connection(cls, url: str, token: str) -> tuple[bool, str]:
         from app.services.servers import check_komga
@@ -134,27 +136,38 @@ class KomgaClient(RestApiMixin):
             return False
 
     def disable_user(self, user_id: str) -> bool:
-        """Disable a user account on Komga.
+        """Take away all libraries. Komga cannot disable an account.
+
+        The guest can sign in after this, but sees no library, series or book.
 
         Args:
             user_id: The user's Komga ID
 
         Returns:
-            bool: True if the user was successfully disabled, False otherwise
+            bool: True if Komga confirms that the account has no library
         """
         try:
-            # Komga doesn't have a direct disable feature
-            # We can remove all library access to effectively disable the user
-            user_data = {"sharedLibrariesIds": []}
-            response = self.patch(f"/api/v2/users/{user_id}", json=user_data)
-            return response.status_code in {204, 200}
+            # Komga ignores a field that it does not know, and answers 204.
+            updates = {"sharedLibraries": {"all": False, "libraryIds": []}}
+            self.patch(f"/api/v2/users/{user_id}", json=updates)
+            # The answer has no body, and Komga has no route for one account.
+            account = self._fetch_remote_users().get(user_id, {})
+            return (
+                self._confirms_state(account, user_id, "sharedAllLibraries", False)
+                and account["sharedLibrariesIds"] == []
+                # An administrator sees all libraries, whatever the list says.
+                and not self._is_administrator(account)
+            )
         except Exception as e:
             structlog.get_logger().error(f"Failed to disable Komga user: {e}")
             return False
 
     def delete_user(self, user_id: str) -> None:
         """Delete a Komga user."""
-        self.delete(f"/api/v2/users/{user_id}")
+        self._delete_account(f"/api/v2/users/{user_id}", user_id)
+
+    def _is_administrator(self, account: dict[str, Any]) -> bool:
+        return "ADMIN" in (account.get("roles") or [])
 
     def get_user(self, user_id: str) -> dict[str, Any]:
         """Get user info in legacy format for backward compatibility."""

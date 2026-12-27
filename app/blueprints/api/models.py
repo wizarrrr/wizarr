@@ -4,6 +4,19 @@ from flask_restx import fields
 
 from app.extensions import api
 
+
+class NullableInteger(fields.Integer):
+    """An integer of a request that can also be null."""
+
+    __schema_type__ = ("integer", "null")
+
+
+class NullableString(fields.String):
+    """A text of a request that can also be null."""
+
+    __schema_type__ = ("string", "null")
+
+
 # Status Models
 status_model = api.model(
     "Status",
@@ -114,6 +127,15 @@ invitation_model = api.model(
     {
         "id": fields.Integer(description="Invitation ID"),
         "code": fields.String(description="Invitation code"),
+        "label": fields.String(
+            description="Note for the admins. Guests never see it (null without one)"
+        ),
+        "guest_name": fields.String(
+            description="Name of the guest for the wizard steps (null without one)"
+        ),
+        "guest_message": fields.String(
+            description="Message for the guest for the wizard steps (null without one)"
+        ),
         "url": fields.String(description="Ready-to-use invitation URL"),
         "status": fields.String(
             description="Invitation status", enum=["pending", "used", "expired"]
@@ -126,6 +148,12 @@ invitation_model = api.model(
             description='User access duration in days or "unlimited"'
         ),
         "unlimited": fields.Boolean(description="Whether user access is unlimited"),
+        "max_people": fields.Integer(
+            description="Number of people that can use the invitation (null for one person or unlimited)"
+        ),
+        "places_used": fields.Integer(
+            description="Number of people that used the invitation (null without max_people)"
+        ),
         "specific_libraries": fields.List(
             fields.Integer, description="Specific library IDs if restricted"
         ),
@@ -197,7 +225,24 @@ invitation_create_request = api.model(
             default="unlimited",
         ),
         "unlimited": fields.Boolean(
-            description="Whether user access is unlimited", default=True
+            description="Whether user access is unlimited (default: true, or false with max_people)",
+            default=True,
+        ),
+        "max_people": NullableInteger(
+            required=False,
+            description="Number of people that can use the invitation, from 2 to 1000. Not together with unlimited: true. null is the same as no value.",
+        ),
+        "label": NullableString(
+            required=False,
+            description="Note for the admins, 100 characters or fewer. Guests never see it.",
+        ),
+        "guest_name": NullableString(
+            required=False,
+            description="Name of the guest for the wizard steps, 100 characters or fewer. Everybody who has the link can read it.",
+        ),
+        "guest_message": NullableString(
+            required=False,
+            description="Message for the guest for the wizard steps, 1000 characters or fewer. Everybody who has the link can read it.",
         ),
         "library_ids": fields.List(
             fields.Integer, description="Array of library IDs to grant access to"

@@ -116,10 +116,8 @@ class TestFormBasedStrategy:
         strategy = FormBasedStrategy()
         fields = strategy.get_required_fields()
 
-        assert "username" in fields
-        assert "email" in fields
-        assert "password" in fields
-        assert "confirm_password" in fields
+        # The join form checks the email (tests/test_join_email_setting.py).
+        assert fields == ["username", "password", "confirm_password"]
 
 
 class TestPlexOAuthStrategy:
@@ -156,6 +154,7 @@ class TestFormBasedWorkflow:
 
         mock_invitation = Mock()
         mock_invitation.code = "TEST123"
+        mock_invitation.servers = []
 
         mock_server = Mock()
         mock_server.server_type = "jellyfin"
@@ -184,6 +183,7 @@ class TestFormBasedWorkflow:
         # Mock invitation
         mock_invitation = Mock()
         mock_invitation.code = "TEST123"
+        mock_invitation.servers = []
         mock_invitation.wizard_bundle_id = None
 
         # Mock server processing
@@ -217,6 +217,7 @@ class TestFormBasedWorkflow:
 
         mock_invitation = Mock()
         mock_invitation.code = "TEST123"
+        mock_invitation.servers = []
 
         with (
             patch.object(workflow, "_process_servers") as mock_process,

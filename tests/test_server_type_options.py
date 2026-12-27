@@ -53,6 +53,7 @@ def test_labels_match_the_previous_hardcoded_ones(app):
     assert labels["plex"] == "Plex"
     assert labels["audiobookshelf"] == "Audiobookshelf"
     assert labels["navidrome"] == "Navidrome"
+    assert labels["cwng"] == "Calibre-Web NextGen"
 
 
 def test_an_unregistered_current_type_is_kept(app):

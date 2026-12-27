@@ -3,7 +3,6 @@ from collections.abc import Collection
 from typing import TYPE_CHECKING, Any
 
 import structlog
-from sqlalchemy import or_
 
 from app.extensions import db
 from app.models import Invitation, Library, MediaServer, User
@@ -16,7 +15,7 @@ from .client_base import (
     get_http_session,
     register_media_client,
 )
-from .utils import library_name_selected, newest_first
+from .utils import enabled_library_names, library_name_selected, newest_first
 
 if TYPE_CHECKING:
     from app.services.media.user_details import MediaUserDetails
@@ -30,6 +29,20 @@ POSTER_IMAGE_PARAMS = "maxWidth=240&quality=80"
 NOW_PLAYING_POSTER_PARAMS = "maxHeight=400&quality=85"
 # The now-playing card shows the backdrop blurred, so a small image is enough.
 NOW_PLAYING_BACKDROP_PARAMS = "maxWidth=480&quality=60"
+
+# The id of the Jellyfin LDAP plugin in GET /Auth/Providers. Jellyfin uses the
+# .NET class name of a provider as its id.
+LDAP_PROVIDER_ID = "Jellyfin.Plugin.LDAP_Auth.LdapAuthenticationProviderPlugin"
+# Jellyfin asks for the name of the app and of the device at a sign-in.
+SIGN_IN_AUTHORIZATION = (
+    'MediaBrowser Client="Wizarr", Device="Wizarr", '
+    'DeviceId="wizarr-ldap-check", Version="1.0"'
+)
+
+
+def _plain_id(account_id: str | None) -> str:
+    """An id without dashes and in small letters: Jellyfin accepts all forms."""
+    return (account_id or "").replace("-", "").lower()
 
 
 def login_screen_policy(server: MediaServer | None) -> dict[str, bool]:
@@ -48,6 +61,9 @@ def login_screen_policy(server: MediaServer | None) -> dict[str, bool]:
 @register_media_client("jellyfin")
 class JellyfinClient(RestApiMixin):
     """Wrapper around the Jellyfin REST API using credentials from Settings."""
+
+    # The id of the account that the last join of this client created.
+    _joined_user_id: str | None = None
 
     @classmethod
     def check_connection(cls, url: str, token: str) -> tuple[bool, str]:
@@ -111,7 +127,10 @@ class JellyfinClient(RestApiMixin):
         self.post(f"/Users/{user_id}/Policy", json=policy)
 
     def delete_user(self, user_id: str) -> None:
-        self.delete(f"/Users/{user_id}")
+        self._delete_account(f"/Users/{user_id}", user_id)
+
+    def _is_administrator(self, account: dict) -> bool:
+        return bool((account.get("Policy") or {}).get("IsAdministrator"))
 
     def get_user(self, jf_id: str) -> dict:
         """Get user info in legacy format for backward compatibility."""
@@ -540,6 +559,83 @@ class JellyfinClient(RestApiMixin):
         current.update(policy_patch)
         self.set_policy(user_id, current)
 
+    def use_ldap_login(self, user_id: str, username: str, password: str) -> bool:
+        """Let the Jellyfin LDAP plugin sign in *user_id*, if it accepts the user.
+
+        An account from the API keeps its own password in Jellyfin. The plugin
+        then ignores it, so a password change does not reach the directory.
+
+        The plugin can refuse the user, for example when its search filter asks
+        for a group. So this tries a sign-in, and puts the old policy back when
+        it fails or opens another account. Return True when the plugin signs in
+        the user from now on.
+        """
+        try:
+            providers = self.get("/Auth/Providers").json()
+            if LDAP_PROVIDER_ID not in {provider["Id"] for provider in providers}:
+                return False
+            old_policy = self.get(f"/Users/{user_id}").json()["Policy"]
+        except Exception:
+            logging.exception("Jellyfin: could not set the LDAP login of %s", username)
+            return False
+
+        try:
+            # After an error, Jellyfin can have done the change (a lost answer).
+            self.set_policy(
+                user_id,
+                {
+                    **old_policy,
+                    "AuthenticationProviderId": LDAP_PROVIDER_ID,
+                    "PasswordResetProviderId": LDAP_PROVIDER_ID,
+                },
+            )
+            token, signed_in_id = self._sign_in(username, password)
+        except Exception:
+            logging.warning(
+                "Jellyfin: the LDAP plugin did not sign in %s. The account keeps "
+                "its Jellyfin password.",
+                username,
+            )
+        else:
+            try:
+                self.post("/Sessions/Logout", headers=media_browser_auth_headers(token))
+            except Exception:
+                logging.warning(
+                    "Jellyfin: could not end the test session of %s", username
+                )
+            if _plain_id(signed_in_id) == _plain_id(user_id):
+                return True
+            logging.warning(
+                "Jellyfin: the LDAP plugin signed in %s to another account (id %s). "
+                "The new account (id %s) keeps its Jellyfin password. In the "
+                "settings of the plugin, check that the LDAP Username Attribute "
+                "has the user name (for example uid). Then check if Jellyfin has "
+                "an account that nobody needs.",
+                username,
+                signed_in_id,
+                user_id,
+            )
+
+        try:
+            self.set_policy(user_id, old_policy)
+        except Exception:
+            logging.exception(
+                "Jellyfin: could not restore the login of %s. Set the "
+                "authentication provider in the Jellyfin dashboard.",
+                username,
+            )
+        return False
+
+    def _sign_in(self, username: str, password: str) -> tuple[str, str | None]:
+        """Sign in. Return the access token and the id of the account."""
+        answer = self.post(
+            "/Users/AuthenticateByName",
+            json={"Username": username, "Pw": password},
+            # None leaves out the API key: this is a request of the user.
+            headers={"Authorization": SIGN_IN_AUTHORIZATION, "X-Emby-Token": None},
+        ).json()
+        return answer["AccessToken"], (answer.get("User") or {}).get("Id")
+
     # --- public sign-up ---------------------------------------------
 
     def _do_join(
@@ -550,7 +646,7 @@ class JellyfinClient(RestApiMixin):
         email: str,
         code: str,
     ) -> tuple[bool, str]:
-        if not EMAIL_RE.fullmatch(email):
+        if email and not EMAIL_RE.fullmatch(email):
             return False, "Invalid e-mail address."
         if not 8 <= len(password) <= 128:
             return False, "Password must be 8–128 characters."
@@ -563,7 +659,7 @@ class JellyfinClient(RestApiMixin):
 
         server_id = getattr(self, "server_id", None)
         existing = User.query.filter(
-            or_(User.username == username, User.email == email),
+            self._same_name_or_email(username, email),
             User.server_id == server_id,
         ).first()
         if existing:
@@ -571,6 +667,7 @@ class JellyfinClient(RestApiMixin):
 
         try:
             user_id = self.create_user(username, password)
+            self._joined_user_id = user_id
             inv = Invitation.query.filter_by(code=code).first()
 
             if inv and inv.libraries:
@@ -694,52 +791,64 @@ class JellyfinClient(RestApiMixin):
         }
 
     def get_movie_posters(self, limit: int = 10) -> list[str]:
-        """Get movie poster URLs for background display."""
+        """Get movie poster URLs for background display.
+
+        The background is shown before sign-in, so only libraries the admin
+        has enabled are used. A server that has never been scanned has no
+        library rows and uses all its movies.
+        """
+        enabled = enabled_library_names(self.server_id)
         poster_urls = []
         try:
-            # Get recent movies from all libraries. Recursive is required: without
-            # it /Items only returns the library folders at the root, so this came
-            # back empty and the cinema background silently showed nothing. Safe to
-            # enable now only because the poster URLs below go through the image
-            # proxy; enabling it while the raw api_key URL was returned would have
-            # turned the latent /cinema-posters leak into an active one.
-            response = self.get(
-                "/Items",
-                params={
+            folder_ids = (
+                [None] if enabled is None else self._library_folder_ids(enabled)
+            )
+            movies: list[dict] = []
+            for folder_id in folder_ids:
+                # Recursive is required: without it /Items only returns the
+                # library folders at the root, so this came back empty and the
+                # cinema background silently showed nothing. Safe to enable now
+                # only because the poster URLs below go through the image proxy;
+                # enabling it while the raw api_key URL was returned would have
+                # turned the latent /cinema-posters leak into an active one.
+                params = {
                     "IncludeItemTypes": "Movie",
                     "SortBy": "DateCreated",
                     "SortOrder": "Descending",
                     "Limit": limit * 2,  # Get more than needed as fallback
-                    "Fields": "PrimaryImageAspectRatio",
+                    "Fields": "PrimaryImageAspectRatio,DateCreated",
                     "HasPrimaryImage": True,
                     "Recursive": True,
-                },
-            ).json()
+                }
+                if folder_id:
+                    params["ParentId"] = folder_id
+                movies += self.get("/Items", params=params).json().get("Items") or []
 
-            if response.get("Items"):
-                for item in response["Items"]:
-                    if len(poster_urls) >= limit:
-                        break
+            # The newest movies of all these libraries together.
+            movies.sort(key=lambda movie: movie.get("DateCreated") or "", reverse=True)
+            for item in movies:
+                if len(poster_urls) >= limit:
+                    break
 
-                    item_id = item.get("Id")
-                    if item_id:
-                        # Build the poster URL and route it through the image
-                        # proxy. The api_key is deliberately kept out of the URL;
-                        # the proxy re-attaches it as a header server-side (see
-                        # ImageProxyService.get_server_headers), so the admin
-                        # token is never exposed to the client. We ask for a
-                        # resized image: the full-size poster is much larger
-                        # than the join page shows.
-                        poster_url = (
-                            f"{self.url}/Items/{item_id}/Images/Primary"
-                            f"?{POSTER_IMAGE_PARAMS}"
-                        )
-                        poster_urls.append(self.generate_image_proxy_url(poster_url))
+                item_id = item.get("Id")
+                if item_id:
+                    # Build the poster URL and route it through the image
+                    # proxy. The api_key is deliberately kept out of the URL;
+                    # the proxy re-attaches it as a header server-side (see
+                    # ImageProxyService.get_server_headers), so the admin
+                    # token is never exposed to the client. We ask for a
+                    # resized image: the full-size poster is much larger
+                    # than the join page shows.
+                    poster_url = (
+                        f"{self.url}/Items/{item_id}/Images/Primary"
+                        f"?{POSTER_IMAGE_PARAMS}"
+                    )
+                    poster_urls.append(self.generate_image_proxy_url(poster_url))
 
         except Exception as e:
-            import logging
-
-            logging.warning(f"Failed to fetch movie posters from Jellyfin: {e}")
+            logging.warning(
+                f"Failed to fetch movie posters from {self.__class__.__name__}: {e}"
+            )
 
         return poster_urls[:limit]
 

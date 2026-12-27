@@ -71,6 +71,7 @@
   --color-jellyfin: #aa5cc3;
   --color-emby: #52b54b;
   --color-abs: #cd9d49;
+  --color-cwng: #e0902a;
 
   /* Type scale: six steps, 14 px minimum. */
   --text-meta: 0.875rem;
@@ -400,9 +401,13 @@
   }
 
   /* Dialogs: the native <dialog> of components/modal.html. The margin is
-     !important: a space-y-* parent must not move the dialog off centre. */
+     !important: a space-y-* parent must not move the dialog off centre.
+     The safe-area-insets are the status bar and the home indicator of a
+     phone in full-screen mode; they are 0 in a browser tab. */
   .ui-dialog {
-    @apply m-auto! max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto rounded-sheet border-0 bg-surface p-0 text-fg shadow-overlay;
+    top: env(safe-area-inset-top);
+    bottom: env(safe-area-inset-bottom);
+    @apply m-auto! max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-[calc(100%-2rem)] overflow-y-auto rounded-sheet border-0 bg-surface p-0 text-fg shadow-overlay;
   }
   /* Older browsers do not give the page variables to ::backdrop. */
   .ui-dialog::backdrop {
@@ -410,9 +415,13 @@
     backdrop-filter: blur(4px);
   }
   /* A sheet: a dialog at the end side of the screen, full height. On phones
-     it fills the screen. Use it with ui-dialog. */
+     it fills the screen, and its content starts under the status bar. The
+     buttons at its end have their own space for the home indicator.
+     Use it with ui-dialog. */
   .ui-sheet {
-    @apply my-0! me-0! ms-auto! flex h-dvh max-h-dvh w-full max-w-full flex-col overflow-hidden rounded-none sm:max-w-xl sm:rounded-s-sheet;
+    padding-top: env(safe-area-inset-top);
+    padding-inline-end: env(safe-area-inset-right);
+    @apply inset-y-0 my-0! me-0! ms-auto! flex h-dvh max-h-dvh w-full max-w-full flex-col overflow-hidden rounded-none sm:max-w-xl sm:rounded-s-sheet;
   }
   .ui-sheet:not([open]) {
     display: none;
@@ -503,10 +512,51 @@ Make sure disabled buttons don't get the pointer cursor.
   to { transform: translateX(-50%); }
 }
 
+/* The widget sets the duration: 3s for each poster of one copy. */
 .media-carousel-widget .animate-scroll {
-  animation: wizard-media-scroll 30s linear infinite;
+  animation: wizard-media-scroll 120s linear infinite;
 }
 
 .media-carousel-widget .carousel-container:hover .animate-scroll {
   animation-play-state: paused;
+}
+
+.media-carousel-widget .carousel-container {
+  position: relative;
+  overflow: hidden;
+  /* The track slides to the left, so it starts at the left in each language. */
+  direction: ltr;
+  /* Fade the ends rather than cutting a poster off square. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+}
+
+/* Width comes from the content, so half the track is exactly one copy. */
+.media-carousel-widget .carousel-track {
+  display: flex;
+  width: max-content;
+}
+
+.media-carousel-widget .carousel-item {
+  flex: 0 0 auto;
+  width: 8rem;            /* 128px */
+  height: 12rem;          /* 2:3, a poster's own aspect ratio */
+  margin-right: 0.75rem;  /* on every item, including the last */
+}
+
+.media-carousel-widget .carousel-item > img {
+  margin: 0;
+  display: block;
+}
+
+/* A row that the visitor scrolls: each poster one time, and no fade, which
+   would always cover the first and the last poster. */
+@media (prefers-reduced-motion: reduce) {
+  .media-carousel-widget .animate-scroll { animation: none; }
+  .media-carousel-widget .carousel-container {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .media-carousel-widget .carousel-item[aria-hidden="true"] { display: none; }
 }

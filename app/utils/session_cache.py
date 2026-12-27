@@ -4,6 +4,8 @@ Robust session cache wrapper that handles corrupt and stale session files gracef
 Addresses:
 - 0-byte cache files left by interrupted container restarts (GitHub #1180)
 - Stale file handle errors (errno 116) from network storage / container restarts
+- Data folders that refuse chmod, for example a TrueNAS dataset with restricted
+  ACLs (GitHub #1476)
 - The order of removal when there are more files than the threshold:
   expired files, then sessions without a sign-in or a step in progress, then
   sessions with an invitation or sign-in step in progress, and signed-in
@@ -12,6 +14,7 @@ Addresses:
 
 import contextlib
 import logging
+import os
 import struct
 import time
 from pathlib import Path
@@ -40,6 +43,9 @@ PRUNE_TO = 0.9
 # A smaller positive threshold is kept as it is; a negative one becomes this.
 DEFAULT_THRESHOLD = 100
 
+# True after the first warning about a folder that refuses chmod.
+_chmod_warning_logged = False
+
 
 class RobustFileSystemCache(FileSystemCache):
     """
@@ -59,6 +65,31 @@ class RobustFileSystemCache(FileSystemCache):
             kwargs["threshold"] = DEFAULT_THRESHOLD
         super().__init__(cache_dir, **kwargs)
         self._cleanup_stale_files()
+
+    def _run_safely(self, fn, *args, **kwargs):
+        """Do not try a refused chmod again.
+
+        cachelib tries again for about 16 seconds after each PermissionError.
+        That helps with a file that another process has open. A folder that
+        refuses chmod always refuses it, and each session write then waited
+        (GitHub #1476). The chmod is not necessary for the default mode:
+        cachelib makes the file with tempfile.mkstemp, which gives it 0600.
+        """
+        if fn is not os.chmod:
+            return super()._run_safely(fn, *args, **kwargs)
+        try:
+            return fn(*args, **kwargs)
+        except PermissionError as error:
+            global _chmod_warning_logged
+            if not _chmod_warning_logged:
+                _chmod_warning_logged = True
+                logging.warning(
+                    "The folder %s does not let Wizarr set file permissions (%s). "
+                    "Sessions still work. Wizarr logs this one time only.",
+                    self.cache_dir,
+                    error.strerror,
+                )
+            return None
 
     def _handle_stale_file_error(
         self, operation_name: str, filename: str, error: OSError

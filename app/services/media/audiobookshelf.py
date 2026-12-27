@@ -7,7 +7,6 @@ from collections.abc import Collection
 from typing import TYPE_CHECKING, Any
 
 import structlog
-from sqlalchemy import or_
 
 from app.extensions import db
 from app.models import Invitation, Library, User
@@ -586,7 +585,8 @@ class AudiobookshelfClient(RestApiMixin):
             # Audiobookshelf uses isActive field to enable/disable users
             payload = {"isActive": True}
             response = self.patch(f"/api/users/{user_id}", json=payload)
-            return response.status_code == 200
+            account = response.json().get("user")
+            return self._confirms_state(account, user_id, "isActive", True)
         except Exception as e:
             structlog.get_logger().error(f"Failed to enable Audiobookshelf user: {e}")
             return False
@@ -604,7 +604,8 @@ class AudiobookshelfClient(RestApiMixin):
             # Audiobookshelf uses isActive field to enable/disable users
             payload = {"isActive": False}
             response = self.patch(f"/api/users/{user_id}", json=payload)
-            return response.status_code == 200
+            account = response.json().get("user")
+            return self._confirms_state(account, user_id, "isActive", False)
         except Exception as e:
             structlog.get_logger().error(f"Failed to disable Audiobookshelf user: {e}")
             return False
@@ -612,13 +613,13 @@ class AudiobookshelfClient(RestApiMixin):
     def delete_user(self, user_id: str):
         """Delete a user permanently from Audiobookshelf."""
         try:
-            resp = self.delete(f"{self.API_PREFIX}/users/{user_id}")
-            # 204 No Content or 200 are both acceptable
-            if resp.status_code not in (200, 204):
-                self._handle_response_error(resp, f"deleting user {user_id}")
+            self._delete_account(f"{self.API_PREFIX}/users/{user_id}", user_id)
         except Exception as exc:
             logging.error("ABS: failed to delete user %s – %s", user_id, exc)
             raise
+
+    def _is_administrator(self, account: dict[str, Any]) -> bool:
+        return account.get("type") in ("root", "admin")
 
     def get_user(self, user_id: str):
         """Get user info in legacy format for backward compatibility."""
@@ -752,7 +753,7 @@ class AudiobookshelfClient(RestApiMixin):
         code: str,
     ):
         """Public invite flow for Audiobookshelf users."""
-        if not EMAIL_RE.fullmatch(email):
+        if email and not EMAIL_RE.fullmatch(email):
             return False, "Invalid e-mail address."
         if not 8 <= len(password) <= 128:
             return False, "Password must be 8–128 characters."
@@ -768,7 +769,7 @@ class AudiobookshelfClient(RestApiMixin):
             return False, "Server configuration error"
 
         existing = User.query.filter(
-            or_(User.username == username, User.email == email),
+            self._same_name_or_email(username, email),
             User.server_id == server_id,
         ).first()
         if existing:

@@ -33,7 +33,11 @@
       </div>
       {# Pushover has no Agent URL. #}
       <div x-show="service !== 'pushover'">
-        {{ field("url", _("Agent URL"), id=prefix ~ "-agent-url", value=agent.url if agent else None, attrs={":required": "service !== 'pushover'", ":placeholder": "service === 'apprise' ? 'apprise://hostname/token' : 'https://example.com'"}) }}
+        {{ field("url", _("Agent URL"), id=prefix ~ "-agent-url", value=agent.url if agent else None, attrs={":required": "service !== 'pushover'", ":placeholder": "service === 'apprise' ? 'apprise://hostname/token' : 'https://example.com'", ":aria-describedby": "service === 'apprise' ? '" ~ prefix ~ "-agent-url-help' : null"}) }}
+        <p id="{{ prefix }}-agent-url-help"
+           class="mt-1.5 text-meta text-fg-muted"
+           x-show="service === 'apprise'"
+           x-cloak>{{ _("For a webhook, enter json://host/path, or jsons://host/path for HTTPS.") }}</p>
       </div>
       <fieldset>
         <legend class="label">{{ _("Notification Events") }}</legend>

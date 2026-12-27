@@ -58,8 +58,19 @@ function watchDrawer() {
 function closeDrawer() {
     const shell = document.getElementById('admin-shell');
     if (shell && window.Alpine) window.Alpine.$data(shell).close?.();
-    // At once: the new section must be able to take the focus.
     applyDrawer(false);
+}
+
+// The events that left the drawer for a section: a click on a section link,
+// or Back and Forward. They close the drawer at once, and htmx gives the
+// event back with the swap that it started (triggeringEvent). Other swaps of
+// #content, for example the first load of the page on a slow connection, do
+// not touch an open drawer.
+const drawerExits = new WeakSet();
+
+function leaveDrawer(event) {
+    drawerExits.add(event);
+    closeDrawer();
 }
 
 function syncThemeToggle() {
@@ -68,10 +79,74 @@ function syncThemeToggle() {
     toggle?.setAttribute('aria-pressed', String(dark));
 }
 
+// Many links load into one shared area: a section into #content, a tab of
+// Settings into #tab-body. In each area, only the newest request shows its
+// answer. htmx runs the requests of two links side by side, and the last
+// answer stayed: a late Home replaced People. hx-sync="#content:replace" on
+// the links is not usable here: the preload extension also sends a request
+// for a link, so the mouse on a second link stopped the navigation. A
+// preload has no htmx:beforeSend.
+const SHARED_AREAS = '#content, #tab-body';
+const newest = new WeakMap();    // area -> its newest request
+const overtaken = new WeakMap(); // xhr of an older request -> its tab
+
+// The selected tab of settings/index.html. #content has no tab.
+const tabs = (area) => window.Alpine?.$data(area) || {};
+
+// A newer request for the area makes the older one void. A load is
+// cancelled. A save goes on, because the server must get it.
+function overtake(area) {
+    // A loop: after a cancel, htmx starts the request that waits for the
+    // same link (a double click).
+    while (newest.has(area)) {
+        const { xhr, verb, tab } = newest.get(area);
+        newest.delete(area);
+        overtaken.set(xhr, tab);
+        if (verb !== 'get') continue;
+        // End as an empty answer: htmx logs a cancelled request as an error.
+        xhr.onabort = xhr.onload;
+        xhr.abort();
+    }
+}
+
+document.addEventListener('htmx:beforeSend', (event) => {
+    const { target: area, xhr, requestConfig } = event.detail;
+    if (!area?.matches(SHARED_AREAS)) return;
+    overtake(area);
+    newest.set(area, { xhr, verb: requestConfig.verb, tab: tabs(area).selected });
+});
+
+// The late answer of a save has status 200 also when the save failed: then
+// the form comes back with its errors. The admin must see them.
+function saysFailed({ shouldSwap, serverResponse }) {
+    return shouldSwap && !!new DOMParser().parseFromString(serverResponse, 'text/html')
+        .querySelector('[role="alert"], [aria-invalid="true"]');
+}
+
+document.addEventListener('htmx:beforeSwap', (event) => {
+    const { target: area, xhr } = event.detail;
+    if (!area?.matches(SHARED_AREAS) || !overtaken.has(xhr)) return;
+    if (saysFailed(event.detail)) {
+        // Go back to the tab of the save, also when a newer tab still loads.
+        overtake(area);
+        if (overtaken.get(xhr)) tabs(area).selected = overtaken.get(xhr);
+    } else {
+        event.detail.shouldSwap = false;
+    }
+});
+
+// Load a section without a link. The source is #content, because htmx keeps
+// one queue for each source: without it, the section waited for the other
+// requests of <body>.
+function loadSection(url, event) {
+    overtake(content());
+    htmx.ajax('GET', url, { event, source: '#content', target: '#content', swap: 'innerHTML' });
+}
+
 // The person page has no hash loader in admin.html: its URL has an ID.
 function openPersonLink() {
     const match = window.location.hash.match(/^#user\/(\d+)$/);
-    if (match) htmx.ajax('GET', '/user/' + match[1], { target: '#content', swap: 'innerHTML' });
+    if (match) loadSection('/user/' + match[1]);
 }
 
 // The URL of the section of a hash: the loaders of admin.html
@@ -99,6 +174,9 @@ document.addEventListener('click', (event) => {
     if (!link || event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    // A link of the drawer (its own @click can close it before this runs),
+    // or a link of a dialog over the open drawer ("What's new").
+    if (drawerOpen || (phone.matches && drawer()?.contains(link))) leaveDrawer(event);
 });
 
 // Back and Forward. htmx keeps one page snapshot for each path, and all
@@ -109,8 +187,9 @@ document.addEventListener('click', (event) => {
 window.addEventListener('popstate', (event) => {
     if (!content()) return;
     event.stopImmediatePropagation();
+    if (drawerOpen) leaveDrawer(event);
     const url = sectionUrl(window.location.hash);
-    if (url) htmx.ajax('GET', url, { target: '#content', swap: 'innerHTML' });
+    if (url) loadSection(url, event);
     highlightNav();
 });
 
@@ -118,6 +197,7 @@ window.addEventListener('popstate', (event) => {
 // left #content empty: show the "not found" text of admin.html instead.
 document.addEventListener('htmx:responseError', (event) => {
     if (event.detail?.target !== content() || event.detail.xhr?.status !== 404) return;
+    if (overtaken.has(event.detail.xhr)) return;
     const message = document.getElementById('section-not-found');
     if (!message) return;
     content().replaceChildren(message.content.cloneNode(true));
@@ -130,7 +210,7 @@ window.addEventListener('hashchange', highlightNav);
 // to <body>, and a keyboard user started again at the top of the page.
 // Move it to the heading of the new section, also after a link of the
 // phone drawer (*force*). After the first load of the page the focus stays
-// at the start (the skip link comes first).
+// at the start (the skip link comes first). An open drawer keeps the focus.
 let focusWasInContent = false;
 document.addEventListener('htmx:beforeSwap', (event) => {
     if (event.detail?.target === content()) {
@@ -142,7 +222,7 @@ function focusSection(force = false) {
     const active = document.activeElement;
     const lost = focusWasInContent && (!active || active === document.body);
     focusWasInContent = false;
-    if (!force && !lost) return;
+    if (drawerOpen || (!force && !lost)) return;
     const heading = content().querySelector('h1');
     if (heading && !heading.hasAttribute('tabindex')) {
         heading.setAttribute('tabindex', '-1');
@@ -154,9 +234,7 @@ function focusSection(force = false) {
 document.addEventListener('htmx:afterSwap', (event) => {
     if (event.detail?.target !== content()) return;
     highlightNav();
-    const fromDrawer = drawerOpen && drawer().contains(document.activeElement);
-    closeDrawer();
-    focusSection(fromDrawer);
+    focusSection(drawerExits.has(event.detail.requestConfig?.triggeringEvent));
 });
 new MutationObserver(syncThemeToggle).observe(document.documentElement, {
     attributes: true,

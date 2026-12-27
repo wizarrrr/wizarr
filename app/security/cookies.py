@@ -48,6 +48,15 @@ def add_secure_on_https(app, response) -> None:
     response.headers.setlist("Set-Cookie", changed)
 
 
+def session_cookie_secure() -> bool:
+    """True when the session cookie of this response has the Secure attribute."""
+    config = current_app.config
+    return bool(
+        config.get("SESSION_COOKIE_SECURE")
+        or (config.get("SESSION_COOKIE_SECURE_AUTO") and request.is_secure)
+    )
+
+
 class SecureCookieSessionInterface:
     """Wrap the session interface and add Secure to the "auto" cookies."""
 

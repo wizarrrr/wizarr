@@ -30,7 +30,6 @@ Default steps are server-type specific and will be shown to all users invited to
 2. **Click "Create Step"** to add a new step
 3. **Select the server type**: `plex`, `jellyfin`, `emby`, `audiobookshelf`, `romm`, `komga`, `kavita`, `navidrome` or `drop`
 4. **Write your content** using Markdown
-5. **Set conditional display** (optional) using the `requires` field
 
 ### Step Fields
 
@@ -38,20 +37,9 @@ Default steps are server-type specific and will be shown to all users invited to
 - **Category**: When to show this step - "Before Invite Acceptance" (pre-invite) or "After Invite Acceptance" (post-invite)
 - **Title**: Optional override for the step heading
 - **Markdown**: The main content of your step
-- **Requires**: Comma-separated setting keys that must be truthy for the step to display
 - **Require Interaction**: When enabled, users must click a link or button in the step before they can proceed to the next step
 
 > **New Feature**: The **Category** field allows you to control whether steps are shown before or after users accept invitations. [Learn more about pre-invite and post-invite steps](pre-post-invite-steps.md).
-
-### Conditional Step Display
-
-Use the `requires` field to show steps only when certain conditions are met:
-
-```
-discord_url,enable_notifications
-```
-
-This step will only show if both `discord_url` and `enable_notifications` settings have truthy values.
 
 ***
 
@@ -81,6 +69,19 @@ When creating an invitation, you can:
 1. **Select a wizard bundle** from the dropdown
 2. **Leave it as "Automatic"** to use the default server-type steps
 
+### Sharing a Bundle as a Public Guide
+
+A bundle is private by default: only an invitee with that bundle and an admin can read its steps.
+
+To share a bundle with everyone, edit the bundle and turn on **Public guide**. The bundle list then shows a **Public** badge and a button that copies the link (`/wizard/guide/<id>/0`).
+
+- Everyone who has the link can read the steps, without an invitation and without an account. Do not put private information in a public bundle.
+- The help page of the wizard (`/wizard/help`) lists each public guide.
+- The link works only when **Protect Wizard Access** (Settings → General) is off. This is the same rule as for the setup guides of the server types.
+- Turn the switch off to close the link at once.
+- An imported bundle is always private. Turn the switch on again after an import.
+- Old links to `/wizard/bundle-preview/<id>/<step>` go to the public guide when the bundle is public. For all other bundles, that address is the preview for admins.
+
 ***
 
 ## 3 · Multi-Server Wizard Flows
@@ -105,6 +106,7 @@ For invitations that cover multiple media servers, Wizarr automatically creates 
 - **Kavita** - Comic, manga and book server
 - **Navidrome** - Music server
 - **Drop** - Game distribution platform
+- **Calibre-Web NextGen** - eBook library server
 
 ***
 
@@ -180,7 +182,9 @@ You can import and export third-party bundles. Wizarr stores their content and a
 
 Wizarr renders step templates in a Jinja sandbox. A template cannot read Python internals or run commands on the server.
 
-Templates can use `server_name`, `server_type`, `server_url`, `external_url`, and the application settings, for example `discord_id` or `overseerr_url`. The same values are available through `settings`, for example `settings.server_name`. Wizarr does not give templates settings with credential names (passwords, tokens, secrets, and API keys), sessions, or Python objects.
+Templates can use `server_name`, `server_type`, `server_url`, `external_url`, and the application settings, for example `discord_id` or `overseerr_url`. `server_url` and `external_url` both give the public address of the server: the external URL when you set one, and the server URL when you did not. A step never shows the internal URL of a server that has an external URL. The same values are available through `settings`, for example `settings.server_name`. Wizarr does not give templates settings with credential names (passwords, tokens, secrets, and API keys), sessions, or Python objects.
+
+Steps can also greet the guest by name. See [Variables of the invitation](#variables-of-the-invitation).
 
 You can use the usual Jinja features: conditions, loops, `set`, `with`, macros, filters, and string methods. For translations, use `{{ _("Welcome") }}`, `{{ _("Welcome to %(name)s", name=server_name) }}`, or `{% trans %}...{% endtrans %}`. `url_for` is available for links to Wizarr pages and static files.
 
@@ -209,6 +213,8 @@ You can force users to engage with step content before allowing them to proceed 
 1. **Enable "Require Interaction"** when creating or editing a step in the admin interface
 2. **Add interactive elements** like links or buttons to your step content
 3. **Users must click** on at least one link or button before the "Next" button becomes enabled
+
+A step without a link and without a button does not block the "Next" button.
 
 #### Example Step Content
 
@@ -341,19 +347,49 @@ Welcome to **{{ server_name }}**!
 Your server is available at: {{ server_url }}
 ```
 
-### Conditional Logic
+`{{ server_url }}` is the address for your users: the external URL of the server when one is set (Servers → edit the server), and the server URL when it is not. `{{ external_url }}` gives the same address.
 
-Use the `requires` field to show steps conditionally:
+Before and after the join, these are the name and the address of the server of the invitation.
 
-```markdown
-# Discord Integration
+When your users reach the server on more than one address, for example at home and on a VPN, add the others in **Other external URLs** (Servers → edit the server), one on each line:
 
-Join our Discord community for support and updates!
-
-[Join Discord]({{ discord_url }}){:target="_blank" .btn}
+```
+wizarr.home.example.com = https://media.home.example.com
+wizarr.vpn.example.com = https://media.vpn.example.com
 ```
 
-Only shows if `discord_url` is set in the `requires` field.
+A user who opens Wizarr on `wizarr.vpn.example.com` then gets `https://media.vpn.example.com` in the steps and on the last page. On all other addresses of Wizarr, the user gets the external URL. An address without a port is for all ports. When you set a [Public Address](../getting-started/reverse-proxy.md#public-address-for-links), all invitation links start with it, so a user who opens a link is on that address. Behind a reverse proxy, Wizarr must know the address that the user opened: see [Reverse Proxy](../getting-started/reverse-proxy.md).
+
+These URLs are not secret: a person with an invitation can find them.
+
+### Variables of the Invitation
+
+These variables come from the invitation of the guest:
+
+| Variable | Value |
+|----------|-------|
+| `{{ guest_name }}` | **Name of the guest** of the invitation |
+| `{{ guest_message }}` | **Message for the guest** of the invitation. Its line breaks stay |
+| `{{ invite_expires }}` | The date when the link stops, in the language of the page, for example "Dec 31, 2026" |
+| `{{ access_days }}` | **Duration** of the invitation: the number of days that the guest keeps access |
+
+You write the name and the message under **Advanced Options** when you create the invitation, or send them with the [API](../API.md). For example:
+
+```markdown
+# Hi {{ guest_name or "there" }}!
+
+{{ guest_message }}
+
+{% if invite_expires %}This link works until {{ invite_expires }}.{% endif %}
+{% if access_days %}Your access is for {{ access_days }} days.{% endif %}
+```
+
+- **A variable without a value is empty.** Use `or` for another text, or `{% if %}` to hide the sentence.
+- **Everybody who has the link can read these values**, in a step before the join also without an account. Do not write private information in them.
+- **When many people use one link**, all of them see the same name and the same message.
+- Wizarr shows the values as plain text. HTML, Markdown and template code in them have no effect. Do not use the `e` filter on them, and do not put them in a code block.
+- In the admin preview and in a public guide there is usually no invitation. Then the variables are empty.
+- The label of an invitation is not a variable: guests never see it.
 
 ***
 
@@ -403,9 +439,9 @@ If you're upgrading from an older version with file-based steps:
 |---------|----------|
 | Steps not showing | Check server type matches invitation |
 | Wrong step order | Verify position values in database |
-| Missing steps | Check `requires` field conditions |
+| Missing steps | Check the category of the step and the wizard bundle of the invitation. An invitation with a bundle shows only the steps of the bundle |
 | Bundle not working | Verify bundle assignment on invitation |
-| Next button won't enable | Ensure step has interactive elements (links/buttons) and interaction requirement is properly configured |
+| Next button won't enable | Click a link or a button in the step, or turn off "Require Interaction" for the step |
 
 ### Debug Tips
 

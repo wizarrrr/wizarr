@@ -2,8 +2,9 @@
  * People (admin/_people.html and its tabs).
  *
  * - memberSelection: the number of selected members, for the bulk bar.
- * - copyLink: copies the invitation link (data-path) with the address of
- *   the page, as the admin sees it.
+ * - copyLink: copies the invitation link (data-path) with the public address
+ *   (data-base). Without one, with the address of the page, as the admin sees
+ *   it.
  * - An error of a members table request shows its text in #error_message.
  */
 function register() {
@@ -21,7 +22,8 @@ function register() {
     window.Alpine.data('copyLink', () => ({
         copied: false,
         copy() {
-            const url = window.location.origin + this.$root.dataset.path;
+            const { base, path } = this.$root.dataset;
+            const url = (base || window.location.origin) + path;
             window.copyToClipboard(url, (ok) => {
                 if (!ok) return;
                 this.copied = true;

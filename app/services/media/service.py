@@ -20,8 +20,9 @@ from flask import current_app
 
 from app.extensions import db
 from app.models import Identity, MediaServer, Settings, User
-from app.services import outbound
+from app.services import cwng_unseen, left_out_accounts, outbound
 from app.services.email import send_user_lifecycle_email
+from app.services.identity_linking import delete_empty_identities
 
 from .client_base import CLIENTS, EMAIL_RE
 
@@ -137,12 +138,23 @@ def _get_user_identifier(user: User, server: MediaServer) -> str:
     return user.token
 
 
+def has_remote_account(user: User) -> bool:
+    """True when the media server can have an account for this row.
+
+    A Plex row without an e-mail can never be matched on Plex, so it is only
+    in Wizarr.
+    """
+    if user.server is None:
+        return False
+    return user.server.server_type != "plex" or user.email not in (None, "", "None")
+
+
 def _delete_from_companion_apps(user: User) -> None:
     """Delete user from connected companion apps (Ombi, Overseerr, etc.)."""
     try:
         from app.services.ombi_client import delete_user_from_connections
 
-        connection_results = delete_user_from_connections(user.token)
+        connection_results = delete_user_from_connections(user)
 
         for result in connection_results:
             if result["status"] == "success":
@@ -240,6 +252,18 @@ _SERVER_TYPE_ORDER = (
     "kavita",
 )
 
+# Product names that ``str.title()`` would misspell.
+_SERVER_TYPE_LABELS = {
+    "cwng": "Calibre-Web NextGen",
+}
+
+
+def server_type_label(server_type: str | None) -> str:
+    """Return the product name of *server_type* for the admin UI."""
+    if not server_type:
+        return ""
+    return _SERVER_TYPE_LABELS.get(server_type, server_type.title())
+
 
 def server_type_choices(current: str | None = None) -> list[tuple[str, str]]:
     """Return ``(server_type, label)`` pairs for every registered media client.
@@ -252,7 +276,7 @@ def server_type_choices(current: str | None = None) -> list[tuple[str, str]]:
     names += sorted(n for n in CLIENTS if n not in _SERVER_TYPE_ORDER)
     if current and current not in names:
         names.insert(0, current)
-    return [(name, name.title()) for name in names]
+    return [(name, server_type_label(name)) for name in names]
 
 
 def check_server_connection(server_type: str, url: str, token: str) -> tuple[bool, str]:
@@ -327,8 +351,9 @@ def delete_user(
 
     With ``require_remote`` a failed delete on the media server raises and
     nothing is deleted, so the caller can retry later. A user the server no
-    longer has (404) counts as deleted. Without it, a remote failure is
-    logged and the local row is deleted anyway.
+    longer has counts as deleted (``_is_already_gone``). Without
+    ``require_remote``, a remote failure is logged and the local row is
+    deleted anyway.
 
     Foreign key relationships are handled automatically by SQLite CASCADE/SET NULL:
     - activity_session.wizarr_user_id: CASCADE (auto-deleted)
@@ -347,13 +372,13 @@ def delete_user(
 
     # Delete from the media server first, so a required delete that fails
     # leaves everything else in place.
-    if user.server:
+    if has_remote_account(user):
         try:
             client = get_client_for_media_server(user.server)  # type: ignore
             user_identifier = _get_user_identifier(user, user.server)  # type: ignore
             client.delete_user(user_identifier)
         except Exception as exc:
-            if require_remote and not _is_not_found(exc):
+            if require_remote and not _is_already_gone(user, exc):
                 raise
             logging.error("Remote deletion failed: %s", exc)
 
@@ -369,7 +394,15 @@ def delete_user(
             ).count()
 
             # Only delete from LDAP if this is the last user with this username
-            if other_users_count == 0:
+            if other_users_count == 0 and left_out_accounts.needs_ldap_user(
+                user.username
+            ):
+                logging.info(
+                    "Kept the LDAP user %s: an account that was removed from "
+                    "Wizarr only can need it",
+                    user.username,
+                )
+            elif other_users_count == 0:
                 ldap_config = LDAPConfiguration.query.filter_by(enabled=True).first()
                 if ldap_config:
                     from app.services.ldap.client import LDAPClient
@@ -396,7 +429,7 @@ def delete_user(
     _delete_from_companion_apps(user)
 
     # Delete the user - SQLite handles all foreign key cascades automatically
-    db.session.delete(user)
+    _delete_user_row(user)
     if commit:
         db.session.commit()
     else:
@@ -426,10 +459,52 @@ def delete_user(
         logging.warning("Failed to send deletion email for user %s: %s", db_id, exc)
 
 
+def _delete_user_row(user: User) -> None:
+    """Delete the local row, and its identity when this was the last account."""
+    cwng_unseen.forget_user(user.id)
+    identity_id = user.identity_id
+    db.session.delete(user)
+    if identity_id:
+        delete_empty_identities([identity_id])
+
+
+def forget_user(db_id: int) -> None:
+    """Remove a user from Wizarr only. The account on the server stays.
+
+    The user sync leaves the account out from now on.
+    """
+    if user := db.session.get(User, db_id):
+        logging.info("Removing user %s from Wizarr only", db_id)
+        client = CLIENTS.get(user.server.server_type) if user.server else None
+        if client:
+            left_out_accounts.add(
+                user.server_id,
+                getattr(user, client._user_key),
+                user.username if user.is_ldap_user else None,
+            )
+        _delete_user_row(user)
+        db.session.commit()
+
+
 def _is_not_found(exc: Exception) -> bool:
     """True when a media server answered 404, i.e. the user is already gone."""
     response = getattr(exc, "response", None)
     return getattr(response, "status_code", None) == 404
+
+
+def _is_already_gone(user: User, exc: Exception) -> bool:
+    """True when a failed remote delete says that the account is gone (404).
+
+    Calibre-Web NextGen also answers 404 for an account that the service token
+    cannot see. There the account can still be active, so this is False, and
+    "Needs you" shows the guest to the admin.
+    """
+    if not _is_not_found(exc):
+        return False
+    if user.server is not None and user.server.server_type == "cwng":
+        cwng_unseen.remember([user])
+        return False
+    return True
 
 
 def enable_user(db_id: int, *, commit: bool = True) -> bool:
@@ -442,12 +517,19 @@ def disable_user(db_id: int, *, commit: bool = True) -> bool:
     return _set_user_enabled_state(db_id, enabled=False, commit=commit)
 
 
-def remove_user_from_server(user_id: int, server_id: int) -> bool:
+def remove_user_from_server(
+    user_id: int, server_id: int, *, require_remote: bool = False
+) -> bool:
     """Remove a user from a specific server only, preserving other server accounts.
+
+    With ``require_remote`` a failed delete on the media server raises and
+    nothing is deleted, as in ``delete_user``; a user the server no longer has
+    counts as deleted (``_is_already_gone``).
 
     Args:
         user_id: The ID of the user record to remove
         server_id: The ID of the server to remove the user from
+        require_remote: Raise instead of deleting the row when the server fails
 
     Returns:
         bool: True if removal was successful, False if user/server not found
@@ -467,18 +549,18 @@ def remove_user_from_server(user_id: int, server_id: int) -> bool:
 
     # Remove from remote media server
     remote_deleted = False
-    try:
-        client = get_client_for_media_server(server)
-        user_identifier = _get_user_identifier(user, server)
-        client.delete_user(user_identifier)
-        remote_deleted = True
-    except Exception as exc:
-        logging.error(
-            "Remote deletion failed for user %s from %s: %s",
-            user.username,
-            server.name,
-            exc,
-        )
+    if has_remote_account(user):
+        try:
+            client = get_client_for_media_server(server)
+            user_identifier = _get_user_identifier(user, server)
+            client.delete_user(user_identifier)
+            remote_deleted = True
+        except Exception as exc:
+            if require_remote and not _is_already_gone(user, exc):
+                raise
+            logging.error(
+                f"Remote deletion failed for user {user.username} from {server.name}: {exc}"
+            )
 
     # Check if user has other accounts
     has_other_accounts = (
@@ -495,7 +577,7 @@ def remove_user_from_server(user_id: int, server_id: int) -> bool:
     if not has_other_accounts:
         _delete_from_companion_apps(user)
 
-    db.session.delete(user)
+    _delete_user_row(user)
     db.session.commit()
 
     server_for_email = SimpleNamespace(name=server_name, server_type=server_type)
@@ -650,7 +732,13 @@ def reset_user_password(db_id: int, new_password: str) -> bool:
 
     Returns:
         bool: True if the password was successfully reset on LDAP or media server, False otherwise
+
+    Raises:
+        CwngError: Calibre-Web NextGen refused the password. The message is
+            safe to show to the user.
     """
+    from .cwng import CwngError
+
     user = db.session.get(User, db_id)
     if not user:
         logging.error(f"User with id {db_id} not found")
@@ -718,6 +806,10 @@ def reset_user_password(db_id: int, new_password: str) -> bool:
                 logging.warning(
                     f"Failed to reset password for user {user.username} (id={db_id}) on {user.server.name}"
                 )
+        except CwngError as exc:
+            logging.warning("CWNG refused the new password of user %s: %s", db_id, exc)
+            if not ldap_success:
+                raise
         except Exception as exc:
             logging.error(f"Media server password reset error: {exc}")
 
@@ -1007,12 +1099,14 @@ def invalidate_server_caches(server_id: int | None = None) -> None:
     Call this when a server is created, edited or deleted. The next user sync
     of that server runs, and the next health and now-playing calls fetch new
     data. The image proxy forgets the old origin and auth headers of the
-    server, and the next Plex call makes a new connection.
+    server, and the next Plex call makes a new connection. A RomM without an
+    activity API is asked for its sessions again.
     """
     # Local imports: plex.py imports this module.
     from app.services.image_proxy import ImageProxyService
     from app.services.media.navidrome import NavidromeClient
     from app.services.media.plex import clear_plex_connection_cache
+    from app.services.media.romm import forget_missing_activity_api
 
     with _user_sync_state_lock:
         if server_id is None:
@@ -1035,6 +1129,7 @@ def invalidate_server_caches(server_id: int | None = None) -> None:
     # server are not known here, so clear all entries. This is cheap: each
     # Plex server connects again one time on its next call.
     clear_plex_connection_cache()
+    forget_missing_activity_api()
 
 
 # ---------------------------------------------------------------------------

@@ -8,9 +8,12 @@ on:
 jobs:
   create-release:
     runs-on: ubuntu-24.04
+    # Only a release PR that CalVer Automation opened from a branch of this repo
     if: |
       github.event.pull_request.merged == true && 
       startsWith(github.event.pull_request.title, 'Release v') &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'release/v') &&
       github.repository_owner == 'wizarrrr'
     permissions:
       contents: write
@@ -25,33 +28,40 @@ jobs:
       - name: Extract version from PR title
         id: version
         run: |
-          PR_TITLE="${{ github.event.pull_request.title }}"
-          VERSION=$(echo "$PR_TITLE" | sed 's/Release v//')
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "tag=v$VERSION" >> $GITHUB_OUTPUT
+          PR_TITLE=$(jq -r '.pull_request.title // ""' "$GITHUB_EVENT_PATH")
+          TITLE_FORMAT='^Release v([0-9]{4}\.([1-9]|1[0-2])\.(0|[1-9][0-9]*))$'
+          if [[ ! "$PR_TITLE" =~ $TITLE_FORMAT ]]; then
+            echo "::error::The PR title must be 'Release vYYYY.M.N', for example 'Release v2026.12.2'. No release was created."
+            exit 1
+          fi
+          VERSION="${BASH_REMATCH[1]}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
       
       - name: Create GitHub Release
         id: create_release
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          # Save PR body to file to avoid shell injection
-          cat > pr_body.md << 'EOF'
-          ${{ github.event.pull_request.body }}
-          EOF
+          set -o pipefail
 
-          # Extract changelog from PR body (remove the footer)
-          sed '/^---$/,$d' pr_body.md > changelog.md
+          # The release notes are the PR body before the first "---" line. Read
+          # the body from the event file: it can be too long for a variable.
+          # GitHub saves a body that was edited on the website with CRLF.
+          jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH" \
+            | tr -d '\r' \
+            | sed '/^---$/,$d' > changelog.md
 
           # Create the release (explicitly published, not draft)
-          echo "Creating published release ${{ steps.version.outputs.tag }}..."
-          gh release create "${{ steps.version.outputs.tag }}" \
-            --title "${{ steps.version.outputs.tag }}" \
+          echo "Creating published release $TAG..."
+          gh release create "$TAG" \
+            --title "$TAG" \
             --notes-file changelog.md \
             --latest
 
           # Verify the release was published (not draft)
-          RELEASE_INFO=$(gh release view "${{ steps.version.outputs.tag }}" --json isDraft,url)
+          RELEASE_INFO=$(gh release view "$TAG" --json isDraft,url)
           IS_DRAFT=$(echo "$RELEASE_INFO" | jq -r '.isDraft')
           RELEASE_URL=$(echo "$RELEASE_INFO" | jq -r '.url')
 
@@ -62,17 +72,21 @@ jobs:
             echo "✅ Release successfully published and will trigger wizarr-release workflow"
           fi
 
-          echo "html_url=$RELEASE_URL" >> $GITHUB_OUTPUT
+          echo "html_url=$RELEASE_URL" >> "$GITHUB_OUTPUT"
       
       - name: Summary
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_URL: ${{ steps.create_release.outputs.html_url }}
         run: |
           echo "🎉 **Release Created & Published!**" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "- **Version**: ${{ steps.version.outputs.tag }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **Release URL**: ${{ steps.create_release.outputs.html_url }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Version**: $TAG" >> $GITHUB_STEP_SUMMARY
+          echo "- **Release URL**: $RELEASE_URL" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "## What happens next:" >> $GITHUB_STEP_SUMMARY
           echo "1. ⚙️ **wizarr-release** workflow is now triggered (Docker build)" >> $GITHUB_STEP_SUMMARY
           echo "2. 📦 Docker images built for linux/amd64 and linux/arm64" >> $GITHUB_STEP_SUMMARY
-          echo "3. 🏷️ Images tagged as \`:latest\` and \`:${{ steps.version.outputs.version }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "4. 🚀 Images pushed to ghcr.io/${{ github.repository_owner }}/wizarr" >> $GITHUB_STEP_SUMMARY
+          echo "3. 🏷️ Images tagged as \`:latest\` and \`:$VERSION\`" >> $GITHUB_STEP_SUMMARY
+          echo "4. 🚀 Images pushed to ghcr.io/$GITHUB_REPOSITORY_OWNER/wizarr" >> $GITHUB_STEP_SUMMARY

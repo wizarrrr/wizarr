@@ -1,7 +1,9 @@
 /* wizard-steps.js: the Next-button gating of the public wizard. A step
    that needs an interaction (data-disabled="1" on the Next buttons) keeps
-   Next blocked until the user clicks inside the step content. The wizard
-   editor has its own page JS (js/pages/wizard-admin.js). */
+   Next blocked until the user clicks a link or a button in the step
+   content. A step without a link and without a button has nothing to click,
+   so its Next stays open. The wizard editor has its own page JS
+   (js/pages/wizard-admin.js). */
 
 // Attach Next-button gating that requires an interaction inside step content
 function attachInteractionGating(root = document) {
@@ -17,6 +19,12 @@ function attachInteractionGating(root = document) {
   // Check if any button requires interaction (they should all have same state)
   const requiresInteraction = nextButtons.some(btn => btn.dataset.disabled === '1');
   if (!requiresInteraction) return;
+
+  const stepContent = root.querySelector('#wizard-wrapper .prose') || root.querySelector('#wizard-content .prose');
+  if (!stepContent || !stepContent.querySelector('a[href], button')) {
+    enableAllButtons();
+    return;
+  }
 
   // Process each button
   nextButtons.forEach(next => {
@@ -70,6 +78,7 @@ function attachInteractionGating(root = document) {
 
       next.dataset.disabled = '0';
       next.removeAttribute('aria-disabled');
+      next.removeAttribute('title'); // "Click the link in this step ..."
       next.removeAttribute('tabindex');
       next.style.pointerEvents = '';
       next.style.opacity = '';

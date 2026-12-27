@@ -12,13 +12,16 @@ import datetime
 
 from app.extensions import db
 from app.models import ActivitySession, Invitation, Library, User
+from app.services.expiry import can_enable
 from app.services.user_email import current_email, editable_email_accounts
 
 # Days before the expiry that make a person "expiring soon".
 EXPIRING_SOON = datetime.timedelta(days=7)
 RECENT_ACTIVITY_LIMIT = 6
 # Server types that the permission switches support.
-PERMISSION_TYPES = ("plex", "jellyfin", "emby", "audiobookshelf")
+PERMISSION_TYPES = ("plex", "jellyfin", "emby", "audiobookshelf", "cwng")
+# Server types whose person card can send a password-reset link.
+RESET_TYPES = ("jellyfin", "cwng")
 
 
 def _naive(value: datetime.datetime | None) -> datetime.datetime | None:
@@ -36,7 +39,7 @@ def status(accounts: list[User], now: datetime.datetime) -> str:
     """ "disabled", "expired", "expiring" or "active" for the person."""
     if accounts and all(a.is_disabled for a in accounts):
         return "disabled"
-    dates = [_naive(a.expires) for a in accounts if a.expires]
+    dates = [_naive(a.expires) for a in accounts if a.expires and not a.is_disabled]
     if not dates:
         return "active"
     earliest = min(dates)
@@ -97,6 +100,24 @@ def _recent_activity(accounts: list[User], identity_id: int | None) -> list[dict
     return items
 
 
+def _navidrome_reset_account(accounts: list[User]) -> User | None:
+    """The Navidrome account that can get a reset link, if Jellyfin has none.
+
+    #1575 prefers Jellyfin when the person has both. Wizarr never changes a
+    Navidrome administrator, so that account gets no button.
+    """
+    if any(a.server and a.server.server_type == "jellyfin" for a in accounts):
+        return None
+    for account in accounts:
+        if (
+            account.server
+            and account.server.server_type == "navidrome"
+            and not account.is_admin
+        ):
+            return account
+    return None
+
+
 def context(user: User) -> dict:
     """The template context of admin/user.html for *user*."""
     now = datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
@@ -116,6 +137,13 @@ def context(user: User) -> dict:
     )
     joined = user.identity.created_at if user.identity else None
     expiries = [a.expires for a in accounts if a.expires]
+    reset_accounts = sorted(
+        (a for a in accounts if a.server and a.server.server_type in RESET_TYPES),
+        key=lambda a: 0 if a.server.server_type == "jellyfin" else 1,
+    )
+    navidrome = _navidrome_reset_account(accounts)
+    if navidrome is not None:
+        reset_accounts.append(navidrome)
 
     return {
         "user": user,
@@ -131,9 +159,8 @@ def context(user: User) -> dict:
         "join_date": joined or user.created_at,
         "recent_activity": recent,
         "watching": watching,
-        "reset_account": next(
-            (a for a in accounts if a.server and a.server.server_type == "jellyfin"),
-            None,
-        ),
+        "reset_accounts": reset_accounts,
+        "reset_account": reset_accounts[0] if reset_accounts else None,
         "permission_types": PERMISSION_TYPES,
+        "can_enable": can_enable,
     }

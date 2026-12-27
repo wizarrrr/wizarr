@@ -52,11 +52,14 @@ jobs:
       
       - name: Summary
         if: steps.release.outputs.release-created == 'true'
+        env:
+          TAG: ${{ steps.release.outputs.tag-name }}
+          PR_NUMBER: ${{ steps.release.outputs.pr-number }}
         run: |
           echo "🚀 **Release PR Created!**" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "- **Version**: ${{ steps.release.outputs.tag-name }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **Release PR**: #${{ steps.release.outputs.pr-number }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Version**: $TAG" >> $GITHUB_STEP_SUMMARY
+          echo "- **Release PR**: #$PR_NUMBER" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "## Workflow" >> $GITHUB_STEP_SUMMARY
           echo "1. **Review and merge Release PR** when ready" >> $GITHUB_STEP_SUMMARY

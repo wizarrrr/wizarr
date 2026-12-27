@@ -8,6 +8,11 @@
   <strong class="font-mono">{{ invitation.code }}</strong>?
   {{ _("This action cannot be undone.") }}
 </p>
+{% if invitation.label %}
+  <p class="mt-2 text-body text-fg-muted wrap-anywhere">
+    {{ _("Label") }}: <strong class="text-fg">{{ invitation.label }}</strong>
+  </p>
+{% endif %}
 {% call modal_actions() %}
   {{ button(_("Cancel"), "secondary", attrs={"data-dialog-close": ""}) }}
   {{ button(_("Delete"), "danger", icon="trash", attrs={"hx-post": "/invite/table?delete_id=" ~ invitation.id, "hx-include": "#invite_server_filter,#invite_page", "hx-target": "#invite_table", "hx-swap": "outerHTML", "data-dialog-close": ""}) }}

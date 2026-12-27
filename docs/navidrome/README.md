@@ -39,6 +39,7 @@ Navidrome answers `501 Not Implemented` to the user calls of the Subsonic API, s
 - **Navidrome before 0.58.0**: these versions have one library, and each user gets it. Wizarr creates no account when this library is disabled in Wizarr.
 - **Downloads**: Navidrome has no download setting for each user. The Navidrome option `EnableDownloads` applies to all users. Wizarr does not show a download switch for Navidrome.
 - **Rename**: Wizarr stores the id of the Navidrome account, not its username. If you rename a user in Navidrome, the next user sync shows the new name in Wizarr, and the user keeps the expiry date and the notes.
+- **Password reset**: open the person in **People** and select **Reset password** to make a link. The user chooses a new password with it. This does not work for an administrator of Navidrome.
 - **Expiry**: Navidrome cannot disable a user. When the access of a user ends, Wizarr deletes the Navidrome account.
 
 Wizarr never changes or deletes an administrator of Navidrome. This includes the account `admin` that it signs in with. When the access of an administrator ends in Wizarr, the account stays, and the log of Wizarr says so.

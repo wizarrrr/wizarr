@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 10:00+0000\n"
+"POT-Creation-Date: 2026-12-27 10:17+0000\n"
 "PO-Revision-Date: 2026-12-17 09:54+0000\n"
 "Last-Translator: Juan Martin Belda <jmartinb-"
 "hiberuscom@users.noreply.hosted.weblate.org>\n"
@@ -59,6 +59,12 @@ msgid "Activity tracking is {state}. The change can take up to 15 seconds."
 msgstr ""
 "El monitoreo de la actividad se ha {state}. El cambio puede llevar 15 "
 "segundos."
+
+msgid "Choose one of the listed periods."
+msgstr ""
+
+msgid "Settings saved successfully!"
+msgstr "¡Ajustes guardados exitosamente!"
 
 msgid "Monitoring restarted"
 msgstr "Se reinició el monitoreo"
@@ -432,6 +438,28 @@ msgstr ""
 msgid "Apply"
 msgstr "Aplicar"
 
+msgid "Activity History"
+msgstr ""
+
+msgid "Keep activity history for"
+msgstr ""
+
+msgid "90 days"
+msgstr ""
+
+msgid "1 year"
+msgstr ""
+
+msgid "2 years"
+msgstr ""
+
+msgid "Keep forever"
+msgstr ""
+
+msgid ""
+"Wizarr deletes older history once a day. This includes imported history."
+msgstr ""
+
 msgid "Data Management"
 msgstr "Gestión de datos"
 
@@ -541,6 +569,12 @@ msgstr "pronto"
 
 msgid "Enter a valid email address, or leave the field empty."
 msgstr "Introduce una dirección de email válida, o deja el campo vacío."
+
+msgid "Local"
+msgstr "Local"
+
+msgid "Choose an expiry date, or select \"No expiry date\"."
+msgstr ""
 
 msgid "Admin created"
 msgstr "Admin creado"
@@ -711,9 +745,6 @@ msgstr "Error"
 
 msgid "Library scan failed"
 msgstr "Error al escanear la biblioteca"
-
-msgid "Settings saved successfully!"
-msgstr "¡Ajustes guardados exitosamente!"
 
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
@@ -947,6 +978,48 @@ msgstr ""
 msgid "Too many attempts. Wait %(seconds)s seconds and try again."
 msgstr "Demasiados intentos. Espera %(seconds)s segundos e inténtalo de nuevo."
 
+msgid "Wizarr cannot enable this account now. Load the page again."
+msgstr ""
+
+msgid "This date is in the past. Choose a later date."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(server)s refused the request or did not answer. Nothing changed in Wizarr. "
+"Check the server, and then try again."
+msgstr ""
+
+msgid "Open your invitation link again to sign in with Plex."
+msgstr "Abre de nuevo el link de tu invitación para iniciar sesión con Plex."
+
+#, python-format
+msgid "Enter a number of days from 1 to %(max)d, or leave the field empty."
+msgstr ""
+
+msgid "Label"
+msgstr ""
+
+msgid "Name of the guest"
+msgstr ""
+
+msgid "Message for the guest"
+msgstr ""
+
+#, python-format
+msgid "%(field)s: use a text of %(max)d characters or fewer."
+msgstr ""
+
+#, python-format
+msgid "Enter a number of people from 2 to %(max)d."
+msgstr ""
+
+msgid "This e-mail address has already been used with this invitation."
+msgstr ""
+
+msgid "This username is already taken. Choose another username."
+msgstr "Este nombre de usuario ya está en uso. Elije otro nombre de usuario."
+
 msgid ""
 "Wizarr does not connect to link-local or cloud metadata addresses "
 "(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
@@ -971,6 +1044,34 @@ msgid ""
 msgstr ""
 "El servidor redireccionó a un host o puerto diferente. Wizarr no lo sigue. "
 "Introducce la dirección a la que redirige ese servidor."
+
+msgid ""
+"Password must contain at least one uppercase letter, one lowercase letter, "
+"one number, and one special character."
+msgstr ""
+
+#, python-format
+msgid "This address is not correct. Use an address like %(example)s."
+msgstr ""
+
+msgid "Remove the user name and the password from the address."
+msgstr ""
+
+msgid "The port must be a number from 1 to 65535."
+msgstr ""
+
+#, python-format
+msgid ""
+"Give only the address, not a full link. Use an address like %(example)s."
+msgstr ""
+
+#, python-format
+msgid "This line is not correct: %(line)s. Use a line like %(example)s."
+msgstr ""
+
+#, python-format
+msgid "The address %(address)s is there more than once."
+msgstr ""
 
 msgid "External URL must start with http:// or https://"
 msgstr "La URL externa debe comenzar con http:// o https://"
@@ -1065,6 +1166,33 @@ msgstr "API Drop no encontrada. Verifique la URL del servidor."
 msgid "Drop"
 msgstr "Drop"
 
+msgid ""
+"Enter a Calibre-Web NextGen service token (starts with cwng_st_). Create one "
+"in CWNG under Admin → Service tokens. This needs CWNG v4.1.87 or later."
+msgstr ""
+
+msgid "Invalid or revoked Calibre-Web NextGen service token."
+msgstr ""
+
+msgid ""
+"Calibre-Web NextGen user API not found. Use CWNG v4.1.87 or later; upstream "
+"Calibre-Web is not supported."
+msgstr ""
+
+msgid ""
+"The server did not answer as Calibre-Web NextGen. Check the URL, and use "
+"CWNG v4.1.87 or later."
+msgstr ""
+
+msgid "Could not connect to Calibre-Web NextGen."
+msgstr ""
+
+msgid "Connection to Calibre-Web NextGen timed out."
+msgstr ""
+
+msgid "Calibre-Web NextGen"
+msgstr ""
+
 msgid "Welcome to the new Wizarr"
 msgstr "Bienvenido a la nueva Wizarr"
 
@@ -1121,11 +1249,30 @@ msgstr ""
 msgid "No default steps found for server type: {}"
 msgstr "No se encontraron pasos para el tipo de servidor: {}"
 
-msgid "This username is already taken. Choose another username."
-msgstr "Este nombre de usuario ya está en uso. Elije otro nombre de usuario."
-
 msgid "Please correct the highlighted fields."
 msgstr "Por favor, corrije los campos resaltados."
+
+msgid "Calibre-Web NextGen returned an error"
+msgstr ""
+
+#, python-format
+msgid "Calibre-Web NextGen returned HTTP %(status)s"
+msgstr ""
+
+msgid "Wizarr could not reach the server."
+msgstr ""
+
+msgid "This account is an administrator on the server. Remove it there."
+msgstr ""
+
+msgid "Wizarr could not save the change."
+msgstr ""
+
+msgid "The server refused the request. Check its API key in Wizarr."
+msgstr ""
+
+msgid "The server did not confirm that it removed the account."
+msgstr ""
 
 msgid "Admin"
 msgstr "Administrador"
@@ -1345,6 +1492,9 @@ msgstr "Introduzca su nombre de usuario"
 msgid "Email"
 msgstr "Correo electrónico"
 
+msgid "optional"
+msgstr "opcional"
+
 msgid "Enter your email"
 msgstr "Introduzca su correo electrónico"
 
@@ -1473,11 +1623,11 @@ msgstr "Para el usuario/a:"
 msgid "This link expires on"
 msgstr "Este enlace caduca el"
 
-msgid "Enter new password (8-128 characters)"
-msgstr "Ingrese una nueva contraseña (8-128 caracteres)"
-
 msgid "Between 8 and 128 characters"
 msgstr "Entre 8 y 128 caracteres"
+
+msgid "Enter new password (8-128 characters)"
+msgstr "Ingrese una nueva contraseña (8-128 caracteres)"
 
 msgid "Confirm new password"
 msgstr "Confirme su nueva contraseña"
@@ -1515,9 +1665,6 @@ msgstr "Iniciando sesión"
 
 msgid "Nothing to finish"
 msgstr "Nada que terminar"
-
-msgid "Open your invitation link again to sign in with Plex."
-msgstr "Abre de nuevo el link de tu invitación para iniciar sesión con Plex."
 
 msgid "All set"
 msgstr "Todo listo"
@@ -1617,6 +1764,18 @@ msgstr "Administradores"
 
 msgid "Reverse proxy"
 msgstr "Proxy inverso"
+
+#, python-format
+msgid "%(num)d Calibre-Web NextGen guest needs a check"
+msgid_plural "%(num)d Calibre-Web NextGen guests need a check"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"The service token cannot see these accounts. They may have upload, edit, "
+"delete or admin rights in Calibre-Web NextGen, or they may already be gone. "
+"Check the server, then remove the guest from Wizarr if they should leave."
+msgstr ""
 
 #, python-format
 msgid "%(num)d user expiring within the next week"
@@ -1776,6 +1935,10 @@ msgstr "Viendo %(title)s"
 msgid "Reset password"
 msgstr "Restablecer contraseña"
 
+#, python-format
+msgid "Reset password (%(server)s)"
+msgstr ""
+
 msgid "Recent activity"
 msgstr "Actividad reciente"
 
@@ -1788,8 +1951,8 @@ msgstr "Aquí se muestra lo que esta persona ve."
 msgid "Account Details"
 msgstr "Detalles de la Cuenta"
 
-msgid "Local"
-msgstr "Local"
+msgid "Enable account"
+msgstr ""
 
 msgid "Allow Downloads"
 msgstr "Permitir descargas"
@@ -1976,6 +2139,9 @@ msgstr "Contraseña (opcional)"
 msgid "Agent URL"
 msgstr "URL del Agente"
 
+msgid "For a webhook, enter json://host/path, or jsons://host/path for HTTPS."
+msgstr ""
+
 msgid "Notification Events"
 msgstr "Notificaciones de Eventos"
 
@@ -2126,6 +2292,14 @@ msgstr "Por favor seleccione al menos un servidor para la invitación."
 msgid "Expiration"
 msgstr "Caducidad"
 
+msgid ""
+"How long this link can be used to join. To limit how long people keep "
+"access, set a Duration under Advanced Options."
+msgstr ""
+
+msgid "A note for you, for example who the link is for. Guests never see it."
+msgstr ""
+
 msgid "Automatic"
 msgstr "Automático"
 
@@ -2138,24 +2312,47 @@ msgstr "Opciones avanzadas"
 msgid "Invite Code String"
 msgstr "Código de invitación"
 
-msgid "optional"
-msgstr "opcional"
-
 msgid "E.g. XMFGEJIKNQ"
 msgstr "Ejemplo: XMFGEJIKNQ"
 
-msgid "Unlimited Usages"
-msgstr "Usos ilimitados"
+msgid "Who can use the link"
+msgstr ""
+
+msgid "One person"
+msgstr ""
+
+msgid "A number of people"
+msgstr ""
+
+msgid "Number of people"
+msgstr ""
+
+msgid ""
+"From 2 to 1000. Each person takes one place, on one server or on many. A "
+"place stays used when you delete the guest."
+msgstr ""
 
 msgid "in days"
 msgstr "en días"
 
 msgid ""
-"When set, invited user(s) will be removed from the Plex server after a "
-"number of days. (1-999)"
+"Each person who joins keeps access for this many days. Then their account is "
+"deleted or disabled, depending on the Expiry Action in Settings. Leave empty "
+"for no limit. (1-999)"
 msgstr ""
-"Cuando está activo, los usuarios invitados serán eliminados del servidor "
-"Plex luego de un número de días. (1-999)"
+
+#, python-format
+msgid ""
+"Wizard steps show this name where you write %(variable)s. Everybody who has "
+"the link can read it. When many people use the link, all of them see the "
+"same name."
+msgstr ""
+
+#, python-format
+msgid ""
+"Wizard steps show this message where you write %(variable)s. Everybody who "
+"has the link can read it."
+msgstr ""
 
 msgid "Create LDAP User"
 msgstr "Crear Usuario LDAP"
@@ -2381,6 +2578,25 @@ msgstr "URL (interna)"
 msgid "External URL (Optional)"
 msgstr "URL externa (opcional)"
 
+msgid "Other external URLs (Optional)"
+msgstr ""
+
+msgid ""
+"For users who open Wizarr on another address, for example at home or on a "
+"VPN. One on each line: the address of Wizarr, =, the external URL that they "
+"get."
+msgstr ""
+
+msgid ""
+"Enter the password of the Navidrome account \"admin\". Navidrome has no API "
+"keys."
+msgstr ""
+
+msgid ""
+"Paste a Calibre-Web NextGen service token (starts with cwng_st_). Create it "
+"in CWNG under Admin → Service tokens. Needs CWNG v4.1.87 or later."
+msgstr ""
+
 msgid "RomM Username"
 msgstr "Nombre de usuario de RomM"
 
@@ -2489,6 +2705,15 @@ msgstr "Primer servidor (predeterminado)"
 msgid "The server the invite is for"
 msgstr "El servidor al que corresponde la invitación"
 
+msgid "Required"
+msgstr ""
+
+msgid "Optional"
+msgstr ""
+
+msgid "Hidden"
+msgstr ""
+
 msgid "Display"
 msgstr "Mostrar"
 
@@ -2497,6 +2722,14 @@ msgstr "Configurar como se muestra su aplicación a los usuarios"
 
 msgid "Display Name"
 msgstr "Nombre para mostrar"
+
+msgid "Public Address"
+msgstr ""
+
+msgid ""
+"Links for guests start with this address. Leave it empty to use the address "
+"in your browser."
+msgstr ""
 
 msgid "Join Page Posters"
 msgstr "Pósteres en la página de unión"
@@ -2508,6 +2741,29 @@ msgstr ""
 "Los pósters de que servidor llenarán el fondo de la página publica de unión. "
 "'La invitación al servidor es para' no muestra nada sin una invitación "
 "válida."
+
+msgid "Email on the join form"
+msgstr ""
+
+msgid ""
+"Guests of Komga and Drop always need an email. Without an email, Wizarr "
+"cannot match the accounts of one person."
+msgstr ""
+
+msgid "Invitation defaults"
+msgstr ""
+
+msgid ""
+"New invitations start with these values. You can change them for each "
+"invitation."
+msgstr ""
+
+msgid "How long a new link can be used to join."
+msgstr ""
+
+msgid ""
+"How many days each person keeps access. Leave empty for no limit. (1-999)"
+msgstr ""
 
 msgid "Access Control"
 msgstr "Control de Acceso"
@@ -2524,15 +2780,17 @@ msgstr "Controlar el acceso al proceso de configuración del asistente"
 msgid "User Management"
 msgstr "Gestión de Usuarios"
 
-msgid "Configure how users are managed when invitations expire"
+msgid "Configure what happens to users when their access expires"
 msgstr ""
-"Configure cómo se gestionan los usuarios cuando las invitaciones caducan"
 
 msgid "Expiry Action"
 msgstr "Acción al caducar"
 
-msgid "Choose what happens to users when their invitation expires"
-msgstr "Elija lo que les sucede a los usuarios cuando expira su invitación"
+msgid ""
+"Choose what happens to users when their expiry date passes. Users only have "
+"an expiry date if they joined with an invitation that has a Duration, or if "
+"you set one for them."
+msgstr ""
 
 msgid "Server Capabilities"
 msgstr "Capacidades del Servidor"
@@ -2783,6 +3041,15 @@ msgid "External URL"
 msgstr "URL externa"
 
 #, python-format
+msgid "%(num)d account was removed from Wizarr only."
+msgid_plural "%(num)d accounts were removed from Wizarr only."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Add to Wizarr again"
+msgstr ""
+
+#, python-format
 msgid ""
 "Delete the server %(name)s? Its users, libraries and activity are deleted "
 "too."
@@ -3014,6 +3281,19 @@ msgstr ""
 msgid "Description"
 msgstr "Descripción"
 
+msgid "Public guide"
+msgstr ""
+
+msgid ""
+"Everyone who has the link can read the steps of this bundle, without an "
+"invitation. The help page of the wizard lists this guide."
+msgstr ""
+
+msgid ""
+"\"Protect Wizard Access\" is on. The public link works only after you turn "
+"that setting off (Settings > General)."
+msgstr ""
+
 msgid "Preset"
 msgstr "Preajuste"
 
@@ -3079,8 +3359,14 @@ msgid "Steps that use custom categories keep their order here."
 msgstr ""
 "Los pasos que utilizan categorías personalizadas conservan su orden aquí."
 
+msgid "Public"
+msgstr ""
+
 msgid "Add Step"
 msgstr "Añadir Paso"
+
+msgid "Copy the public link"
+msgstr ""
 
 msgid "Preview Wizard"
 msgstr "Vista Previa del Asistente"
@@ -3304,6 +3590,9 @@ msgstr "Cree un enlace para invitar a personas a su servidor."
 msgid "After this time, nobody can use the link."
 msgstr "Después de este tiempo, nadie podrá usar el enlace."
 
+msgid "Unlimited Usages"
+msgstr "Usos ilimitados"
+
 msgid "Off: one person can use the link. On: any number of people can use it."
 msgstr ""
 "Desactivado: una persona puede usar el enlace. Activado: cualquier número de "
@@ -3414,8 +3703,23 @@ msgstr "Error al cargar los usuarios próximos a caducar: %(error)s"
 msgid "No users expiring this week"
 msgstr "No hay usuarios que caduquen esta semana"
 
+msgid "Show less"
+msgstr ""
+
+#, python-format
+msgid "Show all %(num)d name"
+msgid_plural "Show all %(num)d names"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Used by"
 msgstr "Usado por"
+
+#, python-format
+msgid "%(num)d of %(total)d used"
+msgid_plural "%(num)d of %(total)d used"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Bundle"
 msgstr "Paquete"
@@ -3438,6 +3742,9 @@ msgstr "Seleccionar %(name)s"
 
 msgid "Home User"
 msgstr "Usuario local"
+
+msgid "No email"
+msgstr ""
 
 #, python-format
 msgid "Open %(name)s"
@@ -3488,6 +3795,9 @@ msgstr "Guía de configuración"
 
 msgid "Select your server to open its setup guide."
 msgstr "Seleccione su servidor para abrir su guía de configuración."
+
+msgid "Select a setup guide to open it."
+msgstr ""
 
 #, python-format
 msgid "Open the setup guide for %(name)s"
@@ -3604,6 +3914,63 @@ msgstr "¡Disfrute de la escucha!"
 
 msgid "Go to Audiobookshelf"
 msgstr "Ir a Audiobookshelf"
+
+msgid "What is Calibre-Web NextGen?"
+msgstr ""
+
+msgid "Welcome to Our Book Library"
+msgstr ""
+
+msgid ""
+"Great news — you now have access to our **eBook library** through Calibre-"
+"Web NextGen!"
+msgstr ""
+
+msgid ""
+"Calibre-Web NextGen is a web app for browsing, reading, and downloading "
+"eBooks. Sign in with the username and password you just chose."
+msgstr ""
+
+msgid "Browse the library in your browser"
+msgstr ""
+
+msgid "Read books online with the built-in viewer"
+msgstr ""
+
+msgid "Download books when your invitation allows it"
+msgstr ""
+
+msgid "Send books to an e-reader when the server is set up for that"
+msgstr ""
+
+msgid "Open the library"
+msgstr ""
+
+msgid ""
+"Open Calibre-Web NextGen in your browser and sign in with the account you "
+"just created."
+msgstr ""
+
+msgid "Read on a phone or e-reader"
+msgstr ""
+
+msgid "Read instantly in your browser"
+msgstr ""
+
+msgid "E-Readers"
+msgstr "Lectores electrónicos"
+
+msgid "Use OPDS or Send to e-reader if the server offers it"
+msgstr ""
+
+msgid "Apps"
+msgstr ""
+
+msgid "Any OPDS reader can browse the catalog"
+msgstr ""
+
+msgid "Go to Calibre-Web NextGen"
+msgstr ""
 
 msgid "What is Emby?"
 msgstr "¿Qué es Emby?"
@@ -3953,9 +4320,6 @@ msgstr "iPad y tabletas Android con aplicaciones de lectura de cómics"
 msgid "Read instantly in your browser at"
 msgstr "Lea al instante en su navegador en"
 
-msgid "E-Readers"
-msgstr "Lectores electrónicos"
-
 msgid "KOReader and other OPDS-compatible readers"
 msgstr "KOReader y otros lectores compatibles con OPDS"
 
@@ -4189,6 +4553,20 @@ msgstr "¡Buenas noticias! Ahora tiene acceso a nuestra colección de juegos."
 
 msgid "Open RomM"
 msgstr "Abrir RomM"
+
+#~ msgid ""
+#~ "When set, invited user(s) will be removed from the Plex server after a "
+#~ "number of days. (1-999)"
+#~ msgstr ""
+#~ "Cuando está activo, los usuarios invitados serán eliminados del servidor "
+#~ "Plex luego de un número de días. (1-999)"
+
+#~ msgid "Configure how users are managed when invitations expire"
+#~ msgstr ""
+#~ "Configure cómo se gestionan los usuarios cuando las invitaciones caducan"
+
+#~ msgid "Choose what happens to users when their invitation expires"
+#~ msgstr "Elija lo que les sucede a los usuarios cuando expira su invitación"
 
 #~ msgid "Server Name"
 #~ msgstr "Nombre del Servidor"

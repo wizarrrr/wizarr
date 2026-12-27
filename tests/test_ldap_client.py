@@ -123,6 +123,48 @@ def test_create_user_sends_schema_required_cn_and_sn(ldap_conn, ldap_config):
     ldap_conn.unbind.assert_called_once()
 
 
+@pytest.mark.parametrize("email", ["", None])
+def test_create_user_without_an_email_sends_no_mail(ldap_conn, ldap_config, email):
+    """A directory with a strict schema refuses an attribute with no value."""
+    success, _user_dn = LDAPClient(ldap_config).create_user(
+        username="newuser", email=email, password="password123"
+    )
+
+    assert success is True
+    ldap_conn.add.assert_called_once()
+    assert "mail" not in ldap_conn.add.call_args.kwargs["attributes"]
+
+
+def test_create_user_without_an_email_when_the_directory_needs_one(
+    ldap_conn, ldap_config
+):
+    """LLDAP keeps addresses unique and stores no address as an empty one.
+
+    So it refuses the second entry without an address.
+    """
+    refused = ("taken@example.com", None)
+    ldap_conn.add.side_effect = lambda _dn, attributes: (
+        attributes.get("mail") not in refused
+    )
+    client = LDAPClient(ldap_config)
+
+    success, _user_dn = client.create_user(
+        username="newuser", email="", password="password123"
+    )
+
+    assert success is True
+    attrs = ldap_conn.add.call_args.kwargs["attributes"]
+    assert attrs["mail"] == "newuser@ldap.local"
+
+    # Wizarr does not replace an address that the guest gave.
+    success, _message = client.create_user(
+        username="newuser", email="taken@example.com", password="password123"
+    )
+
+    assert success is False
+    assert ldap_conn.add.call_args.kwargs["attributes"]["mail"] == "taken@example.com"
+
+
 def test_create_user_keeps_mapped_cn(ldap_conn, ldap_config):
     """A username mapped to cn is not replaced by the schema default."""
     ldap_config.username_attribute = "cn"

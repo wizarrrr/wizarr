@@ -108,6 +108,7 @@ def test_token_of_another_session_is_refused(csrf_app, admin_csrf_client):
     [
         ("post", "/settings/clean-expired-users"),
         ("post", "/users/bulk-delete"),
+        ("post", "/users/remove-from-wizarr"),
         ("post", "/settings/servers/create"),
         ("post", "/invite"),
         ("delete", "/settings/admins/"),

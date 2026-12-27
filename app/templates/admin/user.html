@@ -67,9 +67,10 @@
         </div>
       </div>
       <div class="flex flex-wrap gap-2">
-        {% if reset_account %}
-          {{ button(_("Reset password"), "secondary", icon="key", attrs={"hx-get": url_for('admin.reset_password_modal', user_id=reset_account.id), "hx-target": "#reset-dialog-body", "hx-swap": "innerHTML"}) }}
-        {% endif %}
+        {% for account in reset_accounts %}
+          {% set reset_label = _("Reset password") if reset_accounts|length == 1 else _("Reset password (%(server)s)", server=account.server.name) %}
+          {{ button(reset_label, "secondary", icon="key", attrs={"hx-get": url_for('admin.reset_password_modal', user_id=account.id), "hx-target": "#reset-dialog-body", "hx-swap": "innerHTML"}) }}
+        {% endfor %}
       </div>
     </div>
   </section>
@@ -133,6 +134,9 @@
                   {{ badge(_("Active"), "success") }}
                 {% endif %}
               </header>
+              {% if can_enable(account) %}
+                {{ button(_("Enable account"), "secondary", class="mt-4 w-full", attrs={"hx-get": url_for('admin.enable_user_modal', user_id=account.id), "hx-target": "#enable-dialog-body", "hx-swap": "innerHTML"}) }}
+              {% endif %}
               {% if server and server.server_type in permission_types %}
                 <div class="mt-4 divide-y divide-line">
                   {% set permissions = [("allow_downloads", _("Allow Downloads"), True)] %}
@@ -261,6 +265,14 @@
               {{ invite_code or "—" }}
             </dd>
           </div>
+          {% if invitation and invitation.label %}
+            <div>
+              <dt class="text-meta text-fg-muted">{{ _("Label") }}</dt>
+              <dd class="text-fg wrap-anywhere">
+                {{ invitation.label }}
+              </dd>
+            </div>
+          {% endif %}
           <div>
             <dt class="text-meta text-fg-muted">{{ _("Joined") }}</dt>
             <dd class="text-fg">
@@ -283,6 +295,8 @@
   {% call modal("nickname-dialog", _("Edit nickname"), size="sm") %}
   {% endcall %}
   {% call modal("reset-dialog", _("Reset password")) %}
+  {% endcall %}
+  {% call modal("enable-dialog", _("Enable account"), size="sm") %}
   {% endcall %}
   {% call modal("delete-user-dialog", _("Remove user"), size="sm") %}
   {% endcall %}

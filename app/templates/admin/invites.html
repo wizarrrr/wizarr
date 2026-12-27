@@ -19,7 +19,7 @@
               hx-swap="outerHTML"
               hx-include="#invite_server_filter">
         <option value="">{{ _("All Servers") }}</option>
-        {% for s in servers %}<option value="{{ s.id }}">{{ s.name }} ({{ s.server_type|title }})</option>{% endfor %}
+        {% for s in servers %}<option value="{{ s.id }}">{{ s.name }} ({{ s.server_type|server_type_label }})</option>{% endfor %}
       </select>
     </div>
     <div hx-post="/invite/table"

@@ -23,6 +23,11 @@ SECRET_NAME = re.compile(
     re.IGNORECASE,
 )
 _PRIMITIVES = (str, int, float, bool, type(None))
+# The texts of an invitation (app/blueprints/wizard/routes.py). An API key can
+# write them, and a step shows them as text: no HTML and no Markdown.
+GUEST_TEXTS = ("guest_name", "guest_message", "invite_expires")
+# Each sign that can have a meaning in HTML or in Markdown.
+_SIGN = re.compile(r"[^\w\s]|_")
 _FORMAT_SIZE = re.compile(r"%(?:\([^)]*\))?[-#0 +]*(\*|\d+)?(?:\.(\*|\d+))?")
 _LOOP_FILTER = "wizard_loop_guard"
 _steps_left: ContextVar[list[int]] = ContextVar("wizard_template_steps")
@@ -38,6 +43,24 @@ def wizard_context(context: dict | None = None) -> dict:
         and not SECRET_NAME.search(key)
     }
     return {**values, "settings": values}
+
+
+def plain_text(text: str) -> str:
+    """Return *text* so that HTML and Markdown show it as it is.
+
+    Each sign becomes a numeric character reference, which has no meaning in
+    Markdown and is safe in an HTML attribute. A line end becomes ``<br>``: a
+    raw one could end the heading, the list or the link around the text.
+    """
+    return "<br>".join(
+        _SIGN.sub(lambda sign: f"&#{ord(sign[0])};", line) for line in text.splitlines()
+    )
+
+
+def with_plain_guest_texts(context: dict) -> dict:
+    """The context for a step, with the texts of the invitation as plain text."""
+    texts = {name: plain_text(str(context.get(name) or "")) for name in GUEST_TEXTS}
+    return {**context, **texts}
 
 
 def _use_step() -> None:

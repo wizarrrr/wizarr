@@ -125,6 +125,28 @@ def test_escape_dismisses_and_the_account_menu_opens_it_again(upgraded: Page):
     expect(dialog.get_by_role("heading", name="People", exact=True)).to_be_visible()
 
 
+def test_show_me_closes_the_phone_menu_under_the_dialog(upgraded: Page):
+    page = upgraded
+    dialog = page.get_by_role("dialog", name="Welcome to the new Wizarr")
+    expect(dialog).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+    page.set_viewport_size({"width": 390, "height": 844})
+    menu = page.locator("#menu-button")
+    menu.click()
+    page.click("#account-menu-button")
+    page.click("#whats-new-button")
+    dialog.get_by_role("button", name="Next").click()
+    people = dialog.get_by_role("heading", name="People", exact=True)
+    expect(people).to_be_visible()
+
+    dialog.get_by_role("link", name="Show me").filter(visible=True).click()
+
+    expect(page.locator("#content h1")).to_have_text("People")
+    expect(menu).to_have_attribute("aria-expanded", "false")
+    expect(page.locator("#content h1")).to_be_focused()
+
+
 def test_arrow_keys_work_after_a_click_on_the_title(upgraded: Page):
     page = upgraded
     dialog = page.get_by_role("dialog", name="Welcome to the new Wizarr")

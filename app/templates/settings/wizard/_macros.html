@@ -3,7 +3,8 @@
    data-insert-snippet buttons, data-preset-select and data-preset-fields. #}
 {% from "components/badge.html" import badge %}
 {% from "components/button.html" import icon_button %}
-{% from "components/form.html" import field, select, checkbox %}
+{% from "components/alert.html" import alert %}
+{% from "components/form.html" import field, select, checkbox, toggle %}
 {% from "components/icon.html" import icon %}
 {# The first error of a WTForms field, or None. #}
 {% macro _error(form_field) -%}
@@ -121,10 +122,18 @@
   {{ markdown_field(form, inserts) }}
   {{ checkbox("require_interaction", _("Require User Interaction"), checked=form.require_interaction.data, help=_("Block the user continuing, until they click a button or link in this step.")) }}
 {%- endmacro %}
-{# The fields of a bundle. #}
-{% macro bundle_fields(form) -%}
+{# The fields of a bundle. "Public guide" makes the bundle a setup guide for
+   everyone (wizard.public_bundle). wizard_protected: "Protect Wizard Access"
+   is on, so the link does not work now. #}
+{% macro bundle_fields(form, wizard_protected=False) -%}
   {{ field("name", _("Name"), value=form.name.data or "", required=True, error=_error(form.name)) }}
   {{ field("description", _("Description"), value=form.description.data or "", error=_error(form.description)) }}
+  <div class="space-y-3">
+    {{ toggle("is_public", _("Public guide"), checked=form.is_public.data, help=_("Everyone who has the link can read the steps of this bundle, without an invitation. The help page of the wizard lists this guide.")) }}
+    {% if wizard_protected %}
+      {{ alert(_('"Protect Wizard Access" is on. The public link works only after you turn that setting off (Settings > General).'), "warning") }}
+    {% endif %}
+  </div>
 {%- endmacro %}
 {# The fields of a preset step. Only the fields and the description of the
    selected preset show; js/pages/wizard-admin.js changes them. #}

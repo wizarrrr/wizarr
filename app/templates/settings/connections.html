@@ -49,7 +49,7 @@
               <li class="chip">{{ type_label }}</li>
               <li class="chip">
                 {{ connection.media_server.name }}
-                <span class="text-fg-muted">({{ connection.media_server.server_type.title() }})</span>
+                <span class="text-fg-muted">({{ connection.media_server.server_type|server_type_label }})</span>
               </li>
             </ul>
           </div>

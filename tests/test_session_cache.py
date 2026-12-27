@@ -1,11 +1,14 @@
 """Tests for RobustFileSystemCache — corrupt/empty file handling (GitHub #1180)."""
 
+import os
+import stat
 import struct
 import time
 from pathlib import Path
 
 import pytest
 
+from app.utils import session_cache
 from app.utils.session_cache import RobustFileSystemCache
 
 
@@ -258,3 +261,80 @@ def test_invitee_in_progress_survives_many_new_visitors(app, session, tmp_path):
 
     with invitee.session_transaction() as sess:
         assert "wizarr_invite_code" in sess
+
+
+@pytest.fixture
+def refused_chmod(monkeypatch):
+    """A data folder that refuses chmod, and the waits that cachelib makes."""
+
+    def chmod(*_args, **_kwargs):
+        raise PermissionError(1, "Operation not permitted")
+
+    waits: list[float] = []
+    monkeypatch.setattr("cachelib.file.sleep", waits.append)
+    monkeypatch.setattr(os, "chmod", chmod)
+    monkeypatch.setattr(session_cache, "_chmod_warning_logged", False)
+    return waits
+
+
+class TestRefusedChmod:
+    """GitHub #1476: a TrueNAS dataset with restricted ACLs refuses chmod.
+
+    cachelib tries again for about 16 seconds at each write.
+    """
+
+    def test_a_write_does_not_wait(self, cache_dir, refused_chmod, caplog):
+        cache = RobustFileSystemCache(str(cache_dir), mode=0o600)
+
+        assert cache.set("one", SIGNED_IN) is True
+        assert cache.set("two", ANONYMOUS) is True
+
+        assert cache.get("one") == SIGNED_IN
+        assert cache.get("two") == ANONYMOUS
+        assert refused_chmod == []
+        warnings = [r for r in caplog.records if r.levelname == "WARNING"]
+        assert len(warnings) == 1  # not one for each write
+        assert str(cache_dir) in warnings[0].getMessage()
+
+    def test_the_file_is_private_without_the_chmod(self, cache_dir, refused_chmod):
+        cache = RobustFileSystemCache(str(cache_dir), mode=0o600)
+        old_umask = os.umask(0)
+        try:
+            cache.set("key", SIGNED_IN)
+        finally:
+            os.umask(old_umask)
+
+        mode = Path(cache._get_filename("key")).stat().st_mode
+        assert stat.S_IMODE(mode) == 0o600
+
+    def test_other_operations_still_try_again(self, cache_dir, refused_chmod):
+        cache = RobustFileSystemCache(str(cache_dir))
+        answers = [PermissionError(13, "Permission denied"), "done"]
+
+        def busy():
+            answer = answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+        assert cache._run_safely(busy) == "done"
+        assert len(refused_chmod) == 1
+
+    def test_sign_in_does_not_wait(self, app, admin_user, tmp_path, refused_chmod):
+        from app import create_app
+        from tests.conftest import TestConfig
+
+        class RefusedChmod(TestConfig):
+            SESSION_CACHELIB = RobustFileSystemCache(
+                str(tmp_path / "sessions"), threshold=20, mode=0o600
+            )
+
+        client = create_app(RefusedChmod).test_client()  # type: ignore[arg-type]
+        assert client.get("/login").status_code == 200
+        response = client.post(
+            "/login", data={"username": "testadmin", "password": "TestPass123"}
+        )
+
+        assert response.status_code == 302
+        assert client.get("/admin").status_code == 200
+        assert refused_chmod == []
