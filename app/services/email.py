@@ -8,12 +8,12 @@ from threading import Lock
 from typing import Any
 
 from flask import current_app
-from flask_babel import force_locale
+from flask_babel import force_locale, get_locale
 from flask_babel import gettext as _
 from flask_mail import Attachment, Mail, Message
 
 from app.config import load_secrets, save_secrets
-from app.extensions import db
+from app.extensions import _normalize_locale, db
 from app.models import Settings, User
 from app.utils.urls import http_url
 
@@ -54,7 +54,9 @@ def get_smtp_settings(*, include_password: bool = True) -> dict[str, Any]:
         elif row.key == "smtp_port":
             settings[row.key] = _coerce_port(row.value)
         elif row.key == "smtp_language":
-            settings[row.key] = row.value if row.value in {"en", "de"} else "en"
+            settings[row.key] = _normalize_locale(row.value) or current_app.config.get(
+                "BABEL_DEFAULT_LOCALE", "en"
+            )
         else:
             settings[row.key] = row.value or SMTP_SETTING_DEFAULTS.get(row.key, "")
 
@@ -76,6 +78,10 @@ def save_smtp_settings(data: dict[str, Any]) -> None:
                 value = "true" if bool(value) else "false"
             elif key == "smtp_port":
                 value = str(_coerce_port(value))
+            elif key == "smtp_language":
+                value = _normalize_locale(value) or current_app.config.get(
+                    "BABEL_DEFAULT_LOCALE", "en"
+                )
             elif value is None:
                 value = ""
             else:
@@ -241,6 +247,7 @@ def send_user_lifecycle_email(
 
     try:
         with force_locale(locale):
+            active_locale = get_locale()
             if event_type == "expired" and not action_label:
                 action_label = _("deleted")
             elif action_label == "disabled":
@@ -257,8 +264,10 @@ def send_user_lifecycle_email(
                 "server_url": http_url(getattr(user.server, "external_url", None)),
                 "expires_at": expires_at,
                 "sent_at": datetime.now(UTC),
-                "html_lang": locale.replace("_", "-"),
-                "html_dir": "ltr",
+                "html_lang": str(active_locale).replace("_", "-")
+                if active_locale
+                else "en",
+                "html_dir": active_locale.text_direction if active_locale else "ltr",
                 "inline_image": images,
             }
             html_body = _render("email/user_lifecycle.html", **context)

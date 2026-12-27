@@ -173,7 +173,7 @@ def mailing_settings():
         save_smtp_settings(data)
         flash(_("Mailing settings saved successfully!"), "success")
         current = get_smtp_settings(include_password=True)
-        form = MailingSettingsForm(data=current)
+        form = MailingSettingsForm(formdata=None, data=current)
         has_saved_password = bool(current.get("smtp_password"))
 
     if request.headers.get("HX-Request"):
@@ -182,7 +182,9 @@ def mailing_settings():
             form=form,
             has_saved_password=has_saved_password,
         )
-    return redirect(url_for("settings.page"))
+    if request.method == "POST":
+        return redirect(url_for("settings.mailing_settings"))
+    return render_template("settings/index.html", first_tab="mailing")
 
 
 @settings_bp.route("/clean-expired-users", methods=["POST"])

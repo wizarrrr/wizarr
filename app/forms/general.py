@@ -1,3 +1,5 @@
+from flask import current_app
+from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from flask_wtf import FlaskForm
 from wtforms import (
@@ -133,30 +135,34 @@ class GeneralSettingsForm(FlaskForm):
 
 class MailingSettingsForm(FlaskForm):
     smtp_enabled = BooleanField(
-        str(_l("Enable User Lifecycle Emails")), validators=[Optional()]
+        _l("Enable User Lifecycle Emails"), validators=[Optional()]
     )
-    smtp_host = StringField(str(_l("SMTP Host")), validators=[Optional()])
+    smtp_host = StringField(_l("SMTP Host"), validators=[Optional()])
     smtp_port = IntegerField(
-        str(_l("SMTP Port")),
+        _l("SMTP Port"),
         validators=[Optional(), NumberRange(min=1, max=65535)],
         default=587,
     )
-    smtp_username = StringField(str(_l("SMTP Username")), validators=[Optional()])
-    smtp_password = PasswordField(str(_l("SMTP Password")), validators=[Optional()])
+    smtp_username = StringField(_l("SMTP Username"), validators=[Optional()])
+    smtp_password = PasswordField(_l("SMTP Password"), validators=[Optional()])
     smtp_from_address = StringField(
-        str(_l("Sender Email Address")), validators=[Optional(), Email()]
+        _l("Sender Email Address"), validators=[Optional(), Email()]
     )
-    smtp_from_name = StringField(str(_l("Sender Name")), validators=[Optional()])
+    smtp_from_name = StringField(_l("Sender Name"), validators=[Optional()])
     smtp_use_tls = BooleanField(
-        str(_l("Use STARTTLS")), default=True, validators=[Optional()]
+        _l("Use STARTTLS"), default=True, validators=[Optional()]
     )
-    smtp_use_ssl = BooleanField(str(_l("Use SSL/TLS")), validators=[Optional()])
+    smtp_use_ssl = BooleanField(_l("Use SSL/TLS"), validators=[Optional()])
     smtp_language = SelectField(
-        str(_l("Email Language")),
-        choices=[("en", str(_l("English"))), ("de", str(_l("Deutsch")))],
+        _l("Email Language"),
+        choices=[],
         default="en",
         validators=[DataRequired()],
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.smtp_language.choices = list(current_app.config["LANGUAGES"].items())
 
     def validate(self, extra_validators=None):  # type: ignore[override]
         is_valid = super().validate(extra_validators=extra_validators)
@@ -171,13 +177,13 @@ class MailingSettingsForm(FlaskForm):
         for field in required_fields.values():
             if not field.data:
                 field.errors.append(
-                    str(_l("This field is required when SMTP emails are enabled."))
+                    _("This field is required when SMTP emails are enabled.")
                 )
                 is_valid = False
 
         if self.smtp_use_tls.data and self.smtp_use_ssl.data:
             self.smtp_use_ssl.errors.append(
-                str(_l("Choose either STARTTLS or SSL/TLS, not both."))
+                _("Choose either STARTTLS or SSL/TLS, not both.")
             )
             is_valid = False
 

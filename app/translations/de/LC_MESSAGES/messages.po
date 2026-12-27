@@ -3162,9 +3162,6 @@ msgstr "Wähle entweder STARTTLS oder SSL/TLS, aber nicht beides."
 msgid "Mailing settings saved successfully!"
 msgstr "Mailing-Einstellungen wurden erfolgreich gespeichert!"
 
-msgid "Account Active"
-msgstr "Konto aktiv"
-
 msgid "Your account is now active"
 msgstr "Dein Konto ist jetzt aktiv"
 
@@ -3172,18 +3169,12 @@ msgstr "Dein Konto ist jetzt aktiv"
 msgid "Your access to {server} has been activated."
 msgstr "Dein Zugang zu {server} wurde aktiviert."
 
-msgid "Account Expired"
-msgstr "Konto abgelaufen"
-
 msgid "Your account has expired"
 msgstr "Dein Konto ist abgelaufen"
 
 #, python-brace-format
 msgid "Your access to {server} has expired."
 msgstr "Dein Zugang zu {server} ist abgelaufen."
-
-msgid "Account Deleted"
-msgstr "Konto gelöscht"
 
 msgid "Your account has been deleted"
 msgstr "Dein Konto wurde gelöscht"
@@ -3219,14 +3210,26 @@ msgstr "deaktiviert"
 msgid "deleted"
 msgstr "gelöscht"
 
-msgid "User Information & Mailing"
-msgstr "Benutzerinformationen & Mailing"
+msgid "Mailing"
+msgstr "Mailing"
 
-msgid "Send polished activation, expiry, and deletion emails to your users."
-msgstr "Sende ansprechend gestaltete E-Mails zur Aktivierung, zum Ablauf und zur Löschung an deine Benutzer."
+msgid "User Lifecycle Emails"
+msgstr "Benutzer-E-Mails"
+
+msgid "Send activation, expiry, and deletion emails to your users."
+msgstr "Sende E-Mails zur Aktivierung, zum Ablauf und zur Löschung an deine Benutzer."
 
 msgid "When enabled, Wizarr will email users when their account is activated, expires, or is deleted."
 msgstr "Wenn aktiviert, sendet Wizarr E-Mails an Benutzer, wenn ihr Konto aktiviert wird, abläuft oder gelöscht wird."
+
+msgid "Language used for outgoing emails. Missing translations fall back to English."
+msgstr "Sprache für ausgehende E-Mails. Fehlende Übersetzungen fallen auf Englisch zurück."
+
+msgid "SMTP Server"
+msgstr "SMTP-Server"
+
+msgid "Connection and authentication settings"
+msgstr "Verbindungs- und Authentifizierungseinstellungen"
 
 msgid "Leave blank to keep the current password"
 msgstr "Leer lassen, um das aktuelle Passwort beizubehalten"
@@ -3240,29 +3243,14 @@ msgstr "Empfohlen für Verbindungen über Port 587."
 msgid "Use this instead of STARTTLS for implicit TLS servers."
 msgstr "Verwende dies anstelle von STARTTLS für Server mit implizitem TLS."
 
+msgid "Sender"
+msgstr "Absender"
+
+msgid "How outgoing emails appear to recipients"
+msgstr "Wie ausgehende E-Mails für Empfänger erscheinen"
+
 msgid "Save Mailing Settings"
 msgstr "Mailing-Einstellungen speichern"
-
-msgid "What users will receive"
-msgstr "Was Benutzer erhalten"
-
-msgid "A welcome email when their account is activated."
-msgstr "Eine Willkommens-E-Mail, wenn ihr Konto aktiviert wird."
-
-msgid "An expiry email when access ends and the account is disabled or deleted."
-msgstr "Eine Ablauf-E-Mail, wenn der Zugang endet und das Konto deaktiviert oder gelöscht wird."
-
-msgid "A deletion email when an account is removed manually."
-msgstr "Eine Lösch-E-Mail, wenn ein Konto manuell entfernt wird."
-
-msgid "Language support"
-msgstr "Sprachunterstützung"
-
-msgid "Choose English or German for outgoing emails. The layout mirrors the rest of the Wizarr interface with the same card styling and accent colors."
-msgstr "Wähle Englisch oder Deutsch für ausgehende E-Mails. Das Layout orientiert sich am restlichen Wizarr-Interface mit denselben Kartenstilen und Akzentfarben."
-
-msgid "User Info"
-msgstr "Benutzerinfo"
 
 #: app/templates/settings/connections/form.html:176
 msgid "API key from your external service settings"

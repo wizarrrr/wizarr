@@ -11,6 +11,7 @@ from app.extensions import db
 from app.models import MediaServer, Settings, User
 from app.services.email import (
     SMTP_SETTING_DEFAULTS,
+    get_smtp_settings,
     save_smtp_settings,
     send_user_lifecycle_email,
 )
@@ -330,10 +331,71 @@ def test_expiry_cleanup_sends_expired_email_when_disabling(app, session, monkeyp
 
 def test_mailing_settings_route_renders_for_logged_in_admin(admin_client):
     response = admin_client.get("/settings/mailing", headers={"HX-Request": "true"})
+    html = response.get_data(as_text=True)
 
     assert response.status_code == 200
-    assert b"User Information & Mailing" in response.data
-    assert b"Enable User Lifecycle Emails" in response.data
+    assert "User Lifecycle Emails" in html
+    assert "Enable User Lifecycle Emails" in html
+    assert 'role="switch"' in html
+    assert "data-password-toggle" in html
+    # All configured Wizarr languages should be selectable, not just en/de.
+    assert '<option value="fr"' in html
+    assert '<option value="zh_Hans"' in html
+    assert '<option value="he"' in html
+
+
+def test_direct_load_of_mailing_opens_the_settings_page(admin_client):
+    body = admin_client.get("/settings/mailing").get_data(as_text=True)
+
+    assert "<html" in body
+    assert "x-data=\"tabs('mailing')\"" in body
+
+
+def test_smtp_language_accepts_all_configured_locales(app, session):
+    with app.app_context():
+        save_smtp_settings({"smtp_language": "fr"})
+        assert get_smtp_settings(include_password=False)["smtp_language"] == "fr"
+
+        save_smtp_settings({"smtp_language": "pt-BR"})
+        assert get_smtp_settings(include_password=False)["smtp_language"] == "pt_BR"
+
+        # Unknown locales fall back to the default language.
+        setting = Settings.query.filter_by(key="smtp_language").first()
+        setting.value = "xx_INVALID"
+        session.commit()
+        assert get_smtp_settings(include_password=False)["smtp_language"] == "en"
+
+
+@pytest.mark.parametrize(
+    ("locale", "expected_lang", "expected_dir"),
+    [
+        ("he", "he", "rtl"),
+        ("fa", "fa", "rtl"),
+        ("zh_Hans", "zh-Hans", "ltr"),
+    ],
+)
+def test_lifecycle_email_sets_html_lang_and_dir_from_locale(
+    app, monkeypatch, locale, expected_lang, expected_dir
+):
+    messages = []
+    monkeypatch.setattr(
+        "app.services.email.Mail.send", lambda self, message: messages.append(message)
+    )
+    monkeypatch.setattr(
+        "app.services.email.get_smtp_settings",
+        lambda include_password=True: {
+            **SMTP_SETTING_DEFAULTS,
+            "smtp_enabled": True,
+            "smtp_host": "smtp.example.com",
+            "smtp_from_address": "noreply@example.com",
+            "smtp_language": locale,
+        },
+    )
+
+    with app.app_context():
+        assert send_user_lifecycle_email(_email_user(), event_type="activated")
+
+    assert f'<html lang="{expected_lang}" dir="{expected_dir}">' in messages[0].html
 
 
 def test_save_smtp_settings_blank_password_keeps_existing_secret(
