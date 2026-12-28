@@ -1,21 +1,22 @@
 """The emails to guests: an account is active, expired or deleted.
 
 The code that adds or removes an account calls ``joined``, ``removed`` or
-``expired`` after its commit. These make a copy of the account and return. At
-the end of the request (or of ``collect``), each guest gets one email with all
-servers of the event. One background thread sends the emails, so nobody waits
-for the mail server, and a failed email changes nothing for the guest. The
-admin sees the last failure in Settings > Mailing.
+``expired``. These make a copy of the account and return. At the end
+of the request (or of ``collect``), each guest gets one email with all servers
+of the event. One background thread sends the emails, so nobody waits for the
+mail server, also not a stop of Wizarr. The admin sees the last failure in Settings > Mailing.
 """
 
 from __future__ import annotations
 
+import atexit
 import contextlib
 import json
 import logging
 import re
+import threading
+from collections import deque
 from collections.abc import Generator
-from concurrent.futures import ThreadPoolExecutor
 from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -233,9 +234,6 @@ _Notes = list[tuple[str, Account]]
 _collecting: ContextVar[_Notes | None] = ContextVar("guest_emails", default=None)
 _NOTES = "wizarr.guest_emails"
 
-# One thread: the emails go out in order, over one connection at a time.
-_queue = ThreadPoolExecutor(max_workers=1, thread_name_prefix="wizarr-email")
-
 
 def is_address(text: str) -> bool:
     """True for one address, and not for "empty" or "None" of an import."""
@@ -342,56 +340,138 @@ def _send(notes: _Notes) -> None:
     for event, account in notes:
         accounts = emails.setdefault((event, account.address.lower()), {})
         accounts[account.user_id] = account
-    if not emails:
-        return
-    try:
-        _queue.submit(
-            _deliver,
+    if emails:
+        _outbox.add(
             current_app._get_current_object(),  # type: ignore[attr-defined]
             [
                 (event, [*accounts.values()])
                 for (event, _to), accounts in emails.items()
             ],
         )
-    except RuntimeError as exc:
-        logging.warning(
-            "Wizarr stops, so %s emails do not go out: %s", len(emails), exc
-        )
 
 
-def _deliver(app: Flask, emails: list[tuple[str, list[Account]]]) -> None:
-    """Send the emails. This is in the thread of ``_queue``, without a request.
+# ─── The thread that sends ───────────────────────────────────────────────
 
-    So it needs an app context of its own, which also has its own database
-    session. No transaction is open while the mail server answers.
+_Email = tuple[str, list[Account]]  # the event, and the accounts of one guest
+
+# Wizarr stops: the time for the emails that wait. A good mail server needs less.
+STOP_TIME = 1.5  # seconds
+
+
+class _Outbox:
+    """The emails that wait. One thread sends them in order, and then ends.
+
+    It is a daemon thread, because Python waits for all other threads at the
+    end of the process.
     """
-    with app.app_context():
-        try:
-            settings = get_smtp_settings()
-            try:
-                server = _mail_server(settings)
-            except InvalidToken:
-                errors = [smtp.MailError("saved_password")] * len(emails)
-            else:
-                db.session.remove()
-                with force_locale(settings["smtp_language"]):
-                    messages = [_guest_message(settings, *email) for email in emails]
-                errors = smtp.send(server, messages)
-            for (event, accounts), error in zip(emails, errors, strict=True):
-                user_ids = ", ".join(str(account.user_id) for account in accounts)
-                if error is None:
-                    logging.info("Sent the email '%s' for user %s", event, user_ids)
-                else:
-                    logging.warning(
-                        "Could not send the email '%s' for user %s: %s",
-                        event,
-                        user_ids,
-                        error.reason,
-                    )
-                    save_failure(event, accounts[0].username, error)
-        except Exception as exc:
-            # The text of the exception can have an address.
-            logging.error("The emails to guests failed: %s", type(exc).__name__)
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        # The first one goes out now. It stays here until its result is known.
+        self._waiting: deque[tuple[Flask, _Email]] = deque()
+        self._thread: threading.Thread | None = None
+        self._stopped = False
+
+    def add(self, app: Flask, emails: list[_Email]) -> None:
+        with self._lock:
+            self._waiting.extend((app, email) for email in emails)
+            # A fork copies the variable, but not the thread.
+            if self._thread is None or not self._thread.is_alive():
+                thread = threading.Thread(
+                    target=self._run, name="wizarr-email", daemon=True
+                )
+                thread.start()
+                self._thread = thread
+
+    def stop(self) -> None:
+        """Wizarr stops. Emails that still wait after STOP_TIME do not go out."""
+        if thread := self._thread:
+            thread.join(STOP_TIME)
+        with self._lock:
+            self._stopped = True
+            lost = len(self._waiting)
+        if lost:
+            logging.warning(
+                "Wizarr stops. Emails to guests that did not go out: %s", lost
+            )
+
+    def _first(self) -> tuple[Flask, _Email] | None:
+        with self._lock:
+            if self._waiting and not self._stopped:
+                return self._waiting[0]
+            self._thread = None
+            return None
+
+    def _run(self) -> None:
+        with smtp.Mailer() as mailer:
+            while first := self._first():
+                done = [first[1]]
+                try:
+                    self._send(mailer, *first, done)
+                except Exception as exc:
+                    # The text of the exception can have an address.
+                    logging.error("An email to a guest failed: %s", type(exc).__name__)
+                with self._lock:
+                    for _email in done:
+                        self._waiting.popleft()
+
+    def _send(
+        self, mailer: smtp.Mailer, app: Flask, email: _Email, done: list[_Email]
+    ) -> None:
+        """Send *email*. *done* gets the other emails that fail with it.
+
+        The app context has its own database session, which ends with it. So no
+        transaction is open while the mail server answers.
+        """
+        with app.app_context():
+            letter = _letter(*email)
+        if letter is None:
+            return
+        error = letter if isinstance(letter, smtp.MailError) else mailer.send(*letter)
+        if error and error.server_is_down:
+            # They would only wait for the same problem, one after the other.
+            with self._lock:
+                done[:] = [waiting for _app, waiting in self._waiting]
+        with app.app_context():
+            _record(done, error)
+
+
+_outbox = _Outbox()
+atexit.register(_outbox.stop)
+
+
+def _letter(
+    event: str, accounts: list[Account]
+) -> tuple[smtp.MailServer, EmailMessage] | smtp.MailError | None:
+    """The mail server and the message, or None when the emails are off now."""
+    settings = get_smtp_settings()
+    if not settings["smtp_enabled"]:
+        logging.info("The emails to guests are off, so an email did not go out")
+        return None
+    try:
+        server = _mail_server(settings)
+    except InvalidToken:
+        return smtp.MailError("saved_password")
+    with force_locale(settings["smtp_language"]):
+        return server, _guest_message(settings, event, accounts)
+
+
+def _record(emails: list[_Email], error: smtp.MailError | None) -> None:
+    """The result of *emails*, for the log and for the admin."""
+    for event, accounts in emails:
+        user_ids = ", ".join(str(account.user_id) for account in accounts)
+        if error is None:
+            logging.info("Sent the email '%s' for user %s", event, user_ids)
+        else:
+            logging.warning(
+                "Could not send the email '%s' for user %s: %s",
+                event,
+                user_ids,
+                error.reason,
+            )
+    if error:
+        event, accounts = emails[-1]
+        save_failure(event, accounts[0].username, error)
 
 
 def send_test_email(settings: dict[str, Any], address: str) -> smtp.MailError | None:
@@ -405,8 +485,8 @@ def send_test_email(settings: dict[str, Any], address: str) -> smtp.MailError | 
         message = _message(
             settings, address, _("Test email from Wizarr"), "email/test", {}
         )
-    [error] = smtp.send(server, [message])
-    return error
+    with smtp.Mailer() as mailer:
+        return mailer.send(server, message)
 
 
 # ─── The message ─────────────────────────────────────────────────────────

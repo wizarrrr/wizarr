@@ -3,10 +3,13 @@
 import json
 import logging
 import socket
+import threading
+import time
 
 import pytest
 
 from app import config, create_app
+from app.extensions import db
 from app.models import Settings
 from app.services import email as guest_email
 from app.services.smtp import MailError
@@ -444,7 +447,12 @@ def test_the_host_address_of_rootless_podman(
     admin_client, mail, monkeypatch, address, allowed
 ):
     """The mail server runs on the computer of the container."""
-    connect = socket.create_connection
+    connect, resolve = socket.create_connection, socket.getaddrinfo
+
+    def names(host, *args, **kwargs):
+        if host == "host.containers.internal":
+            return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (address, 587))]
+        return resolve(host, *args, **kwargs)
 
     def connect_to_the_fake(_address, *args, **kwargs):
         sock = connect(("127.0.0.1", mail.port), *args, **kwargs)
@@ -454,6 +462,7 @@ def test_the_host_address_of_rootless_podman(
         return peer
 
     monkeypatch.setattr(socket, "create_connection", connect_to_the_fake)
+    monkeypatch.setattr(socket, "getaddrinfo", names)
 
     answer = send_test(admin_client, mail, smtp_host="host.containers.internal")
 
@@ -467,6 +476,85 @@ def test_a_server_that_does_not_answer(admin_client, mail, monkeypatch):
     mail.silent = True
 
     assert "did not answer" in send_test(admin_client, mail)
+
+
+@pytest.mark.parametrize(
+    ("drip", "changes"),
+    [
+        ("CONNECT", {}),
+        ("EHLO", {}),
+        ("TLS", {"smtp_use_ssl": "1"}),
+        ("TLS", {"smtp_use_tls": "1"}),
+        ("AUTH", {"smtp_username": "mailer", "smtp_password": SMTP_PASSWORD}),
+        ("MAIL", {}),
+        ("DATA", {}),
+    ],
+)
+def test_an_answer_that_never_ends(
+    admin_client, mail, monkeypatch, tmp_path, drip, changes
+):
+    """The time is over, although the server says something all the time."""
+    monkeypatch.setattr("app.services.smtp.TIMEOUT", 0.3)
+    monkeypatch.setattr("app.services.smtp.TOTAL", 0.8, raising=False)
+    mail.drip = drip
+    mail.accounts = {"mailer": SMTP_PASSWORD}
+    if drip == "TLS":
+        mail.tls = self_signed_context(tmp_path)
+        mail.implicit_tls = "smtp_use_ssl" in changes
+    stop = threading.Timer(8, mail._stop.set)
+    stop.start()
+    start = time.monotonic()
+
+    answer = send_test(admin_client, mail, **changes)
+
+    stop.cancel()
+    assert time.monotonic() - start < 6
+    assert "did not answer" in answer
+    assert mail.connections == 1
+
+
+def test_a_long_answer_without_a_pause(admin_client, mail):
+    """The memory of Wizarr does not take it all."""
+    mail.drip, mail.flood = "EHLO", True
+    stop = threading.Timer(8, mail._stop.set)
+    stop.start()
+    start = time.monotonic()
+
+    answer = send_test(admin_client, mail)
+
+    stop.cancel()
+    assert time.monotonic() - start < 6
+    assert "did not answer" in answer
+
+
+@pytest.mark.parametrize("fault", ["closes", "never ends"])
+def test_a_problem_after_the_server_took_the_email(
+    admin_client, mail, monkeypatch, fault
+):
+    monkeypatch.setattr("app.services.smtp.TOTAL", 1, raising=False)
+    if fault == "closes":
+        mail.close_at = {"QUIT": 0}
+    else:
+        mail.drip = "QUIT"
+        stop = threading.Timer(8, mail._stop.set)
+        stop.daemon = True
+        stop.start()
+    start = time.monotonic()
+
+    assert "Test email sent" in send_test(admin_client, mail)
+
+    assert time.monotonic() - start < 6
+    assert len(mail.messages) == 1
+
+
+def test_no_database_connection_is_in_use_during_a_test(admin_client, mail):
+    db.session.remove()
+    pool, seen = db.engine.pool, []
+    mail.on_message = lambda _message: seen.append(pool.checkedout())
+
+    assert "Test email sent" in send_test(admin_client, mail)
+
+    assert seen == [0]
 
 
 def test_starttls(admin_client, mail, tmp_path):

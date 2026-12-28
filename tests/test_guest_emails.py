@@ -8,12 +8,17 @@ import datetime
 import logging
 import re
 import sqlite3
+import subprocess
+import sys
 import threading
 import time
+from collections import Counter
 from types import SimpleNamespace
 
 import pytest
 import requests
+from plexapi.exceptions import NotFound
+from sqlalchemy.exc import OperationalError
 
 from app.extensions import db
 from app.models import Invitation, Library, MediaServer, Settings, User
@@ -21,7 +26,12 @@ from app.services import email as guest_email
 from app.services import expiry
 from app.services.media import plex as plex_service
 from app.services.media.client_base import CLIENTS
-from app.services.media.service import forget_user, list_users_for_server
+from app.services.media.service import (
+    delete_user,
+    forget_user,
+    list_users_for_server,
+    remove_user_from_server,
+)
 from tests.expiry_helpers import add_expired_users
 from tests.fake_smtp import FakeSMTP, fake_smtp, html_of, text_of, wait_until_sent
 from tests.test_api_restx import _add_api_key
@@ -116,9 +126,7 @@ def remote(monkeypatch):
         name = client.server_row.name
         check(name)
         if name in world.gone:
-            response = requests.Response()
-            response.status_code = 404
-            raise requests.HTTPError(response=response)
+            _not_found_over_http()
         world.deleted.append((name, path.rsplit("/", 1)[-1]))
 
     def user_list(client):
@@ -229,6 +237,16 @@ def password_step(guest, code):
     )
 
 
+def _not_found(_user):
+    raise NotFound("not there")
+
+
+def _not_found_over_http():
+    response = requests.Response()
+    response.status_code = 404
+    raise requests.HTTPError(response=response)
+
+
 def write_lock_is_free(database: str) -> bool:
     connection = sqlite3.connect(database, timeout=0)
     try:
@@ -303,7 +321,7 @@ def test_nobody_waits_for_a_dead_mail_server(
     add_invitation("PLEX01", add_server("Plex", "plex"))
     user_id = add_user(server, "noa", "noa@example.com")
     mail.silent = True
-    monkeypatch.setattr("app.services.smtp.TIMEOUT", 0.3, raising=False)
+    monkeypatch.setattr("app.services.smtp.TIMEOUT", 0.3)
 
     def everything():
         assert join(guest, "JOIN01").status_code == 302
@@ -334,6 +352,246 @@ def test_the_emails_do_not_change_the_config_of_the_app(mail, remote, guest, app
 
     assert len(sent(mail)) == 1
     assert seen == [{}]
+
+
+# ─── A fault in the emails ───────────────────────────────────────────────
+
+
+def _broken(*_args, **_kwargs):
+    raise RuntimeError("the fault of maya@example.com")
+
+
+# ─── A mail server with a fault ──────────────────────────────────────────
+
+
+@pytest.fixture
+def short_times(monkeypatch):
+    monkeypatch.setattr("app.services.smtp.TIMEOUT", 0.3)
+    monkeypatch.setattr("app.services.smtp.TOTAL", 0.8, raising=False)
+
+
+def _delete_guests(admin_client, server, names):
+    """One request for each guest."""
+    for name in names:
+        _delete(admin_client, add_user(server, name, f"{name}@example.com"))
+
+
+def test_the_waiting_emails_do_not_try_a_dead_server_again(
+    mail, remote, admin_client, monkeypatch
+):
+    monkeypatch.setattr("app.services.smtp.TIMEOUT", 2)
+    server = add_server("Films")
+    mail.silent = True
+
+    seconds = _seconds(
+        mail,
+        lambda: (
+            _delete_guests(admin_client, server, ["maya", "noa", "ada", "sam"]),
+            wait_until_sent(),
+        ),
+        limit=12,
+    )
+
+    assert mail.connections == 1
+    assert seconds < 6
+    page = admin_client.get("/settings/mailing", headers={"HX-Request": "true"}).text
+    assert "did not answer" in page
+
+    # An email that comes later tries again.
+    mail.silent = False
+    _delete_guests(admin_client, server, ["kim"])
+    assert subjects(mail) == [
+        ("kim@example.com", "Your account has been deleted · Films")
+    ]
+
+
+def test_answers_that_never_end_stop_the_emails_for_a_short_time(
+    mail, remote, admin_client, short_times
+):
+    server = add_server("Films")
+    mail.drip = "MAIL"
+    names = [f"guest{i}" for i in range(12)]
+
+    seconds = _seconds(
+        mail,
+        lambda: (_delete_guests(admin_client, server, names), wait_until_sent()),
+        limit=10,
+    )
+
+    # Two connections: a new connection that takes no message is the last one.
+    assert mail.connections == 2
+    assert seconds < 7
+
+
+EXPIRED = "Your account has expired · Server"
+
+
+@pytest.mark.parametrize("point", ["MAIL", "RCPT", "DATA"])
+def test_a_server_that_closes_after_10_messages(mail, remote, point):
+    add_expired_users(db.session, action="delete", count=30)
+    mail.close_at = {point: 10}
+
+    expiry.disable_or_delete_user_if_expired()
+
+    assert sorted(subjects(mail)) == sorted(
+        (f"user{i}@example.com", EXPIRED) for i in range(30)
+    )
+    assert mail.connections == 3
+
+
+def test_a_server_that_says_goodbye_after_10_messages(mail, remote, monkeypatch):
+    """The answer 421 also closes the connection."""
+    add_expired_users(db.session, action="delete", count=15)
+
+    def goodbye(_message):
+        if len(mail.messages) == 9:
+            mail.refuse["DATA"] = "421 4.7.0 Too many messages"
+
+    mail.on_message = goodbye
+    connect = mail.process_request
+    monkeypatch.setattr(
+        mail,
+        "process_request",
+        lambda *args: (mail.refuse.pop("DATA", None), connect(*args)),
+    )
+    expiry.disable_or_delete_user_if_expired()
+
+    assert len(sent(mail)) == 15
+    assert max(Counter(mail_to for mail_to, _ in subjects(mail)).values()) == 1
+
+
+def test_a_text_that_the_server_has_does_not_go_out_again(mail, remote):
+    """The server got the text and closed. The guest can have the email."""
+    add_expired_users(db.session, action="delete", count=10)
+    mail.close_at = {"TEXT": 1}
+
+    expiry.disable_or_delete_user_if_expired()
+
+    assert Counter(to for to, _ in subjects(mail)) == Counter(
+        f"user{i}@example.com" for i in range(10)
+    )
+    assert mail.connections == 5
+    assert Settings.query.filter_by(key="smtp_last_failure").one().value
+
+
+@pytest.mark.parametrize(("point", "texts"), [("MAIL", 0), ("TEXT", 2)])
+def test_a_server_that_takes_nothing(mail, remote, point, texts):
+    add_expired_users(db.session, action="delete", count=10)
+    mail.close_at = {point: 0}
+
+    expiry.disable_or_delete_user_if_expired()
+
+    assert len(sent(mail)) == texts
+    assert mail.connections == 2
+
+
+def test_the_next_email_after_a_refused_text(mail, remote):
+    """RSET ends the message before, or a strict server refuses the next one."""
+    add_expired_users(db.session, action="delete", count=2)
+    mail.refuse["DATA"] = "554 5.7.1 No"
+
+    expiry.disable_or_delete_user_if_expired()
+    wait_until_sent()
+
+    assert mail.commands[:9] == ["EHLO", *["MAIL", "RCPT", "DATA", "RSET"] * 2]
+
+
+def test_an_email_that_cannot_be_made_does_not_stop_the_next_one(
+    mail, remote, monkeypatch, caplog
+):
+    add_expired_users(db.session, action="delete", count=2)
+    make = guest_email._guest_message
+
+    def broken(settings, event, accounts):
+        if accounts[0].username == "user0":
+            _broken()
+        return make(settings, event, accounts)
+
+    monkeypatch.setattr(guest_email, "_guest_message", broken)
+    expiry.disable_or_delete_user_if_expired()
+
+    assert subjects(mail) == [("user1@example.com", EXPIRED)]
+    assert "RuntimeError" in caplog.text
+    assert "the fault of" not in caplog.text
+
+
+def test_no_database_connection_is_in_use_while_the_server_answers(mail, remote):
+    add_expired_users(db.session, action="delete", count=2)
+    pool, seen = db.engine.pool, []
+    test_is_ready = threading.Event()
+
+    def on_message(_message):
+        test_is_ready.wait(5)
+        seen.append(pool.checkedout())
+
+    mail.on_message = on_message
+    expiry.disable_or_delete_user_if_expired()
+    db.session.remove()
+    test_is_ready.set()
+
+    assert len(sent(mail)) == 2
+    assert seen == [0, 0]
+
+
+# ─── Off, and the stop of Wizarr ─────────────────────────────────────────
+
+
+@pytest.mark.parametrize("one_request", [True, False])
+def test_an_email_that_waits_when_the_admin_turns_the_emails_off(
+    mail, remote, admin_client, one_request
+):
+    server = add_server("Films")
+    first, second = add_user(server), add_user(server, "noa", "noa@example.com")
+    arrived, off = threading.Event(), threading.Event()
+    mail.on_message = lambda _message: (arrived.set(), off.wait(5))
+
+    for user_ids in [[first, second]] if one_request else [[first], [second]]:
+        _delete(admin_client, *user_ids)
+    assert arrived.wait(5)
+    save_settings(admin_client, mail, smtp_enabled=None)
+    off.set()
+
+    assert [str(message["To"]) for message in sent(mail)] == ["maya@example.com"]
+
+
+STOP = """
+import logging, time
+from email.message import EmailMessage
+from flask import Flask
+from app.services import email, smtp
+
+logging.basicConfig()
+server = smtp.MailServer("127.0.0.1", {port}, starttls=False)
+message = EmailMessage()
+message["From"] = message["To"] = "maya@example.com"
+email._letter = lambda *_args: (server, message)
+email._outbox.add(Flask("app"), [("deleted", [])] * 12)
+time.sleep(0.5)
+print("stop", time.time(), flush=True)
+"""
+
+
+@pytest.mark.parametrize("silent", [True, False])
+def test_a_stop_waits_only_a_short_time_for_the_emails(mail, silent):
+    mail.silent = silent
+    mail.on_message = lambda _message: time.sleep(0.05)
+
+    result = subprocess.run(  # noqa: S603 - our own code
+        [sys.executable, "-c", STOP.format(port=mail.port)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=True,
+    )
+    seconds = time.time() - float(result.stdout.split("stop ")[1])
+
+    assert mail.connections == 1
+    assert seconds < 7
+    lines = [line for line in result.stderr.splitlines() if "stops" in line]
+    if not silent:
+        assert len(mail.messages) == 12 and lines == []
+        return
+    assert len(lines) == 1 and lines[0].endswith(": 12")
 
 
 # ─── Each way to join ────────────────────────────────────────────────────
@@ -477,6 +735,10 @@ def test_the_email_goes_to_the_guest_of_this_join(mail, remote, guest):
     assert subjects(mail) == [("maya@example.com", f"{ACTIVE} · Films")]
 
 
+def _locked():
+    return OperationalError("UPDATE", None, Exception("database is locked"))
+
+
 @pytest.mark.parametrize("email", [None, "", "empty", "None"])
 def test_a_guest_without_an_address_gets_no_email(
     mail, remote, guest, admin_client, email
@@ -529,7 +791,6 @@ def test_a_delete_that_the_server_refuses(mail, remote, admin_client):
 
 
 def test_a_failed_remote_delete_without_require_remote(mail, remote):
-    from app.services.media.service import delete_user, remove_user_from_server
 
     server = add_server("Films")
     first, second = add_user(server), add_user(server, "noa", "noa@example.com")
@@ -796,7 +1057,7 @@ def test_nothing_is_sent_while_the_emails_are_off(
 ):
     save_settings(admin_client, mail, smtp_enabled=None)
     monkeypatch.setattr(
-        guest_email._queue, "submit", lambda *_args: pytest.fail("a new thread")
+        guest_email._outbox, "add", lambda *_args: pytest.fail("a new thread")
     )
     server = add_server("Films")
     add_invitation("JOIN01", server)

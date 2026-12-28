@@ -25,6 +25,12 @@ class FakeSMTP(socketserver.ThreadingTCPServer):
     connections and never answers. ``accounts`` are the names and passwords
     for AUTH; without them, the server has no AUTH. ``tls`` is a context for
     STARTTLS, or for each connection with ``implicit_tls``.
+
+    ``close_at`` closes the connection at a command: ``{"MAIL": 10}`` closes at
+    the MAIL command after 10 messages of a connection. ``"TEXT"`` is the end
+    of the text of a message, before the answer. ``drip`` says something each
+    0.1 s and never ends its answer, from this point on: "CONNECT", "TLS"
+    or a command. ``flood`` does the same without a pause.
     """
 
     allow_reuse_address = True
@@ -33,6 +39,9 @@ class FakeSMTP(socketserver.ThreadingTCPServer):
     def __init__(self):
         self.refuse: dict[str, str] = {}
         self.silent = False
+        self.close_at: dict[str, int] = {}
+        self.drip = ""
+        self.flood = False
         self.accounts: dict[str, str] = {}
         self.tls: ssl.SSLContext | None = None
         self.implicit_tls = False
@@ -69,8 +78,21 @@ class _Conversation(socketserver.StreamRequestHandler):
     def _say(self, answer: str) -> None:
         self.wfile.write(f"{answer}\r\n".encode())
 
+    def _never_ends(self, text: bytes = b"220-wait\r\n") -> None:
+        with contextlib.suppress(OSError):
+            while not self.server._stop.wait(0 if self.server.flood else 0.1):
+                self.request.sendall(text)
+
+    def _closes(self, point: str, taken: int) -> bool:
+        return taken >= self.server.close_at.get(point, 1_000_000)
+
     def _start_tls(self) -> None:
         assert self.server.tls is not None
+        if self.server.drip == "TLS":
+            # The start of a TLS record with 16,000 bytes, and then its bytes.
+            self.request.sendall(b"\x16\x03\x03\x3e\x80\x02\x00\x3e\x7c")
+            self._never_ends(b"\x00")
+            raise ConnectionError
         self.request = self.server.tls.wrap_socket(self.request, server_side=True)
         self.rfile = self.request.makefile("rb")
         self.wfile = self.request.makefile("wb", buffering=0)
@@ -81,7 +103,11 @@ class _Conversation(socketserver.StreamRequestHandler):
         if server.silent:
             server._stop.wait(60)
             return
+        if server.drip == "CONNECT":
+            self._never_ends()
+            return
         secure = server.implicit_tls
+        taken = 0
         if secure:
             self._start_tls()
         self._say(server.refuse.get("CONNECT", "220 mail.example.com ready"))
@@ -89,6 +115,11 @@ class _Conversation(socketserver.StreamRequestHandler):
             text = line.decode().strip()
             verb = text.split(" ", 1)[0].upper()
             server.commands.append(verb)
+            if verb == server.drip:
+                self._never_ends()
+                return
+            if self._closes(verb, taken):
+                return
             if verb in server.refuse:
                 self._say(server.refuse[verb])
             elif verb == "EHLO":
@@ -112,6 +143,10 @@ class _Conversation(socketserver.StreamRequestHandler):
             elif verb == "DATA":
                 self._say("354 go")
                 self._read_message()
+                if self._closes("TEXT", taken):
+                    return
+                self._say("250 2.0.0 accepted")
+                taken += 1
             elif verb == "QUIT":
                 self._say("221 bye")
                 return
@@ -133,14 +168,15 @@ class _Conversation(socketserver.StreamRequestHandler):
         message = message_from_bytes(b"".join(lines), policy=policy.default)
         self.server.on_message(message)
         self.server.messages.append(message)
-        self._say("250 2.0.0 accepted")
 
 
 def wait_until_sent() -> None:
     """Wait for the thread that sends the emails to guests."""
-    from app.services import email
+    from app.services.email import _outbox
 
-    email._queue.submit(int).result(timeout=30)
+    if thread := _outbox._thread:
+        thread.join(30)
+        assert not thread.is_alive()
 
 
 @contextlib.contextmanager
