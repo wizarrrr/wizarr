@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-27 10:17+0000\n"
+"POT-Creation-Date: 2026-12-27 22:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -57,7 +57,7 @@ msgstr ""
 msgid "enabled"
 msgstr ""
 
-#: app/activity/api/blueprint.py:653
+#: app/activity/api/blueprint.py:653 app/services/email.py:254
 msgid "disabled"
 msgstr ""
 
@@ -70,7 +70,7 @@ msgstr ""
 msgid "Choose one of the listed periods."
 msgstr ""
 
-#: app/activity/api/blueprint.py:668 app/blueprints/settings/routes.py:147
+#: app/activity/api/blueprint.py:668 app/blueprints/settings/routes.py:148
 msgid "Settings saved successfully!"
 msgstr ""
 
@@ -226,7 +226,7 @@ msgstr ""
 #: app/activity/templates/activity/index.html:15
 #: app/activity/templates/activity/index.html:34
 #: app/activity/templates/activity/settings.html:5 app/templates/admin.html:19
-#: app/templates/settings/index.html:24
+#: app/templates/settings/index.html:25
 msgid "Activity"
 msgstr ""
 
@@ -972,70 +972,74 @@ msgstr ""
 msgid "Wizarr could not create your account on %(servers)s. Try again."
 msgstr ""
 
-#: app/blueprints/settings/routes.py:87 app/blueprints/setup/routes.py:232
+#: app/blueprints/settings/routes.py:88 app/blueprints/setup/routes.py:232
 msgid "Server URL"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:90
+#: app/blueprints/settings/routes.py:91
 #: app/templates/servers/_server_form.html:55
 #: app/templates/settings/connections/_fields.html:36
 #: app/templates/setup/server.html:91
 msgid "API Key"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:90
+#: app/blueprints/settings/routes.py:91
 msgid "Username/Password"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:93 app/blueprints/setup/routes.py:235
+#: app/blueprints/settings/routes.py:94 app/blueprints/setup/routes.py:235
 #, python-brace-format
 msgid "Missing required fields: {fields}"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:96 app/blueprints/settings/routes.py:99
-#: app/blueprints/settings/routes.py:111
+#: app/blueprints/settings/routes.py:97 app/blueprints/settings/routes.py:100
+#: app/blueprints/settings/routes.py:112
 #: app/templates/settings/passkeys/passkey_error.html:6
 #: app/templates/settings/passkeys/passkey_register.html:24
 msgid "Error"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:110 app/blueprints/setup/routes.py:332
+#: app/blueprints/settings/routes.py:111 app/blueprints/setup/routes.py:332
 msgid "Library scan failed"
 msgstr ""
 
 #: app/blueprints/settings/routes.py:174
+msgid "Mailing settings saved successfully!"
+msgstr ""
+
+#: app/blueprints/settings/routes.py:203
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
 msgid_plural "Successfully cleaned %(num)d expired users."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/blueprints/settings/routes.py:181
+#: app/blueprints/settings/routes.py:210
 msgid "No expired users found to clean."
 msgstr ""
 
-#: app/blueprints/settings/routes.py:185
+#: app/blueprints/settings/routes.py:214
 #, python-brace-format
 msgid "Failed to clean expired users: {error}"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:245
+#: app/blueprints/settings/routes.py:274
 msgid "LDAP configuration saved successfully"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:320
+#: app/blueprints/settings/routes.py:349
 msgid "LDAP not configured or disabled"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:330
+#: app/blueprints/settings/routes.py:359
 msgid "No groups found in LDAP"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:390
+#: app/blueprints/settings/routes.py:419
 msgid "LDAP is not configured"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:399
+#: app/blueprints/settings/routes.py:428
 #, python-format
 msgid "Failed to list LDAP users: %(error)s"
 msgstr ""
@@ -1225,7 +1229,8 @@ msgid ""
 "letter, and one number."
 msgstr ""
 
-#: app/forms/admin.py:43 app/forms/admin.py:57 app/templates/invite.html:172
+#: app/forms/admin.py:43 app/forms/admin.py:57
+#: app/templates/email/user_lifecycle.html:105 app/templates/invite.html:172
 #: app/templates/login.html:37 app/templates/modals/create-admin.html:8
 #: app/templates/modals/edit-admin.html:8 app/templates/settings/admins.html:18
 #: app/templates/settings/admins.html:21
@@ -1259,6 +1264,70 @@ msgstr ""
 msgid "Please confirm the new password."
 msgstr ""
 
+#: app/forms/general.py:65 app/templates/settings/general.html:51
+msgid "Protect Wizard Access"
+msgstr ""
+
+#: app/forms/general.py:68 app/templates/settings/general.html:59
+msgid "Expiry Action"
+msgstr ""
+
+#: app/forms/general.py:70 app/templates/settings/general.html:6
+msgid "Delete User"
+msgstr ""
+
+#: app/forms/general.py:71 app/templates/settings/general.html:6
+msgid "Disable User (if supported)"
+msgstr ""
+
+#: app/forms/general.py:138 app/templates/settings/mailing.html:8
+msgid "Enable User Lifecycle Emails"
+msgstr ""
+
+#: app/forms/general.py:140 app/templates/settings/mailing.html:15
+msgid "SMTP Host"
+msgstr ""
+
+#: app/forms/general.py:142 app/templates/settings/mailing.html:16
+msgid "SMTP Port"
+msgstr ""
+
+#: app/forms/general.py:146 app/templates/settings/mailing.html:19
+msgid "SMTP Username"
+msgstr ""
+
+#: app/forms/general.py:147 app/templates/settings/mailing.html:20
+msgid "SMTP Password"
+msgstr ""
+
+#: app/forms/general.py:149 app/templates/settings/mailing.html:33
+msgid "Sender Email Address"
+msgstr ""
+
+#: app/forms/general.py:151 app/templates/settings/mailing.html:34
+msgid "Sender Name"
+msgstr ""
+
+#: app/forms/general.py:153 app/templates/settings/mailing.html:23
+msgid "Use STARTTLS"
+msgstr ""
+
+#: app/forms/general.py:155 app/templates/settings/mailing.html:24
+msgid "Use SSL/TLS"
+msgstr ""
+
+#: app/forms/general.py:157 app/templates/settings/mailing.html:9
+msgid "Email Language"
+msgstr ""
+
+#: app/forms/general.py:180
+msgid "This field is required when SMTP emails are enabled."
+msgstr ""
+
+#: app/forms/general.py:186
+msgid "Choose either STARTTLS or SSL/TLS, not both."
+msgstr ""
+
 #: app/forms/ldap.py:16
 #, python-format
 msgid ""
@@ -1285,15 +1354,68 @@ msgstr ""
 msgid "Too many attempts. Wait %(seconds)s seconds and try again."
 msgstr ""
 
-#: app/services/expiry.py:398
+#: app/services/email.py:146
+msgid "Your account is now active"
+msgstr ""
+
+#: app/services/email.py:147
+#, python-brace-format
+msgid "Your access to {server} has been activated."
+msgstr ""
+
+#: app/services/email.py:150
+msgid "You can now sign in and start using your media access."
+msgstr ""
+
+#: app/services/email.py:155
+msgid "Your account has expired"
+msgstr ""
+
+#: app/services/email.py:156
+#, python-brace-format
+msgid "Your access to {server} has expired."
+msgstr ""
+
+#: app/services/email.py:160
+#, python-brace-format
+msgid ""
+"Your invitation has reached its end date and your account has been "
+"{action}."
+msgstr ""
+
+#: app/services/email.py:165
+msgid "Your account has been deleted"
+msgstr ""
+
+#: app/services/email.py:166
+#, python-brace-format
+msgid "Your access to {server} has been removed."
+msgstr ""
+
+#: app/services/email.py:170
+msgid ""
+"Your account has been removed. If you believe this was a mistake, please "
+"contact your administrator."
+msgstr ""
+
+#: app/services/email.py:252 app/services/email.py:256
+msgid "deleted"
+msgstr ""
+
+#: app/services/email.py:275
+#, python-brace-format
+msgid "{headline} · {server}"
+msgstr ""
+
+#: app/services/expiry.py:411
 msgid "Wizarr cannot enable this account now. Load the page again."
 msgstr ""
 
-#: app/services/expiry.py:401
+#: app/services/expiry.py:414
 msgid "This date is in the past. Choose a later date."
 msgstr ""
 
-#: app/services/expiry.py:408
+#: app/services/expiry.py:421
 #, python-format
 msgid ""
 "%(server)s refused the request or did not answer. Nothing changed in "
@@ -1660,7 +1782,7 @@ msgid "Servers"
 msgstr ""
 
 #: app/templates/admin.html:20 app/templates/settings/index.html:8
-#: app/templates/settings/index.html:34 app/templates/settings/index.html:39
+#: app/templates/settings/index.html:35 app/templates/settings/index.html:40
 msgid "Settings"
 msgstr ""
 
@@ -1936,7 +2058,7 @@ msgid "Enter your username"
 msgstr ""
 
 #: app/templates/admin/user.html:197 app/templates/admin/user.html:200
-#: app/templates/invite.html:174
+#: app/templates/email/user_lifecycle.html:113 app/templates/invite.html:174
 msgid "Email"
 msgstr ""
 
@@ -1992,7 +2114,7 @@ msgid "Local Account"
 msgstr ""
 
 #: app/templates/login.html:33 app/templates/settings/admins.html:25
-#: app/templates/settings/index.html:28
+#: app/templates/settings/index.html:29
 msgid "LDAP"
 msgstr ""
 
@@ -2322,7 +2444,7 @@ msgid "Server is currently unreachable"
 msgstr ""
 
 #: app/templates/admin/needs_you_card.html:65
-#: app/templates/settings/index.html:27
+#: app/templates/settings/index.html:28
 msgid "Admins"
 msgstr ""
 
@@ -2774,6 +2896,31 @@ msgstr ""
 
 #: app/templates/components/form.html:69
 msgid "Show password"
+msgstr ""
+
+#: app/templates/email/layout.html:129
+#, python-brace-format
+msgid "Sent by Wizarr on {sent_at}."
+msgstr ""
+
+#: app/templates/email/user_lifecycle.html:32
+#, python-brace-format
+msgid "Hello {username},"
+msgstr ""
+
+#: app/templates/email/user_lifecycle.html:109
+msgid "Expiry Date"
+msgstr ""
+
+#: app/templates/email/user_lifecycle.html:121
+#: app/templates/wizard/done.html:39
+#, python-format
+msgid "Open %(server_type)s"
+msgstr ""
+
+#: app/templates/email/user_lifecycle.html:124
+#: app/templates/wizard/done.html:42
+msgid "Get the app"
 msgstr ""
 
 #: app/templates/error/400.html:4 app/templates/error/400.html:10
@@ -3554,7 +3701,7 @@ msgstr ""
 msgid "Add Administrator"
 msgstr ""
 
-#: app/templates/settings/api_keys.html:8 app/templates/settings/index.html:29
+#: app/templates/settings/api_keys.html:8 app/templates/settings/index.html:30
 msgid "API Keys"
 msgstr ""
 
@@ -3564,7 +3711,7 @@ msgstr ""
 
 #: app/templates/settings/connections.html:10
 #: app/templates/settings/connections/form.html:19
-#: app/templates/settings/index.html:22 app/templates/settings/index.html:23
+#: app/templates/settings/index.html:23 app/templates/settings/index.html:24
 msgid "Connections"
 msgstr ""
 
@@ -3626,14 +3773,6 @@ msgstr ""
 #: app/templates/settings/connections.html:71
 #: app/templates/settings/connections/form.html:10
 msgid "Edit Connection"
-msgstr ""
-
-#: app/templates/settings/general.html:6
-msgid "Delete User"
-msgstr ""
-
-#: app/templates/settings/general.html:6
-msgid "Disable User (if supported)"
 msgstr ""
 
 #: app/templates/settings/general.html:7
@@ -3725,10 +3864,6 @@ msgid "Manage user access and permissions"
 msgstr ""
 
 #: app/templates/settings/general.html:51
-msgid "Protect Wizard Access"
-msgstr ""
-
-#: app/templates/settings/general.html:51
 msgid "Control access to the wizard setup process"
 msgstr ""
 
@@ -3738,10 +3873,6 @@ msgstr ""
 
 #: app/templates/settings/general.html:53
 msgid "Configure what happens to users when their access expires"
-msgstr ""
-
-#: app/templates/settings/general.html:59
-msgid "Expiry Action"
 msgstr ""
 
 #: app/templates/settings/general.html:59
@@ -3809,15 +3940,19 @@ msgstr ""
 msgid "Alerts"
 msgstr ""
 
-#: app/templates/settings/index.html:26
+#: app/templates/settings/index.html:21
+msgid "Mailing"
+msgstr ""
+
+#: app/templates/settings/index.html:27
 msgid "Access"
 msgstr ""
 
-#: app/templates/settings/index.html:30
+#: app/templates/settings/index.html:31
 msgid "Audit"
 msgstr ""
 
-#: app/templates/settings/index.html:35
+#: app/templates/settings/index.html:36
 msgid "Manage your application settings and preferences"
 msgstr ""
 
@@ -3983,6 +4118,62 @@ msgstr ""
 msgid ""
 "Required for admin login via LDAP: only members of this LDAP group can "
 "sign in as admins"
+msgstr ""
+
+#: app/templates/settings/mailing.html:6
+msgid "User Lifecycle Emails"
+msgstr ""
+
+#: app/templates/settings/mailing.html:6
+msgid "Send activation, expiry, and deletion emails to your users."
+msgstr ""
+
+#: app/templates/settings/mailing.html:8
+msgid ""
+"When enabled, Wizarr will email users when their account is activated, "
+"expires, or is deleted."
+msgstr ""
+
+#: app/templates/settings/mailing.html:9
+msgid ""
+"Language used for outgoing emails. Missing translations fall back to "
+"English."
+msgstr ""
+
+#: app/templates/settings/mailing.html:12
+msgid "SMTP Server"
+msgstr ""
+
+#: app/templates/settings/mailing.html:12
+msgid "Connection and authentication settings"
+msgstr ""
+
+#: app/templates/settings/mailing.html:20
+msgid "Leave blank to keep the current password"
+msgstr ""
+
+#: app/templates/settings/mailing.html:20
+msgid "A password is already stored securely."
+msgstr ""
+
+#: app/templates/settings/mailing.html:23
+msgid "Recommended for port 587 connections."
+msgstr ""
+
+#: app/templates/settings/mailing.html:24
+msgid "Use this instead of STARTTLS for implicit TLS servers."
+msgstr ""
+
+#: app/templates/settings/mailing.html:31
+msgid "Sender"
+msgstr ""
+
+#: app/templates/settings/mailing.html:31
+msgid "How outgoing emails appear to recipients"
+msgstr ""
+
+#: app/templates/settings/mailing.html:37
+msgid "Save Mailing Settings"
 msgstr ""
 
 #: app/templates/settings/notifications.html:19
@@ -4978,15 +5169,6 @@ msgstr ""
 
 #: app/templates/wizard/done.html:18
 msgid "Setup complete! Welcome to your media server."
-msgstr ""
-
-#: app/templates/wizard/done.html:39
-#, python-format
-msgid "Open %(server_type)s"
-msgstr ""
-
-#: app/templates/wizard/done.html:42
-msgid "Get the app"
 msgstr ""
 
 #: app/templates/wizard/done.html:47 app/templates/wizard/done.html:53

@@ -1,0 +1,22 @@
+{# The text version of user_lifecycle.html. babel.cfg has no .txt files, so each text must also be in an HTML template or in Python. -#}
+{% from "public/macros.html" import app_urls, server_label -%}
+{{ _("Hello {username},").format(username=user.username) }}
+
+{{ content.summary }}
+{{ content.note }}
+
+{{ _("Server") }}: {{ server_name }}
+{{ _("Username") }}: {{ user.username }}
+{{ _("Email") }}: {{ user.email }}
+{% if expires_at -%}
+{{ _("Expiry Date") }}: {{ expires_at|localized_date }}
+{% endif %}
+{%- if content.status == "activated" %}
+{% if server_url -%}
+{{ _("Open %(server_type)s", server_type=server_label(server_type)) }}: {{ server_url }}
+{% endif %}
+{%- if app_urls.get(server_type) -%}
+{{ _("Get the app") }}: {{ app_urls[server_type] }}
+{% endif %}
+{%- endif %}
+{{ _("Sent by Wizarr on {sent_at}.").format(sent_at=sent_at|localized_date) }}

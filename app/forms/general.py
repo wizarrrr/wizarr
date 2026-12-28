@@ -1,6 +1,22 @@
+from flask import current_app
+from flask_babel import gettext as _
+from flask_babel import lazy_gettext as _l
 from flask_wtf import FlaskForm
-from wtforms import BooleanField, Field, SelectField, StringField
-from wtforms.validators import DataRequired, Optional, ValidationError
+from wtforms import (
+    BooleanField,
+    Field,
+    IntegerField,
+    PasswordField,
+    SelectField,
+    StringField,
+)
+from wtforms.validators import (
+    DataRequired,
+    Email,
+    NumberRange,
+    Optional,
+    ValidationError,
+)
 
 from app.forms.validators import strip_filter
 from app.services.invite_defaults import (
@@ -46,13 +62,13 @@ class GeneralSettingsForm(FlaskForm):
         validators=[_valid_public_url],
     )
     wizard_acl_enabled = BooleanField(
-        "Protect Wizard Access", default=True, validators=[Optional()]
+        str(_l("Protect Wizard Access")), default=True, validators=[Optional()]
     )
     expiry_action = SelectField(
-        "Expiry Action",
+        str(_l("Expiry Action")),
         choices=[
-            ("delete", "Delete User"),
-            ("disable", "Disable User (if supported)"),
+            ("delete", str(_l("Delete User"))),
+            ("disable", str(_l("Disable User (if supported)"))),
         ],
         default="delete",
         validators=[DataRequired()],
@@ -115,3 +131,60 @@ class GeneralSettingsForm(FlaskForm):
             (str(server.id), server.name)
             for server in MediaServer.query.order_by(MediaServer.name).all()
         ]
+
+
+class MailingSettingsForm(FlaskForm):
+    smtp_enabled = BooleanField(
+        _l("Enable User Lifecycle Emails"), validators=[Optional()]
+    )
+    smtp_host = StringField(_l("SMTP Host"), validators=[Optional()])
+    smtp_port = IntegerField(
+        _l("SMTP Port"),
+        validators=[Optional(), NumberRange(min=1, max=65535)],
+        default=587,
+    )
+    smtp_username = StringField(_l("SMTP Username"), validators=[Optional()])
+    smtp_password = PasswordField(_l("SMTP Password"), validators=[Optional()])
+    smtp_from_address = StringField(
+        _l("Sender Email Address"), validators=[Optional(), Email()]
+    )
+    smtp_from_name = StringField(_l("Sender Name"), validators=[Optional()])
+    smtp_use_tls = BooleanField(
+        _l("Use STARTTLS"), default=True, validators=[Optional()]
+    )
+    smtp_use_ssl = BooleanField(_l("Use SSL/TLS"), validators=[Optional()])
+    smtp_language = SelectField(
+        _l("Email Language"),
+        choices=[],
+        default="en",
+        validators=[DataRequired()],
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.smtp_language.choices = list(current_app.config["LANGUAGES"].items())
+
+    def validate(self, extra_validators=None):  # type: ignore[override]
+        is_valid = super().validate(extra_validators=extra_validators)
+        if not self.smtp_enabled.data:
+            return is_valid
+
+        required_fields = {
+            "smtp_host": self.smtp_host,
+            "smtp_port": self.smtp_port,
+            "smtp_from_address": self.smtp_from_address,
+        }
+        for field in required_fields.values():
+            if not field.data:
+                field.errors.append(
+                    _("This field is required when SMTP emails are enabled.")
+                )
+                is_valid = False
+
+        if self.smtp_use_tls.data and self.smtp_use_ssl.data:
+            self.smtp_use_ssl.errors.append(
+                _("Choose either STARTTLS or SSL/TLS, not both.")
+            )
+            is_valid = False
+
+        return is_valid
