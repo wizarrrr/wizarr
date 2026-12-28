@@ -311,7 +311,9 @@ the details. Mail clients know much less CSS than browsers:
   address. `scripts/render_email_images.py` makes the files in
   `static/img/email/`. The email must also be clear without its images.
 - There is no request, so no `url_for()`. Never show the internal `url` of a
-  server; `server_url` is its public address.
+  server; `server_url` is its public address, or nothing.
+- The guest chooses the username. Use it only after `_safe_name()`: mail
+  clients make a link of a name with a dot.
 - Each email has a text version (`.txt`) with the same content.
 - Check an email at 320 px, with a long username and address, in both themes.
 
