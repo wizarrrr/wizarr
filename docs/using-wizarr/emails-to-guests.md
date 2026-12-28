@@ -28,7 +28,7 @@ You need a mail server that sends the emails. It can be the server of your email
 
    For port `465`, turn **Use STARTTLS** off and **Use SSL/TLS** on.
 3. Type your own address under **Test Email**, and select **Send a test email**. You do not have to save first.
-4. Turn on **Enable User Lifecycle Emails**, and save.
+4. Turn on **Send emails to guests**, and save.
 
 {% hint style="info" %}
 Many providers do not accept your normal password here. Make an **app password** in the settings of your email account, and use that one.

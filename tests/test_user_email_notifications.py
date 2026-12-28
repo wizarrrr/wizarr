@@ -113,8 +113,9 @@ def test_mailing_settings_route_renders_for_logged_in_admin(admin_client):
     html = response.get_data(as_text=True)
 
     assert response.status_code == 200
-    assert "User Lifecycle Emails" in html
-    assert "Enable User Lifecycle Emails" in html
+    assert "Emails to guests" in html
+    assert "Send emails to guests" in html
+    assert "ifecycle" not in html
     assert 'role="switch"' in html
     assert "data-password-toggle" in html
     # All configured Wizarr languages should be selectable, not just en/de.

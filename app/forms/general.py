@@ -156,9 +156,7 @@ def _valid_mail_host(form, field):  # noqa: ARG001 - WTForms signature
 
 
 class MailingSettingsForm(FlaskForm):
-    smtp_enabled = BooleanField(
-        _l("Enable User Lifecycle Emails"), validators=[Optional()]
-    )
+    smtp_enabled = BooleanField(_l("Send emails to guests"), validators=[Optional()])
     smtp_host = StringField(
         _l("SMTP Host"),
         filters=[_bare_host],

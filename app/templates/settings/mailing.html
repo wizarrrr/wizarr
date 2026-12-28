@@ -22,9 +22,9 @@
   </div>
 {% endif %}
 {% call html_form(url_for('settings.mailing_settings'), class="space-y-6", attrs={"id": "mail-settings", "hx-post": url_for('settings.mailing_settings'), "hx-target": "#tab-body", "hx-swap": "innerHTML"}) %}
-  {% call card(_("User Lifecycle Emails"), _("Send activation, expiry, and deletion emails to your users.")) %}
+  {% call card(_("Emails to guests"), _("Wizarr sends an email when an account is active, expires or is deleted.")) %}
     <div class="space-y-4">
-      {{ toggle("smtp_enabled", _("Enable User Lifecycle Emails"), checked=form.smtp_enabled.data, help=_("When enabled, Wizarr will email users when their account is activated, expires, or is deleted.")) }}
+      {{ toggle("smtp_enabled", _("Send emails to guests"), checked=form.smtp_enabled.data) }}
       {{ select("smtp_language", _("Email Language"), form.smtp_language.choices, selected=form.smtp_language.data or "en", help=_("Language used for outgoing emails. Missing translations fall back to English."), error=form.smtp_language.errors|first) }}
     </div>
   {% endcall %}
