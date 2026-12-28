@@ -274,6 +274,18 @@ def test_a_test_without_a_username_does_not_sign_in(
     assert "AUTH" not in other_server.commands
 
 
+def test_the_password_stays_away_from_another_server_without_the_form(
+    saved_server, other_server
+):
+    """The check of the form is not the only one: a save can come between."""
+    settings = {**guest_email.get_smtp_settings(), "smtp_port": other_server.port}
+
+    guest_email.send_test_email(settings, "admin@example.com")
+
+    assert other_server.commands.count("AUTH") <= 1
+    assert other_server.signed_in == []
+
+
 def test_a_test_does_not_use_a_password_that_the_admin_removes(
     admin_client, saved_server
 ):
@@ -646,6 +658,16 @@ def test_a_sender_with_special_letters(admin_client, mail, sender):
     answer = send_test(admin_client, mail, smtp_from_address=sender)
 
     assert "Test email sent" in answer or "did not go out" in answer
+
+
+def test_only_an_admin_can_open_and_save_the_settings(client, admin_user, session):
+    page = client.get("/settings/mailing", headers=HTMX)
+    save = client.post("/settings/mailing", data=form(), headers=HTMX)
+
+    for response in (page, save):
+        assert response.status_code == 302
+        assert "/login" in response.headers["Location"]
+    assert "smtp_host" not in stored()
 
 
 def test_only_an_admin_can_send_a_test(client, session, mail):

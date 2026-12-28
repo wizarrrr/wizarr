@@ -801,6 +801,20 @@ def test_the_email_goes_to_the_guest_of_this_join(mail, remote, guest):
     assert subjects(mail) == [("maya@example.com", f"{ACTIVE} · Films")]
 
 
+def test_no_email_when_wizarr_does_not_know_the_new_account(
+    mail, remote, guest, monkeypatch
+):
+    """Not to noa, who used the same invitation before."""
+    server = add_server("Films")
+    add_invitation("OPEN01", server, unlimited=True)
+    add_user(server, "noa", "noa@example.com", code="OPEN01")
+    monkeypatch.setattr(invites, "find_joined_user", lambda *_a, **_k: None)
+
+    assert join(guest, "OPEN01").status_code == 302
+
+    assert sent(mail) == []
+
+
 def _locked():
     return OperationalError("UPDATE", None, Exception("database is locked"))
 
@@ -842,6 +856,19 @@ def test_one_email_when_wizarr_repairs_the_join(mail, remote, guest, monkeypatch
 
     assert len(calls) == 2
     assert subjects(mail) == [("maya@example.com", f"{ACTIVE} · Films")]
+
+
+def test_two_marks_of_one_join_give_one_email(mail, remote):
+    server = add_server("Films")
+    invitation = add_invitation("OPEN01", server, unlimited=True)
+    user = db.session.get(User, add_user(server, code="OPEN01"))
+
+    with guest_email.collect():
+        invites.mark_server_used(invitation, server.id, user)
+        invites.mark_server_used(invitation, server.id, user)
+
+    [message] = sent(mail)
+    assert text_of(message).count("Films") == 2  # the summary and one account
 
 
 @pytest.mark.parametrize("email", [None, "", "empty", "None"])
@@ -895,16 +922,46 @@ def test_a_delete_that_the_server_refuses(mail, remote, admin_client):
     ]
 
 
-def test_a_failed_remote_delete_without_require_remote(mail, remote):
-
+@pytest.mark.parametrize("refuses", [True, False])
+@pytest.mark.parametrize("one_server", [True, False])
+def test_a_remote_delete_without_require_remote(mail, remote, refuses, one_server):
     server = add_server("Films")
-    first, second = add_user(server), add_user(server, "noa", "noa@example.com")
-    remote.refuses = {"Films"}
+    user_id = add_user(server)
+    remote.refuses = {"Films"} if refuses else set()
 
-    delete_user(first)
-    remove_user_from_server(second, server.id)
+    with guest_email.collect():
+        if one_server:
+            remove_user_from_server(user_id, server.id)
+        else:
+            delete_user(user_id)
 
     assert User.query.count() == 0
+    assert len(sent(mail)) == (0 if refuses else 1)
+
+
+@pytest.mark.parametrize("one_server", [True, False])
+def test_no_deleted_email_when_the_delete_is_not_saved(
+    mail, remote, monkeypatch, one_server
+):
+    server = add_server("Films")
+    user_id = add_user(server)
+
+    def failing_commit():
+        raise _locked()
+
+    with (
+        monkeypatch.context() as patch,
+        pytest.raises(OperationalError),
+        guest_email.collect(),
+    ):
+        patch.setattr(db.session, "commit", failing_commit)
+        if one_server:
+            remove_user_from_server(user_id, server.id)
+        else:
+            delete_user(user_id)
+    db.session.rollback()
+
+    assert db.session.get(User, user_id) is not None
     assert sent(mail) == []
 
 
@@ -925,7 +982,8 @@ def test_removed_from_wizarr_only(mail, remote, admin_client):
     first, second = add_user(server), add_user(server, "noa", "noa@example.com")
 
     admin_client.post("/users/remove-from-wizarr", data={"uids": str(first)})
-    forget_user(second)
+    with guest_email.collect():
+        forget_user(second)
 
     assert User.query.count() == 0
     assert sent(mail) == []
@@ -939,7 +997,8 @@ def test_an_account_that_the_user_sync_drops(mail, remote, monkeypatch):
     )
     monkeypatch.setattr(CLIENTS["jellyfin"], "_apply_remote_user", lambda *_args: None)
 
-    list_users_for_server(server)
+    with guest_email.collect():
+        list_users_for_server(server)
 
     assert [user.token for user in User.query] == ["x"]
     assert sent(mail) == []
@@ -959,11 +1018,31 @@ def test_an_account_that_is_only_in_wizarr(mail, remote, admin_client):
     ("server_type", "changes"),
     [
         ("plex", {"admin": None, "_find_plex_user": lambda _c, _email: None}),
+        # Another request removed the account after the lookup.
+        (
+            "plex",
+            {
+                "admin": SimpleNamespace(removeFriend=_not_found),
+                "_find_plex_user": lambda _c, _email: SimpleNamespace(home=False),
+            },
+        ),
         ("kavita", {"_complete_user_list": lambda _c: {}}),
         (
             "navidrome",
             {
                 "_native_user": lambda _c, _id: None,
+                "_complete_user_list": lambda _c: {},
+            },
+        ),
+        (
+            "navidrome",
+            {
+                "_native_user": lambda _c, _id: {
+                    "id": "x",
+                    "userName": "maya",
+                    "isAdmin": False,
+                },
+                "_native_request": lambda *_args: _not_found_over_http(),
                 "_complete_user_list": lambda _c: {},
             },
         ),
@@ -1035,6 +1114,16 @@ def test_expiry_of_several_accounts_of_a_person(mail, remote):
     [message] = sent(mail)
     assert message["Subject"] == "Your account has expired · Films and Games"
     assert "your account has been disabled" in text_of(message)
+
+
+def test_no_expired_email_when_the_account_was_gone_before(mail, remote):
+    add_expired_users(db.session, action="delete")
+    remote.gone = {"Server"}
+
+    assert len(expiry.disable_or_delete_user_if_expired()) == 1
+
+    assert User.query.count() == 0
+    assert sent(mail) == []
 
 
 @pytest.mark.parametrize("action", ["delete", "disable"])
@@ -1168,6 +1257,24 @@ def test_the_log_has_the_user_id_and_not_the_address(
     assert any(re.search(rf"\b{first}\b", line) for line in lines)
     assert any(re.search(rf"\b{second}\b", line) for line in lines)
     assert "@example.com" not in caplog.text
+
+
+def test_the_saved_failure_has_no_address(mail, remote, admin_client):
+    mail.refuse["RCPT"] = "550 5.1.1 <maya@example.com> No such user"
+
+    _delete(admin_client, add_user(add_server("Films")))
+    wait_until_sent()
+
+    failure = Settings.query.filter_by(key="smtp_last_failure").one().value
+    assert failure and "No such user" in failure
+    assert "maya@example.com" not in failure
+
+
+def test_a_mailbox_does_not_answer_these_emails(mail, remote, admin_client):
+    _delete(admin_client, add_user(add_server("Films")))
+
+    [message] = sent(mail)
+    assert message["Auto-Submitted"] == "auto-generated"
 
 
 def test_the_admin_sees_an_email_that_failed(mail, remote, guest, admin_client):
