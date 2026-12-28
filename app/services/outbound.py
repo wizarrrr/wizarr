@@ -66,8 +66,8 @@ class BlockedURLError(requests.exceptions.InvalidURL):
     """Wizarr refused to send a request to this URL."""
 
 
-class _BlockedAddress(Exception):
-    """Raised inside urllib3 when a connection reaches a refused address.
+class BlockedAddress(Exception):
+    """Raised by ``check_peer`` when a connection reaches a refused address.
 
     It is not an OSError, so urllib3 does not retry it or wrap it.
     ``_GuardedAdapter.send`` changes it into a ``BlockedURLError``.
@@ -163,6 +163,13 @@ def url_error(url: str | None, *, check_scheme: bool = True) -> str | None:
     return None
 
 
+def host_error(host: str) -> str | None:
+    """As ``url_error``, for a host name or an IP address without a scheme."""
+    if _address_is_blocked(_ascii_host(host)):
+        return _blocked_message()
+    return None
+
+
 class OutboundURL:
     """WTForms validator that applies ``url_error``. An empty field passes."""
 
@@ -176,21 +183,22 @@ class OutboundURL:
 # ---------------------------------------------------------------------------
 
 
-def _check_peer(sock: socket.socket) -> socket.socket:
+def check_peer(sock: socket.socket) -> socket.socket:
+    """Return *sock*, or close it and raise when its other end is a refused address."""
     if _address_is_blocked(sock.getpeername()[0]):
         sock.close()
-        raise _BlockedAddress
+        raise BlockedAddress
     return sock
 
 
 class _GuardedHTTPConnection(HTTPConnection):
     def _new_conn(self) -> socket.socket:
-        return _check_peer(super()._new_conn())
+        return check_peer(super()._new_conn())
 
 
 class _GuardedHTTPSConnection(HTTPSConnection):
     def _new_conn(self) -> socket.socket:
-        return _check_peer(super()._new_conn())
+        return check_peer(super()._new_conn())
 
 
 class _GuardedHTTPConnectionPool(HTTPConnectionPool):
@@ -268,7 +276,7 @@ class _GuardedAdapter(HTTPAdapter):
     def send(self, request, *args, **kwargs):
         try:
             return super().send(request, *args, **kwargs)
-        except _BlockedAddress:
+        except BlockedAddress:
             raise BlockedURLError(_blocked_message(), request=request) from None
         except requests.RequestException as exc:
             redact_exception(exc)

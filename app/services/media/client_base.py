@@ -334,6 +334,10 @@ class MediaClient(ABC):
     # Most servers store their own user id in ``token``.
     _user_key: str = "token"
 
+    # True when ``delete_user`` found no account to delete. Then the guest gets
+    # no email about the delete.
+    account_was_gone: bool = False
+
     def _get_server_users(self) -> list[User]:
         """Return the stored users of this server."""
         server_id = getattr(self, "server_id", None)
@@ -1314,6 +1318,7 @@ class RestApiMixin(MediaClient):
                     f"404 for the account '{user_id}', but it is on the user list"
                 ) from exc
             logging.info("The account %s is already gone on the server", user_id)
+            self.account_was_gone = True
 
     # Convenience helpers ------------------------------------------------
 

@@ -223,7 +223,7 @@ def _settings() -> dict[str, str | None]:
     data: dict[str, str | None] = {
         s.key: s.value
         for s in Settings.query.all()
-        if s.key not in LEGACY_KEYS | PRIVATE_KEYS
+        if s.key not in LEGACY_KEYS | PRIVATE_KEYS and not s.key.startswith("smtp_")
     }
 
     # ------------------------------------------------------------------

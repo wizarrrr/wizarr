@@ -11,6 +11,7 @@ from flask_babel import gettext as _
 
 from app.extensions import db
 from app.models import ExpiredUser, Invitation, User, invitation_servers
+from app.services import email as guest_email
 from app.services.media.service import delete_user, disable_user, enable_user
 
 try:
@@ -271,11 +272,16 @@ def _delete_expired_user(user_id: int) -> None:
     apps) before its only local write, so no write transaction is open
     during the remote calls. The local delete is one short transaction.
     """
-    delete_user(user_id, commit=False, require_remote=True)
+    user = db.session.get(User, user_id)
+    account = guest_email.account_of(user, "deleted") if user else None
+    confirmed = delete_user(user_id, commit=False, require_remote=True)
     db.session.commit()
+    if confirmed:
+        guest_email.expired(account)
 
 
 @_one_expiry_run_at_a_time
+@guest_email.collect()
 def delete_user_if_expired() -> list[int]:
     """
     Find users whose `expires` < now, delete them from their associated media servers
@@ -358,12 +364,14 @@ def _disable_expired_user(user: User) -> bool:
     success, so no write transaction is open during the remote call.
     Returns False when the remote disable failed. Then nothing is written.
     """
+    account = guest_email.account_of(user, "disabled")
     if not disable_user(user.id, commit=False):
         db.session.rollback()
         return False
     user.is_disabled = True
     db.session.flush()
     db.session.commit()
+    guest_email.expired(account)
     return True
 
 
@@ -428,6 +436,7 @@ def _forget_expiry_events(user: User) -> None:
 
 
 @_one_expiry_run_at_a_time
+@guest_email.collect()
 def disable_or_delete_user_if_expired() -> list[int]:
     """
     Find users whose `expires` < now, and either disable or delete them based on
