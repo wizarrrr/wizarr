@@ -197,9 +197,7 @@ def send_test_email():
     elif not guest_email.is_address(address):
         problem = _("Enter one email address for the test.")
     else:
-        error = guest_email.send_test_email(
-            form.data, form.smtp_password.data or "", address
-        )
+        error = guest_email.send_test_email(form.data, address)
         problem = smtp.REASONS[error.reason] if error else None
         if error is None:
             guest_email.clear_failure()

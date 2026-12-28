@@ -36,7 +36,7 @@
       </div>
       <div class="grid gap-4 sm:grid-cols-2">
         {{ field("smtp_username", _("SMTP Username"), value=form.smtp_username.data, autocomplete="username", error=form.smtp_username.errors|first) }}
-        {{ field("smtp_password", _("SMTP Password"), type="password", autocomplete="new-password", placeholder=_("Leave blank to keep the current password"), help=_("A password is already stored securely.") if has_saved_password else None, error=form.smtp_password.errors|first) }}
+        {{ field("smtp_password", _("SMTP Password"), type="password", autocomplete="new-password", placeholder=_("Leave blank to keep the current password") if has_saved_password and not form.smtp_password.errors else "", help=_("A password is already stored securely.") if has_saved_password else None, error=form.smtp_password.errors|first) }}
       </div>
       {% if has_saved_password %}{{ checkbox("smtp_remove_password", _("Remove the saved password")) }}{% endif %}
       <div class="grid gap-x-6 border-t border-line pt-4 sm:grid-cols-2">

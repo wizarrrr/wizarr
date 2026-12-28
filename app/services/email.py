@@ -59,7 +59,7 @@ SMTP_SETTING_DEFAULTS: dict[str, Any] = {
     "smtp_verify_cert": True,
     "smtp_language": "en",
 }
-# Encrypted. Only _saved_password() reads it.
+# Encrypted. It belongs to the saved mail server: see _is_saved_server().
 _PASSWORD_KEY = "smtp_password"  # noqa: S105
 _FAILURE_KEY = "smtp_last_failure"
 
@@ -103,8 +103,37 @@ def get_smtp_settings() -> dict[str, Any]:
     return settings
 
 
+def _is_saved_server(settings: dict[str, Any]) -> bool:
+    """True when *settings* have the host and the port of the saved server.
+
+    The saved password is only for this server. The port counts too: another
+    program can listen on another port of the same computer. The username does
+    not count, because the same server gets the password.
+    """
+
+    def server(values: dict[str, Any]) -> tuple[str, int]:
+        port = values["smtp_port"] or SMTP_SETTING_DEFAULTS["smtp_port"]
+        return (values["smtp_host"] or "").lower(), port
+
+    saved = get_smtp_settings()
+    return server({**saved, **settings}) == server(saved)
+
+
+def needs_password_again(form: dict[str, Any]) -> bool:
+    """True when *form* has another server and a username, but no password."""
+    return bool(
+        form["smtp_host"]
+        and form["smtp_username"]
+        and not form["smtp_password"]
+        and not form["smtp_remove_password"]
+        and has_smtp_password()
+        and not _is_saved_server(form)
+    )
+
+
 def save_smtp_settings(data: dict[str, Any]) -> None:
-    """Save the form. An empty password keeps the saved one."""
+    """Save the form. An empty password keeps the saved one for its server."""
+    keep_password = _is_saved_server(data) and not data.get("smtp_remove_password")
     for key, default in SMTP_SETTING_DEFAULTS.items():
         if key not in data:
             continue
@@ -116,7 +145,7 @@ def save_smtp_settings(data: dict[str, Any]) -> None:
         _store(key, "" if value is None else str(value))
     if password := data.get("smtp_password"):
         _store(_PASSWORD_KEY, encrypt_credential(password))
-    elif data.get("smtp_remove_password"):
+    elif not keep_password:
         _store(_PASSWORD_KEY, "")
     _store(_FAILURE_KEY, "")
     db.session.commit()
@@ -126,13 +155,20 @@ def has_smtp_password() -> bool:
     return bool(_value(_PASSWORD_KEY))
 
 
-def _mail_server(settings: dict[str, Any], password: str = "") -> smtp.MailServer:
-    """The mail server of *settings*, with *password* or else the saved one."""
+def _mail_server(settings: dict[str, Any]) -> smtp.MailServer:
+    """The mail server of *settings*: the saved settings, or a form."""
+    password = settings.get("smtp_password")
+    if (
+        not password
+        and not settings.get("smtp_remove_password")
+        and _is_saved_server(settings)
+    ):
+        password = decrypt_credential(_value(_PASSWORD_KEY))
     return smtp.MailServer(
         host=settings["smtp_host"],
         port=settings["smtp_port"],
         username=settings["smtp_username"],
-        password=password or decrypt_credential(_value(_PASSWORD_KEY)),
+        password=password or "",
         starttls=settings["smtp_use_tls"],
         tls=settings["smtp_use_ssl"],
         verify_certificate=settings["smtp_verify_cert"],
@@ -358,12 +394,10 @@ def _deliver(app: Flask, emails: list[tuple[str, list[Account]]]) -> None:
             logging.error("The emails to guests failed: %s", type(exc).__name__)
 
 
-def send_test_email(
-    settings: dict[str, Any], password: str, address: str
-) -> smtp.MailError | None:
+def send_test_email(settings: dict[str, Any], address: str) -> smtp.MailError | None:
     """Send the test email now, and return the problem or None."""
     try:
-        server = _mail_server(settings, password)
+        server = _mail_server(settings)
     except InvalidToken:
         return smtp.MailError("saved_password")
     db.session.rollback()

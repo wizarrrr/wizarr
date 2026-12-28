@@ -135,6 +135,154 @@ def test_a_password_that_wizarr_cannot_read(admin_client, mail, secrets_file):
     assert mail.connections == 0
 
 
+# ─── The saved password belongs to the saved mail server ─────────────────
+
+
+TYPE_AGAIN = "The mail server changed. Type the password again."
+
+
+@pytest.fixture
+def saved_server(admin_client, mail):
+    """The first mail server, saved with its password."""
+    save(admin_client, mail, smtp_username="mailer", smtp_password=SMTP_PASSWORD)
+    return mail
+
+
+@pytest.fixture
+def other_server():
+    with fake_smtp() as server:
+        server.accounts = {"mailer": SMTP_PASSWORD}
+        yield server
+
+
+@pytest.mark.parametrize("enabled", ["1", None])
+def test_another_host_needs_the_password(admin_client, saved_server, enabled):
+    saved_server.accounts = {"mailer": SMTP_PASSWORD}
+    before = stored()
+    changes = {
+        "smtp_host": "localhost",
+        "smtp_username": "mailer",
+        "smtp_enabled": enabled,
+    }
+
+    answer = send_test(admin_client, saved_server, **changes)
+    page = save(admin_client, saved_server, **changes)
+
+    assert "AUTH" not in saved_server.commands
+    assert saved_server.connections == 0
+    assert stored() == before
+    assert TYPE_AGAIN in answer
+    assert 'id="field-smtp_password-error"' in page and TYPE_AGAIN in page
+
+
+def test_another_port_needs_the_password(admin_client, saved_server, other_server):
+    """Another program can listen on another port of the same computer."""
+    before = stored()
+
+    answer = send_test(admin_client, other_server, smtp_username="mailer")
+    page = save(admin_client, other_server, smtp_username="mailer")
+
+    assert "AUTH" not in other_server.commands
+    assert other_server.connections == 0
+    assert stored() == before
+    assert TYPE_AGAIN in answer and TYPE_AGAIN in page
+
+
+def test_another_host_with_the_password(admin_client, saved_server, other_server):
+    new = {"smtp_username": "mailer", "smtp_password": SMTP_PASSWORD}
+
+    assert "Test email sent" in send_test(admin_client, other_server, **new)
+    assert TYPE_AGAIN not in save(admin_client, other_server, **new)
+
+    assert "Test email sent" in send_test(
+        admin_client, other_server, smtp_username="mailer"
+    )
+    assert other_server.signed_in == ["mailer", "mailer"]
+
+
+@pytest.mark.parametrize(
+    ("saved", "typed"),
+    [
+        ("localhost", "LocalHost"),
+        ("LOCALHOST", " localhost "),
+        ("::1", "[::1]"),
+    ],
+)
+def test_the_same_host_in_another_form(admin_client, saved, typed):
+    login = {"smtp_username": "mailer"}
+    save(admin_client, smtp_host=saved, smtp_password=SMTP_PASSWORD, **login)
+    password = stored()["smtp_password"]
+
+    page = save(admin_client, smtp_host=typed, smtp_from_name="New name", **login)
+
+    assert TYPE_AGAIN not in page
+    assert stored()["smtp_from_name"] == "New name"
+    assert stored()["smtp_password"] == password
+
+
+def test_another_username_on_the_same_server(admin_client, saved_server):
+    saved_server.accounts = {"second": SMTP_PASSWORD}
+
+    answer = send_test(admin_client, saved_server, smtp_username="second")
+
+    assert "Test email sent" in answer
+    assert saved_server.signed_in == ["second"]
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"smtp_username": "mailer", "smtp_remove_password": "1"},
+        {"smtp_username": ""},
+        {"smtp_username": "", "smtp_enabled": None},
+    ],
+)
+def test_a_new_server_without_a_password(
+    admin_client, saved_server, other_server, changes
+):
+    """The password of the first server does not stay for the second one."""
+    saved_server.accounts = {"mailer": SMTP_PASSWORD}
+    page = save(admin_client, other_server, **changes)
+
+    assert TYPE_AGAIN not in page
+    assert stored()["smtp_port"] == str(other_server.port)
+    assert not stored()["smtp_password"]
+    assert "A password is already stored" not in page
+
+    # Not one step later either: the name comes back, or the first server.
+    for server in (other_server, saved_server):
+        save(admin_client, server, smtp_username="mailer")
+        send_test(admin_client, server, smtp_username="mailer")
+        assert server.signed_in == []
+
+
+def test_no_server_has_no_password(admin_client, saved_server):
+    page = save(admin_client, smtp_enabled=None, smtp_host="", smtp_username="mailer")
+
+    assert TYPE_AGAIN not in page
+    assert not stored()["smtp_password"]
+
+
+def test_a_test_without_a_username_does_not_sign_in(
+    admin_client, saved_server, other_server
+):
+    assert "Test email sent" in send_test(admin_client, other_server)
+
+    assert "AUTH" not in other_server.commands
+
+
+def test_a_test_does_not_use_a_password_that_the_admin_removes(
+    admin_client, saved_server
+):
+    saved_server.accounts = {"mailer": SMTP_PASSWORD}
+
+    send_test(
+        admin_client, saved_server, smtp_username="mailer", smtp_remove_password="1"
+    )
+
+    assert saved_server.signed_in == []
+
+
 # ─── The form ────────────────────────────────────────────────────────────
 
 
@@ -279,6 +427,41 @@ def test_a_name_that_leads_to_a_cloud_metadata_address(admin_client, mail, monke
     assert mail.commands == [] and mail.messages == []
 
 
+class _Peer(socket.socket):
+    """A connection to the fake server that shows another address."""
+
+    address: str
+
+    def getpeername(self):
+        return (self.address, 587)
+
+
+@pytest.mark.parametrize(
+    ("address", "allowed"),
+    [("169.254.1.2", True), ("169.254.1.1", False), ("169.254.1.3", False)],
+)
+def test_the_host_address_of_rootless_podman(
+    admin_client, mail, monkeypatch, address, allowed
+):
+    """The mail server runs on the computer of the container."""
+    connect = socket.create_connection
+
+    def connect_to_the_fake(_address, *args, **kwargs):
+        sock = connect(("127.0.0.1", mail.port), *args, **kwargs)
+        peer = _Peer(fileno=sock.detach())
+        peer.settimeout(5)
+        peer.address = address
+        return peer
+
+    monkeypatch.setattr(socket, "create_connection", connect_to_the_fake)
+
+    answer = send_test(admin_client, mail, smtp_host="host.containers.internal")
+
+    assert ("Test email sent" in answer) is allowed
+    assert ("cloud metadata" in answer) is not allowed
+    assert (mail.commands == []) is not allowed
+
+
 def test_a_server_that_does_not_answer(admin_client, mail, monkeypatch):
     monkeypatch.setattr("app.services.smtp.TIMEOUT", 0.3)
     mail.silent = True
@@ -378,38 +561,3 @@ def test_a_test_email_clears_the_last_failure(admin_client, session, mail):
 
     page = admin_client.get("/settings/mailing", headers=HTMX).get_data(as_text=True)
     assert "550 5.1.1 No such user" not in page
-
-
-class _Peer(socket.socket):
-    """A connection to the fake server that shows another address."""
-
-    address: str
-
-    def getpeername(self):
-        return (self.address, 587)
-
-
-@pytest.mark.parametrize(
-    ("address", "allowed"),
-    [("169.254.1.2", True), ("169.254.1.1", False), ("169.254.1.3", False)],
-)
-def test_the_host_address_of_rootless_podman(
-    admin_client, mail, monkeypatch, address, allowed
-):
-    """The mail server runs on the computer of the container."""
-    connect = socket.create_connection
-
-    def connect_to_the_fake(_address, *args, **kwargs):
-        sock = connect(("127.0.0.1", mail.port), *args, **kwargs)
-        peer = _Peer(fileno=sock.detach())
-        peer.settimeout(5)
-        peer.address = address
-        return peer
-
-    monkeypatch.setattr(socket, "create_connection", connect_to_the_fake)
-
-    answer = send_test(admin_client, mail, smtp_host="host.containers.internal")
-
-    assert ("Test email sent" in answer) is allowed
-    assert ("cloud metadata" in answer) is not allowed
-    assert (mail.commands == []) is not allowed

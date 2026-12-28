@@ -36,7 +36,7 @@ Many providers do not accept your normal password here. Make an **app password**
 
 ## Good to know
 
-* Wizarr keeps the password encrypted in its database and never shows it again. An empty field keeps the saved password. To delete it, select **Remove the saved password**. The key is in `secrets.json`, so a backup needs both files.
+* Wizarr keeps the password encrypted in its database and never shows it again. An empty field keeps the saved password. The password belongs to the saved **SMTP Host** and **SMTP Port**: when you change one of them, type the password again. To delete it, select **Remove the saved password**. The key is in `secrets.json`, so a backup needs both files.
 * Guests do not wait for the mail server, and an email that fails changes nothing for them. Wizarr does not send it again. **Settings** > **Mailing** shows the last email that failed, and the reason.
 * When the container stops, Wizarr first sends the emails that still wait. Docker gives it 10 seconds for that. Emails that still wait after that time are lost.
 * A guest with a Plex server and other servers gets the email after the password step. A guest who stops before that step gets no email.

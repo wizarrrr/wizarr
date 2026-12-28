@@ -22,6 +22,7 @@ from wtforms.validators import (
 )
 
 from app.forms.validators import strip_filter
+from app.services import email as guest_email
 from app.services import outbound
 from app.services.invite_defaults import (
     START_MAX_PEOPLE,
@@ -196,6 +197,13 @@ class MailingSettingsForm(FlaskForm):
 
     def validate(self, extra_validators=None):  # type: ignore[override]
         is_valid = super().validate(extra_validators=extra_validators)
+        server_is_valid = not (self.smtp_host.errors or self.smtp_port.errors)
+        if server_is_valid and guest_email.needs_password_again(self.data):
+            self.smtp_password.errors.append(
+                _("The mail server changed. Type the password again.")
+            )
+            is_valid = False
+
         if not self.smtp_enabled.data:
             return is_valid
 
