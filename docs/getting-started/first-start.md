@@ -8,6 +8,8 @@ When you open a new Wizarr instance for the first time, the setup wizard opens a
 4. **First invitation**: choose when the link expires and if more than one person can use it. Then copy the link and send it.
 5. **Done**: a summary of the setup. Click **Go to dashboard**.
 
+If you run Wizarr with rootless Podman and the media server is on the same machine, use `http://host.containers.internal:PORT` as the **URL (Internal)**. Replace `PORT` with the port of the media server. In the container, `localhost` is the container itself, not your machine.
+
 You can do steps 2, 3 and 4 later: click **Do this later**. While no media server is connected, the **Needs you** card of the dashboard shows **Finish setup**. It opens the wizard at the first step that is not done.
 
 {% hint style="warning" %}

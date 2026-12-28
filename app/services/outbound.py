@@ -13,6 +13,9 @@ loopback and CGNAT addresses stay allowed. Wizarr refuses only:
   (IPv4-mapped, IPv4-compatible, NAT64 64:ff9b::/96, 6to4 2002::/16) is
   refused too.
 
+One link-local address is allowed: 169.254.1.2, the host machine under
+rootless Podman. An IPv6 address that carries it is still refused.
+
 ``url_error`` checks the text of a URL when an admin sends a form.
 ``guarded_session`` checks the address that each connection really goes to,
 so it also refuses a host name that resolves to a refused address. It follows
@@ -47,6 +50,11 @@ BLOCKED_NETWORKS = (
     ipaddress.ip_network("fe80::/10"),
     ipaddress.ip_network("fd00:ec2::254/128"),
 )
+
+# Rootless Podman gives the host machine this address, so that the name
+# host.containers.internal works (--map-guest-addr, see --network pasta in
+# https://docs.podman.io/en/latest/markdown/podman-run.1.html).
+PODMAN_HOST_ADDRESS = ipaddress.IPv4Address("169.254.1.2")
 
 # IPv6 ranges whose last 32 bits are an IPv4 address. IPv4-mapped (::ffff:0:0/96)
 # and 6to4 (2002::/16) have their own properties on IPv6Address.
@@ -89,6 +97,7 @@ def _addresses_to_check(
 def _address_is_blocked(host: str) -> bool:
     """Return True when *host* is an IP address that ``BLOCKED_NETWORKS`` refuses.
 
+    ``PODMAN_HOST_ADDRESS`` is the only exception.
     A host name returns False: this function does not resolve names. Old IPv4
     forms such as ``2852039166`` or ``0xa9.0xfe.0xa9.0xfe`` are checked, because
     the system resolver accepts them as addresses.
@@ -102,6 +111,8 @@ def _address_is_blocked(host: str) -> bool:
             address = ipaddress.IPv4Address(socket.inet_aton(host))
         except OSError:
             return False
+    if address == PODMAN_HOST_ADDRESS:
+        return False
     return any(
         candidate in network
         for candidate in _addresses_to_check(address)

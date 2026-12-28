@@ -17,6 +17,7 @@ connections.
 import base64
 import ipaddress
 import json
+import socket
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from types import SimpleNamespace
@@ -662,6 +663,128 @@ def test_url_error_refuses(app, url, message):
 
 def test_guarded_get_reaches_loopback(listener):
     assert outbound.get(f"{listener.url}/ok", timeout=5).status_code == 200
+
+
+# ─── The host machine under rootless Podman (169.254.1.2) ───────────────────
+
+PODMAN_HOST = "169.254.1.2"
+
+# The addresses next to it, and the metadata and credential services of AWS.
+STILL_REFUSED = [
+    "169.254.1.1",
+    "169.254.1.3",
+    "169.254.169.254",
+    "169.254.170.2",
+    "169.254.170.23",
+]
+
+
+class _PeerSocket(socket.socket):
+    """A loopback socket that reports the peer address in ``peer``."""
+
+    peer: str
+
+    def getpeername(self):
+        return (self.peer, 80)
+
+
+@pytest.fixture
+def fake_network(listener, monkeypatch):
+    """Connect each address to *listener*, but keep the address as the peer.
+
+    The returned dict gives the address that a host name resolves to.
+    """
+    names: dict[str, str] = {}
+
+    def fake_create_connection(address, *args, **kwargs):
+        loopback = socket.create_connection(("127.0.0.1", listener.port))
+        sock = _PeerSocket(fileno=loopback.detach())
+        sock.peer = names.get(address[0], address[0])
+        return sock
+
+    monkeypatch.setattr(
+        urllib3.util.connection, "create_connection", fake_create_connection
+    )
+    return names
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://169.254.1.2:8096",
+        "http://169.254.1.2.:8096",
+        "http://2851995906:8096",
+        "http://0xa9fe0102:8096",
+        "http://0xa9.0xfe.0x1.0x2:8096",
+        "http://169.254.258:8096",
+    ],
+)
+def test_url_error_accepts_the_podman_host_address(app, url):
+    with app.app_context():
+        assert outbound.url_error(url) is None
+
+
+def test_url_error_accepts_an_apprise_url_with_the_podman_host_address(app):
+    with app.app_context():
+        assert outbound.url_error("json://169.254.1.2/x", check_scheme=False) is None
+
+
+@pytest.mark.parametrize(
+    "host",
+    [
+        *STILL_REFUSED,
+        "2851995905",  # 169.254.1.1
+        "0xa9fe0103",  # 169.254.1.3
+        # Podman does not use an IPv6 address that carries 169.254.1.2.
+        "[::ffff:169.254.1.2]",
+        "[::169.254.1.2]",
+        "[64:ff9b::a9fe:102]",
+        "[2002:a9fe:102::1]",
+    ],
+)
+def test_url_error_refuses_the_other_link_local_addresses(app, host):
+    with app.app_context():
+        assert "link-local" in (outbound.url_error(f"http://{host}/") or "")
+        apprise_problem = outbound.url_error(f"json://{host}/", check_scheme=False)
+        assert "link-local" in (apprise_problem or "")
+
+
+@pytest.mark.parametrize("host", [PODMAN_HOST, "host.containers.internal"])
+def test_server_check_reaches_the_podman_host(
+    admin_client, listener, fake_network, host
+):
+    fake_network["host.containers.internal"] = PODMAN_HOST
+    url = f"http://{host}:8096"
+
+    resp = _create_server(admin_client, "jellyfin", url)
+
+    assert resp.status_code == 302
+    assert listener.requests[0]["path"] == "/System/Info"
+    assert MediaServer.query.filter_by(url=url).count() == 1
+
+
+@pytest.mark.parametrize("peer", [*STILL_REFUSED, "::ffff:169.254.1.2"])
+def test_host_name_that_resolves_to_another_link_local_address_is_refused(
+    app, listener, fake_network, peer
+):
+    fake_network["host.containers.internal"] = peer
+
+    with app.app_context(), pytest.raises(outbound.BlockedURLError, match="link-local"):
+        outbound.get("http://host.containers.internal:8096/x", timeout=5)
+
+    assert listener.requests == []
+
+
+def test_redirect_from_the_podman_host_to_a_metadata_address_is_refused(
+    app, listener, fake_network
+):
+    location = "http://169.254.169.254/latest/meta-data/"
+    listener.reply("/r", 302, b"", {"Location": location})
+
+    with app.app_context(), pytest.raises(outbound.BlockedURLError, match="redirected"):
+        outbound.get(f"http://{PODMAN_HOST}:8096/r", timeout=5)
+
+    assert [r["path"] for r in listener.requests] == ["/r"]
 
 
 # ─── Second review: text forms, scans, saved servers, redirects ─────────────
