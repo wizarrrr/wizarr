@@ -1,0 +1,18 @@
+{#- The result of "Send a test email" (settings/mailing.html).
+    Expects: address (str), problem (str or None), answer (str, the words of
+    the mail server). A test that works also removes the notice about the last
+    email that failed. -#}
+{% from "components/alert.html" import alert %}
+{% if problem %}
+  {% call alert(tone="danger", title=_("The test email did not go out")) %}
+    <p>{{ problem }}</p>
+    {% if answer %}
+      <p class="mt-1 break-words text-meta text-fg-muted">
+        {{ _("Answer of the mail server: %(answer)s", answer=answer) }}
+      </p>
+    {% endif %}
+  {% endcall %}
+{% else %}
+  {{ alert(_("Look in the inbox of %(address)s, and also in the spam folder.", address=address), "success", title=_("Test email sent")) }}
+  <div id="mail-failure" hx-swap-oob="delete"></div>
+{% endif %}

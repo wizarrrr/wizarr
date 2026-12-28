@@ -1,0 +1,26 @@
+{# The email of "Send a test email" (Settings > Mailing, services/email.py). #}
+{% extends "email/layout.html" %}
+{% from "email/macros.html" import colors %}
+{% block title %}{{ _("Test email from Wizarr") }}{% endblock title %}
+{% block preview %}{{ _("The mail settings of Wizarr work.") }}{% endblock preview %}
+{% block card %}
+  <h1 align="center"
+      class="text-fg"
+      style="margin:0;
+             font-size:28px;
+             line-height:34px;
+             font-weight:700;
+             letter-spacing:-.5px;
+             color:{{ colors.fg }};
+             text-wrap:balance">{{ _("The mail settings of Wizarr work.") }}</h1>
+  <p align="center"
+     class="text-fg-muted"
+     style="max-width:300px;
+            margin:8px auto 0;
+            font-size:16px;
+            line-height:24px;
+            color:{{ colors.fg_muted }};
+            text-wrap:pretty">
+    {{ _("Your guests can now get an email when their account is active, expires or is deleted.") }}
+  </p>
+{% endblock card %}

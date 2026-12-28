@@ -14,7 +14,7 @@ from flask_babel import _, ngettext
 from flask_login import login_required
 
 from app.services import email as guest_email
-from app.services import outbound
+from app.services import outbound, smtp
 from app.services.expiry import disable_or_delete_user_if_expired
 from app.services.media.service import scan_libraries as scan_media
 
@@ -181,6 +181,34 @@ def mailing_settings():
     if request.method == "POST":
         return redirect(url_for("settings.mailing_settings"))
     return render_template("settings/index.html", first_tab="mailing")
+
+
+@settings_bp.route("/mailing/test", methods=["POST"])
+@login_required
+def send_test_email():
+    """Send a test email with the settings of the form, saved or not (htmx)."""
+    form = MailingSettingsForm()
+    form.smtp_enabled.data = True  # a test needs the host and the sender
+    address = request.form.get("test_address", "").strip()
+    error = None
+    if not form.validate():
+        name, [problem, *_others] = next(iter(form.errors.items()))
+        problem = f"{form[name].label.text}: {problem}"
+    elif not guest_email.is_address(address):
+        problem = _("Enter one email address for the test.")
+    else:
+        error = guest_email.send_test_email(
+            form.data, form.smtp_password.data or "", address
+        )
+        problem = smtp.REASONS[error.reason] if error else None
+        if error is None:
+            guest_email.clear_failure()
+    return render_template(
+        "_partials/test_email_result.html",
+        address=address,
+        problem=problem,
+        answer=error.answer if error else "",
+    )
 
 
 @settings_bp.route("/clean-expired-users", methods=["POST"])

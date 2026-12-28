@@ -1,0 +1,5 @@
+{# The text version of test.html. babel.cfg has no .txt files, so each text must also be in an HTML template or in Python. -#}
+{{ _("The mail settings of Wizarr work.") }}
+{{ _("Your guests can now get an email when their account is active, expires or is deleted.") }}
+
+{{ _("Sent by Wizarr on {sent_at}.").format(sent_at=sent_at|localized_date) }}

@@ -1,0 +1,368 @@
+"""Settings > Mailing: the mail server of the admin, and the test email."""
+
+import json
+import logging
+import socket
+
+import pytest
+
+from app import config, create_app
+from app.models import Settings
+from app.services import email as guest_email
+from app.services.smtp import MailError
+from tests.conftest import TestConfig
+from tests.fake_smtp import fake_smtp, html_of, self_signed_context, text_of
+
+SMTP_PASSWORD = "mail & server <password>"  # test fixture, not a real credential
+HTMX = {"HX-Request": "true"}
+
+
+@pytest.fixture
+def mail():
+    with fake_smtp() as server:
+        yield server
+
+
+@pytest.fixture(autouse=True)
+def secrets_file(monkeypatch, tmp_path):
+    """The tests read and write a secrets file of their own."""
+    file = tmp_path / "secrets.json"
+    file.write_text(json.dumps({"SECRET_KEY": "stays"}))
+    monkeypatch.setattr(config, "SECRETS_FILE", file)
+    return file
+
+
+def form(mail=None, **changes):
+    values = {
+        "smtp_enabled": "1",
+        "smtp_host": "127.0.0.1",
+        "smtp_port": str(mail.port) if mail else "587",
+        "smtp_username": "",
+        "smtp_password": "",
+        "smtp_from_address": "wizarr@example.com",
+        "smtp_from_name": "Northside",
+        "smtp_language": "en",
+        **changes,
+    }
+    return {name: value for name, value in values.items() if value is not None}
+
+
+def save(admin_client, mail=None, **changes) -> str:
+    response = admin_client.post(
+        "/settings/mailing", data=form(mail, **changes), headers=HTMX
+    )
+    assert response.status_code == 200
+    return response.get_data(as_text=True)
+
+
+def send_test(admin_client, mail=None, to="admin@example.com", **changes) -> str:
+    response = admin_client.post(
+        "/settings/mailing/test",
+        data=form(mail, test_address=to, **changes),
+        headers=HTMX,
+    )
+    assert response.status_code == 200
+    return response.get_data(as_text=True)
+
+
+def stored() -> dict[str, str | None]:
+    return {row.key: row.value for row in Settings.query}
+
+
+# ─── The password ────────────────────────────────────────────────────────
+
+
+def test_the_password_is_encrypted_in_the_database(admin_client, secrets_file):
+    save(admin_client, smtp_username="mailer", smtp_password=SMTP_PASSWORD)
+
+    assert SMTP_PASSWORD not in json.dumps(stored(), ensure_ascii=False)
+    assert "smtp_password" in stored()
+    assert json.loads(secrets_file.read_text())["SECRET_KEY"] == "stays"
+    assert SMTP_PASSWORD not in secrets_file.read_text()
+    assert "smtp_password" not in secrets_file.read_text()
+
+
+def test_a_blank_password_keeps_the_saved_one(admin_client, mail):
+    mail.accounts = {"mailer": SMTP_PASSWORD}
+    save(admin_client, mail, smtp_username="mailer", smtp_password=SMTP_PASSWORD)
+    save(admin_client, mail, smtp_username="mailer", smtp_from_name="New name")
+
+    assert "Test email sent" in send_test(admin_client, mail, smtp_username="mailer")
+    assert mail.signed_in == ["mailer"]
+
+
+def test_the_password_can_be_removed(admin_client):
+    page = save(admin_client, smtp_username="mailer", smtp_password=SMTP_PASSWORD)
+    assert 'name="smtp_remove_password"' in page
+
+    page = save(admin_client, smtp_remove_password="1")
+
+    assert not stored().get("smtp_password")
+    assert 'name="smtp_remove_password"' not in page
+
+
+def test_no_page_shows_the_password(admin_client):
+    pages = [
+        save(admin_client, smtp_username="mailer", smtp_password=SMTP_PASSWORD),
+        # A form with an error comes back with the values of the admin.
+        save(admin_client, smtp_password=SMTP_PASSWORD, smtp_port="none"),
+        admin_client.get("/settings/mailing", headers=HTMX).get_data(as_text=True),
+        admin_client.get("/settings/general", headers=HTMX).get_data(as_text=True),
+    ]
+    encrypted = stored()["smtp_password"]
+    for page in pages:
+        assert "&lt;password&gt;" not in page and SMTP_PASSWORD not in page
+        assert encrypted and encrypted not in page
+
+
+def test_the_settings_of_the_wizard_have_no_mail_keys(admin_client, app):
+    from app.blueprints.wizard.routes import _settings
+
+    save(admin_client, smtp_username="mailer", smtp_password=SMTP_PASSWORD)
+
+    with app.test_request_context():
+        assert [key for key in _settings() if key.startswith("smtp")] == []
+
+
+def test_a_password_that_wizarr_cannot_read(admin_client, mail, secrets_file):
+    """For example a database from a backup, without its secrets file."""
+    save(admin_client, mail, smtp_username="mailer", smtp_password=SMTP_PASSWORD)
+    secrets_file.unlink()
+
+    answer = send_test(admin_client, mail, smtp_username="mailer")
+
+    assert "cannot read the saved password" in answer
+    assert mail.connections == 0
+
+
+# ─── The form ────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize(
+    "host", ["169.254.169.254", "fd00:ec2::254", "[fe80::1]", "2852039166"]
+)
+def test_the_host_cannot_be_a_cloud_metadata_address(admin_client, host):
+    page = save(admin_client, smtp_host=host)
+
+    assert "cloud metadata" in page
+    assert "smtp_host" not in stored()
+    assert "cloud metadata" in send_test(admin_client, smtp_host=host)
+
+
+@pytest.mark.parametrize(
+    "host", ["smtp://mail.example.com", "mail.example.com:25", "mail example", "a/b"]
+)
+def test_the_host_is_only_a_name(admin_client, host):
+    assert "smtp.example.com" in save(admin_client, smtp_host=host)
+    assert "smtp_host" not in stored()
+
+
+@pytest.mark.parametrize("host", ["mail.example.com", "10.0.0.7", "mailpit", "::1"])
+def test_hosts_that_are_correct(admin_client, host):
+    save(admin_client, smtp_host=f" {host} ")
+
+    assert stored()["smtp_host"] == host
+
+
+def test_both_encryptions_at_the_same_time(admin_client):
+    page = save(admin_client, smtp_use_tls="1", smtp_use_ssl="1")
+
+    assert "not both" in page
+    assert "smtp_host" not in stored()
+
+
+# ─── The test email ──────────────────────────────────────────────────────
+
+
+def test_test_email_with_the_settings_of_the_form(admin_client, mail):
+    """The admin can test the settings before the save."""
+    mail.accounts = {"mailer": SMTP_PASSWORD}
+    answer = send_test(
+        admin_client,
+        mail,
+        smtp_enabled=None,
+        smtp_username="mailer",
+        smtp_password=SMTP_PASSWORD,
+    )
+
+    assert "Test email sent" in answer and "admin@example.com" in answer
+    [message] = mail.messages
+    assert message["To"] == "admin@example.com"
+    assert message["From"] == "Northside <wizarr@example.com>"
+    assert "test email" in str(message["Subject"]).lower()
+    assert "Wizarr" in html_of(message) and "Wizarr" in text_of(message)
+    assert not [key for key in stored() if key.startswith("smtp")]
+
+
+@pytest.mark.parametrize(
+    ("refuse", "words"),
+    [
+        ({"AUTH": "535 5.7.8 Bad login"}, ["username or the password", "535"]),
+        ({"MAIL": "550 5.7.1 Not your address"}, ["sender address", "Not your"]),
+        ({"RCPT": "550 5.1.1 No such user"}, ["the address", "No such user"]),
+        ({"DATA": "554 5.7.1 <b>Spam</b>"}, ["refused the email", "&lt;b&gt;Spam"]),
+        ({"CONNECT": "554 5.7.1 Go away"}, ["554 5.7.1 Go away"]),
+    ],
+)
+def test_the_error_of_the_server_in_simple_words(admin_client, mail, refuse, words):
+    mail.accounts = {"mailer": SMTP_PASSWORD}
+    mail.refuse = refuse
+    answer = send_test(
+        admin_client, mail, smtp_username="mailer", smtp_password=SMTP_PASSWORD
+    )
+
+    for word in words:
+        assert word in answer
+    assert "Test email sent" not in answer
+    assert "Traceback" not in answer and "SMTP" not in answer.replace("smtp_", "")
+
+
+def test_no_password_in_the_error(admin_client, mail, caplog):
+    """A server can repeat what it got."""
+    import base64
+
+    raw = f"\0mailer\0{SMTP_PASSWORD}".encode()
+    mail.accounts = {"mailer": "another"}
+    mail.refuse = {
+        "AUTH": f"535 {SMTP_PASSWORD} {base64.b64encode(raw).decode()} is wrong"
+    }
+    with caplog.at_level(logging.DEBUG):
+        answer = send_test(
+            admin_client, mail, smtp_username="mailer", smtp_password=SMTP_PASSWORD
+        )
+
+    assert "is wrong" in answer
+    for text in (answer, caplog.text):
+        assert "server &lt;password&gt;" not in text and SMTP_PASSWORD not in text
+        assert base64.b64encode(raw).decode() not in text
+
+
+def test_no_server_at_the_address(admin_client):
+    with socket.socket() as unused:
+        unused.bind(("127.0.0.1", 0))
+        port = str(unused.getsockname()[1])
+
+    answer = send_test(admin_client, smtp_port=port)
+
+    assert "refuses the connection" in answer
+
+
+def test_a_host_name_that_does_not_exist(admin_client, monkeypatch):
+    def no_address(*_args, **_kwargs):
+        raise socket.gaierror(8, "nodename nor servname provided, or not known")
+
+    monkeypatch.setattr(socket, "getaddrinfo", no_address)
+
+    assert "cannot find" in send_test(admin_client, smtp_host="mail.example.invalid")
+
+
+def test_a_name_that_leads_to_a_cloud_metadata_address(admin_client, mail, monkeypatch):
+    from app.services import outbound
+
+    monkeypatch.setattr(outbound, "_address_is_blocked", lambda ip: ip == "127.0.0.1")
+
+    answer = send_test(admin_client, mail, smtp_host="localhost")
+
+    assert "cloud metadata" in answer
+    assert mail.commands == [] and mail.messages == []
+
+
+def test_a_server_that_does_not_answer(admin_client, mail, monkeypatch):
+    monkeypatch.setattr("app.services.smtp.TIMEOUT", 0.3)
+    mail.silent = True
+
+    assert "did not answer" in send_test(admin_client, mail)
+
+
+def test_starttls(admin_client, mail, tmp_path):
+    mail.tls = self_signed_context(tmp_path)
+    mail.accounts = {"mailer": SMTP_PASSWORD}
+    login = {"smtp_username": "mailer", "smtp_password": SMTP_PASSWORD}
+
+    refused = send_test(
+        admin_client, mail, smtp_use_tls="1", smtp_verify_cert="1", **login
+    )
+    assert "certificate" in refused
+    assert mail.signed_in == []
+
+    assert "Test email sent" in send_test(admin_client, mail, smtp_use_tls="1", **login)
+    assert mail.commands.index("STARTTLS") < mail.commands.index("AUTH")
+
+
+def test_tls_from_the_start(admin_client, mail, tmp_path):
+    mail.tls, mail.implicit_tls = self_signed_context(tmp_path), True
+
+    assert "certificate" in send_test(
+        admin_client, mail, smtp_use_ssl="1", smtp_verify_cert="1"
+    )
+    assert "Test email sent" in send_test(admin_client, mail, smtp_use_ssl="1")
+
+
+def test_no_password_without_the_encryption_that_the_admin_chose(admin_client, mail):
+    mail.accounts = {"mailer": SMTP_PASSWORD}
+    answer = send_test(
+        admin_client,
+        mail,
+        smtp_use_tls="1",
+        smtp_username="mailer",
+        smtp_password=SMTP_PASSWORD,
+    )
+
+    assert "STARTTLS" in answer
+    assert "AUTH" not in mail.commands
+
+
+def test_tls_on_the_port_of_a_server_without_tls(admin_client, mail):
+    answer = send_test(admin_client, mail, smtp_use_ssl="1")
+
+    assert "secure connection" in answer
+
+
+@pytest.mark.parametrize(
+    "to", ["", "nobody", "a@example.com, b@example.com", "a@example..com"]
+)
+def test_the_test_needs_one_address(admin_client, mail, to):
+    assert "email address" in send_test(admin_client, mail, to=to)
+    assert mail.connections == 0
+
+
+@pytest.mark.parametrize("sender", ["wizarr@exämple.com", "wïzarr@example.com"])
+def test_a_sender_with_special_letters(admin_client, mail, sender):
+    """The fake server does not know such addresses, as many real servers."""
+    answer = send_test(admin_client, mail, smtp_from_address=sender)
+
+    assert "Test email sent" in answer or "did not go out" in answer
+
+
+def test_only_an_admin_can_send_a_test(client, session, mail):
+    response = client.post("/settings/mailing/test", data=form(mail, test_address="a"))
+
+    assert response.status_code in (302, 401)
+    assert mail.connections == 0
+
+
+def test_the_test_is_a_post_with_a_csrf_token(admin_client, admin_user, app):
+    assert admin_client.get("/settings/mailing/test").status_code == 405
+
+    class CsrfConfig(TestConfig):
+        WTF_CSRF_ENABLED = True
+
+    client = create_app(CsrfConfig).test_client()  # type: ignore[arg-type]
+    with client.session_transaction() as session:
+        session["_user_id"] = admin_user.get_id()
+        session["_fresh"] = True
+
+    assert client.post("/settings/mailing/test", data=form()).status_code == 400
+
+
+def test_a_test_email_clears_the_last_failure(admin_client, session, mail):
+    guest_email.save_failure(
+        "deleted", "maya", MailError("recipient", "550 5.1.1 No such user")
+    )
+    page = admin_client.get("/settings/mailing", headers=HTMX).get_data(as_text=True)
+    assert "550 5.1.1 No such user" in page and "maya" in page
+
+    send_test(admin_client, mail)
+
+    page = admin_client.get("/settings/mailing", headers=HTMX).get_data(as_text=True)
+    assert "550 5.1.1 No such user" not in page

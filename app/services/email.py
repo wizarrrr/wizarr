@@ -155,6 +155,12 @@ def save_failure(event: str, username: str, error: smtp.MailError) -> None:
     db.session.commit()
 
 
+def clear_failure() -> None:
+    if _value(_FAILURE_KEY):
+        _store(_FAILURE_KEY, "")
+        db.session.commit()
+
+
 def last_failure() -> dict[str, Any] | None:
     """The last email that did not go out since the last save or test."""
     if not (stored := _value(_FAILURE_KEY)):
@@ -350,6 +356,23 @@ def _deliver(app: Flask, emails: list[tuple[str, list[Account]]]) -> None:
         except Exception as exc:
             # The text of the exception can have an address.
             logging.error("The emails to guests failed: %s", type(exc).__name__)
+
+
+def send_test_email(
+    settings: dict[str, Any], password: str, address: str
+) -> smtp.MailError | None:
+    """Send the test email now, and return the problem or None."""
+    try:
+        server = _mail_server(settings, password)
+    except InvalidToken:
+        return smtp.MailError("saved_password")
+    db.session.rollback()
+    with force_locale(settings["smtp_language"]):
+        message = _message(
+            settings, address, _("Test email from Wizarr"), "email/test", {}
+        )
+    [error] = smtp.send(server, [message])
+    return error
 
 
 # ─── The message ─────────────────────────────────────────────────────────

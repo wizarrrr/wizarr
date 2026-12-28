@@ -1,6 +1,7 @@
 {#- Settings > Mailing (loads into #tab-body of settings/index.html).
     Expects: form, has_saved_password (bool), failure (dict or None, from
-    services/email.py last_failure). -#}
+    services/email.py last_failure). The test posts the values of the first
+    form too, so an admin can test the settings before the save. -#}
 {% from "components/alert.html" import alert %}
 {% from "components/button.html" import button %}
 {% from "components/card.html" import card %}
@@ -55,4 +56,15 @@
     </div>
   {% endcall %}
   <div class="flex justify-end">{{ button(_("Save Mailing Settings"), type="submit", icon="check") }}</div>
+{% endcall %}
+{% call html_form(url_for('settings.send_test_email'), class="mt-6", attrs={"hx-post": url_for('settings.send_test_email'), "hx-include": "#mail-settings", "hx-target": "#test-email-result", "hx-swap": "innerHTML", "hx-disabled-elt": "find button"}) %}
+  {% call card(_("Test Email"), _("Uses the settings on this page, also before you save them")) %}
+    <div class="space-y-4">
+      <div class="flex flex-col items-start gap-3 sm:flex-row sm:items-end">
+        {{ field("test_address", _("Send to"), type="email", autocomplete="email", placeholder="you@example.com", required=True, class="w-full sm:flex-1") }}
+        {{ button(_("Send a test email"), "secondary", type="submit", icon="envelope") }}
+      </div>
+      <div id="test-email-result" aria-live="polite"></div>
+    </div>
+  {% endcall %}
 {% endcall %}
