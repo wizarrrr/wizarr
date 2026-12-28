@@ -324,7 +324,7 @@ def mark_server_used(
 
     # Only for a user that the caller names: the search below can find a guest
     # of an earlier join.
-    guest_email.joined(inv, user)
+    new_account = guest_email.account_of(user) if user else None
     if not user:
         # No user provided, try to find by invitation code and server
         # Debug: List all users for this server and invitation code
@@ -392,6 +392,7 @@ def mark_server_used(
         inv.used_at = datetime.datetime.now(datetime.UTC)
 
     db.session.commit()
+    guest_email.joined(inv, new_account)
 
 
 # ─── One redemption at a time for limited invitations ──────────────────────

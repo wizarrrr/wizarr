@@ -1,22 +1,24 @@
 """The emails to guests: an account is active, expired or deleted.
 
-The code that adds or removes an account calls ``joined``, ``removed`` or
-``expired``. These make a copy of the account and return. At the end
+The code that adds or removes an account takes a copy of it (``account_of``),
+and calls ``joined``, ``removed`` or ``expired`` after its commit. At the end
 of the request (or of ``collect``), each guest gets one email with all servers
 of the event. One background thread sends the emails, so nobody waits for the
-mail server, also not a stop of Wizarr. The admin sees the last failure in Settings > Mailing.
+mail server, also not a stop of Wizarr. A fault here changes nothing for the
+guest (``_never_fails``). The admin sees the last failure in Settings > Mailing.
 """
 
 from __future__ import annotations
 
 import atexit
 import contextlib
+import functools
 import json
 import logging
 import re
 import threading
 from collections import deque
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -235,6 +237,28 @@ _collecting: ContextVar[_Notes | None] = ContextVar("guest_emails", default=None
 _NOTES = "wizarr.guest_emails"
 
 
+def _never_fails[**P, T](hook: Callable[P, T]) -> Callable[P, T | None]:
+    """For each function that a join, a delete or an expiry calls.
+
+    A fault here gives no email, and the caller goes on. The queries here do
+    not save the pending rows of the caller: an error in these rows belongs to
+    the caller, who then still has a session that works.
+    """
+
+    @functools.wraps(hook)
+    def guarded(*args: P.args, **kwargs: P.kwargs) -> T | None:
+        try:
+            with db.session.no_autoflush:
+                return hook(*args, **kwargs)
+        except Exception as exc:
+            # The text of the exception can have an address.
+            name = getattr(hook, "__name__", "")
+            logging.error("No email to a guest: %s in %s", type(exc).__name__, name)
+            return None
+
+    return guarded
+
+
 def is_address(text: str) -> bool:
     """True for one address, and not for "empty" or "None" of an import."""
     from app.services.media.client_base import EMAIL_RE
@@ -245,6 +269,7 @@ def is_address(text: str) -> bool:
         return False
 
 
+@_never_fails
 def account_of(user: User, expiry_action: str = "") -> Account | None:
     """Copy *user*, before its row changes. None when no email can go out."""
     if not _is_on():
@@ -266,9 +291,9 @@ def account_of(user: User, expiry_action: str = "") -> Account | None:
     )
 
 
-def joined(invitation: Invitation, user: User | None) -> None:
-    """*user* is the new account of a guest who used *invitation*."""
-    account = account_of(user) if user else None
+@_never_fails
+def joined(invitation: Invitation, account: Account | None) -> None:
+    """A guest used *invitation* for the new *account*, and that is saved."""
     if (
         account
         and account.server_type == "plex"
@@ -282,6 +307,7 @@ def joined(invitation: Invitation, user: User | None) -> None:
     _note("activated", account)
 
 
+@_never_fails
 def joined_with_plex(plex_user: User) -> None:
     """Add the Plex servers to the email of the password step, one time."""
     if plex_join.flag("plex_email") or not _is_on():
@@ -293,11 +319,13 @@ def joined_with_plex(plex_user: User) -> None:
             _note("activated", account)
 
 
+@_never_fails
 def removed(account: Account | None) -> None:
     """The server confirmed the delete, and the delete is saved."""
     _note("deleted", account)
 
 
+@_never_fails
 def expired(account: Account | None) -> None:
     """The expiry ended the access on the server, and that is saved."""
     _note("expired", account)
@@ -335,6 +363,7 @@ def _send_notes_of_request(response):
     return response
 
 
+@_never_fails
 def _send(notes: _Notes) -> None:
     emails: dict[tuple[str, str], dict[int, Account]] = {}
     for event, account in notes:

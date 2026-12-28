@@ -18,12 +18,12 @@ from types import SimpleNamespace
 import pytest
 import requests
 from plexapi.exceptions import NotFound
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import IntegrityError, OperationalError
 
 from app.extensions import db
 from app.models import Invitation, Library, MediaServer, Settings, User
 from app.services import email as guest_email
-from app.services import expiry
+from app.services import expiry, invites
 from app.services.media import plex as plex_service
 from app.services.media.client_base import CLIENTS
 from app.services.media.service import (
@@ -359,6 +359,72 @@ def test_the_emails_do_not_change_the_config_of_the_app(mail, remote, guest, app
 
 def _broken(*_args, **_kwargs):
     raise RuntimeError("the fault of maya@example.com")
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["_is_on", "is_address", "_one_line", "http_url", "_note", "plex_join", "_outbox"],
+)
+def test_a_fault_in_the_emails_changes_nothing_else(
+    mail, plex, guest, admin_client, app, monkeypatch, caplog, fault
+):
+    films, games = add_server("Films"), add_server("Games", "romm")
+    plex_server = add_server("Plex", "plex")
+    add_invitation("JOIN01", films)
+    add_invitation("PLEX01", plex_server)
+    add_invitation("MIXED1", plex_server, games)
+    deleted, removed = add_user(films, "noa"), add_user(films, "ada")
+    broken = SimpleNamespace(flag=_broken, set_flag=_broken, add=_broken)
+    monkeypatch.setattr(
+        guest_email, fault, broken if fault in ("plex_join", "_outbox") else _broken
+    )
+
+    assert join(guest, "JOIN01").status_code == 302
+    assert plex_sign_in(guest, "PLEX01").status_code == 302
+    # The invitation is for one person.
+    assert plex_sign_in(app.test_client(), "PLEX01", "sam").status_code == 404
+    assert plex_sign_in(guest, "MIXED1", "kim").status_code == 302
+    assert password_step(guest, "MIXED1").status_code == 302
+    _delete(admin_client, deleted)
+    admin_client.post(f"/users/{removed}/remove-from-server/{films.id}")
+
+    assert sorted((u.username, u.server.name) for u in User.query) == [
+        ("kim", "Games"),
+        ("kim", "Plex"),
+        ("maya", "Films"),
+        ("maya", "Plex"),
+    ]
+    assert "RuntimeError" in caplog.text
+    assert "the fault of" not in caplog.text
+
+
+@pytest.mark.parametrize("fault", ["_is_on", "is_address", "_note", "_outbox"])
+@pytest.mark.parametrize("action", ["delete", "disable"])
+def test_a_fault_in_the_emails_does_not_change_the_expiry(
+    mail, remote, monkeypatch, action, fault
+):
+    [user_id] = add_expired_users(db.session, action=action)
+    broken = SimpleNamespace(add=_broken) if fault == "_outbox" else _broken
+    monkeypatch.setattr(guest_email, fault, broken)
+
+    assert expiry.disable_or_delete_user_if_expired() == [user_id]
+
+    user = db.session.get(User, user_id)
+    assert user is None if action == "delete" else user.is_disabled
+
+
+def test_the_emails_do_not_save_the_rows_of_the_caller(mail, remote):
+    """An error in these rows belongs to the caller, with a session that works."""
+    server = add_server("Films")
+    user = db.session.get(User, add_user(server))
+    db.session.add(User(username="noa", token=None, server_id=server.id))
+
+    account = guest_email.account_of(user)
+
+    assert account and account.address == "maya@example.com"
+    with pytest.raises(IntegrityError):
+        db.session.flush()
+    db.session.rollback()
 
 
 # ─── A mail server with a fault ──────────────────────────────────────────
@@ -737,6 +803,45 @@ def test_the_email_goes_to_the_guest_of_this_join(mail, remote, guest):
 
 def _locked():
     return OperationalError("UPDATE", None, Exception("database is locked"))
+
+
+def test_no_email_when_the_join_is_not_saved(mail, remote, guest, monkeypatch):
+    add_invitation("JOIN01", add_server("Films"))
+    account_of = guest_email.account_of
+    copies = []
+
+    def copy(user):
+        copies.append(account_of(user))
+        monkeypatch.setattr(db.session, "commit", failing_commit)
+        return copies[-1]
+
+    def failing_commit():
+        monkeypatch.undo()
+        raise _locked()
+
+    monkeypatch.setattr(guest_email, "account_of", copy)
+    join(guest, "JOIN01")
+
+    assert copies and copies[0].address == "maya@example.com"
+    assert sent(mail) == []
+
+
+def test_one_email_when_wizarr_repairs_the_join(mail, remote, guest, monkeypatch):
+    """The end of the claim marks the place again (invites._end_claim)."""
+    add_invitation("PEOPLE", add_server("Films"), max_people=2)
+    mark, calls = invites._mark_place_used, []
+
+    def locked_one_time(*args):
+        calls.append(args)
+        if len(calls) == 1:
+            raise _locked()
+        mark(*args)
+
+    monkeypatch.setattr(invites, "_mark_place_used", locked_one_time)
+    join(guest, "PEOPLE")
+
+    assert len(calls) == 2
+    assert subjects(mail) == [("maya@example.com", f"{ACTIVE} · Films")]
 
 
 @pytest.mark.parametrize("email", [None, "", "empty", "None"])
