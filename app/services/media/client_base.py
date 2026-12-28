@@ -781,9 +781,7 @@ class MediaClient(ABC):
         Returns:
             bool: True if successful, False otherwise
         """
-        logging.warning(
-            "%s does not implement password resets", self.__class__.__name__
-        )
+        logging.warning(f"{self.__class__.__name__} does not implement password resets")
         return False
 
     def update_user_permissions(
@@ -887,9 +885,7 @@ class MediaClient(ABC):
                 import logging
 
                 logging.warning(
-                    "Failed to cache metadata for user %s: %s",
-                    user.username,
-                    e,
+                    f"Failed to cache metadata for user {user.username}: {e}"
                 )
                 continue
 
@@ -898,11 +894,11 @@ class MediaClient(ABC):
                 db.session.commit()
                 import logging
 
-                logging.info("Cached metadata for %s users", cached_count)
+                logging.info(f"Cached metadata for {cached_count} users")
             except Exception as e:
                 import logging
 
-                logging.error("Failed to commit metadata cache: %s", e)
+                logging.error(f"Failed to commit metadata cache: {e}")
                 db.session.rollback()
 
     def _get_user_identifier_for_details(self, user: User) -> str | int | None:
@@ -1076,8 +1072,8 @@ class MediaClient(ABC):
                     tags="tada",
                     event_type="user_joined",
                 )
-            except Exception as exc:
-                logging.warning("Failed to send join notification: %s", exc)
+            except Exception as e:
+                logging.warning(f"Failed to send join notification: {e}")
 
             try:
                 user = (

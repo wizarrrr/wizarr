@@ -62,13 +62,13 @@ class GeneralSettingsForm(FlaskForm):
         validators=[_valid_public_url],
     )
     wizard_acl_enabled = BooleanField(
-        str(_l("Protect Wizard Access")), default=True, validators=[Optional()]
+        "Protect Wizard Access", default=True, validators=[Optional()]
     )
     expiry_action = SelectField(
-        str(_l("Expiry Action")),
+        "Expiry Action",
         choices=[
-            ("delete", str(_l("Delete User"))),
-            ("disable", str(_l("Disable User (if supported)"))),
+            ("delete", "Delete User"),
+            ("disable", "Disable User (if supported)"),
         ],
         default="delete",
         validators=[DataRequired()],
