@@ -391,6 +391,7 @@ class KavitaClient(RestApiMixin):
         account = self._account_with_key(self._complete_user_list(), user_identifier)
         if account is None:
             logging.info("Kavita: no user %s on the server to delete", user_identifier)
+            self.account_was_gone = True
             return
         self._refuse_administrator(account, user_identifier)
 

@@ -26,7 +26,6 @@ from sqlalchemy import ColumnElement, or_
 from app.extensions import db
 from app.models import MediaServer, Settings, User
 from app.services import left_out_accounts, outbound
-from app.services.email import send_user_lifecycle_email
 from app.services.notifications import notify
 
 if TYPE_CHECKING:
@@ -334,6 +333,10 @@ class MediaClient(ABC):
     # The ``User`` column that holds the keys of ``_fetch_remote_users``.
     # Most servers store their own user id in ``token``.
     _user_key: str = "token"
+
+    # True when ``delete_user`` found no account to delete. Then the guest gets
+    # no email about the delete.
+    account_was_gone: bool = False
 
     def _get_server_users(self) -> list[User]:
         """Return the stored users of this server."""
@@ -1075,24 +1078,6 @@ class MediaClient(ABC):
             except Exception as e:
                 logging.warning(f"Failed to send join notification: {e}")
 
-            try:
-                user = (
-                    User.query.filter_by(
-                        code=code, server_id=getattr(self, "server_id", None)
-                    )
-                    .order_by(User.id.desc())
-                    .first()
-                )
-                if user:
-                    send_user_lifecycle_email(
-                        user,
-                        event_type="activated",
-                        server_name=user.server.name if user.server else None,
-                        expires_at=user.expires,
-                    )
-            except Exception as exc:
-                logging.warning("Failed to send activation email: %s", exc)
-
         return success, message
 
     def use_ldap_login(self, user_id: str, username: str, password: str) -> bool:  # noqa: ARG002
@@ -1333,6 +1318,7 @@ class RestApiMixin(MediaClient):
                     f"404 for the account '{user_id}', but it is on the user list"
                 ) from exc
             logging.info("The account %s is already gone on the server", user_id)
+            self.account_was_gone = True
 
     # Convenience helpers ------------------------------------------------
 

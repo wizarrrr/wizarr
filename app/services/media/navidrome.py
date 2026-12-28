@@ -1241,6 +1241,7 @@ class NavidromeClient(RestApiMixin):
                 if not self._is_username_key(user_id):
                     self._require_not_listed(user_id)
                 logging.info("Navidrome: no user %s on the server to delete", user_id)
+                self.account_was_gone = True
                 return
             self._refuse_protected_account(record, "delete")
             try:
@@ -1250,6 +1251,7 @@ class NavidromeClient(RestApiMixin):
                 if getattr(exc.response, "status_code", None) != 404:
                     raise
                 self._require_not_listed(record["id"])
+                self.account_was_gone = True
         except Exception as exc:
             logging.error("Navidrome: failed to delete user %s – %s", user_id, exc)
             raise

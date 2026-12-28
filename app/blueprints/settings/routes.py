@@ -13,8 +13,8 @@ from flask import (
 from flask_babel import _, ngettext
 from flask_login import login_required
 
+from app.services import email as guest_email
 from app.services import outbound
-from app.services.email import get_smtp_settings, save_smtp_settings
 from app.services.expiry import disable_or_delete_user_if_expired
 from app.services.media.service import scan_libraries as scan_media
 
@@ -162,25 +162,21 @@ def general_settings():
 @settings_bp.route("/mailing", methods=["GET", "POST"])
 @login_required
 def mailing_settings():
-    current = get_smtp_settings(include_password=True)
     form = MailingSettingsForm(
-        formdata=request.form if request.method == "POST" else None, data=current
+        formdata=request.form if request.method == "POST" else None,
+        data=guest_email.get_smtp_settings(),
     )
-    has_saved_password = bool(current.get("smtp_password"))
-
     if form.validate_on_submit():
-        data = form.data.copy()
-        save_smtp_settings(data)
+        guest_email.save_smtp_settings(form.data)
         flash(_("Mailing settings saved successfully!"), "success")
-        current = get_smtp_settings(include_password=True)
-        form = MailingSettingsForm(formdata=None, data=current)
-        has_saved_password = bool(current.get("smtp_password"))
+        form = MailingSettingsForm(formdata=None, data=guest_email.get_smtp_settings())
 
     if request.headers.get("HX-Request"):
         return render_template(
             "settings/mailing.html",
             form=form,
-            has_saved_password=has_saved_password,
+            has_saved_password=guest_email.has_smtp_password(),
+            failure=guest_email.last_failure(),
         )
     if request.method == "POST":
         return redirect(url_for("settings.mailing_settings"))

@@ -18,6 +18,7 @@ from flask_babel import gettext as _
 
 from app.extensions import db, limiter
 from app.models import Invitation, MediaServer, Settings, User, invitation_servers
+from app.services import email as guest_email
 from app.services import password_rules, plex_join
 from app.services.invitation_flow.summary import InviteSummary
 from app.services.invitation_flow.workflows import INVITE_TEMPLATE
@@ -601,6 +602,7 @@ def _create_remaining_accounts(
     # The accounts use the name and email of this session's Plex user
     username = plex_user.username
     email = plex_user.email
+    guest_email.joined_with_plex(plex_user)
 
     # Create LDAP user if configured
     from app.services.ldap.invitation_ldap import InvitationLDAPHandler

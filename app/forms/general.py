@@ -1,3 +1,6 @@
+import ipaddress
+import re
+
 from flask import current_app
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
@@ -19,6 +22,7 @@ from wtforms.validators import (
 )
 
 from app.forms.validators import strip_filter
+from app.services import outbound
 from app.services.invite_defaults import (
     START_MAX_PEOPLE,
     parse_default_max_people,
@@ -133,26 +137,54 @@ class GeneralSettingsForm(FlaskForm):
         ]
 
 
+def _bare_host(value):
+    """Remove outer spaces, and the brackets of an IPv6 address."""
+    return value.strip().strip("[]") if isinstance(value, str) else value
+
+
+def _valid_mail_host(form, field):  # noqa: ARG001 - WTForms signature
+    host = field.data
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        if not re.fullmatch(r"[\w.-]+", host):
+            raise ValidationError(
+                _("Enter only a host name or an IP address, without a port.")
+            ) from None
+    if problem := outbound.host_error(host):
+        raise ValidationError(problem)
+
+
 class MailingSettingsForm(FlaskForm):
     smtp_enabled = BooleanField(
         _l("Enable User Lifecycle Emails"), validators=[Optional()]
     )
-    smtp_host = StringField(_l("SMTP Host"), validators=[Optional()])
+    smtp_host = StringField(
+        _l("SMTP Host"),
+        filters=[_bare_host],
+        validators=[Optional(), _valid_mail_host],
+    )
     smtp_port = IntegerField(
         _l("SMTP Port"),
         validators=[Optional(), NumberRange(min=1, max=65535)],
         default=587,
     )
-    smtp_username = StringField(_l("SMTP Username"), validators=[Optional()])
+    smtp_username = StringField(
+        _l("SMTP Username"), filters=[strip_filter], validators=[Optional()]
+    )
     smtp_password = PasswordField(_l("SMTP Password"), validators=[Optional()])
+    smtp_remove_password = BooleanField(validators=[Optional()])
     smtp_from_address = StringField(
-        _l("Sender Email Address"), validators=[Optional(), Email()]
+        _l("Sender Email Address"),
+        filters=[strip_filter],
+        validators=[Optional(), Email(allow_smtputf8=False)],
     )
     smtp_from_name = StringField(_l("Sender Name"), validators=[Optional()])
     smtp_use_tls = BooleanField(
         _l("Use STARTTLS"), default=True, validators=[Optional()]
     )
     smtp_use_ssl = BooleanField(_l("Use SSL/TLS"), validators=[Optional()])
+    smtp_verify_cert = BooleanField(default=True, validators=[Optional()])
     smtp_language = SelectField(
         _l("Email Language"),
         choices=[],

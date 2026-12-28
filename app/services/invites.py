@@ -320,7 +320,11 @@ def mark_server_used(
 
     # Find or use the provided user who used this invitation on this server
     from app.models import User
+    from app.services import email as guest_email
 
+    # Only for a user that the caller names: the search below can find a guest
+    # of an earlier join.
+    guest_email.joined(inv, user)
     if not user:
         # No user provided, try to find by invitation code and server
         # Debug: List all users for this server and invitation code

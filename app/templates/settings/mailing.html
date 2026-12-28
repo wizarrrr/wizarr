@@ -1,8 +1,26 @@
-{#- Settings > Mailing (loads into #tab-body of settings/index.html). -#}
+{#- Settings > Mailing (loads into #tab-body of settings/index.html).
+    Expects: form, has_saved_password (bool), failure (dict or None, from
+    services/email.py last_failure). -#}
+{% from "components/alert.html" import alert %}
 {% from "components/button.html" import button %}
 {% from "components/card.html" import card %}
-{% from "components/form.html" import field, form as html_form, select, toggle %}
-{% call html_form(url_for('settings.mailing_settings'), class="space-y-6", attrs={"hx-post": url_for('settings.mailing_settings'), "hx-target": "#tab-body", "hx-swap": "innerHTML"}) %}
+{% from "components/form.html" import checkbox, field, form as html_form, select, toggle %}
+{% if failure %}
+  <div id="mail-failure" class="mb-6">
+    {% call alert(tone="warning", title=_("An email did not go out")) %}
+      <p>
+        {{ _('"%(subject)s" to %(username)s, %(date)s.', subject=failure.subject, username=failure.username, date=failure.at|localized_datetime) }}
+        {{ failure.problem }}
+      </p>
+      {% if failure.answer %}
+        <p class="mt-1 break-words text-meta text-fg-muted">
+          {{ _("Answer of the mail server: %(answer)s", answer=failure.answer) }}
+        </p>
+      {% endif %}
+    {% endcall %}
+  </div>
+{% endif %}
+{% call html_form(url_for('settings.mailing_settings'), class="space-y-6", attrs={"id": "mail-settings", "hx-post": url_for('settings.mailing_settings'), "hx-target": "#tab-body", "hx-swap": "innerHTML"}) %}
   {% call card(_("User Lifecycle Emails"), _("Send activation, expiry, and deletion emails to your users.")) %}
     <div class="space-y-4">
       {{ toggle("smtp_enabled", _("Enable User Lifecycle Emails"), checked=form.smtp_enabled.data, help=_("When enabled, Wizarr will email users when their account is activated, expires, or is deleted.")) }}
@@ -19,9 +37,11 @@
         {{ field("smtp_username", _("SMTP Username"), value=form.smtp_username.data, autocomplete="username", error=form.smtp_username.errors|first) }}
         {{ field("smtp_password", _("SMTP Password"), type="password", autocomplete="new-password", placeholder=_("Leave blank to keep the current password"), help=_("A password is already stored securely.") if has_saved_password else None, error=form.smtp_password.errors|first) }}
       </div>
+      {% if has_saved_password %}{{ checkbox("smtp_remove_password", _("Remove the saved password")) }}{% endif %}
       <div class="grid gap-x-6 border-t border-line pt-4 sm:grid-cols-2">
         {{ toggle("smtp_use_tls", _("Use STARTTLS"), checked=form.smtp_use_tls.data, help=_("Recommended for port 587 connections.")) }}
         {{ toggle("smtp_use_ssl", _("Use SSL/TLS"), checked=form.smtp_use_ssl.data, help=_("Use this instead of STARTTLS for implicit TLS servers.")) }}
+        {{ toggle("smtp_verify_cert", _("Check the certificate"), checked=form.smtp_verify_cert.data, help=_("Turn this off only for a mail server of your own with a self-signed certificate.")) }}
       </div>
       {% if form.smtp_use_ssl.errors %}
         <p class="text-meta font-medium text-danger">{{ form.smtp_use_ssl.errors|first }}</p>

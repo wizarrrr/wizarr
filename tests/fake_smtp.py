@@ -1,0 +1,201 @@
+"""A small mail server on this computer, for the tests of the emails.
+
+It speaks SMTP on a free port of 127.0.0.1 and keeps each message. No test
+sends an email to a real server.
+"""
+
+import base64
+import contextlib
+import datetime
+import ipaddress
+import socketserver
+import ssl
+import threading
+from email import message_from_bytes, policy
+from email.message import EmailMessage
+from pathlib import Path
+
+HOST = "127.0.0.1"
+
+
+class FakeSMTP(socketserver.ThreadingTCPServer):
+    """``refuse`` gives an answer other than the normal one to a command.
+
+    For example ``{"RCPT": "550 5.1.1 No such user"}``. ``silent`` accepts
+    connections and never answers. ``accounts`` are the names and passwords
+    for AUTH; without them, the server has no AUTH. ``tls`` is a context for
+    STARTTLS, or for each connection with ``implicit_tls``.
+    """
+
+    allow_reuse_address = True
+    daemon_threads = True
+
+    def __init__(self):
+        self.refuse: dict[str, str] = {}
+        self.silent = False
+        self.accounts: dict[str, str] = {}
+        self.tls: ssl.SSLContext | None = None
+        self.implicit_tls = False
+        self.connections = 0
+        self.commands: list[str] = []
+        self.signed_in: list[str] = []
+        self.recipients: list[str] = []
+        self.messages: list[EmailMessage] = []
+        # Called when a message arrives, before the server accepts it.
+        self.on_message = lambda _message: None
+        self._stop = threading.Event()
+        super().__init__((HOST, 0), _Conversation)
+        self._thread = threading.Thread(
+            target=self.serve_forever, args=(0.02,), daemon=True
+        )
+        self._thread.start()
+
+    @property
+    def port(self) -> int:
+        return self.server_address[1]
+
+    def handle_error(self, request, client_address):
+        """A client that goes away is normal here: print nothing."""
+
+    def close(self):
+        self._stop.set()
+        self.shutdown()
+        self.server_close()
+
+
+class _Conversation(socketserver.StreamRequestHandler):
+    server: FakeSMTP
+
+    def _say(self, answer: str) -> None:
+        self.wfile.write(f"{answer}\r\n".encode())
+
+    def _start_tls(self) -> None:
+        assert self.server.tls is not None
+        self.request = self.server.tls.wrap_socket(self.request, server_side=True)
+        self.rfile = self.request.makefile("rb")
+        self.wfile = self.request.makefile("wb", buffering=0)
+
+    def handle(self) -> None:
+        server = self.server
+        server.connections += 1
+        if server.silent:
+            server._stop.wait(60)
+            return
+        secure = server.implicit_tls
+        if secure:
+            self._start_tls()
+        self._say(server.refuse.get("CONNECT", "220 mail.example.com ready"))
+        while line := self.rfile.readline():
+            text = line.decode().strip()
+            verb = text.split(" ", 1)[0].upper()
+            server.commands.append(verb)
+            if verb in server.refuse:
+                self._say(server.refuse[verb])
+            elif verb == "EHLO":
+                names = ["mail.example.com"]
+                if server.tls and not secure:
+                    names.append("STARTTLS")
+                if server.accounts:
+                    names.append("AUTH PLAIN")
+                for name in names[:-1]:
+                    self._say(f"250-{name}")
+                self._say(f"250 {names[-1]}")
+            elif verb == "STARTTLS":
+                self._say("220 go")
+                self._start_tls()
+                secure = True
+            elif verb == "AUTH":
+                self._auth(text)
+            elif verb == "RCPT":
+                server.recipients.append(text.partition("<")[2].partition(">")[0])
+                self._say("250 ok")
+            elif verb == "DATA":
+                self._say("354 go")
+                self._read_message()
+            elif verb == "QUIT":
+                self._say("221 bye")
+                return
+            else:
+                self._say("250 ok")
+
+    def _auth(self, text: str) -> None:
+        _, name, password = base64.b64decode(text.split()[2]).decode().split("\0")
+        if self.server.accounts.get(name) == password:
+            self.server.signed_in.append(name)
+            self._say("235 2.7.0 ok")
+        else:
+            self._say("535 5.7.8 Username and Password not accepted")
+
+    def _read_message(self) -> None:
+        lines = []
+        while (line := self.rfile.readline()) and line != b".\r\n":
+            lines.append(line[1:] if line.startswith(b"..") else line)
+        message = message_from_bytes(b"".join(lines), policy=policy.default)
+        self.server.on_message(message)
+        self.server.messages.append(message)
+        self._say("250 2.0.0 accepted")
+
+
+def wait_until_sent() -> None:
+    """Wait for the thread that sends the emails to guests."""
+    from app.services import email
+
+    email._queue.submit(int).result(timeout=30)
+
+
+@contextlib.contextmanager
+def fake_smtp():
+    server = FakeSMTP()
+    try:
+        yield server
+    finally:
+        server.close()
+
+
+def text_of(message: EmailMessage) -> str:
+    part = message.get_body(("plain",))
+    assert part is not None
+    return part.get_content()
+
+
+def html_of(message: EmailMessage) -> str:
+    part = message.get_body(("html",))
+    assert part is not None
+    return part.get_content()
+
+
+def self_signed_context(folder: Path) -> ssl.SSLContext:
+    """A server context with a new certificate that no authority signed."""
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, HOST)])
+    now = datetime.datetime.now(datetime.UTC)
+    certificate = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - datetime.timedelta(days=1))
+        .not_valid_after(now + datetime.timedelta(days=1))
+        .add_extension(
+            x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address(HOST))]),
+            critical=False,
+        )
+        .sign(key, hashes.SHA256())
+    )
+    file = folder / "mail.pem"
+    file.write_bytes(
+        key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+        + certificate.public_bytes(serialization.Encoding.PEM)
+    )
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(file)
+    return context

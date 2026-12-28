@@ -1,25 +1,52 @@
+"""The emails to guests: an account is active, expired or deleted.
+
+The code that adds or removes an account calls ``joined``, ``removed`` or
+``expired`` after its commit. These make a copy of the account and return. At
+the end of the request (or of ``collect``), each guest gets one email with all
+servers of the event. One background thread sends the emails, so nobody waits
+for the mail server, and a failed email changes nothing for the guest. The
+admin sees the last failure in Settings > Mailing.
+"""
+
 from __future__ import annotations
 
+import contextlib
+import json
 import logging
+import re
+from collections.abc import Generator
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import ContextVar
+from dataclasses import dataclass
 from datetime import UTC, datetime
-from email.mime.base import MIMEBase
+from email.errors import MessageError
+from email.headerregistry import Address
+from email.message import EmailMessage
+from email.utils import format_datetime, make_msgid
 from pathlib import Path
-from threading import Lock
-from typing import Any
+from typing import Any, cast
 
-from flask import current_app
+from babel.lists import format_list
+from cryptography.fernet import InvalidToken
+from flask import (
+    Flask,
+    after_this_request,
+    current_app,
+    has_request_context,
+    request,
+)
 from flask_babel import force_locale, get_locale
 from flask_babel import gettext as _
-from flask_mail import Attachment, Mail, Message
 
-from app.config import load_secrets, save_secrets
 from app.extensions import _normalize_locale, db
-from app.models import Settings, User
+from app.models import Invitation, Settings, User
+from app.services import plex_join, smtp
+from app.services.ldap.encryption import decrypt_credential, encrypt_credential
 from app.utils.urls import http_url
 
-SMTP_PASSWORD_KEY_NAME = "smtp_password"  # noqa: S105
-SMTP_BOOLEAN_KEYS = {"smtp_enabled", "smtp_use_tls", "smtp_use_ssl"}
-_MAIL_SEND_LOCK = Lock()
+# ─── Settings ────────────────────────────────────────────────────────────
+# Each key starts with "smtp_": wizard/routes.py leaves out keys with this start.
+
 SMTP_SETTING_DEFAULTS: dict[str, Any] = {
     "smtp_enabled": False,
     "smtp_host": "",
@@ -29,147 +56,392 @@ SMTP_SETTING_DEFAULTS: dict[str, Any] = {
     "smtp_from_name": "Wizarr",
     "smtp_use_tls": True,
     "smtp_use_ssl": False,
+    "smtp_verify_cert": True,
     "smtp_language": "en",
 }
-SMTP_SETTING_KEYS = tuple(SMTP_SETTING_DEFAULTS)
+# Encrypted. Only _saved_password() reads it.
+_PASSWORD_KEY = "smtp_password"  # noqa: S105
+_FAILURE_KEY = "smtp_last_failure"
 
 
-def _coerce_bool(value: Any) -> bool:
-    return str(value).strip().lower() in {"1", "true", "yes", "on"}
+def _language(value: Any) -> str:
+    return _normalize_locale(value) or current_app.config.get(
+        "BABEL_DEFAULT_LOCALE", "en"
+    )
 
 
-def _coerce_port(value: Any) -> int:
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return 587
+def _value(key: str) -> str:
+    row = Settings.query.filter_by(key=key).first()
+    return (row.value if row else None) or ""
 
 
-def get_smtp_settings(*, include_password: bool = True) -> dict[str, Any]:
+def _is_on() -> bool:
+    return _value("smtp_enabled") == "true"
+
+
+def _store(key: str, value: str) -> None:
+    row = Settings.query.filter_by(key=key).first()
+    if row:
+        row.value = value
+    else:
+        db.session.add(Settings(key=key, value=value))
+
+
+def get_smtp_settings() -> dict[str, Any]:
+    """The settings of the mail server, without the password."""
     settings = SMTP_SETTING_DEFAULTS.copy()
-    rows = Settings.query.filter(Settings.key.in_(SMTP_SETTING_KEYS)).all()
-    for row in rows:
-        if row.key in SMTP_BOOLEAN_KEYS:
-            settings[row.key] = _coerce_bool(row.value)
+    for row in Settings.query.filter(Settings.key.in_(settings)):
+        default = SMTP_SETTING_DEFAULTS[row.key]
+        if isinstance(default, bool):
+            settings[row.key] = row.value == "true"
         elif row.key == "smtp_port":
-            settings[row.key] = _coerce_port(row.value)
+            settings[row.key] = int(row.value or default)
         elif row.key == "smtp_language":
-            settings[row.key] = _normalize_locale(row.value) or current_app.config.get(
-                "BABEL_DEFAULT_LOCALE", "en"
-            )
+            settings[row.key] = _language(row.value)
         else:
-            settings[row.key] = row.value or SMTP_SETTING_DEFAULTS.get(row.key, "")
-
-    if include_password:
-        settings["smtp_password"] = load_secrets().get(SMTP_PASSWORD_KEY_NAME, "")
-
+            settings[row.key] = row.value or default
     return settings
 
 
 def save_smtp_settings(data: dict[str, Any]) -> None:
-    password = data.pop("smtp_password", None)
+    """Save the form. An empty password keeps the saved one."""
+    for key, default in SMTP_SETTING_DEFAULTS.items():
+        if key not in data:
+            continue
+        value = data[key]
+        if isinstance(default, bool):
+            value = "true" if value else "false"
+        elif key == "smtp_language":
+            value = _language(value)
+        _store(key, "" if value is None else str(value))
+    if password := data.get("smtp_password"):
+        _store(_PASSWORD_KEY, encrypt_credential(password))
+    elif data.get("smtp_remove_password"):
+        _store(_PASSWORD_KEY, "")
+    _store(_FAILURE_KEY, "")
+    db.session.commit()
+
+
+def has_smtp_password() -> bool:
+    return bool(_value(_PASSWORD_KEY))
+
+
+def _mail_server(settings: dict[str, Any], password: str = "") -> smtp.MailServer:
+    """The mail server of *settings*, with *password* or else the saved one."""
+    return smtp.MailServer(
+        host=settings["smtp_host"],
+        port=settings["smtp_port"],
+        username=settings["smtp_username"],
+        password=password or decrypt_credential(_value(_PASSWORD_KEY)),
+        starttls=settings["smtp_use_tls"],
+        tls=settings["smtp_use_ssl"],
+        verify_certificate=settings["smtp_verify_cert"],
+    )
+
+
+# ─── The last failure, for the admin ─────────────────────────────────────
+
+
+def save_failure(event: str, username: str, error: smtp.MailError) -> None:
+    failure = {
+        "event": event,
+        "username": username,
+        "reason": error.reason,
+        # The answer often has the address of the guest.
+        "answer": re.sub(r"\S+@\S+", "***", error.answer),
+        "at": datetime.now(UTC).isoformat(),
+    }
+    _store(_FAILURE_KEY, json.dumps(failure))
+    db.session.commit()
+
+
+def last_failure() -> dict[str, Any] | None:
+    """The last email that did not go out since the last save or test."""
+    if not (stored := _value(_FAILURE_KEY)):
+        return None
+    failure = json.loads(stored)
+    return {
+        **failure,
+        "subject": _headline(failure["event"], plex=False),
+        "problem": smtp.REASONS[failure["reason"]],
+        "at": datetime.fromisoformat(failure["at"]),
+    }
+
+
+# ─── Which email goes to whom ────────────────────────────────────────────
+
+
+@dataclass(frozen=True)
+class Account:
+    """A copy of an account: the email goes out after the row is deleted."""
+
+    user_id: int
+    username: str
+    address: str
+    server_name: str
+    server_type: str
+    server_url: str | None
+    expires: datetime | None
+    # What the expiry did with the account.
+    expiry_action: str = ""
+
+
+_Notes = list[tuple[str, Account]]
+
+_collecting: ContextVar[_Notes | None] = ContextVar("guest_emails", default=None)
+_NOTES = "wizarr.guest_emails"
+
+# One thread: the emails go out in order, over one connection at a time.
+_queue = ThreadPoolExecutor(max_workers=1, thread_name_prefix="wizarr-email")
+
+
+def is_address(text: str) -> bool:
+    """True for one address, and not for "empty" or "None" of an import."""
+    from app.services.media.client_base import EMAIL_RE
 
     try:
-        for key, value in data.items():
-            if key not in SMTP_SETTING_KEYS:
-                continue
-
-            if key in SMTP_BOOLEAN_KEYS:
-                value = "true" if bool(value) else "false"
-            elif key == "smtp_port":
-                value = str(_coerce_port(value))
-            elif key == "smtp_language":
-                value = _normalize_locale(value) or current_app.config.get(
-                    "BABEL_DEFAULT_LOCALE", "en"
-                )
-            elif value is None:
-                value = ""
-            else:
-                value = str(value)
-
-            setting = Settings.query.filter_by(key=key).first()
-            if setting:
-                setting.value = value
-            else:
-                db.session.add(Settings(key=key, value=value))
-
-        db.session.commit()
-    except Exception:
-        db.session.rollback()
-        raise
-
-    if password is not None and password:
-        secrets = load_secrets()
-        secrets[SMTP_PASSWORD_KEY_NAME] = password
-        save_secrets(secrets)
+        return bool(EMAIL_RE.fullmatch(text) and Address(addr_spec=text))
+    except (ValueError, MessageError):
+        return False
 
 
-def _mail_enabled(settings: dict[str, Any]) -> bool:
-    return bool(
-        settings.get("smtp_enabled")
-        and settings.get("smtp_host")
-        and settings.get("smtp_from_address")
-    )
-
-
-def _apply_mail_config(settings: dict[str, Any]) -> Mail:
-    app = current_app._get_current_object()
-    app.config.update(
-        MAIL_SERVER=settings["smtp_host"],
-        MAIL_PORT=settings["smtp_port"],
-        MAIL_USERNAME=settings.get("smtp_username") or None,
-        MAIL_PASSWORD=settings.get("smtp_password") or None,
-        MAIL_USE_TLS=bool(settings.get("smtp_use_tls")),
-        MAIL_USE_SSL=bool(settings.get("smtp_use_ssl")),
-        MAIL_DEFAULT_SENDER=(
-            settings.get("smtp_from_name") or "Wizarr",
-            settings["smtp_from_address"],
-        ),
-        MAIL_SUPPRESS_SEND=app.config.get("TESTING", False),
-    )
-    return Mail(app)
-
-
-def _normalize_datetime(value: datetime | None) -> datetime | None:
-    if value is None:
+def account_of(user: User, expiry_action: str = "") -> Account | None:
+    """Copy *user*, before its row changes. None when no email can go out."""
+    if not _is_on():
         return None
-    return value if value.tzinfo else value.replace(tzinfo=UTC)
+    address = (user.email or "").strip()
+    server = user.server
+    if server is None or not is_address(address):
+        return None
+    return Account(
+        user_id=user.id,
+        username=user.username or "",
+        address=address,
+        server_name=_one_line(server.name),
+        server_type=server.server_type,
+        # Never the internal address (server.url).
+        server_url=http_url(server.external_url),
+        expires=user.expires,
+        expiry_action=expiry_action,
+    )
 
 
-def _event_content(
-    event_type: str, server_name: str, action_label: str | None
-) -> dict[str, str]:
-    """Return the texts of an event, and the status that its image shows."""
-    if event_type == "activated":
-        return {
-            "status": "activated",
-            "headline": _("Your account is now active"),
-            "summary": _("Your access to {server} has been activated.").format(
-                server=server_name
-            ),
-            "note": _("You can now sign in and start using your media access."),
-        }
-    if event_type == "expired":
-        return {
-            "status": "expired",
-            "headline": _("Your account has expired"),
-            "summary": _("Your access to {server} has expired.").format(
-                server=server_name
-            ),
-            "note": _(
-                "Your invitation has reached its end date and your account has been {action}."
-            ).format(action=action_label),
-        }
+def joined(invitation: Invitation, user: User | None) -> None:
+    """*user* is the new account of a guest who used *invitation*."""
+    account = account_of(user) if user else None
+    if (
+        account
+        and account.server_type == "plex"
+        and any(
+            server.server_type != "plex" for server in cast(Any, invitation.servers)
+        )
+    ):
+        # The guest still chooses a password for the other servers. That step
+        # sends one email for all servers (joined_with_plex).
+        return
+    _note("activated", account)
+
+
+def joined_with_plex(plex_user: User) -> None:
+    """Add the Plex servers to the email of the password step, one time."""
+    if plex_join.flag("plex_email") or not _is_on():
+        return
+    plex_join.set_flag("plex_email", True)
+    for user in User.query.filter_by(code=plex_user.code, email=plex_user.email):
+        account = account_of(user)
+        if account and account.server_type == "plex":
+            _note("activated", account)
+
+
+def removed(account: Account | None) -> None:
+    """The server confirmed the delete, and the delete is saved."""
+    _note("deleted", account)
+
+
+def expired(account: Account | None) -> None:
+    """The expiry ended the access on the server, and that is saved."""
+    _note("expired", account)
+
+
+@contextlib.contextmanager
+def collect() -> Generator[None]:
+    """Send the emails of this block at its end, one for each guest."""
+    notes: _Notes = []
+    token = _collecting.set(notes)
+    try:
+        yield
+    finally:
+        _collecting.reset(token)
+        _send(notes)
+
+
+def _note(event: str, account: Account | None) -> None:
+    if account is None:
+        return
+    notes = _collecting.get()
+    if notes is None and has_request_context():
+        notes = request.environ.get(_NOTES)
+        if notes is None:
+            notes = request.environ[_NOTES] = []
+            after_this_request(_send_notes_of_request)
+    if notes is None:
+        _send([(event, account)])
+    else:
+        notes.append((event, account))
+
+
+def _send_notes_of_request(response):
+    _send(request.environ[_NOTES])
+    return response
+
+
+def _send(notes: _Notes) -> None:
+    emails: dict[tuple[str, str], dict[int, Account]] = {}
+    for event, account in notes:
+        accounts = emails.setdefault((event, account.address.lower()), {})
+        accounts[account.user_id] = account
+    if not emails:
+        return
+    try:
+        _queue.submit(
+            _deliver,
+            current_app._get_current_object(),  # type: ignore[attr-defined]
+            [
+                (event, [*accounts.values()])
+                for (event, _to), accounts in emails.items()
+            ],
+        )
+    except RuntimeError as exc:
+        logging.warning(
+            "Wizarr stops, so %s emails do not go out: %s", len(emails), exc
+        )
+
+
+def _deliver(app: Flask, emails: list[tuple[str, list[Account]]]) -> None:
+    """Send the emails. This is in the thread of ``_queue``, without a request.
+
+    So it needs an app context of its own, which also has its own database
+    session. No transaction is open while the mail server answers.
+    """
+    with app.app_context():
+        try:
+            settings = get_smtp_settings()
+            try:
+                server = _mail_server(settings)
+            except InvalidToken:
+                errors = [smtp.MailError("saved_password")] * len(emails)
+            else:
+                db.session.remove()
+                with force_locale(settings["smtp_language"]):
+                    messages = [_guest_message(settings, *email) for email in emails]
+                errors = smtp.send(server, messages)
+            for (event, accounts), error in zip(emails, errors, strict=True):
+                user_ids = ", ".join(str(account.user_id) for account in accounts)
+                if error is None:
+                    logging.info("Sent the email '%s' for user %s", event, user_ids)
+                else:
+                    logging.warning(
+                        "Could not send the email '%s' for user %s: %s",
+                        event,
+                        user_ids,
+                        error.reason,
+                    )
+                    save_failure(event, accounts[0].username, error)
+        except Exception as exc:
+            # The text of the exception can have an address.
+            logging.error("The emails to guests failed: %s", type(exc).__name__)
+
+
+# ─── The message ─────────────────────────────────────────────────────────
+
+
+def _one_line(text: str | None) -> str:
+    return " ".join((text or "").split())
+
+
+def _safe_name(username: str) -> str:
+    """*username*, or nothing when a mail client can make a link of it.
+
+    The guest chooses this name, and also the address that gets the email.
+    """
+    return username if re.fullmatch(r"[\w' -]{1,64}", username) else ""
+
+
+def _headline(event: str, *, plex: bool) -> str:
+    """The subject. *plex*: Wizarr ends the access, and the Plex account stays."""
+    if event == "activated":
+        return _("Your account is now active")
+    if event == "expired":
+        return _("Your access has expired") if plex else _("Your account has expired")
+    if plex:
+        return _("Your access has been removed")
+    return _("Your account has been deleted")
+
+
+def _event_content(event: str, accounts: list[Account], servers: str) -> dict[str, str]:
+    """The texts of an event."""
+    plex = any(account.server_type == "plex" for account in accounts)
+    if event == "activated":
+        summary = _("Your access to {server} has been activated.")
+        note = _("You can now sign in and start using your media access.")
+    elif event == "expired":
+        summary = _("Your access to {server} has expired.")
+        actions = {account.expiry_action for account in accounts}
+        if plex:
+            note = _(
+                "Your access has reached its end date. Your own Plex account does not change."
+            )
+        elif len(actions) == 1:
+            note = _(
+                "Your access has reached its end date and your account has been {action}."
+            ).format(action=_("disabled") if actions == {"disabled"} else _("deleted"))
+        else:
+            note = _("Your access has reached its end date.")
+    else:
+        summary = _("Your access to {server} has been removed.")
+        if plex:
+            note = _(
+                "Your own Plex account does not change. If you believe this was a mistake, please contact your administrator."
+            )
+        else:
+            note = _(
+                "Your account has been removed. If you believe this was a mistake, please contact your administrator."
+            )
     return {
-        "status": "deleted",
-        "headline": _("Your account has been deleted"),
-        "summary": _("Your access to {server} has been removed.").format(
-            server=server_name
-        ),
-        "note": _(
-            "Your account has been removed. If you believe this was a mistake, please contact your administrator."
-        ),
+        "status": event,
+        "headline": _headline(event, plex=plex),
+        "summary": summary.format(server=servers),
+        "note": note,
     }
+
+
+def _guest_message(
+    settings: dict[str, Any], event: str, accounts: list[Account]
+) -> EmailMessage:
+    names = list(dict.fromkeys(account.server_name for account in accounts))
+    servers = format_list(names, locale=get_locale() or "en")
+    content = _event_content(event, accounts, servers)
+    return _message(
+        settings,
+        accounts[0].address,
+        _("{headline} · {server}").format(headline=content["headline"], server=servers),
+        "email/user_lifecycle",
+        {
+            "content": content,
+            "address": accounts[0].address,
+            "username": _safe_name(accounts[0].username),
+            "accounts": [
+                {
+                    "username": _safe_name(account.username),
+                    "server_name": account.server_name,
+                    "server_type": account.server_type,
+                    "server_url": account.server_url,
+                    "expires": account.expires,
+                }
+                for account in accounts
+            ],
+        },
+    )
 
 
 class InlineImages:
@@ -188,123 +460,63 @@ class InlineImages:
         self._files[content_id] = filename
         return f"cid:{content_id}"
 
-    def attachments(self) -> list[Attachment]:
+    def attach_to(self, html: EmailMessage) -> None:
+        # "multipart/related", not "multipart/mixed": then some clients, for
+        # example Apple Mail, also list the images as files under the text.
         folder = Path(current_app.static_folder or "")
-        return [
-            Attachment(
+        for content_id, filename in self._files.items():
+            html.add_related(
+                (folder / filename).read_bytes(),
+                "image",
+                "png",
+                cid=f"<{content_id}>",
                 filename=Path(filename).name,
-                content_type="image/png",
-                data=(folder / filename).read_bytes(),
                 disposition="inline",
-                headers={"Content-ID": f"<{content_id}>"},
             )
-            for content_id, filename in self._files.items()
-        ]
 
 
-class EmailMessage(Message):
-    """A message whose attachments are the images of its HTML part."""
-
-    def _message(self) -> MIMEBase:
-        message = super()._message()
-        # Flask-Mail makes "multipart/mixed": then some clients, for example
-        # Apple Mail, also list the images as files under the text.
-        message.set_type("multipart/related")
-        return message
-
-
-def _render(template: str, **context: Any) -> str:
+def _render(template: str, context: dict[str, Any]) -> str:
     """Render an email template.
 
     This does not use ``render_template``: its context processors are for pages
-    and can need a request, but the expiry job sends its emails without one.
+    and can need a request, but the emails go out without one.
     """
     return current_app.jinja_env.get_template(template).render(**context)
 
 
-def send_user_lifecycle_email(
-    user: User,
-    *,
-    event_type: str,
-    server_name: str | None = None,
-    expires_at: datetime | None = None,
-    action_label: str | None = None,
-) -> bool:
-    if not user.email:
-        return False
+def _message(
+    settings: dict[str, Any],
+    to: str,
+    subject: str,
+    template: str,
+    context: dict[str, Any],
+) -> EmailMessage:
+    """Make the email of ``<template>.html`` and ``<template>.txt``.
 
-    settings = get_smtp_settings(include_password=True)
-    if not _mail_enabled(settings):
-        return False
+    The caller sets the language with ``force_locale``.
+    """
+    now = datetime.now(UTC)
+    locale = get_locale()
+    images = InlineImages()
+    context = {
+        **context,
+        "sent_at": now,
+        "html_lang": str(locale or "en").replace("_", "-"),
+        "html_dir": locale.text_direction if locale else "ltr",
+        "inline_image": images,
+    }
+    sender = settings["smtp_from_address"]
 
-    locale = settings.get("smtp_language", "en")
-    resolved_server_name = server_name or (
-        user.server.name
-        if user.server
-        else (current_app.config.get("SERVER_NAME") or "Wizarr")
-    )
-    expires_at = _normalize_datetime(expires_at or user.expires)
-
-    try:
-        with force_locale(locale):
-            active_locale = get_locale()
-            if event_type == "expired" and not action_label:
-                action_label = _("deleted")
-            elif action_label == "disabled":
-                action_label = _("disabled")
-            elif action_label == "deleted":
-                action_label = _("deleted")
-            content = _event_content(event_type, resolved_server_name, action_label)
-            images = InlineImages()
-            context = {
-                "content": content,
-                "user": user,
-                "server_name": resolved_server_name,
-                "server_type": getattr(user.server, "server_type", None),
-                "server_url": http_url(getattr(user.server, "external_url", None)),
-                "expires_at": expires_at,
-                "sent_at": datetime.now(UTC),
-                "html_lang": str(active_locale).replace("_", "-")
-                if active_locale
-                else "en",
-                "html_dir": active_locale.text_direction if active_locale else "ltr",
-                "inline_image": images,
-            }
-            html_body = _render("email/user_lifecycle.html", **context)
-            text_body = _render("email/user_lifecycle.txt", **context)
-            subject = _("{headline} · {server}").format(
-                headline=content["headline"], server=resolved_server_name
-            )
-
-        with _MAIL_SEND_LOCK:
-            app = current_app._get_current_object()
-            mail_keys = [
-                "MAIL_SERVER",
-                "MAIL_PORT",
-                "MAIL_USERNAME",
-                "MAIL_PASSWORD",
-                "MAIL_USE_TLS",
-                "MAIL_USE_SSL",
-                "MAIL_DEFAULT_SENDER",
-                "MAIL_SUPPRESS_SEND",
-            ]
-            old_config = {key: app.config.get(key) for key in mail_keys}
-
-            try:
-                mail = _apply_mail_config(settings)
-                message = EmailMessage(
-                    subject=subject,
-                    recipients=[user.email],
-                    body=text_body,
-                    html=html_body,
-                    attachments=images.attachments(),
-                )
-                mail.send(message)
-            finally:
-                app.config.update(old_config)
-    except Exception as exc:
-        logging.warning("Failed to send lifecycle email for user %s: %s", user.id, exc)
-        return False
-
-    logging.info("Lifecycle email '%s' sent to %s", event_type, user.email)
-    return True
+    message = EmailMessage()
+    message["Subject"] = subject
+    message["From"] = Address(_one_line(settings["smtp_from_name"]), addr_spec=sender)
+    message["To"] = Address(addr_spec=to)
+    message["Date"] = format_datetime(now)
+    message["Message-ID"] = make_msgid(domain=sender.rpartition("@")[2])
+    # A mailbox does not answer such an email with "I am on holiday".
+    message["Auto-Submitted"] = "auto-generated"
+    message.set_content(_render(f"{template}.txt", context))
+    message.add_alternative(_render(f"{template}.html", context), subtype="html")
+    _text, html = message.iter_parts()
+    images.attach_to(html)
+    return message
