@@ -2,9 +2,12 @@
 
 import json
 import logging
+import re
 import socket
 import threading
 import time
+from email.message import EmailMessage
+from types import SimpleNamespace
 
 import pytest
 
@@ -12,7 +15,7 @@ from app import config, create_app
 from app.extensions import db
 from app.models import Settings
 from app.services import email as guest_email
-from app.services.smtp import MailError
+from app.services.smtp import Mailer, MailError, MailServer
 from tests.conftest import TestConfig
 from tests.fake_smtp import fake_smtp, html_of, self_signed_context, text_of
 
@@ -325,7 +328,10 @@ def test_the_host_cannot_be_a_cloud_metadata_address(admin_client, host):
     "host", ["smtp://mail.example.com", "mail.example.com:25", "mail example", "a/b"]
 )
 def test_the_host_is_only_a_name(admin_client, host):
-    assert "smtp.example.com" in save(admin_client, smtp_host=host)
+    page = save(admin_client, smtp_host=host)
+
+    errors = re.findall(r'id="field-smtp_host-error"[^>]*>([^<]*)<', page)
+    assert errors == ["Enter only a host name or an IP address, without a port."]
     assert "smtp_host" not in stored()
 
 
@@ -514,11 +520,17 @@ def test_the_host_address_of_rootless_podman(
     assert (mail.commands == []) is not allowed
 
 
-def test_a_server_that_does_not_answer(admin_client, mail, monkeypatch):
-    monkeypatch.setattr("app.services.smtp.TIMEOUT", 0.3)
+@pytest.mark.parametrize("limits", [(0.3, 5), (5, 0.3)])
+def test_a_server_that_does_not_answer(admin_client, mail, monkeypatch, limits):
+    """The shorter of the two limits counts."""
+    monkeypatch.setattr("app.services.smtp.TIMEOUT", limits[0])
+    monkeypatch.setattr("app.services.smtp.TOTAL", limits[1])
     mail.silent = True
+    start = time.monotonic()
 
     assert "did not answer" in send_test(admin_client, mail)
+
+    assert time.monotonic() - start < 3
 
 
 @pytest.mark.parametrize(
@@ -570,6 +582,64 @@ def test_a_long_answer_without_a_pause(admin_client, mail):
     assert "did not answer" in answer
 
 
+@pytest.fixture
+def clock(monkeypatch):
+    """The clock of smtp.py. Only the test moves it, so nobody waits."""
+    clock = SimpleNamespace(now=0.0)
+    now = SimpleNamespace(monotonic=lambda: clock.now)
+    monkeypatch.setattr("app.services.smtp.time", now)
+    return clock
+
+
+@pytest.mark.parametrize(
+    ("seconds", "commands"),
+    [
+        ({"EHLO": 25, "MAIL": 25}, ["EHLO", "AUTH", "MAIL", "RCPT", "DATA", "QUIT"]),
+        ({"EHLO": 31}, ["EHLO"]),
+        ({"MAIL": 31}, ["EHLO", "AUTH", "MAIL"]),
+    ],
+)
+def test_30_seconds_for_a_connection_and_for_a_message(
+    admin_client, mail, clock, seconds, commands
+):
+    def wait(verb):
+        clock.now += seconds.get(verb, 0)
+
+    mail.on_command = wait
+    mail.accounts = {"mailer": SMTP_PASSWORD}
+
+    answer = send_test(
+        admin_client, mail, smtp_username="mailer", smtp_password=SMTP_PASSWORD
+    )
+
+    assert mail.commands == commands
+    sent = "QUIT" in commands
+    assert ("Test email sent" in answer) is sent
+    assert ("did not answer" in answer) is not sent
+
+
+def test_one_clock_for_all_addresses_of_a_host(monkeypatch, clock):
+    tried = []
+
+    def resolve(*_args, **_kwargs):
+        return [(2, 1, 6, "", (f"10.0.0.{i}", 587)) for i in range(1, 6)]
+
+    def no_answer(address, timeout):
+        tried.append((address[0], timeout))
+        clock.now += timeout
+        raise TimeoutError
+
+    monkeypatch.setattr(socket, "getaddrinfo", resolve)
+    monkeypatch.setattr(socket, "create_connection", no_answer)
+    server = MailServer("mail.example.com", 587)
+
+    with Mailer() as mailer:
+        error = mailer.send(server, EmailMessage())
+
+    assert error == MailError("timeout", server_is_down=True)
+    assert tried == [("10.0.0.1", 10), ("10.0.0.2", 10), ("10.0.0.3", 10)]
+
+
 @pytest.mark.parametrize("fault", ["closes", "never ends"])
 def test_a_problem_after_the_server_took_the_email(
     admin_client, mail, monkeypatch, fault
@@ -613,6 +683,19 @@ def test_starttls(admin_client, mail, tmp_path):
 
     assert "Test email sent" in send_test(admin_client, mail, smtp_use_tls="1", **login)
     assert mail.commands.index("STARTTLS") < mail.commands.index("AUTH")
+
+
+def test_text_from_before_the_tls_handshake_is_not_used(admin_client, mail, tmp_path):
+    """Somebody on the way can add it. Here it says that there is no login."""
+    mail.tls = self_signed_context(tmp_path)
+    mail.accounts = {"mailer": SMTP_PASSWORD}
+    mail.before_tls = "250 mail.example.com"
+    login = {"smtp_username": "mailer", "smtp_password": SMTP_PASSWORD}
+
+    answer = send_test(admin_client, mail, smtp_use_tls="1", **login)
+
+    assert "Test email sent" in answer
+    assert mail.signed_in == ["mailer"]
 
 
 def test_tls_from_the_start(admin_client, mail, tmp_path):

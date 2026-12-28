@@ -30,7 +30,8 @@ class FakeSMTP(socketserver.ThreadingTCPServer):
     the MAIL command after 10 messages of a connection. ``"TEXT"`` is the end
     of the text of a message, before the answer. ``drip`` says something each
     0.1 s and never ends its answer, from this point on: "CONNECT", "TLS"
-    or a command. ``flood`` does the same without a pause.
+    or a command. ``flood`` does the same without a pause. ``before_tls`` is
+    text in the same packet as the answer to STARTTLS, before the handshake.
     """
 
     allow_reuse_address = True
@@ -42,6 +43,7 @@ class FakeSMTP(socketserver.ThreadingTCPServer):
         self.close_at: dict[str, int] = {}
         self.drip = ""
         self.flood = False
+        self.before_tls = ""
         self.accounts: dict[str, str] = {}
         self.tls: ssl.SSLContext | None = None
         self.implicit_tls = False
@@ -52,6 +54,8 @@ class FakeSMTP(socketserver.ThreadingTCPServer):
         self.messages: list[EmailMessage] = []
         # Called when a message arrives, before the server accepts it.
         self.on_message = lambda _message: None
+        # Called when a command arrives, before the server answers it.
+        self.on_command = lambda _verb: None
         self._stop = threading.Event()
         super().__init__((HOST, 0), _Conversation)
         self._thread = threading.Thread(
@@ -115,6 +119,7 @@ class _Conversation(socketserver.StreamRequestHandler):
             text = line.decode().strip()
             verb = text.split(" ", 1)[0].upper()
             server.commands.append(verb)
+            server.on_command(verb)
             if verb == server.drip:
                 self._never_ends()
                 return
@@ -132,7 +137,7 @@ class _Conversation(socketserver.StreamRequestHandler):
                     self._say(f"250-{name}")
                 self._say(f"250 {names[-1]}")
             elif verb == "STARTTLS":
-                self._say("220 go")
+                self._say(f"220 go\r\n{server.before_tls}".strip())
                 self._start_tls()
                 secure = True
             elif verb == "AUTH":

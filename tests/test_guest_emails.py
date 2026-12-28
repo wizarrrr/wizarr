@@ -40,6 +40,8 @@ RAW_KEY = "guest-emails-test-key"
 PASSWORD = "Guest-Password-1"  # test fixture, not a real credential
 # Nothing listens there, so a call that has no fake fails at once.
 INTERNAL_URL = "http://127.0.0.1:9"
+JELLYFIN_APPS = "https://jellyfin.org/downloads/clients/"
+AUDIOBOOKSHELF_APPS = "https://www.audiobookshelf.org/"
 ACTIVE = "Your account is now active"
 # An account that is no administrator, as Jellyfin, RomM and Audiobookshelf say it.
 GUEST = {"Policy": {"IsAdministrator": False}, "role": "viewer", "type": "user"}
@@ -84,6 +86,14 @@ def sent(mail: FakeSMTP) -> list:
 
 def subjects(mail: FakeSMTP) -> list[tuple[str, str]]:
     return [(str(m["To"]), str(m["Subject"])) for m in sent(mail)]
+
+
+def web_links(message) -> list[list[str]]:
+    """The web addresses in the HTML and in the text of an email."""
+    return [
+        re.findall(r'href="(http[^"]*)"', html_of(message)),
+        re.findall(r": (http\S*)", text_of(message)),
+    ]
 
 
 @pytest.fixture
@@ -620,6 +630,18 @@ def test_an_email_that_waits_when_the_admin_turns_the_emails_off(
     assert [str(message["To"]) for message in sent(mail)] == ["maya@example.com"]
 
 
+def test_an_email_after_a_fork(mail, remote, admin_client, monkeypatch):
+    """A fork copies the outbox with its thread, but the thread does not run."""
+    thread = threading.Thread(target=int)
+    thread.start()
+    thread.join()
+    monkeypatch.setattr(guest_email._outbox, "_thread", thread)
+
+    _delete(admin_client, add_user(add_server("Films")))
+
+    assert len(sent(mail)) == 1
+
+
 STOP = """
 import logging, time
 from email.message import EmailMessage
@@ -674,11 +696,12 @@ def test_join_form(mail, remote, guest):
     assert message["From"] == "Northside <wizarr@example.com>"
     assert message["Subject"] == f"{ACTIVE} · Films"
     for body in (html_of(message), text_of(message)):
-        assert "https://films.example.com" in body
         assert INTERNAL_URL not in body
         assert "maya" in body
         assert "Expiry Date" in body
         assert "OLDCODE" not in body
+    links = ["https://films.example.com", JELLYFIN_APPS]
+    assert web_links(message) == [links, links]
 
 
 def test_no_link_without_an_external_address(mail, remote, guest):
@@ -705,7 +728,13 @@ def test_one_email_for_all_servers_of_a_join(mail, remote, guest):
     assert message["Subject"] == f"{ACTIVE} · Films and Books"
     for body in (html_of(message), text_of(message)):
         assert "Films" in body and "Books" in body and "Games" not in body
-        assert "https://films.example.com" in body and "https://b.example.com" in body
+    links = [
+        "https://films.example.com",
+        JELLYFIN_APPS,
+        "https://b.example.com",
+        AUDIOBOOKSHELF_APPS,
+    ]
+    assert web_links(message) == [links, links]
 
 
 def test_retry_of_a_server_that_failed(mail, remote, guest):
