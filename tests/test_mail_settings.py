@@ -139,7 +139,16 @@ def test_a_password_that_wizarr_cannot_read(admin_client, mail, secrets_file):
 
 
 @pytest.mark.parametrize(
-    "host", ["169.254.169.254", "fd00:ec2::254", "[fe80::1]", "2852039166"]
+    "host",
+    [
+        "169.254.169.254",
+        "169.254.1.1",
+        "169.254.1.3",
+        "::ffff:169.254.1.2",
+        "fd00:ec2::254",
+        "[fe80::1]",
+        "2852039166",
+    ],
 )
 def test_the_host_cannot_be_a_cloud_metadata_address(admin_client, host):
     page = save(admin_client, smtp_host=host)
@@ -157,7 +166,10 @@ def test_the_host_is_only_a_name(admin_client, host):
     assert "smtp_host" not in stored()
 
 
-@pytest.mark.parametrize("host", ["mail.example.com", "10.0.0.7", "mailpit", "::1"])
+@pytest.mark.parametrize(
+    "host",
+    ["mail.example.com", "10.0.0.7", "mailpit", "::1", "169.254.1.2"],
+)
 def test_hosts_that_are_correct(admin_client, host):
     save(admin_client, smtp_host=f" {host} ")
 
@@ -366,3 +378,38 @@ def test_a_test_email_clears_the_last_failure(admin_client, session, mail):
 
     page = admin_client.get("/settings/mailing", headers=HTMX).get_data(as_text=True)
     assert "550 5.1.1 No such user" not in page
+
+
+class _Peer(socket.socket):
+    """A connection to the fake server that shows another address."""
+
+    address: str
+
+    def getpeername(self):
+        return (self.address, 587)
+
+
+@pytest.mark.parametrize(
+    ("address", "allowed"),
+    [("169.254.1.2", True), ("169.254.1.1", False), ("169.254.1.3", False)],
+)
+def test_the_host_address_of_rootless_podman(
+    admin_client, mail, monkeypatch, address, allowed
+):
+    """The mail server runs on the computer of the container."""
+    connect = socket.create_connection
+
+    def connect_to_the_fake(_address, *args, **kwargs):
+        sock = connect(("127.0.0.1", mail.port), *args, **kwargs)
+        peer = _Peer(fileno=sock.detach())
+        peer.settimeout(5)
+        peer.address = address
+        return peer
+
+    monkeypatch.setattr(socket, "create_connection", connect_to_the_fake)
+
+    answer = send_test(admin_client, mail, smtp_host="host.containers.internal")
+
+    assert ("Test email sent" in answer) is allowed
+    assert ("cloud metadata" in answer) is not allowed
+    assert (mail.commands == []) is not allowed
