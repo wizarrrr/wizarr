@@ -42,5 +42,5 @@ Many providers do not accept your normal password here. Make an **app password**
 * When you turn the emails off, the emails that still wait do not go out.
 * When Wizarr stops, the emails that still wait have less than 2 seconds. The others do not go out, and the log shows how many.
 * A guest with a Plex server and other servers gets the email after the password step. A guest who stops before that step gets no email.
-* A username that looks like a web address, for example `anna.example`, is not in the email. Email programs make a link of such a name.
+* An email shows a username only when it has at most 32 characters, and no space and no dot. A guest can choose this name, so it must not be a message or a link.
 * Turn off **Check the certificate** only for a mail server of your own with a self-signed certificate.

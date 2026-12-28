@@ -1,6 +1,6 @@
 {# The account of a guest is active, expired or deleted (services/email.py).
-   "accounts" has one item for each server. A username that looks like a web
-   address is empty: mail clients make a link of it. #}
+   "accounts" has one item for each server. A username that can be a message
+   or a link is empty (_safe_name). #}
 {% extends "email/layout.html" %}
 {% from "email/macros.html" import button, colors, fact %}
 {% from "public/macros.html" import app_urls, server_label %}

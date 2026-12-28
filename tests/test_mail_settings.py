@@ -327,6 +327,37 @@ def test_hosts_that_are_correct(admin_client, host):
     assert stored()["smtp_host"] == host
 
 
+@pytest.mark.parametrize("port", ["abc", "", "99999999999999999999", "0"])
+def test_a_port_that_is_not_correct_in_the_database(admin_client, port):
+    db.session.add(Settings(key="smtp_port", value=port))
+    db.session.commit()
+
+    page = admin_client.get("/settings/mailing", headers=HTMX).get_data(as_text=True)
+
+    assert 'value="587"' in page
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        "{not json",
+        "[]",
+        "{}",
+        '{"event": "deleted", "username": "maya", "reason": "new", "answer": "", "at": "2026-12-28T10:00:00+00:00"}',
+        '{"event": "deleted", "username": "maya", "reason": "timeout", "answer": "", "at": "today"}',
+        '{"event": "deleted", "username": "maya", "reason": ["timeout"], "answer": "", "at": "2026-12-28T10:00:00+00:00"}',
+    ],
+)
+def test_a_failure_that_is_not_correct_in_the_database(admin_client, failure):
+    db.session.add(Settings(key="smtp_last_failure", value=failure))
+    db.session.commit()
+
+    response = admin_client.get("/settings/mailing", headers=HTMX)
+
+    assert response.status_code == 200
+    assert 'id="mail-failure"' not in response.get_data(as_text=True)
+
+
 def test_both_encryptions_at_the_same_time(admin_client):
     page = save(admin_client, smtp_use_tls="1", smtp_use_ssl="1")
 

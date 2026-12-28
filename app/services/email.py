@@ -73,6 +73,13 @@ def _language(value: Any) -> str:
     )
 
 
+def _port(value: str | None) -> int:
+    with contextlib.suppress(ValueError):
+        if 1 <= (port := int(value or "")) <= 65535:
+            return port
+    return SMTP_SETTING_DEFAULTS["smtp_port"]
+
+
 def _value(key: str) -> str:
     row = Settings.query.filter_by(key=key).first()
     return (row.value if row else None) or ""
@@ -98,7 +105,7 @@ def get_smtp_settings() -> dict[str, Any]:
         if isinstance(default, bool):
             settings[row.key] = row.value == "true"
         elif row.key == "smtp_port":
-            settings[row.key] = int(row.value or default)
+            settings[row.key] = _port(row.value)
         elif row.key == "smtp_language":
             settings[row.key] = _language(row.value)
         else:
@@ -204,13 +211,18 @@ def last_failure() -> dict[str, Any] | None:
     """The last email that did not go out since the last save or test."""
     if not (stored := _value(_FAILURE_KEY)):
         return None
-    failure = json.loads(stored)
-    return {
-        **failure,
-        "subject": _headline(failure["event"], plex=False),
-        "problem": smtp.REASONS[failure["reason"]],
-        "at": datetime.fromisoformat(failure["at"]),
-    }
+    try:
+        failure = json.loads(stored)
+        return {
+            "subject": _headline(failure["event"], plex=False),
+            "username": failure["username"],
+            "problem": smtp.REASONS[failure["reason"]],
+            "answer": failure["answer"],
+            "at": datetime.fromisoformat(failure["at"]),
+        }
+    except (LookupError, TypeError, ValueError) as exc:
+        logging.warning("The saved email failure is broken: %s", type(exc).__name__)
+        return None
 
 
 # ─── Which email goes to whom ────────────────────────────────────────────
@@ -526,11 +538,12 @@ def _one_line(text: str | None) -> str:
 
 
 def _safe_name(username: str) -> str:
-    """*username*, or nothing when a mail client can make a link of it.
+    """*username*, or nothing when it can be a message or a link.
 
-    The guest chooses this name, and also the address that gets the email.
+    The guest chooses this name, and also the address that gets the email. So
+    it has no space and no dot, and it is short.
     """
-    return username if re.fullmatch(r"[\w' -]{1,64}", username) else ""
+    return username if re.fullmatch(r"[\w'-]{1,32}", username) else ""
 
 
 def _headline(event: str, *, plex: bool) -> str:

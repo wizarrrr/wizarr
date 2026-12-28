@@ -1096,6 +1096,31 @@ def test_a_name_from_a_media_server_cannot_add_a_link(mail, remote, admin_client
         assert "evil" not in body
 
 
+@pytest.mark.parametrize(
+    ("name", "shown"),
+    [
+        ("maya", True),
+        ("o'neil-smith_2", True),
+        ("Zoë", True),
+        ("a" * 32, True),
+        ("a" * 33, False),
+        ("two words", False),
+        ("Call 555 0199 now your account is locked", False),
+    ],
+)
+def test_the_name_in_the_email(mail, remote, admin_client, name, shown):
+    _delete(admin_client, add_user(add_server("Films"), name))
+
+    [message] = sent(mail)
+    text = text_of(message).replace("\r\n", "\n")
+    assert text.startswith(f"Hello {name},\n" if shown else "Hello,\n")
+    assert ("Username: " in text) is shown
+    assert "Server: Films\n" in text and "Email: maya@example.com" in text
+    html = html_of(message).replace("&#39;", "'")
+    assert (name in html) is shown
+    assert (">Username<" in html) is shown
+
+
 def test_no_text_can_add_a_header(mail, remote, guest, admin_client):
     save_settings(admin_client, mail, smtp_from_name="North\r\nBcc: a@example.com")
     add_invitation("JOIN01", add_server("Films\r\nBcc: b@example.com\n\nHello"))
