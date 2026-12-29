@@ -102,14 +102,14 @@ def test_a_server_without_a_key_is_saved(admin_client, session, checks):
         {"server_url": "http://other.local:4533"},
         {"api_key": "other-key"},
         {"server_type": "jellyfin"},
-        # The route stores the typed values as they are, so each difference
-        # that it would store is a change.
+        # The route stores the typed URL as it is, so each difference that it
+        # would store is a change.
         {"server_url": " http://media.local:4533 "},
         {"server_url": "http://media.local:4533/"},
-        {"api_key": "stored-key "},
+        {"api_key": "stored key"},
         {"server_type": "Navidrome"},
     ],
-    ids=["url", "key", "type", "url-spaces", "url-slash", "key-space", "type-case"],
+    ids=["url", "key", "type", "url-spaces", "url-slash", "key-inside", "type-case"],
 )
 def test_a_change_of_the_connection_is_checked(admin_client, session, checks, change):
     server = _server(session)
@@ -126,6 +126,21 @@ def test_a_change_of_the_connection_is_checked(admin_client, session, checks, ch
         "http://media.local:4533",
         "stored-key",
     )
+
+
+@pytest.mark.parametrize("stored", ["stored-key", "stored-key ", "\tstored-key"])
+@pytest.mark.parametrize("typed", ["stored-key", " stored-key\n"])
+def test_white_space_around_the_key_is_not_a_change(
+    admin_client, session, checks, stored, typed
+):
+    server = _server(session, api_key=stored)
+
+    response = _edit(admin_client, server, _form(server, api_key=typed))
+
+    assert response.status_code in {302, 303}
+    assert checks == []
+    db.session.refresh(server)
+    assert (server.name, server.api_key) == ("New Name", "stored-key")
 
 
 def test_a_bad_external_url_is_refused_without_a_connection_change(

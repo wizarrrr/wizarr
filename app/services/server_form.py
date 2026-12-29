@@ -37,8 +37,16 @@ def typed_values(form: Mapping[str, str]) -> dict[str, str]:
     return values
 
 
-def add_romm_token(data: dict) -> None:
-    """For RomM, put the token of server_username and server_password in api_key."""
+def read_key(data: dict) -> None:
+    """Put the key that Wizarr sends to the server in ``data["api_key"]``.
+
+    Each form with a server key uses this function. The white space at the
+    start and the end of the key goes away: a key that was copied with a
+    space is refused by the server. Nothing inside the key changes. For RomM,
+    the key is the token of server_username and server_password.
+    """
+    if key := data.get("api_key"):
+        data["api_key"] = key.strip()
     if data.get("server_type") != "romm":
         return
     username = (data.get("server_username") or "").strip()
@@ -57,16 +65,17 @@ def connection_unchanged(server: MediaServer, data: dict) -> bool:
     an empty password field is a changed key.
 
     The values are compared as the edit route stores them, with no change:
-    a space or a slash more in the URL is a new URL, and it is checked. Only
-    a key that is not there and an empty key are the same, because the
-    connection uses an empty key for both.
+    a space or a slash more in the URL is a new URL, and it is checked. Two
+    keys are the same when only the white space around them is different: the
+    save removes it, also from a key that was stored with it. A key that is
+    not there is the same as an empty key.
     """
     typed = dict(data)
-    add_romm_token(typed)
+    read_key(typed)
     return (
         typed.get("server_type") == server.server_type
         and typed.get("server_url") == server.url
-        and (typed.get("api_key") or "") == (server.api_key or "")
+        and (typed.get("api_key") or "") == (server.api_key or "").strip()
     )
 
 
@@ -89,7 +98,7 @@ def check_connection(data: dict, *, connect: bool = True) -> tuple[bool, str]:
         parse_lines(data.get("external_urls_by_address"))
     except ValueError as exc:
         return False, str(exc)
-    add_romm_token(data)
+    read_key(data)
     if not connect:
         return True, ""
     return check_server_connection(

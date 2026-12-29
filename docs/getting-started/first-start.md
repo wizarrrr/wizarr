@@ -18,6 +18,20 @@ Until the first admin account exists, any person who opens the instance first ca
 
 If all admin accounts are deleted after the setup, the setup wizard does not open again. Use the recovery tool to create an admin account (see [Password and Passkey Recovery](../using-wizarr/password-passkey-recovery.md)).
 
+## If the server does not accept the API key
+
+The setup wizard, **Add Server** and **Edit Server** check the connection. When the server refuses the key, Wizarr shows a message with the status code (401 or 403):
+
+| Message | What to do |
+|---|---|
+| "The server did not accept the API key" | Check the key. Or create a new key on the server and enter it in the field **API Key**. |
+| "The server did not accept the Plex token" | Enter a new token (see [Obtain a Plex token](../plex/obtain-a-plex-token.md)). |
+| "The server did not accept the username and password" (RomM) | Enter the **RomM Username** and the **RomM Password** again. |
+| "The server did not accept the sign-in as the Navidrome account 'admin'" | Enter the password of this account in the field **API Key** (see [Navidrome](../navidrome/README.md)). |
+| "The API key has a character that cannot be sent" | Copy the key again, without a line break. |
+
+Wizarr removes spaces and line breaks at the start and the end of the key, so a key that you copied with a space works. If a key was stored with a space before, open the server with **Edit Server** and click **Save** one time.
+
 ## Welcome message
 
 A guest who opens an invitation link sees the text "Set up your account to get started." under the title. To show your own text, go to **Settings → General** and fill in **Welcome message**. The preview shows the same text when you create an invitation.

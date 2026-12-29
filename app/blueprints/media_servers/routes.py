@@ -35,6 +35,7 @@ from app.services import (
 )
 from app.services.media.service import (
     HEALTH_TIMEOUT,
+    check_server_connection,
     get_all_server_health,
     invalidate_server_caches,
     scan_libraries_for_server,
@@ -275,12 +276,9 @@ def ping_server(server_id):
     """Return JSON reflecting whether a media server is currently reachable."""
     server = MediaServer.query.get_or_404(server_id)
 
-    ok, error_msg = server_form.check_connection(
-        {
-            "server_type": server.server_type,
-            "server_url": server.url,
-            "api_key": server.api_key,
-        }
+    # The stored key as it is: the media clients use it without a change.
+    ok, error_msg = check_server_connection(
+        server.server_type, server.url, server.api_key or ""
     )
 
     # If HTMX request, return a badge HTML snippet so it can replace itself.

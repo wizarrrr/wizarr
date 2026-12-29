@@ -1,5 +1,4 @@
 # app/blueprints/settings/routes.py
-import base64
 import logging
 
 from flask import (
@@ -14,7 +13,7 @@ from flask_babel import _, ngettext
 from flask_login import login_required
 
 from app.services import email as guest_email
-from app.services import outbound, smtp
+from app.services import outbound, server_form, smtp
 from app.services.expiry import disable_or_delete_user_if_expired
 from app.services.media.service import scan_libraries as scan_media
 
@@ -74,13 +73,9 @@ def scan_libraries():
     s = {r.key: r.value for r in Settings.query.all()}
     stype = request.form.get("server_type") or s.get("server_type")
     url = request.form.get("server_url") or s.get("server_url")
-    key = request.form.get("api_key") or s.get("api_key")
-
-    if stype == "romm" and (not key):
-        username = request.form.get("server_username")
-        password = request.form.get("server_password")
-        if username and password:
-            key = base64.b64encode(f"{username}:{password}".encode()).decode()
+    typed = {**request.form.to_dict(), "server_type": stype}
+    server_form.read_key(typed)
+    key = typed.get("api_key") or s.get("api_key")
 
     if not url or not key:
         missing_fields = []

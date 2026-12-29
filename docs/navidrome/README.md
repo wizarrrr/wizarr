@@ -12,7 +12,7 @@ Wizarr creates, changes and deletes Navidrome users, and applies the libraries o
 2. Enter the address of Navidrome, for example `http://192.168.1.10:4533`.
 3. In the field **API Key**, enter the password of the Navidrome account `admin`.
 
-Wizarr signs in as the account with the username `admin`. This account must be an administrator. Navidrome has no API keys, so Wizarr keeps the password of this account.
+Wizarr signs in as the account with the username `admin`. This account must be an administrator. Navidrome has no API keys, so Wizarr keeps the password of this account. Wizarr removes spaces at the start and the end, so the password must not start or end with a space.
 
 ## Paths that Wizarr needs
 
@@ -53,5 +53,6 @@ Invitations are tested with Navidrome 0.57.0, 0.58.0 and 0.65.0.
 | Message | Cause |
 | --- | --- |
 | "Navidrome refused the password" | The password in Wizarr is not the password of the Navidrome account `admin`. |
+| "The server did not accept the sign-in as the Navidrome account 'admin'" | The server answers 401 or 403 on `/rest`. The password is wrong, or a reverse proxy asks for its own sign-in. |
 | "Navidrome answers on /rest, but Wizarr could not sign in on /auth/login" | A reverse proxy does not pass `/auth/login` and `/api`. |
 | "too many logins from this address" (in the log) | Navidrome allows 5 logins in 20 seconds from one address (`AuthRequestLimit`). Each Wizarr process signs in one time and keeps its token, also for the connection check on the Servers page, and signs in again only when Navidrome refuses the token. So Wizarr reaches the limit only with many worker processes that start together, or when other clients use the same address as Wizarr (for example behind one reverse proxy). Try again after one minute, or set `AuthRequestLimit` higher in Navidrome. |
