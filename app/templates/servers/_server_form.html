@@ -2,7 +2,11 @@
     modals/create-server.html and modals/edit-server.html set form_title,
     form_action, submit_label, typed (the values), scan_url, scan_include and
     edit, then include this file. The Alpine component serverForm
-    (js/ui/components.js) shows the options of the chosen server type. -#}
+    (js/ui/components.js) shows the options of the chosen server type.
+    A refused form replaces the old form in the dialog: the dialog scrolls to
+    its top, and the error gets the focus. With "settle:0ms", htmx puts its
+    attributes on the new elements before Alpine hides the options of other
+    types. -#}
 {% from "components/alert.html" import alert %}
 {% from "components/button.html" import button %}
 {% from "components/form.html" import field %}
@@ -34,10 +38,10 @@
 <form class="space-y-5 p-5 sm:p-6"
       hx-post="{{ form_action }}"
       hx-target="#content"
-      hx-swap="innerHTML"
+      hx-swap="innerHTML settle:0ms scroll:#server-dialog:top"
       hx-disabled-elt="find button[type='submit']"
       x-data="serverForm">
-  {% if error %}{{ alert(error, "danger") }}{% endif %}
+  {% if error %}{{ alert(error, "danger", attrs={"tabindex": "-1", "autofocus": ""}) }}{% endif %}
   {{ field("server_name", _("Name"), value=typed.server_name, id="server_name", required=True, placeholder=None if edit else _("E.g. My Plex")) }}
   <div>
     <label for="server_type" class="label">{{ _("Server Type") }}</label>

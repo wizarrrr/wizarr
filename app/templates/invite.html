@@ -36,8 +36,8 @@
       <h1 class="text-center text-title font-bold text-balance text-fg sm:text-display {{ 'sr-only' if show_form_on_load }}"
           :class="{ 'sr-only': open }">{{ _("You've been invited!") }}</h1>
       <div x-show="!open" {% if show_form_on_load %}x-cloak{% endif %}>
-        <p class="mx-auto mt-2 max-w-[32ch] text-center text-body text-pretty text-fg-muted">
-          {{ _("Join the ultimate media server experience.") }}
+        <p class="mx-auto mt-2 max-w-[32ch] text-center text-body text-pretty break-words text-fg-muted">
+          {{ invite_tagline()|nl2br }}
         </p>
         {% if server_name %}
           <section aria-labelledby="invite-details-title"
@@ -122,6 +122,7 @@
               action="{{ url_for('public.join') }}"
               method="post"
               data-callback-url="{{ url_for('public.plex_callback') }}"
+              data-plex-product="{{ plex_product() or '' }}"
               data-msg-blocked="{{ _('Pop-up blocked. Allow pop-ups for this site and try again.') }}"
               data-msg-cancelled="{{ _('Sign-in cancelled. Hit Join Server to try again.') }}"
               data-msg-failed="{{ _('Plex sign-in failed. Try again, or contact your server admin.') }}">
@@ -151,7 +152,7 @@
         {{ stepper("account") }}
         <header class="mt-6 text-center">
           <h2 class="text-title font-bold text-balance text-fg">{{ _("Create Account") }}</h2>
-          <p class="mt-1.5 text-body text-fg-muted">{{ _("Set up your magical account") }}</p>
+          <p class="mt-1.5 text-body text-fg-muted">{{ _("Choose a username and password.") }}</p>
         </header>
         {% if server_name %}
           <div class="mt-5 flex items-center gap-3 rounded-card bg-surface-2 p-3">

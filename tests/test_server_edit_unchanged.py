@@ -102,14 +102,24 @@ def test_a_server_without_a_key_is_saved(admin_client, session, checks):
         {"server_url": "http://other.local:4533"},
         {"api_key": "other-key"},
         {"server_type": "jellyfin"},
-        # The route stores the typed values as they are, so each difference
-        # that it would store is a change.
-        {"server_url": " http://media.local:4533 "},
+        # The route stores the typed URL with its slash, so this is a change.
         {"server_url": "http://media.local:4533/"},
+        {"api_key": "stored key"},
+        # The password of Navidrome can start or end with a space.
         {"api_key": "stored-key "},
+        {"api_key": " stored-key"},
         {"server_type": "Navidrome"},
     ],
-    ids=["url", "key", "type", "url-spaces", "url-slash", "key-space", "type-case"],
+    ids=[
+        "url",
+        "key",
+        "type",
+        "url-slash",
+        "key-inside",
+        "password-space-after",
+        "password-space-before",
+        "type-case",
+    ],
 )
 def test_a_change_of_the_connection_is_checked(admin_client, session, checks, change):
     server = _server(session)
@@ -126,6 +136,55 @@ def test_a_change_of_the_connection_is_checked(admin_client, session, checks, ch
         "http://media.local:4533",
         "stored-key",
     )
+
+
+@pytest.mark.parametrize("stored", ["stored-key", "stored-key ", "\tstored-key"])
+@pytest.mark.parametrize("typed", ["stored-key", " stored-key\n"])
+def test_white_space_around_the_key_is_not_a_change(
+    admin_client, session, checks, stored, typed
+):
+    server = _server(session, "jellyfin", api_key=stored)
+
+    response = _edit(admin_client, server, _form(server, api_key=typed))
+
+    assert response.status_code in {302, 303}
+    assert checks == []
+    db.session.refresh(server)
+    assert (server.name, server.api_key) == ("New Name", "stored-key")
+
+
+@pytest.mark.parametrize("password", ["pass-word ", " pass-word", " pass word "])
+def test_a_rename_keeps_the_navidrome_password_with_its_spaces(
+    admin_client, session, checks, password
+):
+    server = _server(session, api_key=password)
+
+    response = _edit(admin_client, server, _form(server))
+
+    assert response.status_code in {302, 303}
+    assert checks == []
+    db.session.refresh(server)
+    assert (server.name, server.api_key) == ("New Name", password)
+
+
+ADDRESS = "http://media.local:4533"
+
+
+@pytest.mark.parametrize("stored", [ADDRESS, f"{ADDRESS} ", f"\t{ADDRESS}"])
+@pytest.mark.parametrize("typed", [ADDRESS, f" {ADDRESS}\n"])
+def test_white_space_around_the_address_is_not_a_change(
+    admin_client, session, checks, stored, typed
+):
+    server = _server(session)
+    server.url = stored
+    session.commit()
+
+    response = _edit(admin_client, server, _form(server, server_url=typed))
+
+    assert response.status_code in {302, 303}
+    assert checks == []
+    db.session.refresh(server)
+    assert (server.name, server.url) == ("New Name", ADDRESS)
 
 
 def test_a_bad_external_url_is_refused_without_a_connection_change(

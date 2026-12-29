@@ -37,7 +37,15 @@ async function oauth() {
     // actually arrived on.
     const forwardUrl = window.location.origin + form.dataset.callbackUrl;
 
-    const pin = await plexOAuthPin(plexHeaders);
+    let pin;
+    try {
+        pin = await plexOAuthPin(plexHeaders, form.dataset.plexProduct);
+    } catch (err) {
+        if (!popup.closed) popup.close();
+        window.focus();
+        showPlexError(form.dataset.msgFailed);
+        return;
+    }
 
     // Everything the callback needs to finish the sign-in without us. The
     // tab that opened it may be frozen or discarded by the time Plex comes

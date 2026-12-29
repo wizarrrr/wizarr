@@ -65,11 +65,13 @@ def create_app(config_object=DevelopmentConfig):
     from .context_processors import (
         inject_app_version,
         inject_html_locale,
+        inject_invite_page,
         inject_plus_features,
         inject_server_name,
     )
 
     app.context_processor(inject_server_name)
+    app.context_processor(inject_invite_page)
     app.context_processor(inject_plus_features)
     app.context_processor(inject_app_version)
     app.context_processor(inject_html_locale)

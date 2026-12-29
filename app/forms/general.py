@@ -29,6 +29,7 @@ from app.services.invite_defaults import (
     parse_default_max_people,
     parse_duration,
 )
+from app.services.invite_page import WELCOME_MAX_LENGTH, parse_welcome_message
 from app.services.public_url import parse_public_url
 
 
@@ -40,6 +41,17 @@ def _valid_public_url(_form: FlaskForm, field: Field) -> None:
         field.data = parse_public_url(field.data)
     except ValueError as error:
         raise ValidationError(str(error)) from None
+
+
+def _valid_welcome_message(_form: FlaskForm, field: Field) -> None:
+    if len(field.data or "") > WELCOME_MAX_LENGTH:
+        raise ValidationError(
+            _(
+                "%(field)s: use a text of %(max)d characters or fewer.",
+                field=_("Welcome message"),
+                max=WELCOME_MAX_LENGTH,
+            )
+        )
 
 
 def _valid_duration(_form: FlaskForm, field: Field) -> None:
@@ -65,6 +77,11 @@ class GeneralSettingsForm(FlaskForm):
         "Public Address",
         filters=[strip_filter],
         validators=[_valid_public_url],
+    )
+    welcome_message = StringField(
+        "Welcome message",
+        filters=[parse_welcome_message],
+        validators=[_valid_welcome_message],
     )
     wizard_acl_enabled = BooleanField(
         "Protect Wizard Access", default=True, validators=[Optional()]
