@@ -118,11 +118,13 @@ async function plexOAuthPin(headers) {
 }
 
 // The URL of the Plex sign-in page for *pin*. Plex sends the browser to
-// *forwardUrl* when the user is done (optional).
-function plexOAuthUrl(pin, headers, forwardUrl) {
+// *forwardUrl* when the user is done (optional). *product* is the name of
+// Wizarr for a guest (optional). It goes only in this address: fetch() throws
+// for a header with an emoji or a letter such as "Č".
+function plexOAuthUrl(pin, headers, forwardUrl, product) {
     const params = new URLSearchParams({
         clientID: headers['X-Plex-Client-Identifier'],
-        'context[device][product]': headers['X-Plex-Product'],
+        'context[device][product]': product || headers['X-Plex-Product'],
         'context[device][version]': headers['X-Plex-Version'],
         'context[device][platform]': headers['X-Plex-Platform'],
         'context[device][platformVersion]': headers['X-Plex-Platform-Version'],

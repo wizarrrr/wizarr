@@ -7,6 +7,13 @@ falling back from global Display Name to actual server names when needed.
 from app.models import MediaServer, Settings
 
 
+def custom_display_name() -> str | None:
+    """The "Display Name" of Settings > General, when the admin changed it."""
+    setting = Settings.query.filter_by(key="server_name").first()
+    name = setting.value if setting else None
+    return name if name and name.strip() and name != "Wizarr" else None
+
+
 def resolve_invitation_server_name(servers: list[MediaServer]) -> str:
     """
     Resolve the server name to display for an invitation.
@@ -27,16 +34,9 @@ def resolve_invitation_server_name(servers: list[MediaServer]) -> str:
         return "Unknown Server"
 
     # Check for global Display Name setting first
-    display_name_setting = Settings.query.filter_by(key="server_name").first()
-
-    if (
-        display_name_setting
-        and display_name_setting.value
-        and display_name_setting.value.strip()
-        and display_name_setting.value != "Wizarr"
-    ):
+    if display_name := custom_display_name():
         # Use custom global Display Name for all invitations
-        return display_name_setting.value
+        return display_name
 
     # Single server: Use the actual server name
     if len(servers) == 1:

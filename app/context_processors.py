@@ -2,7 +2,7 @@ from flask_babel import get_locale
 
 from app.extensions import db
 from app.models import Settings
-from app.services.invite_page import invite_tagline
+from app.services.invite_page import invite_tagline, plex_product
 from app.services.update_check import get_app_version
 from app.settings_cache import get_cached_setting
 
@@ -32,7 +32,7 @@ def inject_server_name():
 
 def inject_invite_page():
     """The words of the invite page. As functions: only its templates read them."""
-    return {"invite_tagline": invite_tagline}
+    return {"invite_tagline": invite_tagline, "plex_product": plex_product}
 
 
 def inject_plus_features():

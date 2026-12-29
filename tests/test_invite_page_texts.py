@@ -1,7 +1,7 @@
 """The words on the first page of a guest: the invite page (#804, #1351).
 
 "Welcome message" in Settings > General takes the place of the default text
-under the title.
+under the title. The Plex sign-in address gets the Display Name.
 """
 
 import re
@@ -13,6 +13,7 @@ from app.models import Invitation, MediaServer, Settings
 
 HTMX = {"HX-Request": "true"}
 CODE = "WELCOME804"
+STRANGE_NAMES = ["Kino 😀", "Čapek", "Films & Series", """The "Den" of O'Neil"""]
 DEFAULT = "Set up your account to get started."
 # Text that means something in HTML, Markdown, Jinja and the wizard steps.
 CODE_LIKE = (
@@ -176,3 +177,28 @@ def test_the_account_form_tells_what_to_do(client, session):
     )
     assert "magical" not in page
     assert "ultimate" not in page
+
+
+# ─── The name for the Plex sign-in ──────────────────────────────────────────
+
+
+def _plex_product(client) -> str:
+    page = client.get(f"/j/{CODE}").get_data(as_text=True)
+    return unescape(re.search(r'data-plex-product="([^"]*)"', page).group(1))
+
+
+@pytest.mark.parametrize("name", STRANGE_NAMES)
+def test_the_plex_page_has_the_display_name(client, session, name):
+    _invite(session, "plex")
+    _store(session, server_name=name)
+
+    assert _plex_product(client) == name
+
+
+@pytest.mark.parametrize("stored", [{}, {"server_name": "Wizarr"}, {"server_name": ""}])
+def test_the_plex_page_keeps_wizarr_without_a_display_name(client, session, stored):
+    """The name of the media server is not used here: the admin chose no name."""
+    _invite(session, "plex")
+    _store(session, **stored)
+
+    assert _plex_product(client) == "Wizarr"

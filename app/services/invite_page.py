@@ -5,6 +5,7 @@ from typing import Any
 from flask_babel import gettext as _
 
 from app.models import Settings
+from app.services.server_name_resolver import custom_display_name
 
 WELCOME_MAX_LENGTH = 200
 
@@ -24,3 +25,8 @@ def invite_tagline() -> str:
     """
     row = Settings.query.filter_by(key="welcome_message").first()
     return (row.value if row else None) or _("Set up your account to get started.")
+
+
+def plex_product() -> str:
+    """The name of Wizarr for the Plex sign-in of a guest."""
+    return custom_display_name() or "Wizarr"

@@ -48,7 +48,7 @@ async function oauth() {
         code: document.querySelector("#code")?.value || "",
     });
 
-    popup.location.href = plexOAuthUrl(pin, plexHeaders, forwardUrl);
+    popup.location.href = plexOAuthUrl(pin, plexHeaders, forwardUrl, form.dataset.plexProduct);
 
     // The token still arrives by polling the PIN: forwardUrl returns the
     // browser to us but carries nothing. Once we have it we are
