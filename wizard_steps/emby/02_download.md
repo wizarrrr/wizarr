@@ -18,4 +18,4 @@ title: "{{ _('Download Emby Clients') }}"
 - 🌐 **{{ _('Web App') }}**: {{ _('Watch instantly in your browser') }}
 |||
 
-{{ widget:button url="https://emby.media/download.html" text=_("⬇️ Download Emby Clients") }}
+{{ widget:get_the_app }}

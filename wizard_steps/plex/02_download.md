@@ -18,4 +18,4 @@ title: "{{ _('Download Plex Clients') }}"
 - 🌐 **{{ _('Web App') }}**: {{ _('Watch instantly in your browser') }}
 |||
 
-{{ widget:button url="https://www.plex.tv/media-server-downloads/#plex-app" text=_("⬇️ Download Plex Clients") }}
+{{ widget:get_the_app }}

@@ -18,4 +18,4 @@ title: "{{ _('Download Jellyfin Clients') }}"
 - 🌐 **{{ _('Web App') }}**: {{ _('Watch instantly in your browser') }}
 |||
 
-{{ widget:button url="https://jellyfin.org/downloads" text=_("⬇️ Download Jellyfin Clients") }}
+{{ widget:get_the_app }}
