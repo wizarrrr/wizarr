@@ -1,7 +1,8 @@
 """The preview that chat apps show for an invite link /j/<code>.
 
-They read og:title and og:description of the page that the link opens. The
-preview never has a server name that this page does not show.
+They read og:title and og:description of the page that the link opens. A page
+that refuses the code, asks for a password or comes after the join has no
+preview.
 """
 
 import datetime
@@ -35,25 +36,36 @@ TEXT = "You've been invited to join %(name)s!"
 OLD_TEXT = "You've been invited to join the %(name)s server!"
 EMPTY = ("", "")
 SPECIAL = """Tom & "Jerry's" <Movies> &amp; more"""
-NAMES = ["My Cinema", "Family Server", SPECIAL]
+NAMES = ["My Cinema", "Family Server", SPECIAL, "100% Fun", "50%", "%(name)s %s"]
 PAST = datetime.datetime(2020, 1, 1, tzinfo=datetime.UTC)
 CATALOGS = Path(__file__).resolve().parents[1] / "app" / "translations"
 
 
-class _Metas(HTMLParser):
+class _Page(HTMLParser):
     def __init__(self, html):
         super().__init__()
         self.found = []
+        self.title = ""
+        self._in_title = False
         self.feed(html)
+        self.close()
 
     def handle_starttag(self, tag, attrs):
         if tag == "meta" and (dict(attrs).get("property") or "").startswith("og:"):
             self.found.append(attrs)
+        self._in_title = tag == "title"
+
+    def handle_data(self, data):
+        if self._in_title:
+            self.title += data
+
+    def handle_endtag(self, tag):
+        self._in_title = False
 
 
 def _preview(response):
     """The title and the text, as a chat app reads them from the HTML."""
-    title, text = _Metas(response.get_data(as_text=True)).found
+    title, text = _Page(response.get_data(as_text=True)).found
     assert [name for name, _ in title + text] == ["property", "content"] * 2
     assert (title[0][1], text[0][1]) == ("og:title", "og:description")
     return title[1][1], text[1][1]
@@ -276,6 +288,46 @@ def test_step_after_the_join_and_help_page_have_an_empty_preview(client, add):
 
     assert _preview(client.get("/wizard/post-wizard")) == EMPTY
     assert _preview(client.get("/wizard/help")) == EMPTY
+
+
+# ─── Names in the page title ───────────────────────────────────
+
+
+@pytest.mark.parametrize("name", NAMES)
+@pytest.mark.parametrize(
+    ("path", "status"),
+    [
+        (f"/j/{CODE}", 200),
+        ("/j/UNKNOWN123", 404),
+        ("/login", 200),
+        ("/wizard/help", 200),
+    ],
+    ids=["invite", "refused code", "login", "help"],
+)
+def test_page_title_shows_names_with_special_characters(
+    client, admin_user, add, path, status, name
+):
+    add.display_name(name)
+    add.invite(add.server("Alpha"))
+
+    response = client.get(path)
+
+    assert response.status_code == status
+    title = " ".join(_Page(response.get_data(as_text=True)).title.split())
+    assert title.endswith(f"- {name}")
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_step_title_and_error_page_with_special_characters(client, add, name):
+    add.display_name(name)
+    add.invite(add.server("Alpha"))
+    add.step()
+
+    step = _Page(_open(client, "/wizard/pre-wizard").get_data(as_text=True))
+
+    assert step.title.strip().endswith(f"- {name}")
+    # The error pages do not show the name.
+    assert client.get("/no-such-page").status_code == 404
 
 
 # ─── Languages ─────────────────────────────────────────────────
