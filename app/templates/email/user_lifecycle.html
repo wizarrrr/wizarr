@@ -3,7 +3,7 @@
    or a link is empty (_safe_name). #}
 {% extends "email/layout.html" %}
 {% from "email/macros.html" import button, colors, fact %}
-{% from "public/macros.html" import app_urls, server_label %}
+{% from "public/macros.html" import server_label %}
 {% block title %}{{ content.headline }}{% endblock title %}
 {% block preview %}{{ content.summary }}{% endblock preview %}
 {% block card %}
@@ -124,8 +124,8 @@
       {% if account.server_url %}
         {{ button(_("Open %(server_type)s", server_type=server_label(account.server_type) if accounts|length == 1 else account.server_name), account.server_url) }}
       {% endif %}
-      {% if app_urls.get(account.server_type) %}
-        {{ button(_("Get the app"), app_urls[account.server_type], "secondary", margin="8px" if account.server_url else "24px") }}
+      {% if all_apps_url(account.server_type) %}
+        {{ button(_("Get the app"), all_apps_url(account.server_type), "secondary", margin="8px" if account.server_url else "24px") }}
       {% endif %}
     {% endif %}
   {% endfor %}

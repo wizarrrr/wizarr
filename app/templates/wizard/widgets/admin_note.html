@@ -1,0 +1,7 @@
+{# What is wrong with a block of a guide step. Only a signed-in admin gets it
+   (admin_note in app/services/wizard_widgets.py). #}
+<div class="not-prose my-6 rounded-control bg-warning-soft px-4 py-3 text-meta text-warning"
+     data-admin-note>
+  {% for text in texts %}<p class="font-semibold">{{ text }}</p>{% endfor %}
+  <p class="mt-1">{{ _("Only admins see this note.") }}</p>
+</div>

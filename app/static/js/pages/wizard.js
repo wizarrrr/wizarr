@@ -118,6 +118,8 @@ function addSwipe() {
     }, { passive: true });
 
     wrapper.addEventListener('touchend', (event) => {
+        // A swipe on a slideshow goes to its next picture (slideshow.js).
+        if (event.target.closest('[data-slideshow]')) return;
         const touch = event.changedTouches[0];
         const dx = startX - touch.clientX;
         // A vertical scroll is not a swipe.

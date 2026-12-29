@@ -282,6 +282,7 @@ def render_jinja(text: str) -> Markup:
 
 def register_filters(app):
     """Register the custom Jinja filters on the given Flask *app*."""
+    from app.services.app_links import all_apps_url
     from app.services.media.service import server_type_label
 
     app.jinja_env.filters.setdefault("server_type_label", server_type_label)
@@ -296,6 +297,8 @@ def register_filters(app):
     app.jinja_env.filters.setdefault("preview_text", preview_text)
     app.jinja_env.filters.setdefault("render_jinja", render_jinja)
     app.jinja_env.filters.setdefault("http_url", http_url)
+
+    app.jinja_env.globals.setdefault("all_apps_url", all_apps_url)
 
     # Add Python built-in functions to Jinja globals
     app.jinja_env.globals.setdefault("max", max)

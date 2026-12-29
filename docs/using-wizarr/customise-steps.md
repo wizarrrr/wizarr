@@ -176,6 +176,95 @@ defaults to 15. Set it to `0` to show the entire collection. The
 **Add... → Collection Media** menu item in the wizard-step editor inserts this
 syntax for you.
 
+### Get the App
+
+The **Get the app** block shows the guest which app to install:
+
+```markdown
+{{ widget:get_the_app }}
+```
+
+The browser of the guest finds the device. The block shows this device first,
+under **On this device**, with a large **Get the app** button. All other devices
+are below, in the groups **TV**, **Phone and tablet** and **Computer**. The link
+**See all apps** opens the list of apps of the project.
+
+- **On a computer**, the first button is **Open in your browser**. It opens the
+  external URL of the server (Servers → edit the server). If the server has no
+  external URL, the block does not show this button. It never shows the internal
+  address.
+- **When Wizarr does not know the device**, the guest sees the full list. The
+  list also works without JavaScript.
+- **The links are official.** They come from the download pages of Plex, Jellyfin
+  and Emby. A device without an official app is not in the list.
+- The block is for Plex, Jellyfin and Emby. For Audiobookshelf, it shows one
+  button that opens the site of the project. For another server type, guests see
+  nothing in its place.
+- In a bundle, the block uses the server of the invitation. To choose the apps
+  yourself, add `server`: `{{ widget:get_the_app server="jellyfin" }}`. The values
+  are `plex`, `jellyfin` and `emby`.
+
+The default download steps of Plex, Jellyfin and Emby use this block. After an
+update, a download step that you did not change becomes the new default step: the
+block replaces the **Watch Anywhere** card and the button. Wizarr does not change
+a step that you saved in the editor, even when you changed no text. To use the
+block in such a step, replace the old button line with the block.
+
+The **Add... → Get the app** button in the step editor inserts this syntax for
+you.
+
+### Image
+
+The **Image** block shows one picture with a caption:
+
+```markdown
+{{ widget:image url="https://example.com/menu.png" caption="Open the menu" }}
+```
+
+- `url`: the web address of the picture. It must start with `https://` or
+  `http://`. Use `https://` when guests open Wizarr with `https://`, because a
+  browser can block other pictures. You cannot upload a picture to Wizarr.
+- `caption`: the text below the picture. It can have variables, for example
+  `caption="The first page of {{ server_name }}"`.
+- `alt` (optional): the text for guests who cannot see the picture. Without it,
+  Wizarr uses the caption.
+
+The browser of the guest loads the picture from its address. Thus the other site
+sees the IP address of the guest. Use a site that you trust.
+
+The **Add... → Image** button in the step editor inserts this syntax for you.
+
+### Slideshow
+
+The **Slideshow** block shows a list of pictures, one at a time:
+
+```markdown
+{{ widget:slideshow
+  url="https://example.com/1.png" caption="Open the menu"
+  url="https://example.com/2.png" caption="Tap Settings" alt="The menu with Settings at the end"
+}}
+```
+
+Each `url` starts a new picture. The `caption` and the `alt` after it are for this
+picture. The rules for each picture are the same as for the **Image** block.
+
+- The guest moves with a swipe, with the buttons **Previous picture** and
+  **Next picture**, or with the arrow keys, Home and End.
+- The slideshow does not move by itself.
+- The browser loads a picture only when the guest comes near it, so many pictures
+  do not make the page slow.
+- The buttons of the slideshow do not count for **Require User Interaction**. Add
+  a link or a button to the step for that.
+
+The **Add... → Slideshow** button in the step editor inserts this syntax for you.
+
+### When a Block Is Wrong
+
+If a block has a wrong address, no content or a typing error in its name, guests
+see nothing in its place. The rest of the step stays correct. When you are signed
+in as an admin, the preview shows a yellow note that says what to change. Only
+admins see this note.
+
 ### Templates in Shared Bundles
 
 You can import and export third-party bundles. Wizarr stores their content and applies the same rendering rules to imported and edited steps.

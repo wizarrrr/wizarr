@@ -1,14 +1,14 @@
 {#- Servers (GET /settings/servers, hash #servers): one card for each media
     server, with its connection state (GET .../ping), its libraries and the
     edit and delete actions. The add and edit forms load into the dialog
-    body #create-server-modal. -#}
+    body #create-server-modal ("settle:0ms": see servers/_server_form.html). -#}
 {% from "components/badge.html" import badge %}
 {% from "components/button.html" import button, icon_button %}
 {% from "components/empty_state.html" import empty_state %}
 {% from "components/icon.html" import icon %}
 {% from "components/page_header.html" import page_header %}
 {% from "admin/_macros.html" import server_logo %}
-{% set add_server = {"hx-get": url_for('media_servers.create_server'), "hx-target": "#create-server-modal", "hx-swap": "innerHTML"} %}
+{% set add_server = {"hx-get": url_for('media_servers.create_server'), "hx-target": "#create-server-modal", "hx-swap": "innerHTML settle:0ms"} %}
 {% call page_header(_("Servers"), ngettext("%(num)d server", "%(num)d servers", servers|length)) %}
   {{ button(_("Add Server"), icon="plus", attrs=add_server) }}
 {% endcall %}
@@ -70,7 +70,7 @@
           </div>
         {% endif %}
         <div class="mt-auto flex items-center gap-2 pt-5">
-          {{ button(_("Edit Server"), "secondary", icon="pencil", class="flex-1", attrs={"hx-get": url_for('media_servers.edit_server', server_id=s.id), "hx-target": "#create-server-modal", "hx-swap": "innerHTML"}) }}
+          {{ button(_("Edit Server"), "secondary", icon="pencil", class="flex-1", attrs={"hx-get": url_for('media_servers.edit_server', server_id=s.id), "hx-target": "#create-server-modal", "hx-swap": "innerHTML settle:0ms"}) }}
           {{ icon_button(_("Delete"), "trash", "danger", attrs={"hx-delete": url_for('media_servers.delete_server', delete=s.id), "hx-target": "#content", "hx-swap": "innerHTML", "hx-confirm": _("Delete the server %(name)s? Its users, libraries and activity are deleted too.", name=s.name), "data-confirm-dialog": "", "data-confirm-label": _("Delete")}) }}
         </div>
       </article>

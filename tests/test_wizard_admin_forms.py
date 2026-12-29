@@ -254,7 +254,7 @@ def test_create_step_modal_does_not_clip_add_menu(admin_client):
     group = re.search(r'<div[^>]*role="group"[^>]*>(.*?)</div>', html, re.S)
     assert group is not None
     snippets = re.findall(r'data-insert-snippet="([^"]+)"', group.group(1))
-    assert snippets == ["recently_added_media", "collection_media", "button", "card"]
+    assert snippets == INSERTS
     assert "overflow-hidden" not in html
     assert "absolute" not in html
     assert 'x-show="open"' not in html
@@ -356,3 +356,40 @@ def test_forms_render_as_full_pages_without_htmx(admin_client, url):
     assert html.lstrip().startswith("<!DOCTYPE html>")
     assert re.search(r'<form method="post"', html)
     assert "js/pages/wizard-admin.js" in html
+
+
+# ─── The "Add..." row of the editor ───────────────────────────────────
+
+INSERTS = [
+    "recently_added_media",
+    "collection_media",
+    "button",
+    "card",
+    "image",
+    "slideshow",
+    "get_the_app",
+]
+
+
+@pytest.mark.parametrize(
+    "headers", [{"HX-Request": "true"}, {}], ids=["dialog", "page"]
+)
+@pytest.mark.parametrize("server_type", ["plex", "custom"])
+def test_each_step_editor_has_the_same_add_row(
+    admin_client, session, plex_server, server_type, headers
+):
+    step = WizardStep(
+        server_type=server_type, category="post_invite", position=0, markdown="# Step"
+    )
+    session.add(step)
+    session.commit()
+    simple = "?simple=1" if server_type == "custom" else ""
+
+    for url in (
+        f"/settings/wizard/create{simple}",
+        f"/settings/wizard/{step.id}/edit",
+    ):
+        html = admin_client.get(url, headers=headers).get_data(as_text=True)
+        assert re.findall(r'data-insert-snippet="(\w+)"', html) == INSERTS
+        for label in ("Image", "Slideshow", "Get the app"):
+            assert re.search(rf"</svg>\s*{label}</button>", html)
