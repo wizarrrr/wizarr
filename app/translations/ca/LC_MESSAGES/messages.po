@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 11:30+0000\n"
+"POT-Creation-Date: 2026-12-29 10:58+0000\n"
 "PO-Revision-Date: 2026-12-27 10:17+0000\n"
 "Last-Translator: Kisnov <kisnov@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/wizarr/wizarr-"
@@ -751,6 +751,12 @@ msgstr "Error"
 msgid "Library scan failed"
 msgstr "Error en l'escaneig de la biblioteca"
 
+msgid "Mailing settings saved successfully!"
+msgstr ""
+
+msgid "Enter one email address for the test."
+msgstr ""
+
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
 msgid_plural "Successfully cleaned %(num)d expired users."
@@ -957,6 +963,48 @@ msgstr "Contrasenya nova"
 msgid "Please confirm the new password."
 msgstr "Confirma la contrasenya nova."
 
+msgid "Enter only a host name or an IP address, without a port."
+msgstr ""
+
+msgid "Send emails to guests"
+msgstr ""
+
+msgid "SMTP Host"
+msgstr ""
+
+msgid "SMTP Port"
+msgstr ""
+
+msgid "SMTP Username"
+msgstr ""
+
+msgid "SMTP Password"
+msgstr ""
+
+msgid "Sender Email Address"
+msgstr ""
+
+msgid "Sender Name"
+msgstr ""
+
+msgid "Use STARTTLS"
+msgstr ""
+
+msgid "Use SSL/TLS"
+msgstr ""
+
+msgid "Email Language"
+msgstr ""
+
+msgid "The mail server changed. Type the password again."
+msgstr ""
+
+msgid "This field is required when SMTP emails are enabled."
+msgstr ""
+
+msgid "Choose either STARTTLS or SSL/TLS, not both."
+msgstr ""
+
 #, python-format
 msgid ""
 "This LDAP filter is not valid. Enter one complete filter in parentheses, for "
@@ -983,6 +1031,68 @@ msgstr ""
 #, python-format
 msgid "Too many attempts. Wait %(seconds)s seconds and try again."
 msgstr "Massa intents. Espera %(seconds)s segons i torna-ho a provar."
+
+msgid "Test email from Wizarr"
+msgstr ""
+
+msgid "Your account is now active"
+msgstr ""
+
+msgid "Your access has expired"
+msgstr ""
+
+msgid "Your account has expired"
+msgstr ""
+
+msgid "Your access has been removed"
+msgstr ""
+
+msgid "Your account has been deleted"
+msgstr ""
+
+#, python-brace-format
+msgid "Your access to {server} has been activated."
+msgstr ""
+
+msgid "You can now sign in and start using your media access."
+msgstr ""
+
+#, python-brace-format
+msgid "Your access to {server} has expired."
+msgstr ""
+
+msgid ""
+"Your access has reached its end date. Your own Plex account does not change."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Your access has reached its end date and your account has been {action}."
+msgstr ""
+
+msgid "deleted"
+msgstr ""
+
+msgid "Your access has reached its end date."
+msgstr ""
+
+#, python-brace-format
+msgid "Your access to {server} has been removed."
+msgstr ""
+
+msgid ""
+"Your own Plex account does not change. If you believe this was a mistake, "
+"please contact your administrator."
+msgstr ""
+
+msgid ""
+"Your account has been removed. If you believe this was a mistake, please "
+"contact your administrator."
+msgstr ""
+
+#, python-brace-format
+msgid "{headline} · {server}"
+msgstr ""
 
 msgid "Wizarr cannot enable this account now. Load the page again."
 msgstr "Wizarr no pot activar aquest compte ara. Torna a carregar la pàgina."
@@ -1222,6 +1332,67 @@ msgstr "S'ha esgotat el temps d'espera de la connexió amb Calibre-Web NextGen."
 
 msgid "Calibre-Web NextGen"
 msgstr "Calibre-Web NextGen"
+
+msgid "Wizarr cannot find the mail server. Check the host."
+msgstr ""
+
+msgid "The mail server refuses the connection. Check the host and the port."
+msgstr ""
+
+msgid ""
+"The mail server did not answer. Check the host, the port and the encryption."
+msgstr ""
+
+msgid "Wizarr cannot reach the mail server. Check the host."
+msgstr ""
+
+msgid "Wizarr does not connect to a cloud metadata address."
+msgstr ""
+
+msgid ""
+"The secure connection failed. Check that the port and the encryption belong "
+"together."
+msgstr ""
+
+msgid ""
+"The certificate of the mail server is not valid for this host. Use the host "
+"name of the certificate. For a server of your own with a self-signed "
+"certificate, turn off the check of the certificate."
+msgstr ""
+
+msgid ""
+"The mail server does not offer STARTTLS on this port. Wizarr did not sign in."
+msgstr ""
+
+msgid ""
+"The mail server does not accept a username on this connection. Turn on the "
+"encryption, or remove the username."
+msgstr ""
+
+msgid ""
+"The mail server refused the username or the password. Some providers need an "
+"app password."
+msgstr ""
+
+msgid ""
+"The username or the password has a special letter that Wizarr cannot send, "
+"for example ü. Use another password."
+msgstr ""
+
+msgid "Wizarr cannot read the saved password. Type it again."
+msgstr ""
+
+msgid "The mail server refused the sender address."
+msgstr ""
+
+msgid "The mail server refused the address of the recipient."
+msgstr ""
+
+msgid "The mail server refused the email."
+msgstr ""
+
+msgid "The mail server did not take the email."
+msgstr ""
 
 msgid "Welcome to the new Wizarr"
 msgstr "Et donem la benvinguda al nou Wizarr"
@@ -2119,6 +2290,35 @@ msgstr "Utilitzat"
 msgid "Show password"
 msgstr "Mostra la contrasenya"
 
+#, python-brace-format
+msgid "Sent by Wizarr on {sent_at}."
+msgstr ""
+
+msgid "The mail settings of Wizarr work."
+msgstr ""
+
+msgid ""
+"Your guests can now get an email when their account is active, expires or is "
+"deleted."
+msgstr ""
+
+#, python-brace-format
+msgid "Hello {username},"
+msgstr ""
+
+msgid "Hello,"
+msgstr ""
+
+msgid "Expiry Date"
+msgstr ""
+
+#, python-format
+msgid "Open %(server_type)s"
+msgstr "Obre %(server_type)s"
+
+msgid "Get the app"
+msgstr "Obtén l'aplicació"
+
 msgid "Request refused."
 msgstr "Petició rebutjada."
 
@@ -2915,6 +3115,9 @@ msgstr "Auxiliar"
 msgid "Alerts"
 msgstr "Alertes"
 
+msgid "Mailing"
+msgstr ""
+
 msgid "Access"
 msgstr "Accés"
 
@@ -3059,6 +3262,77 @@ msgid ""
 msgstr ""
 "Necessari per iniciar sessió com a administrador via LDAP: només els membres "
 "d'aquest grup LDAP poden iniciar sessió com a administradors"
+
+msgid "An email did not go out"
+msgstr ""
+
+#, python-format
+msgid "\"%(subject)s\" to %(username)s, %(date)s."
+msgstr ""
+
+#, python-format
+msgid "Answer of the mail server: %(answer)s"
+msgstr ""
+
+msgid "Emails to guests"
+msgstr ""
+
+msgid "Wizarr sends an email when an account is active, expires or is deleted."
+msgstr ""
+
+msgid ""
+"Language used for outgoing emails. Missing translations fall back to English."
+msgstr ""
+
+msgid "SMTP Server"
+msgstr ""
+
+msgid "Connection and authentication settings"
+msgstr ""
+
+msgid "Leave blank to keep the current password"
+msgstr ""
+
+msgid "A password is already stored securely."
+msgstr ""
+
+msgid "Remove the saved password"
+msgstr ""
+
+msgid "Recommended for port 587 connections."
+msgstr ""
+
+msgid "Use this instead of STARTTLS for implicit TLS servers."
+msgstr ""
+
+msgid "Check the certificate"
+msgstr ""
+
+msgid ""
+"Turn this off only for a mail server of your own with a self-signed "
+"certificate."
+msgstr ""
+
+msgid "Sender"
+msgstr ""
+
+msgid "How outgoing emails appear to recipients"
+msgstr ""
+
+msgid "Save Mailing Settings"
+msgstr ""
+
+msgid "Test Email"
+msgstr ""
+
+msgid "Uses the settings on this page, also before you save them"
+msgstr ""
+
+msgid "Send to"
+msgstr ""
+
+msgid "Send a test email"
+msgstr ""
 
 msgid "Notification Agents"
 msgstr "Agents de notificació"
@@ -3860,13 +4134,6 @@ msgstr "Tot a punt"
 
 msgid "Setup complete! Welcome to your media server."
 msgstr "Configuració completa! Benvingut al teu servidor de media."
-
-#, python-format
-msgid "Open %(server_type)s"
-msgstr "Obre %(server_type)s"
-
-msgid "Get the app"
-msgstr "Obtén l'aplicació"
 
 msgid "Open the app of your media server and sign in."
 msgstr "Obre l'aplicació del teu servidor multimèdia i inicia la sessió."
