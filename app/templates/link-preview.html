@@ -1,0 +1,16 @@
+{# /j/<code> for a chat app that wants only the preview, when the invite
+   starts with steps. It does not extend base.html: it must not need the
+   session (no CSRF token). #}
+<!DOCTYPE html>
+<html lang="{{ html_lang }}" dir="{{ html_dir }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>{{ preview_name }}</title>
+    {% include "public/_link_preview.html" %}
+  </head>
+  <body>
+    <a href="{{ url_for('public.invite', code=code) }}">{{ _("Accept Invitation") }}</a>
+  </body>
+</html>

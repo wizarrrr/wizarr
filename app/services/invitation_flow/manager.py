@@ -12,6 +12,7 @@ from sqlalchemy.orm import joinedload
 
 from app.models import Invitation, MediaServer, WizardBundleStep
 from app.services import browser_id
+from app.services.invite_code_manager import InviteCodeManager
 from app.services.invites import (
     Guest,
     claim_invitation,
@@ -21,6 +22,7 @@ from app.services.invites import (
     release_invitation,
     unused_servers,
 )
+from app.services.server_name_resolver import resolve_invitation_server_name
 
 from .results import InvitationResult, ProcessingStatus
 from .workflows import FormBasedWorkflow, WorkflowFactory
@@ -55,8 +57,6 @@ class InvitationFlowManager:
             # Store invite code in session (Requirement 7.1)
             # Only store if we're in a request context
             import contextlib
-
-            from app.services.invite_code_manager import InviteCodeManager
 
             with contextlib.suppress(RuntimeError):
                 # Not in request context (e.g., during testing without app context)
@@ -154,6 +154,26 @@ class InvitationFlowManager:
         except Exception as e:
             self.logger.error(f"Error displaying invitation {code}: {e}")
             return self._create_error_result(str(e))
+
+    def name_before_steps(self, code: str) -> str | None:
+        """The name on the invite page, when /j/<code> redirects to the steps.
+
+        None for a refused code, and when the invite page itself opens. This
+        only reads: no session, no cookie, no place of the invitation.
+        """
+        steps_done = (
+            InviteCodeManager.get_invite_code() == code
+            and InviteCodeManager.is_pre_wizard_complete()
+        )
+        if steps_done or not is_invite_valid(code)[0]:
+            return None
+        invitation = InviteCodeManager.validate_invite_code(code)[1]
+        if invitation is None:
+            return None
+        servers = self._get_invitation_servers(invitation)
+        if not self._check_pre_invite_steps_exist(invitation, servers)[0]:
+            return None
+        return resolve_invitation_server_name(servers)
 
     def process_invitation_submission(
         self, form_data: dict[str, Any]
