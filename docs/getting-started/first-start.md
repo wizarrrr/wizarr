@@ -18,6 +18,14 @@ Until the first admin account exists, any person who opens the instance first ca
 
 If all admin accounts are deleted after the setup, the setup wizard does not open again. Use the recovery tool to create an admin account (see [Password and Passkey Recovery](../using-wizarr/password-passkey-recovery.md)).
 
+## Welcome message
+
+A guest who opens an invitation link sees the text "Set up your account to get started." under the title. To show your own text, go to **Settings → General** and fill in **Welcome message**. The preview shows the same text when you create an invitation.
+
+- Use 200 characters or fewer.
+- It is plain text. HTML, Markdown and variables have no effect. Line breaks stay.
+- Leave the field empty to show the default text again. Wizarr does not translate your own text.
+
 ## Email on the join form
 
 By default, a guest must give an email to create an account. To change this, go to **Settings → General** and set **Email on the join form**:

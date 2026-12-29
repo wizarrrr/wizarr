@@ -13,6 +13,7 @@
     <div class="space-y-4">
       {{ field("server_name", _("Display Name"), value=form.server_name.data, required=True, error=form.server_name.errors|first) }}
       {{ field("public_url", _("Public Address"), value=form.public_url.data, placeholder="https://join.example.com", help=_("Links for guests start with this address. Leave it empty to use the address in your browser."), error=form.public_url.errors|first, attrs={"inputmode": "url", "autocapitalize": "none"}) }}
+      {{ field("welcome_message", _("Welcome message"), type="textarea", rows=3, value=form.welcome_message.data, placeholder=_("Set up your account to get started."), help=_("Guests see this text under the title of the invite page. Leave it empty for the default text. Plain text, 200 characters or fewer."), error=form.welcome_message.errors|first, attrs={"maxlength": "200"}) }}
       {% set poster_options = [] %}
       {% for value, text in form.cinema_posters_source.choices %}
         {% set ignored = poster_options.append((value, poster_labels.get(value, text))) %}

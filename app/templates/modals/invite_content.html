@@ -152,7 +152,8 @@
                  alt=""
                  class="mx-auto size-10">
             <p class="mt-3 text-heading font-bold text-fg">{{ _("You've been invited!") }}</p>
-            <p class="text-meta text-fg-muted">{{ _("To join") }}</p>
+            <p class="mt-1 text-meta text-pretty break-words text-fg-muted">{{ invite_tagline()|nl2br }}</p>
+            <p class="mt-3 text-meta text-fg-muted">{{ _("To join") }}</p>
             <p class="text-body font-semibold text-fg">{{ server_name }}</p>
             <div class="mt-3 flex min-h-6 flex-wrap justify-center gap-1.5">
               {% for s in servers %}
