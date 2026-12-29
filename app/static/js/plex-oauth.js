@@ -108,23 +108,42 @@ function plexOAuthHeaders() {
     };
 }
 
-// Ask plex.tv for a new PIN. Resolves to the PIN ({id, code});
+// Ask plex.tv for a new PIN. Resolves to the PIN ({id, code}), or rejects;
 // plexOAuthPollToken() gives its token after the sign-in.
-async function plexOAuthPin(headers) {
-    return fetch("https://plex.tv/api/v2/pins?strong=true", {
-        method: "POST",
-        headers: headers
-    }).then(r => r.json());
+//
+// The sign-in page shows the product of the PIN. *product* (optional) is the
+// name for that page. It goes in the address, where it wins over the header:
+// fetch() throws for a header with an emoji or a letter such as "Č". A name
+// must never stop a sign-in, so a request that fails with the name is sent
+// one time again without it.
+async function plexOAuthPin(headers, product) {
+    async function request(name) {
+        const resp = await fetch(`https://plex.tv/api/v2/pins?strong=true${name}`, {
+            method: "POST",
+            headers: headers
+        });
+        if (!resp.ok) throw new Error(`Plex answered with the status ${resp.status}.`);
+        const pin = await resp.json();
+        if (!pin?.id || !pin.code) throw new Error("Plex gave no PIN.");
+        return pin;
+    }
+
+    if (product) {
+        try {
+            return await request(`&X-Plex-Product=${encodeURIComponent(product)}`);
+        } catch (e) {
+            /* try again without the name */
+        }
+    }
+    return request("");
 }
 
 // The URL of the Plex sign-in page for *pin*. Plex sends the browser to
-// *forwardUrl* when the user is done (optional). *product* is the name of
-// Wizarr for a guest (optional). It goes only in this address: fetch() throws
-// for a header with an emoji or a letter such as "Č".
-function plexOAuthUrl(pin, headers, forwardUrl, product) {
+// *forwardUrl* when the user is done (optional).
+function plexOAuthUrl(pin, headers, forwardUrl) {
     const params = new URLSearchParams({
         clientID: headers['X-Plex-Client-Identifier'],
-        'context[device][product]': product || headers['X-Plex-Product'],
+        'context[device][product]': headers['X-Plex-Product'],
         'context[device][version]': headers['X-Plex-Version'],
         'context[device][platform]': headers['X-Plex-Platform'],
         'context[device][platformVersion]': headers['X-Plex-Platform-Version'],

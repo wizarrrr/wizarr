@@ -30,7 +30,7 @@ The setup wizard, **Add Server** and **Edit Server** check the connection. When 
 | "The server did not accept the sign-in as the Navidrome account 'admin'" | Enter the password of this account in the field **API Key** (see [Navidrome](../navidrome/README.md)). |
 | "The API key has a character that cannot be sent" | Copy the key again, without a line break. |
 
-Wizarr removes spaces and line breaks at the start and the end of the key, so a key that you copied with a space works. If a key was stored with a space before, open the server with **Edit Server** and click **Save** one time.
+Wizarr removes spaces and line breaks at the start and the end of the server address and of the key, so a value that you copied with a space works. The password of a Navidrome account stays exactly as you typed it. If an address or a key was stored with a space before, open the server with **Edit Server** and click **Save** one time.
 
 ## Welcome message
 
@@ -39,6 +39,10 @@ A guest who opens an invitation link sees the text "Set up your account to get s
 - Use 200 characters or fewer.
 - It is plain text. HTML, Markdown and variables have no effect. Line breaks stay.
 - Leave the field empty to show the default text again. Wizarr does not translate your own text.
+
+## Name on the Plex sign-in page
+
+A guest of a Plex server signs in on a page of Plex. That page shows the **Display Name** of **Settings → General** when you changed it, or "Wizarr". Plex removes emoji from the name.
 
 ## Email on the join form
 

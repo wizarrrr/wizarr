@@ -122,7 +122,7 @@
               action="{{ url_for('public.join') }}"
               method="post"
               data-callback-url="{{ url_for('public.plex_callback') }}"
-              data-plex-product="{{ plex_product() }}"
+              data-plex-product="{{ plex_product() or '' }}"
               data-msg-blocked="{{ _('Pop-up blocked. Allow pop-ups for this site and try again.') }}"
               data-msg-cancelled="{{ _('Sign-in cancelled. Hit Join Server to try again.') }}"
               data-msg-failed="{{ _('Plex sign-in failed. Try again, or contact your server admin.') }}">

@@ -1,4 +1,4 @@
-"""The words on the invite page in a browser, and the Plex sign-in address.
+"""The words on the invite page in a browser, and the name on the Plex page.
 
 plex.tv is a fake in the browser: no test uses the network.
 """
@@ -6,7 +6,7 @@ plex.tv is a fake in the browser: no test uses the network.
 import json
 import threading
 from pathlib import Path
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from playwright.sync_api import Page, expect
@@ -42,24 +42,53 @@ def site_url(app):
     server.shutdown()
 
 
-@pytest.fixture
-def plex(page: Page):
-    """Answer for plex.tv. Record the X-Plex-Product header of each request."""
-    products = []
+def _pin(route, status=200, **pin):
+    route.fulfill(
+        status=status,
+        headers={**CORS, "Content-Type": "application/json"},
+        body=json.dumps(pin),
+    )
 
-    def pin(route):
-        products.append(route.request.headers.get("x-plex-product"))
-        route.fulfill(
-            headers={**CORS, "Content-Type": "application/json"},
-            body=json.dumps({"id": 1, "code": "pin-code", "authToken": None}),
+
+# The ways in which plex.tv does not give a PIN.
+NO_PIN = {
+    "network": lambda route: route.abort(),
+    "status": lambda route: _pin(route, 429, id=9, code="bad-code"),
+    "no-id": lambda route: _pin(route, code="bad-code"),
+    "no-code": lambda route: _pin(route, id=9),
+    "no-json": lambda route: route.fulfill(headers=CORS, body="<html>"),
+}
+
+
+class FakePlex:
+    """plex.tv in the browser. It records the name in each request for a PIN."""
+
+    def __init__(self, context):
+        self.names: list[str | None] = []
+        self.headers: set[str | None] = set()
+        # The first answers. After them, each request gets a PIN.
+        self.answers: list = []
+        context.route("https://plex.tv/**", self._answer)
+        context.route(
+            "https://app.plex.tv/**",
+            lambda route: route.fulfill(content_type="text/html", body="Plex"),
         )
 
-    page.context.route("https://plex.tv/**", pin)
-    page.context.route(
-        "https://app.plex.tv/**",
-        lambda route: route.fulfill(content_type="text/html", body="Plex"),
-    )
-    return products
+    def _answer(self, route):
+        self.headers.add(route.request.headers.get("x-plex-product"))
+        if route.request.method == "POST":
+            query = parse_qs(urlsplit(route.request.url).query)
+            assert query["strong"] == ["true"]
+            self.names.append(query.get("X-Plex-Product", [None])[0])
+            if self.answers:
+                self.answers.pop(0)(route)
+                return
+        _pin(route, id=1, code="pin-code", authToken=None)
+
+
+@pytest.fixture
+def plex(page: Page):
+    return FakePlex(page.context)
 
 
 def _set(session, key, value):
@@ -76,35 +105,95 @@ def _invite(session, server_type):
     session.commit()
 
 
-def _product_in_the_plex_address(page: Page, button: str) -> str:
+def _open_plex(page: Page, button: str) -> Page:
+    """Click *button* and wait for the Plex sign-in page of the good PIN."""
     with page.expect_popup() as popup:
         page.click(button)
     popup.value.wait_for_url("https://app.plex.tv/**")
-    query = popup.value.url.split("#!?", 1)[1]
-    popup.value.close()
-    fields = parse_qs(query)
+    fields = parse_qs(popup.value.url.split("#!?", 1)[1])
     assert fields["code"] == ["pin-code"]
-    [product] = fields["context[device][product]"]
-    return product
+    assert fields["context[device][product]"] == ["Wizarr"]
+    return popup.value
 
 
-def test_the_plex_address_of_a_guest_has_the_display_name(
-    page: Page, site_url, session, plex
-):
+def _guest(page: Page, site_url, session, name: str | None):
     _invite(session, "plex")
-
-    for name in NAMES:
+    if name is not None:
         _set(session, "server_name", name)
-        page.goto(f"{site_url}/j/{CODE}")
-        assert _product_in_the_plex_address(page, "[data-plex-join]") == name
-
-    # A header with an emoji stops the request.
-    assert set(plex) == {"Wizarr"}
+    page.goto(f"{site_url}/j/{CODE}")
 
 
-def test_the_plex_address_of_the_setup_keeps_wizarr(
-    page: Page, site_url, session, plex
+@pytest.mark.parametrize("name", NAMES)
+def test_the_pin_of_a_guest_has_the_display_name(
+    page: Page, site_url, session, plex, name
 ):
+    _guest(page, site_url, session, name)
+
+    # The page asks for the token of the PIN each second.
+    with page.expect_request("https://plex.tv/api/v2/pins/1"):
+        _open_plex(page, "[data-plex-join]")
+
+    # One request: the first one was good.
+    assert plex.names == [name]
+    # fetch() throws for a header with an emoji.
+    assert plex.headers == {"Wizarr"}
+
+
+@pytest.mark.parametrize("name", [None, "Wizarr", "", "😀", "★ ☕"])
+def test_the_pin_of_a_guest_has_no_name_without_a_display_name(
+    page: Page, site_url, session, plex, name
+):
+    """Plex removes an emoji, so a name of only emoji is not a name there."""
+    _guest(page, site_url, session, name)
+
+    _open_plex(page, "[data-plex-join]")
+
+    assert plex.names == [None]
+    assert plex.headers == {"Wizarr"}
+
+
+@pytest.mark.parametrize("kind", NO_PIN)
+def test_a_pin_request_that_fails_is_sent_again_without_the_name(
+    page: Page, site_url, session, plex, kind
+):
+    plex.answers = [NO_PIN[kind]]
+    _guest(page, site_url, session, "Kino 😀")
+
+    # The page waits for the token of the PIN of the second request.
+    with page.expect_request("https://plex.tv/api/v2/pins/1"):
+        _open_plex(page, "[data-plex-join]")
+
+    assert plex.names == ["Kino 😀", None]
+    # The invite page and one popup.
+    assert len(page.context.pages) == 2
+    expect(page.locator("#plex-oauth-error")).to_be_hidden()
+
+
+@pytest.mark.parametrize("name", ["Kino 😀", "Wizarr"])
+@pytest.mark.parametrize("kind", NO_PIN)
+def test_a_guest_sees_an_error_when_plex_gives_no_pin(
+    page: Page, site_url, session, plex, kind, name
+):
+    plex.answers = [NO_PIN[kind]] * 3
+    _guest(page, site_url, session, name)
+
+    with page.expect_popup() as popup:
+        page.click("[data-plex-join]")
+
+    expect(page.locator("#plex-oauth-error")).to_have_text(
+        "Plex sign-in failed. Try again, or contact your server admin."
+    )
+    if not popup.value.is_closed():
+        popup.value.wait_for_event("close")
+    assert plex.names == (["Kino 😀", None] if name == "Kino 😀" else [None])
+
+    # The next click starts again.
+    plex.answers = []
+    _open_plex(page, "[data-plex-join]")
+    expect(page.locator("#plex-oauth-error")).to_be_hidden()
+
+
+def test_the_pin_of_the_setup_has_no_name(page: Page, site_url, session, plex):
     _set(session, "server_name", "Kino 😀")
     page.goto(f"{site_url}/setup/")
     page.fill("input[name='username']", "owner")
@@ -115,8 +204,10 @@ def test_the_plex_address_of_the_setup_keeps_wizarr(
     page.goto(f"{site_url}/setup/server")
     page.locator("label:has(input[value='plex'])").click()
 
-    assert _product_in_the_plex_address(page, "#plex-signin") == "Wizarr"
-    assert set(plex) == {"Wizarr"}
+    _open_plex(page, "#plex-signin")
+
+    assert plex.names == [None]
+    assert plex.headers == {"Wizarr"}
 
 
 @pytest.mark.parametrize(

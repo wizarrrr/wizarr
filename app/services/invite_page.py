@@ -27,6 +27,12 @@ def invite_tagline() -> str:
     return (row.value if row else None) or _("Set up your account to get started.")
 
 
-def plex_product() -> str:
-    """The name of Wizarr for the Plex sign-in of a guest."""
-    return custom_display_name() or "Wizarr"
+def plex_product() -> str | None:
+    """The name for the Plex sign-in page of a guest, or None for "Wizarr".
+
+    Plex removes each character above U+FFFF, for example an emoji. When
+    nothing is left, its page shows no name. So a name is sent only when a
+    letter or a digit of it stays.
+    """
+    name = custom_display_name() or ""
+    return name if any(c.isalnum() and c <= "\uffff" for c in name) else None

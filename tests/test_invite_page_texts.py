@@ -195,10 +195,15 @@ def test_the_plex_page_has_the_display_name(client, session, name):
     assert _plex_product(client) == name
 
 
-@pytest.mark.parametrize("stored", [{}, {"server_name": "Wizarr"}, {"server_name": ""}])
-def test_the_plex_page_keeps_wizarr_without_a_display_name(client, session, stored):
-    """The name of the media server is not used here: the admin chose no name."""
-    _invite(session, "plex")
-    _store(session, **stored)
+@pytest.mark.parametrize("name", [None, "Wizarr", "", " ", "😀", "★ ☕", "𠀋"])
+def test_the_plex_page_gets_no_name_without_a_display_name(client, session, name):
+    """The name of the media server is not used here: the admin chose no name.
 
-    assert _plex_product(client) == "Wizarr"
+    Plex removes an emoji and a rare letter such as "𠀋", so its page would
+    show no name at all.
+    """
+    _invite(session, "plex")
+    if name is not None:
+        _store(session, server_name=name)
+
+    assert _plex_product(client) == ""
