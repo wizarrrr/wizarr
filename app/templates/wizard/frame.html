@@ -11,6 +11,8 @@
   {% include "wizard/steps.html" %}
 {% endblock card %}
 {% block page_scripts %}
-  <script type="module"
-          src="{{ url_for('static', filename='js/pages/wizard.js', v=app_version) }}"></script>
+  {% for name in ["wizard", "get-the-app", "slideshow"] %}
+    <script type="module"
+            src="{{ url_for('static', filename='js/pages/' ~ name ~ '.js', v=app_version) }}"></script>
+  {% endfor %}
 {% endblock page_scripts %}

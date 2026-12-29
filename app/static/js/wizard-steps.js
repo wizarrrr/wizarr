@@ -2,8 +2,11 @@
    that needs an interaction (data-disabled="1" on the Next buttons) keeps
    Next blocked until the user clicks a link or a button in the step
    content. A step without a link and without a button has nothing to click,
-   so its Next stays open. The wizard editor has its own page JS
+   so its Next stays open. The buttons of a slideshow only change the
+   picture, so they do not count. The wizard editor has its own page JS
    (js/pages/wizard-admin.js). */
+
+const NOT_A_SLIDE_BUTTON = ':not([data-slide-step])';
 
 // Attach Next-button gating that requires an interaction inside step content
 function attachInteractionGating(root = document) {
@@ -21,7 +24,7 @@ function attachInteractionGating(root = document) {
   if (!requiresInteraction) return;
 
   const stepContent = root.querySelector('#wizard-wrapper .prose') || root.querySelector('#wizard-content .prose');
-  if (!stepContent || !stepContent.querySelector('a[href], button')) {
+  if (!stepContent || !stepContent.querySelector(`a[href], button${NOT_A_SLIDE_BUTTON}`)) {
     enableAllButtons();
     return;
   }
@@ -114,7 +117,7 @@ function attachInteractionGating(root = document) {
   function handler(ev) {
     const t = ev.target;
     if (!t) return;
-    if (t.closest && t.closest('a,button') !== null) enableAllButtons();
+    if (t.closest && t.closest(`a, button${NOT_A_SLIDE_BUTTON}`) !== null) enableAllButtons();
   }
 
   // Listen for any click within the content that bubbles/captures from links/buttons
