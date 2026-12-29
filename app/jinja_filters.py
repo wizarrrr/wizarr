@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from flask_babel import format_date, format_time, get_locale
 from markupsafe import Markup, escape
 
+from app.services.link_preview import preview_text
 from app.utils.urls import http_url
 
 try:
@@ -292,6 +293,7 @@ def register_filters(app):
     app.jinja_env.filters.setdefault("localized_date", localized_date)
     app.jinja_env.filters.setdefault("localized_datetime", localized_datetime)
     app.jinja_env.filters.setdefault("nl2br", nl2br)
+    app.jinja_env.filters.setdefault("preview_text", preview_text)
     app.jinja_env.filters.setdefault("render_jinja", render_jinja)
     app.jinja_env.filters.setdefault("http_url", http_url)
 

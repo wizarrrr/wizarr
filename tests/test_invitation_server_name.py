@@ -48,7 +48,7 @@ def test_invitation_page_displays_server_name(client, session, invitation):
 
     html = _invite_page(client)
 
-    assert "You've been invited to join the My Jellyfin Server server!" in html
+    assert "been invited to join My Jellyfin Server!" in html
 
 
 def test_invitation_with_no_server_association_falls_back(client, session, invitation):
@@ -59,7 +59,7 @@ def test_invitation_with_no_server_association_falls_back(client, session, invit
     html = _invite_page(client)
 
     assert "Create Account" in html
-    assert "You've been invited to join the Default Server server!" in html
+    assert "been invited to join Default Server!" in html
 
 
 def test_invitation_with_legacy_server_field(client, session, invitation):

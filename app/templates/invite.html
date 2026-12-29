@@ -23,12 +23,7 @@
 {% block title %}
   {{ _("Accept Invitation") }}
 {% endblock title %}
-{% block og_title %}
-  {{ server_name|default("Media Server", true) }}
-{% endblock og_title %}
-{% block og_description %}
-  {{ _("You've been invited to join the %(name)s server!", name=server_name|default("Media Server", true)) }}
-{% endblock og_description %}
+{% set preview_name = server_name or "" %}
 {% block card %}
   <div x-data="disclosure({{ show_form_on_load|tojson }})"
        @keydown.escape.window="open = false">

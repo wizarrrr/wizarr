@@ -63,12 +63,13 @@
       {% block title %}
       {% endblock title %}
     - {{ _(server_name) }}</title>
-    <meta property="og:title"
-          content="{% block og_title %}
-                   {% endblock og_title %}" />
+    {# The link preview in chat apps (app/services/link_preview.py). A page
+       about an invitation sets preview_name: a name that the page shows too,
+       or "" for no name. The other pages have an empty preview. #}
+    {% set invited_to = "" if preview_name|default(none) is none else preview_name or "Media Server" %}
+    <meta property="og:title" content="{{ invited_to }}" />
     <meta property="og:description"
-          content="{% block og_description %}
-                   {% endblock og_description %}" />
+          content="{{ invited_to|preview_text if invited_to }}" />
     <script>
         // On page load or when changing themes, best to add inline in `head` to avoid FOUC
         if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
