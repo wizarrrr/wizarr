@@ -18,6 +18,9 @@ from babel.support import Translations
 from app.models import (
     Invitation,
     MediaServer,
+    Settings,
+    WizardBundle,
+    WizardBundleStep,
     WizardStep,
 )
 from tests.test_invite_password_step import (  # noqa: F401 - fixture
@@ -90,6 +93,23 @@ def add(session):
             session.commit()
             return step
 
+        def bundle(self, *steps):
+            bundle = WizardBundle(name="Bundle")
+            session.add(bundle)
+            session.flush()
+            for position, step in enumerate(steps):
+                session.add(
+                    WizardBundleStep(
+                        bundle_id=bundle.id, step_id=step.id, position=position
+                    )
+                )
+            session.commit()
+            return bundle.id
+
+        def display_name(self, name):
+            session.add(Settings(key="server_name", value=name))
+            session.commit()
+
     return Add()
 
 
@@ -124,6 +144,81 @@ def test_invite_page_of_several_servers(client, add):
     assert _preview(_open(client, f"/j/{CODE}")) == _invited_to("Alpha, Beta")
 
 
+# ─── The steps before the join ─────────────────────────────────
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_step_before_the_join_has_the_preview_of_the_invite_page(client, add, name):
+    add.invite(add.server(name))
+    add.step()
+
+    step = _preview(_open(client, "/wizard/pre-wizard"))
+    client.get("/wizard/pre-wizard/complete")
+
+    assert step == _invited_to(name)
+    assert step == _preview(_open(client, f"/j/{CODE}"))
+
+
+def test_step_before_the_join_without_a_name(client, add):
+    add.invite(add.server(""))
+    add.step()
+
+    preview = _preview(_open(client, "/wizard/pre-wizard"))
+
+    assert preview == _invited_to("Media Server")
+
+
+def test_step_before_the_join_uses_the_display_name(client, add):
+    add.display_name("Our Cinema")
+    add.invite(add.server("Alpha"), add.server("Beta", "emby"))
+    add.step()
+
+    response = _open(client, "/wizard/combo/pre_invite")
+
+    assert _preview(response) == _invited_to("Our Cinema")
+    # The title of the page shows it too.
+    assert "Our Cinema</title>" in response.get_data(as_text=True)
+
+
+def test_step_of_one_of_several_servers_names_only_that_server(client, add):
+    add.invite(add.server("Alpha"), add.server("Beta", "emby"))
+    add.step("emby")
+
+    response = _open(client, "/wizard/combo/pre_invite")
+
+    assert _preview(response) == _invited_to("Beta")
+    assert "Alpha" not in response.get_data(as_text=True)
+
+
+def test_step_of_a_bundle(client, add):
+    server = add.server("Alpha")
+    add.invite(server, wizard_bundle_id=add.bundle(add.step()))
+
+    preview = _preview(_open(client, "/wizard/bundle/0"))
+
+    assert preview == _invited_to("Alpha")
+
+
+def test_step_of_a_bundle_that_shows_no_server_name(client, add):
+    server = add.server("Alpha")
+    add.invite(server, wizard_bundle_id=add.bundle(add.step("custom")))
+
+    response = _open(client, "/wizard/bundle/0")
+
+    assert _preview(response) == _invited_to("Media Server")
+    assert "Alpha" not in response.get_data(as_text=True)
+
+
+def test_step_of_a_bundle_for_a_server_that_is_not_in_the_invite(client, add):
+    add.server("Beta", "emby")
+    server = add.server("Alpha")
+    add.invite(server, wizard_bundle_id=add.bundle(add.step("emby")))
+
+    preview = _preview(_open(client, "/wizard/bundle/0"))
+
+    assert preview == _invited_to("Media Server")
+
+
 # ─── Pages without an invitation text ──────────────────────────
 
 
@@ -147,6 +242,18 @@ def test_refused_code_has_an_empty_preview(client, add, fields, with_steps):
     assert response.status_code == 404
     assert _preview(response) == EMPTY
     assert "Alpha" not in response.get_data(as_text=True)
+
+
+def test_step_of_an_invite_that_is_no_longer_valid(client, session, add):
+    session.add(Settings(key="wizard_acl_enabled", value="false"))
+    invitation = add.invite(add.server("Alpha"), add.server("Beta", "emby"))
+    add.step()
+    _open(client, "/wizard/combo/pre_invite")
+
+    invitation.expires = PAST
+    session.commit()
+
+    assert _preview(client.get("/wizard/combo/pre_invite")) == EMPTY
 
 
 @pytest.mark.usefixtures("fake_plex")

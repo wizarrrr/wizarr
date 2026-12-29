@@ -31,8 +31,10 @@ from app.models import (
     WizardStep,
 )
 from app.services import cwng_unseen, left_out_accounts, server_address
+from app.services.invitation_flow import InvitationFlowManager
 from app.services.invitation_flow.summary import InviteSummary
 from app.services.invite_code_manager import InviteCodeManager
+from app.services.link_preview import step_preview_name
 from app.services.ombi_client import run_all_importers
 from app.services.server_address import external_url_for_visitor
 from app.services.wizard_access import (
@@ -198,6 +200,15 @@ def _step_server_name(server_type: str | None, phase: str | None = None) -> str:
     if context["server_type"] != server_type:
         return ""
     return str(context["server_name"])
+
+
+def _preview_name(server_type: str | None, phase: str) -> str | None:
+    """The name for the link preview of a step before the join, else None."""
+    invitation = _session_invitation(phase) if phase == "pre" else None
+    if invitation is None:
+        return None
+    servers = InvitationFlowManager()._get_invitation_servers(invitation)
+    return step_preview_name(servers, _step_server_name(server_type, phase))
 
 
 def _settings() -> dict[str, str | None]:
@@ -501,6 +512,7 @@ def _serve_wizard(
         server_type=server,
         current_server_type=server,
         step_server_name=_step_server_name(server, phase),
+        preview_name=_preview_name(server, phase),
         direction=direction,
         require_interaction=require_interaction,
         phase=phase,  # NEW: Pass phase to template
@@ -1167,6 +1179,7 @@ def combo(category: str, idx: int = 0):
         # Pass current server type for display
         current_server_type=current_server_type,
         step_server_name=_step_server_name(current_server_type, phase),
+        preview_name=_preview_name(current_server_type, phase),
         completion_url=completion_url,
         completion_label=completion_label,
     )
@@ -1378,6 +1391,7 @@ def bundle_view(idx: int):
         server_type="bundle",
         current_server_type=current_server_type,
         step_server_name=_step_server_name(current_server_type, phase_context),
+        preview_name=_preview_name(current_server_type, phase_context),
         direction=request.values.get("dir", ""),
         require_interaction=require_interaction,
         phase=phase,  # Phase determined by current step's category
