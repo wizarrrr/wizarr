@@ -7,6 +7,7 @@ preview.
 
 import datetime
 import io
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -23,6 +24,7 @@ from app.models import (
     WizardBundle,
     WizardBundleStep,
     WizardStep,
+    invitation_places,
 )
 from tests.test_invite_password_step import (  # noqa: F401 - fixture
     _mixed_invite,
@@ -37,6 +39,31 @@ OLD_TEXT = "You've been invited to join the %(name)s server!"
 EMPTY = ("", "")
 SPECIAL = """Tom & "Jerry's" <Movies> &amp; more"""
 NAMES = ["My Cinema", "Family Server", SPECIAL, "100% Fun", "50%", "%(name)s %s"]
+BROWSER = (
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 "
+    "(KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1"
+)
+# What the chat apps send.
+CHAT_APPS = {
+    "WhatsApp": "WhatsApp/2.22.20.72 A",
+    "Signal": "WhatsApp/2",
+    "Facebook": (
+        "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+    ),
+    "Messages": (
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/601.2.4 "
+        "(KHTML, like Gecko) Version/9.0.1 Safari/601.2.4 "
+        "facebookexternalhit/1.1 Facebot Twitterbot/1.0"
+    ),
+    "Slack": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+    "Discord": "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)",
+    "Telegram": "TelegramBot (like TwitterBot)",
+    "X": "Twitterbot/1.0",
+    "LinkedIn": (
+        "LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient "
+        "+http://www.linkedin.com)"
+    ),
+}
 PAST = datetime.datetime(2020, 1, 1, tzinfo=datetime.UTC)
 CATALOGS = Path(__file__).resolve().parents[1] / "app" / "translations"
 
@@ -45,6 +72,7 @@ class _Page(HTMLParser):
     def __init__(self, html):
         super().__init__()
         self.found = []
+        self.links = []
         self.title = ""
         self._in_title = False
         self.feed(html)
@@ -53,6 +81,8 @@ class _Page(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag == "meta" and (dict(attrs).get("property") or "").startswith("og:"):
             self.found.append(attrs)
+        if tag == "a":
+            self.links.append(dict(attrs)["href"])
         self._in_title = tag == "title"
 
     def handle_data(self, data):
@@ -69,6 +99,12 @@ def _preview(response):
     assert [name for name, _ in title + text] == ["property", "content"] * 2
     assert (title[0][1], text[0][1]) == ("og:title", "og:description")
     return title[1][1], text[1][1]
+
+
+def _without_token(response):
+    """The status and the HTML, without the CSRF token of this request."""
+    html = response.get_data(as_text=True)
+    return response.status_code, re.sub(r'(?<="csrf-token" content=")[^"]+', "", html)
 
 
 def _invited_to(name):
@@ -212,6 +248,117 @@ def test_step_of_a_bundle(client, add, server_type):
     assert preview == _invited_to("Alpha")
 
 
+# ─── Chat apps that keep no cookies ────────────────────────────
+
+
+@pytest.fixture
+def fetch(app):
+    """Open the invite link as a chat app: no cookies, follow redirects."""
+
+    def fetch(user_agent="WhatsApp/2.22.20.72 A"):
+        return app.test_client(use_cookies=False).get(
+            f"/j/{CODE}", headers={"User-Agent": user_agent}, follow_redirects=True
+        )
+
+    return fetch
+
+
+@pytest.mark.parametrize("chat_app", CHAT_APPS)
+def test_chat_app_gets_the_preview_of_an_invite_with_steps(fetch, add, chat_app):
+    add.invite(add.server("Alpha"))
+    add.step()
+
+    response = fetch(CHAT_APPS[chat_app])
+
+    assert (response.status_code, response.history) == (200, ())
+    assert _preview(response) == _invited_to("Alpha")
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_chat_app_gets_a_small_page_with_one_link(fetch, add, name):
+    add.invite(add.server(name))
+    add.step()
+
+    response = fetch()
+    page = _Page(response.get_data(as_text=True))
+
+    assert _preview(response) == _invited_to(name)
+    assert page.title.strip() == name
+    assert page.links == [f"/j/{CODE}"]
+    assert INTERNAL_URL not in response.get_data(as_text=True)
+    # A cache of a proxy must not give this page to a guest.
+    assert response.headers["Cache-Control"] == "private"
+
+
+def test_chat_app_and_several_servers(fetch, add):
+    add.invite(add.server("Alpha"), add.server("Beta", "emby"))
+    add.step("emby")
+
+    assert _preview(fetch()) == _invited_to("Alpha, Beta")
+
+
+def test_chat_app_and_a_bundle(fetch, add):
+    server = add.server("Alpha")
+    add.invite(server, wizard_bundle_id=add.bundle(add.step("custom")))
+
+    assert _preview(fetch()) == _invited_to("Alpha")
+
+
+def test_chat_app_and_an_invite_without_steps(fetch, add):
+    add.invite(add.server("Alpha"))
+
+    response = fetch()
+
+    assert _preview(response) == _invited_to("Alpha")
+    assert "accept-invite-btn" in response.get_data(as_text=True)
+
+
+@pytest.mark.parametrize(
+    "user_agent",
+    [BROWSER, f"{BROWSER} WhatsApp/2.24.1", "", "curl/8.7.1"],
+    ids=["browser", "browser in a chat app", "none", "other program"],
+)
+def test_guest_with_a_browser_keeps_the_redirect(client, add, user_agent):
+    add.invite(add.server("Alpha"))
+    add.step()
+
+    response = client.get(f"/j/{CODE}", headers={"User-Agent": user_agent})
+
+    assert response.status_code == 302
+    assert response.location == "/wizard/pre-wizard"
+
+
+def test_chat_app_page_gives_no_access(client, session, add):
+    invitation = add.invite(add.server("Alpha"), unlimited=False, max_people=2)
+    add.step()
+
+    response = client.get(f"/j/{CODE}", headers={"User-Agent": CHAT_APPS["WhatsApp"]})
+
+    assert _preview(response) == _invited_to("Alpha")
+    assert "Set-Cookie" not in response.headers
+    with client.session_transaction() as visitor:
+        assert not set(visitor) - {"_permanent"}
+    session.expire_all()
+    assert invitation.used is False
+    assert session.execute(invitation_places.select()).all() == []
+    # The steps stay closed, and the invite still starts with them.
+    help_page = client.get("/wizard/pre-wizard", headers={"User-Agent": BROWSER})
+    assert help_page.location == "/wizard/help"
+    guest = client.get(f"/j/{CODE}", headers={"User-Agent": BROWSER})
+    assert guest.location == "/wizard/pre-wizard"
+
+
+def test_guest_after_the_steps_gets_the_invite_page_with_any_user_agent(client, add):
+    add.invite(add.server("Alpha"))
+    add.step()
+    _open(client, "/wizard/pre-wizard")
+    client.get("/wizard/pre-wizard/complete")
+
+    page = client.get(f"/j/{CODE}", headers={"User-Agent": CHAT_APPS["WhatsApp"]})
+
+    assert "accept-invite-btn" in page.get_data(as_text=True)
+
+
 # ─── Pages without an invitation text ──────────────────────────
 
 
@@ -225,7 +372,7 @@ def test_step_of_a_bundle(client, add, server_type):
     ],
     ids=["expired", "used", "unknown"],
 )
-def test_refused_code_has_an_empty_preview(client, add, fields, with_steps):
+def test_refused_code_has_an_empty_preview(client, fetch, add, fields, with_steps):
     add.invite(add.server("Alpha"), **fields)
     if with_steps:
         add.step()
@@ -235,6 +382,8 @@ def test_refused_code_has_an_empty_preview(client, add, fields, with_steps):
     assert response.status_code == 404
     assert _preview(response) == EMPTY
     assert "Alpha" not in response.get_data(as_text=True)
+    # A chat app gets the same answer.
+    assert _without_token(fetch()) == _without_token(response)
 
 
 def test_step_of_an_invite_that_is_no_longer_valid(client, session, add):

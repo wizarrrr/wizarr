@@ -30,6 +30,7 @@ from app.services.invites import (
     resume_place,
     servers_done,
 )
+from app.services.link_preview import is_chat_app
 from app.services.media.jellyfin import login_screen_policy
 from app.services.media.plex import (
     PlexInvitationError,
@@ -113,6 +114,12 @@ def invite(code):
     from app.services.invitation_flow import InvitationFlowManager
 
     manager = InvitationFlowManager()
+    if is_chat_app(request.user_agent.string):
+        name = manager.name_before_steps(code)
+        if name is not None:
+            # The steps need the session cookie, which most chat apps drop.
+            page = render_template("link-preview.html", code=code, preview_name=name)
+            return page, {"Cache-Control": "private"}
     result = manager.process_invitation_display(code)
     return result.to_flask_response()
 
