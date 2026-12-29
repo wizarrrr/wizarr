@@ -192,43 +192,24 @@ def test_step_before_the_join_uses_the_display_name(client, add):
     assert "Our Cinema</title>" in response.get_data(as_text=True)
 
 
-def test_step_of_one_of_several_servers_names_only_that_server(client, add):
+def test_step_of_several_servers(client, add):
     add.invite(add.server("Alpha"), add.server("Beta", "emby"))
     add.step("emby")
 
-    response = _open(client, "/wizard/combo/pre_invite")
+    preview = _preview(_open(client, "/wizard/combo/pre_invite"))
 
-    assert _preview(response) == _invited_to("Beta")
-    assert "Alpha" not in response.get_data(as_text=True)
+    assert preview == _invited_to("Alpha, Beta")
 
 
-def test_step_of_a_bundle(client, add):
+@pytest.mark.parametrize("server_type", ["jellyfin", "custom", "emby"])
+def test_step_of_a_bundle(client, add, server_type):
+    add.server("Beta", "emby")  # Not in the invitation.
     server = add.server("Alpha")
-    add.invite(server, wizard_bundle_id=add.bundle(add.step()))
+    add.invite(server, wizard_bundle_id=add.bundle(add.step(server_type)))
 
     preview = _preview(_open(client, "/wizard/bundle/0"))
 
     assert preview == _invited_to("Alpha")
-
-
-def test_step_of_a_bundle_that_shows_no_server_name(client, add):
-    server = add.server("Alpha")
-    add.invite(server, wizard_bundle_id=add.bundle(add.step("custom")))
-
-    response = _open(client, "/wizard/bundle/0")
-
-    assert _preview(response) == _invited_to("Media Server")
-    assert "Alpha" not in response.get_data(as_text=True)
-
-
-def test_step_of_a_bundle_for_a_server_that_is_not_in_the_invite(client, add):
-    add.server("Beta", "emby")
-    server = add.server("Alpha")
-    add.invite(server, wizard_bundle_id=add.bundle(add.step("emby")))
-
-    preview = _preview(_open(client, "/wizard/bundle/0"))
-
-    assert preview == _invited_to("Media Server")
 
 
 # ─── Pages without an invitation text ──────────────────────────

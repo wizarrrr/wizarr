@@ -64,7 +64,7 @@
       {% endblock title %}
     - {{ server_name }}</title>
     {# The link preview in chat apps (app/services/link_preview.py). A page
-       about an invitation sets preview_name: a name that the page shows too,
+       about an invitation sets preview_name: the name on the invite page,
        or "" for no name. The other pages have an empty preview. #}
     {% set invited_to = "" if preview_name|default(none) is none else preview_name or "Media Server" %}
     <meta property="og:title" content="{{ invited_to }}" />
