@@ -1,5 +1,5 @@
 {# The text version of user_lifecycle.html. babel.cfg has no .txt files, so each text must also be in an HTML template or in Python. -#}
-{% from "public/macros.html" import app_urls, server_label -%}
+{% from "public/macros.html" import server_label -%}
 {{ _("Hello {username},").format(username=username) if username else _("Hello,") }}
 
 {{ content.summary }}
@@ -16,8 +16,8 @@
 {% if content.status == "activated" and account.server_url -%}
 {{ _("Open %(server_type)s", server_type=server_label(account.server_type) if accounts|length == 1 else account.server_name) }}: {{ account.server_url }}
 {% endif -%}
-{% if content.status == "activated" and app_urls.get(account.server_type) -%}
-{{ _("Get the app") }}: {{ app_urls[account.server_type] }}
+{% if content.status == "activated" and all_apps_url(account.server_type) -%}
+{{ _("Get the app") }}: {{ all_apps_url(account.server_type) }}
 {% endif -%}
 {% endfor %}
 {{ _("Sent by Wizarr on {sent_at}.").format(sent_at=sent_at|localized_date) }}

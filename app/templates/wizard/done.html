@@ -4,7 +4,7 @@
 {% extends "public/layout.html" %}
 {% from "components/button.html" import link_button %}
 {% from "components/icon.html" import icon %}
-{% from "public/macros.html" import app_urls, server_label, server_logo, stepper %}
+{% from "public/macros.html" import server_label, server_logo, stepper %}
 {% set invite_footer = true %}
 {% block title %}
   {{ _("You're all set") }}
@@ -20,7 +20,7 @@
     {% if servers %}
       <ul class="mt-6 space-y-3">
         {% for server in servers %}
-          {% set apps = app_urls.get(server.server_type) %}
+          {% set apps = all_apps_url(server.server_type) %}
           <li class="rounded-card bg-surface-2"
               aria-labelledby="done-server-{{ loop.index }}">
             <div class="flex items-center gap-3 p-4">
