@@ -37,16 +37,27 @@ def typed_values(form: Mapping[str, str]) -> dict[str, str]:
     return values
 
 
-def read_key(data: dict) -> None:
-    """Put the key that Wizarr sends to the server in ``data["api_key"]``.
+def _clean_key(server_type: str | None, key: str) -> str:
+    """*key* without the white space at its start and its end.
 
-    Each form with a server key uses this function. The white space at the
-    start and the end of the key goes away: a key that was copied with a
-    space is refused by the server. Nothing inside the key changes. For RomM,
-    the key is the token of server_username and server_password.
+    A server refuses a key that was copied with a space. The "key" of
+    Navidrome is the password of an account. A password can start or end with
+    a space, so it stays exactly as it is.
     """
+    return key if server_type == "navidrome" else key.strip()
+
+
+def read_connection(data: dict) -> None:
+    """Put the address and the key that Wizarr uses in *data*.
+
+    Each form of a server uses this function. ``data["server_url"]`` and
+    ``data["api_key"]`` lose the white space at the start and the end
+    (``_clean_key``). Nothing inside them changes. For RomM, the key is the
+    token of server_username and server_password.
+    """
+    data["server_url"] = (data.get("server_url") or "").strip()
     if key := data.get("api_key"):
-        data["api_key"] = key.strip()
+        data["api_key"] = _clean_key(data.get("server_type"), key)
     if data.get("server_type") != "romm":
         return
     username = (data.get("server_username") or "").strip()
@@ -64,18 +75,19 @@ def connection_unchanged(server: MediaServer, data: dict) -> bool:
     username and password: the form does not show the stored password, so
     an empty password field is a changed key.
 
-    The values are compared as the edit route stores them, with no change:
-    a space or a slash more in the URL is a new URL, and it is checked. Two
-    keys are the same when only the white space around them is different: the
-    save removes it, also from a key that was stored with it. A key that is
-    not there is the same as an empty key.
+    The values are compared as the edit route stores them: a slash more in
+    the URL is a new URL, and it is checked. The white space that
+    ``read_connection`` removes is not a change, also when the stored URL or
+    key still has it: the save removes it. A key that is not there is the
+    same as an empty key.
     """
     typed = dict(data)
-    read_key(typed)
+    read_connection(typed)
     return (
         typed.get("server_type") == server.server_type
-        and typed.get("server_url") == server.url
-        and (typed.get("api_key") or "") == (server.api_key or "").strip()
+        and typed["server_url"] == server.url.strip()
+        and (typed.get("api_key") or "")
+        == _clean_key(server.server_type, server.api_key or "")
     )
 
 
@@ -98,7 +110,7 @@ def check_connection(data: dict, *, connect: bool = True) -> tuple[bool, str]:
         parse_lines(data.get("external_urls_by_address"))
     except ValueError as exc:
         return False, str(exc)
-    read_key(data)
+    read_connection(data)
     if not connect:
         return True, ""
     return check_server_connection(

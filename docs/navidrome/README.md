@@ -12,7 +12,7 @@ Wizarr creates, changes and deletes Navidrome users, and applies the libraries o
 2. Enter the address of Navidrome, for example `http://192.168.1.10:4533`.
 3. In the field **API Key**, enter the password of the Navidrome account `admin`.
 
-Wizarr signs in as the account with the username `admin`. This account must be an administrator. Navidrome has no API keys, so Wizarr keeps the password of this account. Wizarr removes spaces at the start and the end, so the password must not start or end with a space.
+Wizarr signs in as the account with the username `admin`. This account must be an administrator. Navidrome has no API keys, so Wizarr keeps the password of this account.
 
 ## Paths that Wizarr needs
 

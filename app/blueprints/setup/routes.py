@@ -251,7 +251,6 @@ def server():
     error = None
     if request.method == "POST":
         data = request.form.to_dict()
-        data["server_url"] = (data.get("server_url") or "").strip()
         error = _missing_server_fields(data)
         if error is None:
             ok, error = server_form.check_connection(data)
@@ -282,7 +281,6 @@ def server():
 def test_server():
     """The "Test connection" button of step 2: the result as a fragment."""
     data = request.form.to_dict()
-    data["server_url"] = (data.get("server_url") or "").strip()
     error = _missing_server_fields(data)
     ok = False
     if error is None:

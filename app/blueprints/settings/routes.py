@@ -72,9 +72,9 @@ def scan_libraries():
     # 1) credentials: prefer form → fallback to DB
     s = {r.key: r.value for r in Settings.query.all()}
     stype = request.form.get("server_type") or s.get("server_type")
-    url = request.form.get("server_url") or s.get("server_url")
     typed = {**request.form.to_dict(), "server_type": stype}
-    server_form.read_key(typed)
+    server_form.read_connection(typed)
+    url = typed["server_url"] or s.get("server_url")
     key = typed.get("api_key") or s.get("api_key")
 
     if not url or not key:

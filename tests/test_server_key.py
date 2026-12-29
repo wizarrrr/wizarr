@@ -1,7 +1,8 @@
-"""The key of a media server: the white space around it, and a refused key.
+"""The key and the address of a media server: the white space around them, and
+a refused key.
 
-The setup wizard, "Add Server", "Edit Server" and "Scan Libraries" read the
-key with one function (app/services/server_form.py). The requests go to a
+The setup wizard, "Add Server", "Edit Server" and "Scan Libraries" read both
+with one function (app/services/server_form.py). The requests go to a
 small server in this process.
 """
 
@@ -19,6 +20,8 @@ from tests.local_server import local_server
 KEY = "Key with 1 space-42"
 TWO_LINES = "FirstPart42\r\nSecondPart42"
 PASTED = ["{} ", " {}", "\t{}\r\n", "\u00a0{}\u00a0"]
+# The "key" of Navidrome is the password of an account.
+WITH_A_KEY = sorted(set(CLIENTS) - {"navidrome"})
 ROMM = base64.b64encode(b"admin:Pass-42").decode()
 # Drop and Calibre-Web NextGen have their own text for a refused token.
 KEY_TYPES = ["jellyfin", "emby", "audiobookshelf", "komga", "kavita"]
@@ -81,7 +84,7 @@ def _stored(session, key, url="http://media.lan", server_type="jellyfin"):
 # ─── White space around the key ─────────────────────────────────────────────
 
 
-@pytest.mark.parametrize("server_type", sorted(CLIENTS))
+@pytest.mark.parametrize("server_type", WITH_A_KEY)
 @pytest.mark.parametrize("route", ["/settings/servers/create", "/setup/server"])
 def test_a_new_server_gets_the_key_without_the_space(
     admin_client, session, checks, route, server_type
@@ -98,7 +101,7 @@ def test_a_new_server_gets_the_key_without_the_space(
         assert MediaServer.query.one().api_key == KEY
 
 
-@pytest.mark.parametrize("server_type", sorted(CLIENTS))
+@pytest.mark.parametrize("server_type", WITH_A_KEY)
 def test_an_edit_saves_the_key_without_the_space(
     admin_client, session, checks, server_type
 ):
@@ -153,6 +156,107 @@ def test_the_library_scan_of_romm_uses_the_username_and_password(
     )
 
     assert tokens == [ROMM]
+
+
+# ─── The password of Navidrome ──────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("route", ["/settings/servers/create", "/setup/server"])
+def test_a_new_navidrome_gets_the_password_as_typed(
+    admin_client, session, checks, route
+):
+    for password in [f" {KEY}", f"{KEY} ", f"\u00a0{KEY}\u00a0"]:
+        MediaServer.query.delete()
+        session.commit()
+
+        admin_client.post(route, data=_form(key=password, server_type="navidrome"))
+
+        assert checks.pop() == ("navidrome", "http://media.lan", password)
+        assert MediaServer.query.one().api_key == password
+
+
+def test_an_edit_saves_the_navidrome_password_as_typed(admin_client, session, checks):
+    server = _stored(session, KEY, server_type="navidrome")
+
+    admin_client.post(
+        f"/settings/servers/{server.id}/edit",
+        data=_form(key=f" {KEY} ", server_type="navidrome"),
+    )
+
+    assert checks == [("navidrome", "http://media.lan", f" {KEY} ")]
+    session.refresh(server)
+    assert server.api_key == f" {KEY} "
+
+
+def test_the_other_checks_use_the_navidrome_password_as_typed(
+    admin_client, checks, monkeypatch
+):
+    monkeypatch.setattr(
+        "app.blueprints.settings.routes.scan_media",
+        lambda url, token, server_type: checks.append((server_type, url, token)) or {},
+    )
+    form = _form(key=f" {KEY} ", server_type="navidrome")
+
+    admin_client.post("/setup/server/test", data=form)
+    admin_client.post("/settings/scan-libraries", data=form)
+
+    assert checks == [("navidrome", "http://media.lan", f" {KEY} ")] * 2
+
+
+# ─── White space around the address ─────────────────────────────────────────
+
+
+@pytest.mark.parametrize("route", ["/settings/servers/create", "/setup/server"])
+def test_a_new_server_gets_the_address_without_the_space(
+    admin_client, session, checks, route
+):
+    for pasted in PASTED:
+        MediaServer.query.delete()
+        session.commit()
+
+        admin_client.post(route, data=_form(pasted.format("http://media.lan/a b")))
+
+        assert checks.pop() == ("jellyfin", "http://media.lan/a b", KEY)
+        assert MediaServer.query.one().url == "http://media.lan/a b"
+
+
+def test_an_edit_saves_the_address_without_the_space(admin_client, session, checks):
+    server = _stored(session, KEY)
+
+    admin_client.post(
+        f"/settings/servers/{server.id}/edit", data=_form(" http://new.lan\n")
+    )
+
+    assert checks == [("jellyfin", "http://new.lan", KEY)]
+    session.refresh(server)
+    assert server.url == "http://new.lan"
+
+
+def test_the_other_checks_use_the_clean_address(admin_client, checks, monkeypatch):
+    monkeypatch.setattr(
+        "app.blueprints.settings.routes.scan_media",
+        lambda url, token, server_type: checks.append((server_type, url, token)) or {},
+    )
+    form = _form(" http://media.lan ")
+
+    admin_client.post("/setup/server/test", data=form)
+    admin_client.post("/settings/scan-libraries", data=form)
+
+    assert checks == [("jellyfin", "http://media.lan", KEY)] * 2
+
+
+@pytest.mark.parametrize("address", [" ", None])
+@pytest.mark.parametrize("route", ["/settings/servers/create", "/setup/server"])
+def test_a_form_without_an_address_is_refused(admin_client, session, route, address):
+    form = _form(address)
+    if address is None:
+        form.pop("server_url")
+
+    response = admin_client.post(route, data=form)
+
+    assert response.status_code == 200
+    assert 'role="alert"' in response.get_data(as_text=True)
+    assert MediaServer.query.count() == 0
 
 
 # ─── A stored key with a space, from before ─────────────────────────────────
