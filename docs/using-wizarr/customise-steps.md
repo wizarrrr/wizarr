@@ -205,9 +205,10 @@ are below, in the groups **TV**, **Phone and tablet** and **Computer**. The link
   are `plex`, `jellyfin` and `emby`.
 
 The default download steps of Plex, Jellyfin and Emby use this block. After an
-update, Wizarr puts the block in a download step that you did not change. It does
-not change a step that you saved. To use the block in your own step, replace the
-old button line with the block.
+update, a download step that you did not change becomes the new default step: the
+block replaces the **Watch Anywhere** card and the button. Wizarr does not change
+a step that you saved in the editor, even when you changed no text. To use the
+block in such a step, replace the old button line with the block.
 
 The **Add... → Get the app** button in the step editor inserts this syntax for
 you.

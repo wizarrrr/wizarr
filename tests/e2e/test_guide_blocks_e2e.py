@@ -8,6 +8,7 @@ import re
 import threading
 from pathlib import Path
 
+import frontmatter
 import pytest
 from playwright.sync_api import Page, expect  # type: ignore
 from werkzeug.serving import make_server
@@ -17,7 +18,8 @@ from app.models import MediaServer, Settings, WizardStep
 from app.services.app_links import APP_LINKS
 from tests.conftest import TestConfig
 
-VENDOR = Path(__file__).resolve().parents[2] / "app/static/js/vendor"
+ROOT = Path(__file__).resolve().parents[2]
+VENDOR = ROOT / "app/static/js/vendor"
 EXTERNAL = "https://media.example.org"
 PICTURES = "https://pictures.example.org"
 SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="teal"/></svg>'
@@ -50,19 +52,24 @@ def app_url(app):
 def guide(app_url, session):
     """Make a guide that is open for everyone. Give the page of its first step."""
 
-    def make(*steps: str, external: str | None = EXTERNAL, **fields) -> str:
+    def make(
+        *steps: str,
+        external: str | None = EXTERNAL,
+        server_type: str = "jellyfin",
+        **fields,
+    ) -> str:
         session.add(Settings(key="wizard_acl_enabled", value="false"))
         session.add(
             MediaServer(
                 name="Family",
-                server_type="jellyfin",
+                server_type=server_type,
                 url="http://jellyfin.lan",
                 external_url=external,
             )
         )
         session.add_all(
             WizardStep(
-                server_type="jellyfin",
+                server_type=server_type,
                 category="post_invite",
                 position=position,
                 markdown=markdown,
@@ -71,7 +78,7 @@ def guide(app_url, session):
             for position, markdown in enumerate(steps)
         )
         session.commit()
-        return f"{app_url}/wizard/jellyfin/0"
+        return f"{app_url}/wizard/{server_type}/0"
 
     return make
 
@@ -148,6 +155,31 @@ def test_the_device_of_the_guest_is_first(
     expect(first).to_have_class(re.compile(r"\bbtn-primary\b"))
     expect(place.locator(".btn-primary:visible")).to_have_count(1)
     assert page.errors == []
+
+
+@pytest.mark.parametrize("server_type", ["plex", "jellyfin", "emby"])
+@pytest.mark.parametrize("user_agent", [IPHONE, ANDROID], ids=["iphone", "android"])
+def test_a_phone_shows_the_button_without_a_scroll(
+    guide, visit, user_agent, server_type
+):
+    step = frontmatter.load(str(ROOT / "wizard_steps" / server_type / "02_download.md"))
+    # The second of three steps, so the page also has the button "Previous".
+    url = guide("# Welcome", step.content, "# Tips", server_type=server_type)
+    page = visit(
+        url.removesuffix("0") + "1",
+        user_agent,
+        5,
+        viewport={"width": 390, "height": 844},
+    )
+    place = page.locator("[data-this-device]")
+
+    expect(place.get_by_role("heading", name="On this device")).to_be_in_viewport()
+    button = place.get_by_role("link", name="Get the app").bounding_box()
+    # The bar with "Next" stays at the bottom of the screen.
+    bar = page.locator("#wizard-next-btn").bounding_box()
+    assert button
+    assert bar
+    assert button["y"] + button["height"] < bar["y"] - 12
 
 
 def test_a_computer_without_an_external_address(guide, visit):

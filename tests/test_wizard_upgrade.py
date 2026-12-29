@@ -5,18 +5,16 @@ is a new process, as in production: `flask db upgrade`, then the app.
 """
 
 import os
-import re
 import sqlite3
 import subprocess
 import sys
 from pathlib import Path
 
+import frontmatter
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 OLD_DATABASE = ROOT / "tests" / "old_databases" / "v2026.12.2.sql"
-BUTTON = re.compile(r"\{\{ widget:button .*\}\}")
-BLOCK = "{{ widget:get_the_app }}"
 START = """
 import sys
 from flask_migrate import upgrade
@@ -72,14 +70,22 @@ def upgraded(tmp_path_factory):
     return states
 
 
+def test_the_old_database_opens_with_each_sqlite():
+    # sqlite3 3.50 writes unistr(). An older SQLite does not have this function.
+    assert "unistr(" not in OLD_DATABASE.read_text(encoding="utf-8")
+
+
 @pytest.mark.parametrize("server_type", ["plex", "emby"])
-def test_a_default_step_gets_the_block(upgraded, server_type):
+def test_a_default_step_becomes_the_new_one(upgraded, server_type):
     before, after, _again = upgraded
     old, new = before[server_type, 1], after[server_type, 1]
+    default = frontmatter.load(
+        str(ROOT / "wizard_steps" / server_type / "02_download.md")
+    )
 
-    assert len(BUTTON.findall(old["markdown"])) == 1
-    # Only the button line changes.
-    assert new["markdown"] == BUTTON.sub(BLOCK, old["markdown"])
+    assert "Watch Anywhere" in old["markdown"]
+    assert new["markdown"] == default.content
+    assert new["title"] == default["title"]
     for column in set(old) - {"markdown", "updated_at"}:
         assert new[column] == old[column]
 
