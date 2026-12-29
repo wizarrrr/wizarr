@@ -117,6 +117,11 @@ const SNIPPETS = {
     button: '{{ widget:button url="https://example.com" text="Click Here" }}',
     card: '|||\n# Card Title\n\nYour card content here. Supports **markdown** formatting.\n\n'
         + '* Bullet points\n* Work too\n\n|||',
+    image: '{{ widget:image url="https://example.com/picture.jpg" caption="What the picture shows" }}',
+    slideshow: '{{ widget:slideshow\n'
+        + '  url="https://example.com/picture-1.jpg" caption="First picture"\n'
+        + '  url="https://example.com/picture-2.jpg" caption="Second picture"\n}}',
+    get_the_app: '{{ widget:get_the_app }}',
 };
 
 document.addEventListener('click', (event) => {

@@ -253,3 +253,61 @@ def test_import_with_replace_asks_first(editor: Page):
     expect(editor.locator("#tab-body [role=alert]").first).to_contain_text(
         "Import failed"
     )
+
+
+def _add_blocks(dialog, page: Page) -> None:
+    """Press the three new buttons of the "Add..." row, and save."""
+    markdown = dialog.get_by_role("textbox", name="Markdown")
+    expect(markdown).to_have_class(re.compile(r"\bTinyMDE\b"))
+    row = dialog.get_by_role("group", name="Add...")
+    for label, text in (
+        ("Image", "widget:image"),
+        ("Slideshow", "picture-2.jpg"),
+        ("Get the app", "widget:get_the_app"),
+    ):
+        row.get_by_role("button", name=label, exact=True).click()
+        expect(markdown).to_contain_text(text)
+    dialog.get_by_role("button", name="Save").click()
+    expect(dialog).not_to_have_attribute("open", "")
+
+
+def _expect_blocks(page: Page, url: str) -> None:
+    """The examples of the buttons work: no note for the admin."""
+    page.route(
+        "https://example.com/**",
+        lambda route: route.fulfill(content_type="image/svg+xml", body="<svg/>"),
+    )
+    page.goto(url)
+    expect(page.locator("#wizard-content figure img")).to_have_count(3)
+    expect(page.locator("[data-slide-position]")).to_have_text("1 of 2")
+    expect(page.locator("[data-get-the-app]")).to_be_visible()
+    expect(page.locator("[data-admin-note]")).to_have_count(0)
+
+
+def test_the_new_blocks_in_a_default_step(editor: Page, app_url):
+    _row(editor, "Rules").get_by_role("button", name="Edit step").click()
+
+    _add_blocks(editor.locator("#step-modal"), editor)
+
+    _expect_blocks(editor, f"{app_url}/wizard/plex/0")
+
+
+def test_the_new_blocks_in_a_bundle_step(editor: Page, app_url, session):
+    step = WizardStep(
+        server_type="custom",
+        category="post_invite",
+        position=0,
+        title="Kids",
+        markdown="x",
+    )
+    bundle = WizardBundle(name="Family")
+    session.add_all([bundle, step])
+    session.flush()
+    session.add(WizardBundleStep(bundle_id=bundle.id, step_id=step.id, position=0))
+    session.commit()
+    editor.locator('[data-tab="custom"]').click()
+    _row(editor, "Kids").get_by_role("button", name="Edit step").click()
+
+    _add_blocks(editor.locator("#step-modal"), editor)
+
+    _expect_blocks(editor, f"{app_url}/wizard/bundle-preview/{bundle.id}/0")
