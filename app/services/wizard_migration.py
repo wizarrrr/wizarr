@@ -5,7 +5,10 @@ This module handles automatic migration of wizard steps to use dynamic variables
 It runs during app startup to ensure wizard steps are always up-to-date.
 """
 
+import hashlib
 import logging
+
+from flask_babel import lazy_gettext as _l
 
 logger = logging.getLogger(__name__)
 
@@ -14,6 +17,49 @@ logger = logging.getLogger(__name__)
 DEAD_LINKS = {
     "https://komga.org/guides/apps.html": "https://komga.org/docs/category/readers",
 }
+
+# The default download steps of all releases before the "Get the app" block:
+# server type -> SHA-256 of the text of the step -> its button line. A step
+# with another text was changed by an admin.
+OLD_DOWNLOAD_STEPS = {
+    "plex": {
+        # 2025.5 to v2025.9.7
+        "3db2482e3e7cd3c1a68ace6f0de607369bdd8cbca36c3e89b1455a975355b3e7": (
+            '[{{ _("Download") }}](https://www.plex.tv/en-gb/media-server-downloads/#plex-app){target=_blank .btn}'
+        ),
+        # v2025.10.0 to v2026.12.2
+        "8c98050eba6470257c7b8a7ccdc29256592f653f10591884fe51fe4b3980438c": (
+            '{{ widget:button url="https://www.plex.tv/media-server-downloads/#plex-app" text=_("⬇️ Download Plex Clients") }}'
+        ),
+    },
+    "jellyfin": {
+        # 2025.5 to v2025.9.7
+        "0f41a60d19e1d152235d6c62563f4231aa0fc109f8d690ac932747564f20b1e9": (
+            '[{{ _("Download") }}](https://jellyfin.org/downloads){target=_blank .btn}'
+        ),
+        # v2025.10.0 to v2026.12.2
+        "694c3d0f3e155792da8049c791fde60883b18bf5ec7fb8d861a1cafe31e51657": (
+            '{{ widget:button url="https://jellyfin.org/downloads" text=_("⬇️ Download Jellyfin Clients") }}'
+        ),
+    },
+    "emby": {
+        # 2025.5 to v2025.9.7
+        "3a639991dcc8c36ebda332cb9caf57ec0cc83a3a594792f2427ab8dac5698eca": (
+            '[{{ _("Download") }}](https://emby.media/download.html){target=_blank .btn}'
+        ),
+        # v2025.10.0 to v2026.12.2
+        "9d3a5efb877e908633e3f91e556b5d8419028680bf6499d30876455e46e93d97": (
+            '{{ widget:button url="https://emby.media/download.html" text=_("⬇️ Download Emby Clients") }}'
+        ),
+    },
+}
+# The buttons of these steps. They are not in the default steps now, but an
+# edited step keeps its button: these calls keep the texts in the translations.
+KEPT_BUTTON_TEXTS = (
+    _l("⬇️ Download Plex Clients"),
+    _l("⬇️ Download Jellyfin Clients"),
+    _l("⬇️ Download Emby Clients"),
+)
 
 
 def update_wizard_external_url_references() -> tuple[bool, str]:
@@ -137,6 +183,48 @@ def replace_dead_links() -> tuple[bool, str]:
     return True, message
 
 
+def update_default_download_steps() -> tuple[bool, str]:
+    """
+    Put the "Get the app" block in place of the button of the default
+    download steps. A step that an admin edited stays as it is.
+
+    Returns:
+        Tuple[bool, str]: (success, message)
+    """
+    from app.extensions import db
+    from app.models import WizardStep
+
+    try:
+        # The table does not exist before the first database migration.
+        WizardStep.query.count()
+    except Exception as e:
+        logger.debug(f"WizardStep table not available, skipping migration: {e}")
+        return True, "WizardStep table not available, skipping migration"
+
+    try:
+        updated_count = 0
+        for step in WizardStep.query.filter(
+            WizardStep.server_type.in_(OLD_DOWNLOAD_STEPS)
+        ):
+            text = step.markdown or ""
+            digest = hashlib.sha256(text.encode()).hexdigest()
+            button = OLD_DOWNLOAD_STEPS[step.server_type].get(digest)
+            if button:
+                step.markdown = text.replace(button, "{{ widget:get_the_app }}")
+                updated_count += 1
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        error_msg = f"Failed to update the default download steps: {e}"
+        logger.error(error_msg)
+        return False, error_msg
+
+    message = f"Updated {updated_count} default download steps"
+    if updated_count:
+        logger.info(message)
+    return True, message
+
+
 def run_wizard_migrations() -> bool:
     """
     Run all wizard-related migrations during app startup.
@@ -161,6 +249,11 @@ def run_wizard_migrations() -> bool:
             return False
 
         success, message = replace_dead_links()
+        if not success:
+            logger.error(f"Wizard migration failed: {message}")
+            return False
+
+        success, message = update_default_download_steps()
         if not success:
             logger.error(f"Wizard migration failed: {message}")
             return False
