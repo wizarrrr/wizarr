@@ -1,0 +1,57 @@
+{# Setup wizard, between step 4 and step 5 (/setup/cloud): the idea of Wizarr
+   Cloud, an optional paid service that is not built. "Continue" goes to Done.
+   cloud_url is a plain link (app/services/wizarr_cloud.py): the page sends
+   nothing and loads nothing from the other site. #}
+{% extends "public/layout.html" %}
+{% from "components/button.html" import link_button %}
+{% from "components/icon.html" import icon %}
+{% from "public/macros.html" import server_label %}
+{% from "setup/_cloud_tunnel.html" import cloud_tunnel %}
+{% from "setup/_macros.html" import progress, step_header, actions %}
+{% set card_width = "lg" %}
+{% set card_id = "setup-wizard" %}
+{% macro part(icon_name, title, text) -%}
+  <li class="flex gap-3">
+    <span class="grid size-10 shrink-0 place-items-center rounded-control bg-accent-soft text-accent-text">{{ icon(icon_name) }}</span>
+    <div class="min-w-0">
+      <p class="text-body font-semibold text-fg">{{ title }}</p>
+      <p class="mt-0.5 text-meta text-pretty text-fg-muted">{{ text }}</p>
+    </div>
+  </li>
+{%- endmacro %}
+{% block title %}
+  {{ _("Wizarr Cloud") }}
+{% endblock title %}
+{% block card %}
+  {{ progress(4) }}
+  {{ step_header(_("Share %(server)s outside your home?", server=server_label(server.server_type)) , _("We're thinking about Wizarr Cloud: one secure address for your guests, with no open ports, no domain and no VPN. It isn't built yet."), label=_("Just an idea")) }}
+  <figure id="setup-cloud-drawing"
+          class="mt-5 rounded-card bg-surface-2 px-3 py-4 sm:mt-6 sm:px-5">
+    {{ cloud_tunnel(server.server_type) }}
+    {# ltr: the names stay under their part of the drawing. #}
+    <figcaption dir="ltr"
+                class="mt-3 grid grid-cols-[30%_40%_30%] text-center text-meta font-semibold text-fg sm:grid-cols-[26%_48%_26%]">
+      <span>{{ _("Guests") }}</span>
+      <span>{{ _("Secure tunnel") }}</span>
+      <span>{{ _("Your server") }}</span>
+    </figcaption>
+  </figure>
+  <h2 class="mt-7 text-heading font-semibold text-fg">{{ _("It could also include") }}</h2>
+  <ul class="mt-4 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+    {{ part("envelope", _("Emails to your guests") , _("The invite, which app to install, and a reminder before their access ends.")) }}
+    {{ part("key", _("Password resets") , _("Guests set a new password themselves, without asking you.")) }}
+    {{ part("bell", _("Status page and alerts") , _("Guests see when something is down, even if your whole server is offline.")) }}
+    {{ part("arrow-up-tray", _("Off-site backup") , _("A copy of your Wizarr users, invitations and settings.")) }}
+  </ul>
+  <p class="mt-6 text-body text-fg">
+    {{ _("It would cost about €40 a year. Wizarr itself stays free and open source.") }}
+  </p>
+  {% call actions() %}
+    {{ link_button(_("Continue") , url_for('setup.done'), "primary", icon_end="arrow-right", attrs={"id": "setup-cloud-continue"}) }}
+    {{ link_button(_("I'd use this") , cloud_url, "secondary", icon_end="external", attrs={"id": "setup-cloud-link", "target": "_blank", "rel": "noopener noreferrer", "aria-describedby": "setup-cloud-note"}) }}
+  {% endcall %}
+  <p id="setup-cloud-note"
+     class="mt-3 text-center text-meta text-balance text-fg-muted sm:text-end">
+    {{ _("The link opens wizarr.dev. Wizarr sends nothing by itself.") }}
+  </p>
+{% endblock card %}

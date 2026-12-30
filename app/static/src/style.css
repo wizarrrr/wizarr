@@ -149,16 +149,24 @@
   "reduce motion" setting stops them. rise plays each time an element
   appears, also when x-show shows it again. drift moves the poster wall
   with the translate property, so it works with the rotate and scale
-  classes on the same element.
+  classes on the same element. tunnel moves the dashed lines of
+  setup/_cloud_tunnel.html by one dash and its gap (48).
 */
 @theme {
   --animate-rise: rise 0.3s ease-out both;
   --animate-drift: drift 120s linear infinite alternate;
+  --animate-tunnel: tunnel 2.4s linear infinite;
+  --animate-tunnel-fast: tunnel 1.2s linear infinite;
 
   @keyframes rise {
     from {
       opacity: 0;
       transform: translateY(0.5rem);
+    }
+  }
+  @keyframes tunnel {
+    to {
+      stroke-dashoffset: 48;
     }
   }
   @keyframes drift {

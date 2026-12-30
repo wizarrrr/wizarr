@@ -2,6 +2,9 @@
 upgrade sees it after the sign-in, "Show me" opens People, and after a
 reload it does not open again. The app runs in a thread of this process, on
 the database of the session app, with CSRF on.
+
+The tests of the dialog itself use the first edition (old_install). The
+tests at the end use the latest edition, with its card for another site.
 """
 
 import threading
@@ -11,7 +14,8 @@ from playwright.sync_api import Page, expect
 from werkzeug.serving import make_server
 
 from app import create_app
-from app.models import MediaServer
+from app.models import MediaServer, WizardStep
+from app.services import whats_new
 from tests.conftest import TestConfig
 
 
@@ -29,9 +33,7 @@ def admin_url(app):
 
 
 @pytest.fixture
-def old_install(admin_user, session):
-    """An install from before the upgrade: a server, and an admin account
-    with no edition yet."""
+def home_server(session):
     session.add(
         MediaServer(
             name="Home Server",
@@ -41,6 +43,15 @@ def old_install(admin_user, session):
             verified=True,
         )
     )
+    session.commit()
+
+
+@pytest.fixture
+def old_install(home_server, admin_user, session, monkeypatch):
+    """An install from before the upgrade: a server, and an admin account
+    with no edition yet. Only the first edition exists, so that a new edition
+    does not change the cards of these tests."""
+    monkeypatch.setattr(whats_new, "EDITIONS", whats_new.EDITIONS[:1])
     admin_user.whats_new_seen = None
     session.commit()
 
@@ -248,3 +259,99 @@ def test_waits_for_a_click_that_started_before_it_opened(
     expect(page.locator("#content h1")).to_have_text("People")
     dialog = page.get_by_role("dialog", name="Welcome to the new Wizarr")
     expect(dialog).to_be_visible()
+
+
+# ── The latest edition, for an admin who closed the first one ──────────────
+
+
+@pytest.fixture
+def closed_the_first(page: Page, admin_url, home_server, admin_user, session):
+    admin_user.whats_new_seen = whats_new.EDITIONS[0].id
+    session.commit()
+    _sign_in(page, admin_url)
+    return page
+
+
+def _go_to(dialog, title):
+    dialog.get_by_role("button", name=title, exact=True).click()
+    expect(dialog.get_by_role("heading", name=title)).to_be_visible()
+
+
+def test_the_link_to_another_site_does_not_close_the_dialog(
+    closed_the_first: Page, admin_user, session
+):
+    page = closed_the_first
+    dialog = page.get_by_role("dialog", name="New in Wizarr")
+    expect(dialog).to_be_visible()
+    asked, seen_posts = [], []
+
+    def answer(route):
+        asked.append(route.request)
+        route.fulfill(body="<p>The other site</p>", content_type="text/html")
+
+    page.context.route("https://wizarr.dev/**", answer)
+    page.on(
+        "request",
+        lambda r: seen_posts.append(r) if r.url.endswith("/whats-new/seen") else None,
+    )
+    _go_to(dialog, "An idea: Wizarr Cloud")
+    expect(dialog.get_by_role("link", name="Show me")).to_have_count(0)
+    assert not asked
+
+    with page.context.expect_page() as opened:
+        dialog.get_by_role("link", name="Tell us").click()
+
+    other = opened.value
+    expect(other.locator("p")).to_have_text("The other site")
+    assert other.url == "https://wizarr.dev/cloud?from=whats-new"
+    assert "referer" not in asked[0].headers
+    assert other.evaluate("[document.referrer, window.opener]") == ["", None]
+    other.close()
+    # The admin comes back to the same card. Nothing counts as "seen" yet.
+    expect(dialog.get_by_role("heading", name="An idea: Wizarr Cloud")).to_be_visible()
+    assert not seen_posts
+    session.refresh(admin_user)
+    assert admin_user.whats_new_seen == whats_new.EDITIONS[0].id
+
+    with _seen(page) as seen:
+        dialog.get_by_role("button", name="Got it").click()
+
+    assert seen.value.status == 204
+    page.reload()
+    expect(page.locator("#content h1")).to_be_visible()
+    expect(page.locator("#whats-new-loader")).to_have_count(0)
+    session.refresh(admin_user)
+    assert admin_user.whats_new_seen == whats_new.latest_id()
+
+
+@pytest.mark.parametrize(
+    ("title", "opens"),
+    [
+        ("One link for several people", "#invite-dialog #label"),
+        ("Emails to your guests", "#tab-body #mail-settings"),
+        ("A better guide", "#tab-body #steps-jellyfin-post_invite"),
+        ("Two more servers", "#content h1:text-is('Servers')"),
+    ],
+)
+def test_show_me_opens_the_page_of_each_card(
+    closed_the_first: Page, session, title, opens
+):
+    page = closed_the_first
+    session.add(
+        WizardStep(
+            server_type="jellyfin",
+            category="post_invite",
+            position=0,
+            title="Welcome",
+            markdown="# Welcome",
+        )
+    )
+    session.commit()
+    dialog = page.get_by_role("dialog", name="New in Wizarr")
+    expect(dialog).to_be_visible()
+    _go_to(dialog, title)
+
+    dialog.locator("[data-whats-new-show]").filter(visible=True).click()
+
+    expect(page.locator(opens)).to_be_visible()
+    expect(dialog).to_be_hidden()

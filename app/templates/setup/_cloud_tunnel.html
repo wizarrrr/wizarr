@@ -1,0 +1,87 @@
+{# The drawing of the page about Wizarr Cloud (setup/cloud.html): a TV and a
+   phone of a guest, the tunnel through Wizarr Cloud, and the media server at
+   home. Decorative: the names under it say the same. The lines in the tunnel
+   move from the server to the guest, and stand still with "reduce motion".
+   It does not turn in right-to-left languages, because it has logos. #}
+{% macro cloud_tunnel(server_type) -%}
+  {% set logo = server_type if server_type in ["plex", "jellyfin", "emby", "audiobookshelf", "cwng"] else none %}
+  <svg viewBox="0 0 560 168"
+       class="block w-full"
+       aria-hidden="true"
+       fill="none"
+       stroke-linecap="round"
+       stroke-linejoin="round">
+    <defs>
+    <linearGradient id="ct-screen" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#aa5cc3" /><stop offset="1" stop-color="#00a4dc" />
+    </linearGradient>
+    <linearGradient id="ct-tube" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#3a2b57" /><stop offset=".35" stop-color="#1c1730" /><stop offset="1" stop-color="#2b2145" />
+    </linearGradient>
+    <linearGradient id="ct-shine" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#fff" stop-opacity=".38" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="ct-glow"><stop stop-color="#aa5cc3" stop-opacity=".45" /><stop offset="1" stop-color="#aa5cc3" stop-opacity="0" /></radialGradient>
+    <clipPath id="ct-clip"><rect x="146" y="94" width="300" height="36" /></clipPath>
+    </defs>
+    <ellipse cx="290" cy="112" rx="180" ry="52" fill="url(#ct-glow)" />
+    <path d="M8 156H552" class="stroke-line" stroke-width="2" />
+    {# The tunnel #}
+    <path d="M146 94H446V130H146Z" fill="url(#ct-tube)" />
+    <g clip-path="url(#ct-clip)" stroke="#fff" stroke-opacity=".1" stroke-width="1.5">
+    {% for x in range(170, 444, 24) %}<path d="M{{ x }} 94a7.5 18 0 0 1 0 36" />{% endfor %}
+    </g>
+    <g stroke-width="3" clip-path="url(#ct-clip)">
+    <path d="M146 103H446" stroke="#c98be0" stroke-dasharray="16 32" class="motion-safe:animate-tunnel" />
+    <path d="M146 112H446" stroke="#4cc7f0" stroke-dasharray="26 22" class="motion-safe:animate-tunnel-fast" />
+    <path d="M146 121H446" stroke="#c98be0" stroke-dasharray="10 38" class="motion-safe:animate-tunnel [animation-delay:-0.8s]" />
+    </g>
+    <path d="M146 95H446V103H146Z" fill="url(#ct-shine)" />
+    <ellipse cx="146" cy="112" rx="7.5" ry="18" fill="#130f20" stroke="#aa5cc3" stroke-width="2.5" />
+    <path d="M141 112h7" stroke="#4cc7f0" stroke-width="3.5" />
+    {# The guest: a TV and a phone #}
+    <path d="M62 128v12M40 143h44" class="stroke-fg-subtle" stroke-width="5" />
+    <rect x="10" y="58" width="104" height="70" rx="9" class="fill-fg" />
+    <rect x="15" y="63" width="94" height="60" rx="5" fill="url(#ct-screen)" />
+    <path d="M55 81.5v23l19-11.5z" fill="#fff" stroke="#fff" stroke-width="3" />
+    <rect x="96" y="92" width="32" height="58" rx="7" class="fill-fg stroke-surface-2" stroke-width="4" />
+    <rect x="101" y="97" width="22" height="48" rx="3.5" fill="url(#ct-screen)" />
+    <path d="M109 115.5v11l9-5.5z" fill="#fff" stroke="#fff" stroke-width="1.5" />
+    {# The home, with the media server #}
+    <path d="M516 30h12v44l-12-10z" class="fill-fg-subtle" />
+    <path d="M446 74 491 36l45 38v76a6 6 0 0 1-6 6h-78a6 6 0 0 1-6-6z" class="fill-surface" />
+    <path d="M446 78v72a6 6 0 0 0 6 6h78a6 6 0 0 0 6-6V78" class="stroke-surface-4" stroke-width="2.5" />
+    <path d="M435 80 491 32l56 48" class="stroke-fg" stroke-width="7" />
+    <ellipse cx="446" cy="112" rx="7" ry="18" fill="#130f20" stroke="#aa5cc3" stroke-width="2.5" />
+    <rect x="462" y="80" width="60" height="60" rx="15" class="fill-surface-3" />
+    {% if logo %}
+      <image href="{{ url_for('static', filename='img/svg-logos/' ~ logo ~ '.svg') }}"
+             x="471"
+             y="89"
+             width="42"
+             height="42" />
+    {% else %}
+      <svg x="474"
+           y="92"
+           width="36"
+           height="36"
+           viewBox="0 0 24 24"
+           class="stroke-fg"
+           stroke-width="1.5">
+        <path d="M5.25 14.25h13.5m-13.5 0a3 3 0 1 1 0-6h13.5a3 3 0 1 1 0 6m-13.5 0a3 3 0 1 0 0 6h13.5a3 3 0 1 0 0-6" />
+      </svg>
+    {% endif %}
+    <circle cx="519" cy="83" r="7" class="fill-success-dot stroke-surface" stroke-width="3" />
+    {# Wizarr Cloud, with the lock #}
+    <g transform="translate(-11 0)">
+    <path d="M249 144h84a26 26 0 0 0 5-51.5 37 37 0 0 0-70-15 28 28 0 0 0-37 22 22.5 22.5 0 0 0 18 44.5z" class="fill-surface stroke-surface-4 drop-shadow-lg" stroke-width="2.5" />
+    <image href="{{ url_for('static', filename='wizarr-logo.png') }}"
+           x="267"
+           y="84"
+           width="46"
+           height="46" />
+    <circle cx="318" cy="126" r="16" fill="#16a34a" class="stroke-surface" stroke-width="4" />
+    <path d="M313.5 124v-3.5a4.5 4.5 0 0 1 9 0v3.5m-10.5 0h12v8h-12z" stroke="#fff" stroke-width="2.2" />
+    </g>
+  </svg>
+{%- endmacro %}

@@ -1,10 +1,10 @@
 """The setup wizard in a browser: from a fresh install to the dashboard.
 
 Account -> passkey offer -> Jellyfin server (with "Test Connection") ->
-libraries -> first invitation -> Done -> Dashboard. The app runs with CSRF
-on, in a thread of this process, on the database of the session app. A
-small fake Jellyfin API in this process answers the connection check, the
-library scan and the user sync.
+libraries -> first invitation -> the idea of Wizarr Cloud -> Done ->
+Dashboard. The app runs with CSRF on, in a thread of this process, on the
+database of the session app. A small fake Jellyfin API in this process
+answers the connection check, the library scan and the user sync.
 """
 
 import json
@@ -13,13 +13,14 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import ClassVar
+from urllib.parse import urlsplit
 
 import pytest
 from playwright.sync_api import Page, expect
 from werkzeug.serving import make_server
 
 from app import create_app
-from app.models import AdminAccount, Invitation, Library, MediaServer
+from app.models import AdminAccount, Invitation, Library, MediaServer, Settings
 from tests.conftest import TestConfig
 
 HTMX_ASSET = Path(__file__).resolve().parents[2] / "app/static/js/vendor/htmx.min.js"
@@ -85,8 +86,16 @@ def setup_url(app):
     server.shutdown()
 
 
+@pytest.fixture
+def hosts(page: Page):
+    """Each host that a page of this browser asks for something."""
+    asked = set()
+    page.context.on("request", lambda request: asked.add(urlsplit(request.url).netloc))
+    return asked
+
+
 def test_first_admin_goes_through_the_wizard_to_the_dashboard(
-    page: Page, setup_url, fake_jellyfin, session
+    page: Page, setup_url, fake_jellyfin, session, hosts
 ):
     # Step 1: the account of the first admin.
     page.goto(f"{setup_url}/setup/")
@@ -144,6 +153,12 @@ def test_first_admin_goes_through_the_wizard_to_the_dashboard(
     expect(page.locator("#link")).to_have_value(re.compile(r"/j/[A-Z0-9]{10}$"))
     page.click("#setup-invite-continue")
 
+    # The idea of Wizarr Cloud. It is not a step, and "Continue" goes on.
+    page.wait_for_url("**/setup/cloud")
+    expect(page.locator("#setup-progress")).to_contain_text("Step 4 of 5")
+    expect(page.locator("h1")).to_have_text("Share Jellyfin outside your home?")
+    page.click("#setup-cloud-continue")
+
     # Step 5: the summary, then the dashboard.
     page.wait_for_url("**/setup/done")
     expect(page.locator("#setup-summary [data-done='true']")).to_have_count(4)
@@ -153,6 +168,8 @@ def test_first_admin_goes_through_the_wizard_to_the_dashboard(
     page.click("#setup-finish")
 
     page.wait_for_url(re.compile(r"/admin$"))
+    # The whole wizard asked only Wizarr for something.
+    assert hosts == {urlsplit(setup_url).netloc}
     expect(page.locator("#serverHealthContainer")).to_contain_text("Den Jellyfin")
     expect(page.locator("[data-needs-you='finish-setup']")).to_have_count(0)
     page.goto(f"{setup_url}/setup/")
@@ -197,3 +214,124 @@ def test_step_2_shows_the_fields_of_the_type_after_back(page: Page, setup_url, s
     expect(page.locator("#api_key")).to_be_visible()
     expect(page.locator("#server_name")).to_have_attribute("placeholder", "Emby")
     expect(page.locator("#setup-server-save")).to_be_enabled()
+
+
+# ── Between step 4 and step 5: the idea of Wizarr Cloud ──────────────────
+
+
+@pytest.fixture
+def invited(page: Page, setup_url, session):
+    """The admin made the first invitation, and its link shows."""
+
+    def start(server_type="jellyfin"):
+        page.goto(f"{setup_url}/setup/")
+        page.fill("input[name='username']", "owner")
+        page.fill("input[name='password']", "Passw0rd1234")
+        page.fill("input[name='confirm']", "Passw0rd1234")
+        page.click("button[type='submit']")
+        page.wait_for_url("**/setup/passkey")
+        session.add(
+            MediaServer(
+                name="Den",
+                server_type=server_type,
+                url="http://127.0.0.1:9",
+                api_key="k",
+            )
+        )
+        setting = Settings.query.filter_by(key="setup_pending").one()
+        setting.value = "invite"
+        session.commit()
+        page.goto(f"{setup_url}/setup/invite")
+        page.click("#setup-invite-create")
+        expect(page.locator("#link")).to_be_visible()
+        return page
+
+    return start
+
+
+def test_back_reload_and_a_closed_tab_at_the_cloud_page(invited, setup_url):
+    page = invited()
+    page.click("#setup-invite-continue")
+    page.wait_for_url("**/setup/cloud")
+
+    page.reload()
+    expect(page.locator("#setup-cloud-continue")).to_be_visible()
+    page.go_back()
+    page.wait_for_url("**/setup/invite?created=*")
+    expect(page.locator("#link")).to_have_value(re.compile(r"/j/[A-Z0-9]{10}$"))
+    page.go_forward()
+    page.wait_for_url("**/setup/cloud")
+    page.click("#setup-cloud-continue")
+    page.wait_for_url("**/setup/done")
+    page.go_back()
+    page.wait_for_url("**/setup/cloud")
+
+    # The admin closes the tab here and opens the wizard again.
+    tab = page.context.new_page()
+    page.close()
+    tab.goto(f"{setup_url}/setup/")
+    tab.wait_for_url("**/setup/done")
+    expect(tab.locator("#setup-summary")).to_be_visible()
+
+
+def test_do_this_later_at_the_invitation_also_shows_the_cloud_page(
+    invited, setup_url, session
+):
+    page = invited()
+    session.query(Invitation).delete()
+    session.commit()
+    page.goto(f"{setup_url}/setup/invite")
+
+    page.click("[data-setup-later]")
+
+    page.wait_for_url("**/setup/cloud")
+    page.click("#setup-cloud-continue")
+    page.wait_for_url("**/setup/done")
+    # The invitation is still to do.
+    page.goto(f"{setup_url}/setup/")
+    page.wait_for_url("**/setup/invite")
+
+
+def test_the_cloud_link_opens_a_new_tab_and_hides_the_address(invited, hosts):
+    page = invited()
+    page.click("#setup-invite-continue")
+    page.wait_for_url("**/setup/cloud")
+    page.wait_for_load_state("networkidle")
+    assert "wizarr.dev" not in hosts
+    # The test answers for the other site.
+    asked = []
+
+    def answer(route):
+        asked.append(route.request)
+        route.fulfill(body="<p>The other site</p>", content_type="text/html")
+
+    page.context.route("https://wizarr.dev/**", answer)
+
+    with page.context.expect_page() as opened:
+        page.click("#setup-cloud-link")
+
+    other = opened.value
+    expect(other.locator("p")).to_have_text("The other site")
+    assert other.url == "https://wizarr.dev/cloud?from=setup"
+    assert "referer" not in asked[0].headers
+    assert other.evaluate("[document.referrer, window.opener]") == ["", None]
+    assert page.url.endswith("/setup/cloud")
+
+
+@pytest.mark.parametrize("server_type", ["jellyfin", "cwng"])
+def test_a_phone_shows_the_idea_and_the_drawing_at_once(invited, server_type):
+    page = invited(server_type)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.click("#setup-invite-continue")
+    page.wait_for_url("**/setup/cloud")
+
+    drawing = page.locator("#setup-cloud-drawing").bounding_box()
+
+    assert drawing
+    assert drawing["y"] + drawing["height"] <= 844
+    # The names stay under their part of the drawing, in one line each.
+    names = page.locator("#setup-cloud-drawing figcaption span")
+    expect(names).to_have_text(["Guests", "Secure tunnel", "Your server"])
+    assert {round(name.bounding_box()["height"]) for name in names.all()} == {20}
+    page.set_viewport_size({"width": 320, "height": 640})
+    assert page.evaluate("document.documentElement.scrollWidth") == 320

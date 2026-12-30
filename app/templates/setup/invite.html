@@ -37,7 +37,7 @@
       </p>
     </div>
     {% call actions() %}
-      {{ link_button(_("Continue") , url_for('setup.done'), "primary", icon_end="arrow-right", attrs={"id": "setup-invite-continue"}) }}
+      {{ link_button(_("Continue") , url_for('setup.cloud'), "primary", icon_end="arrow-right", attrs={"id": "setup-invite-continue"}) }}
     {% endcall %}
   {% else %}
     {{ step_header(_("First invitation") , _("Make a link to invite people to your server.")) }}
@@ -61,7 +61,7 @@
         {% endfor %}
         {{ select("wizard_bundle_id", _("Wizard bundle") , bundle_options, id="wizard_bundle_id") }}
       {% endif %}
-      {% call actions(later=url_for('setup.done')) %}
+      {% call actions(later=url_for('setup.cloud')) %}
         {{ button(_("Create Invitation") , type="submit", icon_end="arrow-right", attrs={"id": "setup-invite-create"}) }}
       {% endcall %}
     {% endcall %}
