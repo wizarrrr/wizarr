@@ -1,12 +1,29 @@
-// The site of wizarr.dev: static files on Cloudflare Workers, without a script.
+// The site of wizarr.dev: static files on Cloudflare Workers, and a small
+// script that stores the answers of the form on /cloud.
 // Cloudflare builds it from main: root directory "website", no build command,
-// deploy command "npx wrangler deploy".
+// deploy command "npx wrangler deploy". package.json sets the wrangler version.
 // The build fails when the repo has a private git submodule.
 {
-  "name": "wizarr-dev",
+  "name": "wizarr",
+  "main": "src/index.js",
   "compatibility_date": "2026-12-22",
   "assets": {
     "directory": "./public",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // A form without JavaScript is a navigation: without this rule, the static
+    // files answer it.
+    "run_worker_first": ["/api/cloud-interest"]
+  },
+  // Without an id: the first deploy creates the database, the next ones find it
+  // by its name. "jurisdiction" needs wrangler 4.159.0 or later, and it cannot
+  // change after the database exists.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "wizarr-cloud-interest", "jurisdiction": "eu" }
+  ],
+  "ratelimits": [
+    { "name": "LIMIT", "namespace_id": "5690", "simple": { "limit": 10, "period": 60 } }
+  ],
+  // No logs: they keep the request headers, with the IP address of the visitor.
+  "observability": { "enabled": false }
 }
