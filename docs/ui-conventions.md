@@ -42,8 +42,10 @@ Use these classes. They change with dark mode by themselves.
   it by default). Use `tabular-nums` for times and counts that must line up
   (tables have it).
 - Animations: `animate-rise` (an element appears; it plays again each time
-  `x-show` shows the element) and `animate-drift` (the slow move of the
-  poster wall). Always write them with `motion-safe:`, for example
+  `x-show` shows the element), `animate-drift` (the slow move of the
+  poster wall), and `animate-tunnel` and `animate-tunnel-fast` (the dashed
+  lines of the drawing on `/setup/cloud`). Always write them with
+  `motion-safe:`, for example
   `motion-safe:animate-rise`, so that the "reduce motion" setting stops
   them.
 
@@ -185,7 +187,12 @@ To add an edition for a release:
    `templates/whats_new/_visuals.html` (tokens only, no text). Add one there
    for a new page.
 3. "Show me" loads the card `url` into its `target`: `#content` with a
-   `hash` for an admin section, or the body of a dialog.
+   `hash` for an admin section, or the body of a dialog. For a sub-page of
+   Settings, use `/settings?tab=<name>` (`LINKED_TABS` in
+   `app/blueprints/settings/routes.py`).
+4. For a page of another site, set `external=True` and the text of the button
+   (`action`). The `url` must start with `https://`. The link opens a new tab
+   without the referrer, and the dialog stays open.
 
 A new edition needs no migration. `js/pages/whats-new.js` loads only in
 `admin.html` (the dialog is not in the full `/settings/` page).
@@ -248,7 +255,7 @@ translates them. Put `x-cloak` on elements that start hidden.
 | Users | `#server_filter`, `#search_query`, `#order_sel`, `#users_page`, `refreshUserTable` trigger, `/hx/users/sync`, `#delete-failed-dialog` | `users.html`, `tests/test_user_*.py` |
 | Person page | `#person-page`, `#enable-dialog`, `#enable-error`, `#delete-user-dialog`, `usersRemoved` trigger, `[data-kept-person]`, `[data-delete-problem]` | `js/pages/person.js`, `_partials/delete_failed.html`, `_partials/enable_user_modal.html`, `tests/e2e/test_delete_refused_e2e.py`, `tests/e2e/test_person_page_e2e.py` |
 | Settings | `#tab-body`, every tab `hx-get` URL, `#create-server-modal`, `#step-modal` | `tests/e2e/test_auth_flows_csrf_e2e.py`, settings JS |
-| Setup wizard | `#setup-progress`, `#setup-server-form`, the `server_type` radios, `#api_key`, `#api_key_plex`, `[data-plex-signin]`, `#plex-signin-status`, `#server_name`, `#connection-result`, `#setup-libraries`, `#link`, `#setup-summary`, the `#setup-*` buttons | `tests/test_setup_wizard.py`, `tests/e2e/test_setup_wizard_e2e.py`, `js/pages/setup.js` |
+| Setup wizard | `#setup-progress`, `#setup-server-form`, the `server_type` radios, `#api_key`, `#api_key_plex`, `[data-plex-signin]`, `#plex-signin-status`, `#server_name`, `#connection-result`, `#setup-libraries`, `#link`, `#setup-cloud-drawing`, `#setup-summary`, the `#setup-*` buttons (also `#setup-cloud-continue` and `#setup-cloud-link` of `/setup/cloud`) | `tests/test_setup_wizard.py`, `tests/e2e/test_setup_wizard_e2e.py`, `js/pages/setup.js` |
 | Login / profile | `#username`, `#password`, `#password-login`, `#passkey-login`, `#current-password`, `#new-password`, `#confirm-password`, `#password-result` | `tests/e2e/test_auth_flows_csrf_e2e.py`, `tests/test_passkey_2fa.py` |
 | Everywhere | `#request-guard-banner`, the `csrf-token` meta tag | `request-guard.js`, `tests/e2e/test_request_guard_e2e.py` |
 

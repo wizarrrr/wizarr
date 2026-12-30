@@ -59,11 +59,18 @@ def _save_settings(data: dict) -> None:
         raise
 
 
+# The sub-pages that a link from another section can open: /settings?tab=<name>.
+LINKED_TABS = ("mailing", "wizard")
+
+
 @settings_bp.get("")
 @settings_bp.get("/")
 @login_required
 def page():
-    return render_template("settings/index.html")
+    tab = request.args.get("tab")
+    return render_template(
+        "settings/index.html", first_tab=tab if tab in LINKED_TABS else "general"
+    )
 
 
 @settings_bp.route("/scan-libraries", methods=["POST"])

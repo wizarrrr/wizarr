@@ -7,6 +7,11 @@
 4. First invite (/setup/invite)
 5. Done (/setup/done)
 
+Between steps 4 and 5, one page shows an idea, Wizarr Cloud (/setup/cloud,
+app/services/wizarr_cloud.py). It is not a step: the progress stays at step
+4, nothing is saved, and /setup/ never resumes there. The invitation step
+opens it; "Do this later" at step 2 goes to Done without it.
+
 Step 1 is open only while no admin account exists. The other steps are for a
 signed-in admin. The admin can do steps 2 to 4 later ("Do this later").
 
@@ -60,6 +65,7 @@ from ...services.media.service import (
     upsert_scanned_libraries,
 )
 from ...services.public_url import public_link
+from ...services.wizarr_cloud import cloud_link
 from ..auth.sessions import sign_in
 
 setup_bp = Blueprint("setup", __name__, url_prefix="/setup")
@@ -386,6 +392,18 @@ def invite():
         link=_guest_link(created) if created else None,
         error=error,
     ), (400 if error else 200)
+
+
+@setup_bp.get("/cloud")
+@admin_step
+def cloud():
+    """After step 4: the idea of Wizarr Cloud, with a link. It saves nothing."""
+    media_server = _first_server()
+    if media_server is None:
+        return redirect(url_for(".server"))
+    return render_template(
+        "setup/cloud.html", server=media_server, cloud_url=cloud_link("setup")
+    )
 
 
 @setup_bp.get("/done")

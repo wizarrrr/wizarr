@@ -18,10 +18,12 @@ from app import create_app
 from app.config import BaseConfig
 from app.models import AdminAccount, AdminUser, ApiKey, Invitation
 from app.services import whats_new
+from app.services.whats_new import Card
 from tests.conftest import TestConfig
 from tests.test_setup_wizard import CHECK, JELLYFIN, NEW_ADMIN, SCAN, USER_SYNC
 
 REVISION = "20261221_admin_whats_new_seen"
+CINEMA = "2026-12-cinema"
 LATEST = whats_new.latest_id()
 HTMX = {"HX-Request": "true"}
 LOADER = 'id="whats-new-loader"'
@@ -163,7 +165,26 @@ def test_existing_admin_sees_it_on_the_first_admin_page(client, existing_admin):
 
     assert LOADER in body
     assert 'id="whats-new"' in body
-    assert "Welcome to the new Wizarr" in body
+    assert str(_latest().title) in body
+
+
+def test_admin_who_closed_the_old_edition_sees_the_new_one_once(
+    client, admin_user, session
+):
+    admin_user.whats_new_seen = CINEMA
+    session.commit()
+    _sign_in(client, admin_user)
+
+    body = _shell(client)
+    assert LOADER in body
+    assert "New in Wizarr" in body
+    assert "More ways to invite, and more help for your guests." in body
+
+    client.post("/whats-new/seen", data={"edition": "2027-01-guests"})
+
+    assert LOADER not in _shell(client)
+    session.refresh(admin_user)
+    assert admin_user.whats_new_seen == "2027-01-guests"
 
 
 def test_new_install_through_setup_does_not_show_it(client, session):
@@ -188,8 +209,8 @@ def test_new_install_through_setup_does_not_show_it(client, session):
 
 def test_new_install_through_every_setup_wizard_step_does_not_show_it(client, session):
     """/setup/, the passkey step, the server, the libraries, the first
-    invitation, Done and "Go to dashboard": then the dashboard, as a new
-    admin with the current edition."""
+    invitation, the page about Wizarr Cloud, Done and "Go to dashboard": then
+    the dashboard, as a new admin with the current edition."""
     assert client.post("/setup/", data=NEW_ADMIN).status_code == 302
     account = AdminAccount.query.filter_by(username="owner").one()
     assert account.whats_new_seen == LATEST
@@ -203,6 +224,7 @@ def test_new_install_through_every_setup_wizard_step_does_not_show_it(client, se
         == 302
     )
     assert client.post("/setup/invite", data={"expires": "month"}).status_code == 302
+    assert client.get("/setup/cloud").status_code == 200
     assert client.get("/setup/done").status_code == 200
 
     response = client.post("/setup/finish")
@@ -333,7 +355,8 @@ def test_dialog_content_has_the_cards_and_the_footer(admin_client, monkeypatch):
     edition = _latest()
     assert f'data-edition="{edition.id}"' in body
     assert body.count("data-step") == len(edition.cards)
-    assert body.count("Show me") == len(edition.cards)
+    for card in edition.cards:
+        assert str(card.action) in body
     assert "Got it" in body
     assert "https://github.com/wizarrrr/wizarr/releases/tag/v2026.12.2" in body
     # Already seen: a close posts nothing.
@@ -366,8 +389,92 @@ def test_pending_content_posts_its_close(client, existing_admin):
 
 def test_each_show_me_link_opens_a_page(admin_client, session):
     for card in _latest().cards:
+        if card.external:
+            continue
         response = admin_client.get(card.url, headers=HTMX)
         assert response.status_code == 200, card.url
+
+
+def test_the_edition_has_five_cards_and_the_idea_comes_last(admin_client):
+    body = admin_client.get("/whats-new", headers=HTMX).get_data(as_text=True)
+
+    assert [edition.id for edition in whats_new.EDITIONS] == [CINEMA, "2027-01-guests"]
+    assert re.findall(r"<h3[^>]*>([^<]+)</h3>", body) == [
+        "One link for several people",
+        "Emails to your guests",
+        "A better guide",
+        "Two more servers",
+        "An idea: Wizarr Cloud",
+    ]
+    assert body.count("Show me") == 4
+    assert body.count("Tell us") == 1
+
+
+@pytest.mark.parametrize("tab", ["mailing", "wizard"])
+def test_settings_open_on_the_page_of_a_card(admin_client, tab):
+    assert f"/settings?tab={tab}" in [card.url for card in _latest().cards]
+
+    page = admin_client.get(f"/settings?tab={tab}", headers=HTMX).get_data(as_text=True)
+
+    assert f"tabs('{tab}')" in page
+    assert page.count('hx-trigger="load,click"') == 1
+
+
+@pytest.mark.parametrize("tab", ["", "nothing", "');alert(1)//"])
+def test_settings_open_on_general_for_an_unknown_page(admin_client, tab):
+    response = admin_client.get("/settings", query_string={"tab": tab}, headers=HTMX)
+
+    page = response.get_data(as_text=True)
+    assert "tabs('general')" in page
+    assert "alert(1)" not in page
+
+
+# ── A card with a link to another site ─────────────────────────────────────
+
+
+def _card(**values) -> Card:
+    return Card(id="c", title="Title", text="Text", visual="cloud", **values)
+
+
+def test_the_cloud_card_is_a_plain_link_to_a_new_tab(admin_client):
+    body = admin_client.get("/whats-new", headers=HTMX).get_data(as_text=True)
+
+    [link] = re.findall(r'<a [^>]*href="https://wizarr\.dev[^>]*>', body)
+    assert 'href="https://wizarr.dev/cloud?from=whats-new"' in link
+    assert 'target="_blank"' in link
+    # The other site does not get the address of this server.
+    assert 'rel="noopener noreferrer"' in link
+    # It loads nothing here, and it does not close the dialog.
+    assert not re.search(r"hx-|data-dialog-close|data-whats-new-show", link)
+    assert body.count("wizarr.dev/") == 1
+
+
+def test_a_card_opens_another_site_only_with_https():
+    assert _card(url="https://example.com/page", external=True).external
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://example.com/page",
+        "HTTP://example.com/page",
+        "javascript:alert(1)",
+        "//example.com/page",
+        "https:///page",
+        "https:example.com",
+        "/users",
+        "",
+    ],
+)
+def test_a_card_refuses_another_site_without_https(url):
+    with pytest.raises(ValueError, match="https"):
+        _card(url=url, external=True)
+
+
+@pytest.mark.parametrize("url", ["https://example.com/page", "//example.com", ""])
+def test_a_card_without_the_external_mark_stays_in_wizarr(url):
+    with pytest.raises(ValueError, match="path"):
+        _card(url=url)
 
 
 def test_content_without_htmx_goes_to_the_admin_page(admin_client):

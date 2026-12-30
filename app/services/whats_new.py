@@ -11,22 +11,27 @@ of the last edition that the account closed:
   it. Such an admin did not know the old pages.
 
 To add an edition, add an ``Edition`` at the end of ``EDITIONS``. Give it a
-new ID. Each card has an illustration in ``whats_new/_visuals.html``.
+new ID. Each card has an illustration in ``whats_new/_visuals.html``. A card
+opens a page of Wizarr, or, with ``external``, a page of another site.
 """
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 from flask_babel import LazyString
 from flask_babel import lazy_gettext as _l
+
+from app.services.wizarr_cloud import cloud_link
 
 # A text of an edition: _l() translates it when a page shows it.
 Text = str | LazyString
 
 RELEASES_URL = "https://github.com/wizarrrr/wizarr/releases"
 _RELEASE_VERSION = re.compile(r"v?\d+\.\d+\.\d+")
+_SHOW_ME = _l("Show me")
 
 
 @dataclass(frozen=True)
@@ -36,6 +41,10 @@ class Card:
     *visual* is the name of the illustration. *target* is where htmx puts
     the page: ``#content`` (an admin section, with *hash* in the address
     bar) or the body of a dialog, for example ``#inviteModalContent``.
+
+    *external*: *url* is a page of another site, only with https. It is a
+    plain link that opens a new tab, and the dialog stays open. *action* is
+    the text of the button.
     """
 
     id: str
@@ -45,6 +54,16 @@ class Card:
     url: str
     hash: str | None = None
     target: str = "#content"
+    external: bool = False
+    action: Text = _SHOW_ME
+
+    def __post_init__(self):
+        parts = urlsplit(self.url)
+        if self.external:
+            if parts.scheme != "https" or not parts.netloc:
+                raise ValueError(f"Card {self.id}: an external url needs https://")
+        elif parts.scheme or parts.netloc or not self.url.startswith("/"):
+            raise ValueError(f"Card {self.id}: the url must be a path of Wizarr")
 
 
 @dataclass(frozen=True)
@@ -111,6 +130,70 @@ EDITIONS: tuple[Edition, ...] = (
                 visual="unchanged",
                 url="/settings",
                 hash="#settings",
+            ),
+        ),
+    ),
+    Edition(
+        id="2027-01-guests",
+        title=_l("New in Wizarr"),
+        intro=_l("More ways to invite, and more help for your guests."),
+        cards=(
+            Card(
+                id="several-people",
+                title=_l("One link for several people"),
+                text=_l(
+                    "Let a set number of people use one invitation, "
+                    "and add a label so that you know who it is for."
+                ),
+                visual="several_people",
+                url="/invite",
+                target="#inviteModalContent",
+            ),
+            Card(
+                id="emails",
+                title=_l("Emails to your guests"),
+                text=_l(
+                    "Connect your mail server, and Wizarr can tell guests "
+                    "when their account is active, expired or deleted."
+                ),
+                visual="emails",
+                url="/settings?tab=mailing",
+                hash="#settings",
+            ),
+            Card(
+                id="guide",
+                title=_l("A better guide"),
+                # "can": only the default steps of Plex, Jellyfin and Emby
+                # have the "Get the app" block without a change by the admin.
+                text=_l(
+                    "Guests can see the app for their own device first, "
+                    "and you can add images and slideshows to the steps."
+                ),
+                visual="guide",
+                url="/settings?tab=wizard",
+                hash="#settings",
+            ),
+            Card(
+                id="new-servers",
+                title=_l("Two more servers"),
+                text=_l(
+                    "You can now invite people to Navidrome and Calibre-Web NextGen."
+                ),
+                visual="new_servers",
+                url="/settings/servers",
+                hash="#servers",
+            ),
+            Card(
+                id="cloud",
+                title=_l("An idea: Wizarr Cloud"),
+                text=_l(
+                    "One secure address for your server, with no open ports. "
+                    "It isn't built yet. Would you use it?"
+                ),
+                visual="cloud",
+                url=cloud_link("whats-new"),
+                external=True,
+                action=_l("Tell us"),
             ),
         ),
     ),
