@@ -18,7 +18,7 @@ from werkzeug.serving import make_server
 
 from app import create_app
 from app.jinja_filters import local_date
-from app.models import MediaServer, User
+from app.models import Identity, MediaServer, User
 from app.services.media import service
 from tests.conftest import TestConfig
 
@@ -259,3 +259,184 @@ def test_person_page_fits_a_phone(signed_in: Page, admin_url, session):
         }"""
     )
     assert max(widths[1:]) <= widths[0] + 0.5
+
+
+# The boxes of one row of the members list. "start" and "end" follow the
+# direction of the text, so the same rules apply to right-to-left languages.
+ROW_BOXES = """(row) => {
+    const rtl = getComputedStyle(row).direction === 'rtl';
+    const box = (element) => {
+        const { left, right, width, height } = element.getBoundingClientRect();
+        return { start: rtl ? -right : left, end: rtl ? -left : right, width, height };
+    };
+    const name = row.querySelector('[data-person-name]');
+    const arrow = row.querySelector('.btn-icon');
+    return {
+        card: box(row),
+        target: box(row.querySelector('label')),
+        checkbox: box(row.querySelector('input')),
+        picture: box(name.parentElement.previousElementSibling),
+        name: box(name),
+        email: box(name.nextElementSibling),
+        arrow: box(arrow),
+        icon: box(arrow.querySelector('svg')),
+    };
+}"""
+
+
+# The middle of each part of the status line of one row: the badge, the expiry
+# date and the server icons. Parts with the same middle are on one line.
+STATUS_LINE = """(row) => {
+    const middle = (element) => {
+        const { top, height } = element.getBoundingClientRect();
+        return top + height / 2;
+    };
+    const badge = row.querySelector('.badge');
+    const icons = [...badge.parentElement.querySelectorAll('img')].map(middle);
+    return { texts: [middle(badge), middle(badge.nextElementSibling)], icons };
+}"""
+
+# True when a tap on the arrow target opens the arrow at its middle and near
+# each corner (the corners are round).
+ARROW_GETS_ALL_TAPS = """(row) => {
+    const arrow = row.querySelector('.btn-icon');
+    arrow.scrollIntoView({ block: 'center' });
+    const { left, top, width, height } = arrow.getBoundingClientRect();
+    return [[8, 2], [width - 8, 2], [2, height / 2], [width / 2, height / 2],
+            [width - 2, height / 2], [8, height - 2], [width - 8, height - 2]]
+        .every(([x, y]) => arrow.contains(document.elementFromPoint(left + x, top + y)));
+}"""
+
+
+@pytest.fixture
+def two_server_person(session, jellyfin_person):
+    """The Jellyfin person with a second account, on an Emby server."""
+    server = MediaServer(
+        name="Person Emby",
+        server_type="emby",
+        url="http://127.0.0.1:9",
+        api_key="k",
+        verified=True,
+    )
+    identity = Identity(nickname="Pat Person")
+    session.add_all([server, identity])
+    session.flush()
+    jellyfin_person.identity_id = identity.id
+    session.add(
+        User(
+            token="t-person-emby",
+            username="pat.second",
+            code="None",
+            server_id=server.id,
+            identity_id=identity.id,
+        )
+    )
+    session.commit()
+    return jellyfin_person
+
+
+def _open_members(page: Page, admin_url, user):
+    """Open the members list and give the row of the person."""
+    # A sync can load the table again and clear the selection.
+    page.route("**/hx/users/sync", lambda route: route.fulfill())
+    page.goto(f"{admin_url}/admin#users")
+    row = page.locator(f'#user_table [data-user-id="{user.id}"]')
+    expect(row).to_be_visible()
+    return row
+
+
+@pytest.mark.parametrize("direction", ["ltr", "rtl"])
+@pytest.mark.parametrize(("width", "height"), [(393, 852), (320, 640)])
+def test_members_row_has_space_and_full_targets_on_a_phone(
+    signed_in: Page, admin_url, two_server_person, session, width, height, direction
+):
+    # The checkbox touched the picture, and the arrow touched the card edge:
+    # the width of a table column made these two cells too narrow.
+    two_server_person.email = "pat.person.with.a.very.long.address@example.com"
+    session.commit()
+    signed_in.set_viewport_size({"width": width, "height": height})
+    row = _open_members(signed_in, admin_url, two_server_person)
+    signed_in.evaluate("dir => { document.documentElement.dir = dir; }", direction)
+
+    box = row.evaluate(ROW_BOXES)
+
+    assert box["checkbox"]["start"] - box["card"]["start"] >= 8
+    assert box["picture"]["start"] - box["checkbox"]["end"] >= 8
+    assert box["card"]["end"] - box["icon"]["end"] >= 8
+    for target in ("target", "arrow"):
+        assert box[target]["width"] >= 44
+        assert box[target]["height"] >= 44
+    # Nothing lies over another part: checkbox, picture, name, arrow.
+    assert box["target"]["end"] <= box["picture"]["start"]
+    assert box["picture"]["end"] <= box["name"]["start"]
+    assert box["name"]["end"] <= box["arrow"]["start"]
+    assert box["email"]["end"] <= box["arrow"]["start"]
+    # The status line goes below the arrow target, but takes no tap from it.
+    assert row.evaluate(ARROW_GETS_ALL_TAPS)
+    assert signed_in.evaluate(
+        """() => [document.documentElement, document.getElementById('main')]
+            .every((e) => e.scrollWidth <= e.clientWidth)"""
+    )
+
+
+@pytest.mark.parametrize(("person", "icons"), [("two servers", 2), ("disabled", 1)])
+def test_members_status_is_one_line_on_a_phone(
+    signed_in: Page, admin_url, two_server_person, session, person, icons
+):
+    if person == "disabled":
+        user = User(
+            token="t-disabled",
+            username="dana.disabled",
+            code="None",
+            server_id=two_server_person.server_id,
+            is_disabled=True,
+        )
+        session.add(user)
+        session.commit()
+    else:
+        user = two_server_person
+    signed_in.set_viewport_size({"width": 393, "height": 852})
+
+    line = _open_members(signed_in, admin_url, user).evaluate(STATUS_LINE)
+
+    assert len(line["icons"]) == icons
+    middles = line["texts"] + line["icons"]
+    assert max(middles) - min(middles) <= 2, line
+
+
+def test_members_server_icons_wrap_together(
+    signed_in: Page, admin_url, two_server_person
+):
+    # The icon of the second server was alone on a new line.
+    signed_in.set_viewport_size({"width": 320, "height": 640})
+
+    line = _open_members(signed_in, admin_url, two_server_person).evaluate(STATUS_LINE)
+
+    assert len(line["icons"]) == 2
+    assert max(line["icons"]) - min(line["icons"]) <= 2, line
+    assert min(line["icons"]) - min(line["texts"]) > 10, line
+
+
+def test_members_row_taps_on_a_phone(signed_in: Page, admin_url, jellyfin_person):
+    signed_in.set_viewport_size({"width": 393, "height": 852})
+    row = _open_members(signed_in, admin_url, jellyfin_person)
+    checkbox = row.get_by_role("checkbox")
+
+    def tap_beside_the_middle(offset):
+        # Read the position each time: the bar of the selection moves the row.
+        checkbox.scroll_into_view_if_needed()
+        box = checkbox.bounding_box()
+        assert box
+        signed_in.mouse.click(
+            box["x"] + box["width"] / 2 + offset, box["y"] + box["height"] / 2
+        )
+
+    # 20 px from the middle is the edge of a target of 44 px.
+    tap_beside_the_middle(-20)
+    expect(checkbox).to_be_checked()
+    expect(signed_in.locator("#link-bar")).to_be_visible()
+    tap_beside_the_middle(20)
+    expect(checkbox).not_to_be_checked()
+
+    row.locator("[data-person-name]").click(position={"x": 2, "y": 10})
+    expect(signed_in.locator("#person-page h1")).to_have_text(jellyfin_person.username)
