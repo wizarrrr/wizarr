@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-12-29 10:58+0000\n"
-"PO-Revision-Date: 2026-12-27 10:17+0000\n"
+"PO-Revision-Date: 2026-12-30 10:47+0000\n"
 "Last-Translator: Kisnov <kisnov@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/wizarr/wizarr-"
 "universal/ca/>\n"
@@ -752,10 +752,10 @@ msgid "Library scan failed"
 msgstr "Error en l'escaneig de la biblioteca"
 
 msgid "Mailing settings saved successfully!"
-msgstr ""
+msgstr "Configuració del correu guardada amb èxit!"
 
 msgid "Enter one email address for the test."
-msgstr ""
+msgstr "Introdueix una adreça electrònica per a la prova."
 
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
@@ -964,46 +964,49 @@ msgid "Please confirm the new password."
 msgstr "Confirma la contrasenya nova."
 
 msgid "Enter only a host name or an IP address, without a port."
-msgstr ""
+msgstr "Introdueix només un nom d'amfitrió o una adreça IP, sense port."
 
 msgid "Send emails to guests"
-msgstr ""
+msgstr "Envia correus electrònics als convidats"
 
+#, fuzzy
 msgid "SMTP Host"
-msgstr ""
+msgstr "Amfitrió SMTP"
 
 msgid "SMTP Port"
-msgstr ""
+msgstr "Port SMTP"
 
 msgid "SMTP Username"
-msgstr ""
+msgstr "Nom d'usuari SMTP"
 
 msgid "SMTP Password"
-msgstr ""
+msgstr "Contrasenya SMTP"
 
 msgid "Sender Email Address"
-msgstr ""
+msgstr "Adreça electrònica del remitent"
 
 msgid "Sender Name"
-msgstr ""
+msgstr "Nom del remitent"
 
 msgid "Use STARTTLS"
-msgstr ""
+msgstr "Utilitza STARTTLS"
 
 msgid "Use SSL/TLS"
-msgstr ""
+msgstr "Utilitza SSL/TLS"
 
+#, fuzzy
 msgid "Email Language"
-msgstr ""
+msgstr "Idioma del correu electrònic"
 
 msgid "The mail server changed. Type the password again."
-msgstr ""
+msgstr "El servidor de correu ha canviat. Torna a escriure la contrasenya."
 
 msgid "This field is required when SMTP emails are enabled."
 msgstr ""
+"Aquest camp és obligatori quan els correus electrònics SMTP estan activats."
 
 msgid "Choose either STARTTLS or SSL/TLS, not both."
-msgstr ""
+msgstr "Tria STARTTLS o SSL/TLS, però no tots dos."
 
 #, python-format
 msgid ""
@@ -1033,66 +1036,77 @@ msgid "Too many attempts. Wait %(seconds)s seconds and try again."
 msgstr "Massa intents. Espera %(seconds)s segons i torna-ho a provar."
 
 msgid "Test email from Wizarr"
-msgstr ""
+msgstr "Correu electrònic de prova de Wizarr"
 
 msgid "Your account is now active"
-msgstr ""
+msgstr "El teu compte ja està actiu"
 
 msgid "Your access has expired"
-msgstr ""
+msgstr "El teu accés ha caducat"
 
 msgid "Your account has expired"
-msgstr ""
+msgstr "El teu compte ha caducat"
 
 msgid "Your access has been removed"
-msgstr ""
+msgstr "S'ha retirat el teu accés"
 
 msgid "Your account has been deleted"
-msgstr ""
+msgstr "El teu compte s'ha eliminat"
 
 #, python-brace-format
 msgid "Your access to {server} has been activated."
-msgstr ""
+msgstr "S'ha activat el teu accés a {server}."
 
 msgid "You can now sign in and start using your media access."
 msgstr ""
+"Ara ja pots iniciar la sessió i començar a fer servir el teu accés al "
+"contingut multimèdia."
 
 #, python-brace-format
 msgid "Your access to {server} has expired."
-msgstr ""
+msgstr "El teu accés a {server} ha caducat."
 
 msgid ""
 "Your access has reached its end date. Your own Plex account does not change."
 msgstr ""
+"El teu accés ha arribat a la data de finalització. El teu compte de Plex "
+"propi no canvia."
 
 #, python-brace-format
 msgid ""
 "Your access has reached its end date and your account has been {action}."
 msgstr ""
+"El teu accés ha arribat a la data de finalització i el teu compte s'ha "
+"{action}."
 
+#, fuzzy
 msgid "deleted"
-msgstr ""
+msgstr "eliminat"
 
 msgid "Your access has reached its end date."
-msgstr ""
+msgstr "El teu accés ha arribat a la data de finalització."
 
 #, python-brace-format
 msgid "Your access to {server} has been removed."
-msgstr ""
+msgstr "S'ha retirat el teu accés a {server}."
 
 msgid ""
 "Your own Plex account does not change. If you believe this was a mistake, "
 "please contact your administrator."
 msgstr ""
+"El teu compte de Plex propi no canvia. Si creus que és un error, contacta "
+"amb el teu administrador."
 
 msgid ""
 "Your account has been removed. If you believe this was a mistake, please "
 "contact your administrator."
 msgstr ""
+"El teu compte s'ha suprimit. Si creus que és un error, contacta amb el teu "
+"administrador."
 
 #, python-brace-format
 msgid "{headline} · {server}"
-msgstr ""
+msgstr "{headline} · {server}"
 
 msgid "Wizarr cannot enable this account now. Load the page again."
 msgstr "Wizarr no pot activar aquest compte ara. Torna a carregar la pàgina."
@@ -1334,65 +1348,81 @@ msgid "Calibre-Web NextGen"
 msgstr "Calibre-Web NextGen"
 
 msgid "Wizarr cannot find the mail server. Check the host."
-msgstr ""
+msgstr "Wizarr no troba el servidor de correu. Comprova l'amfitrió."
 
 msgid "The mail server refuses the connection. Check the host and the port."
 msgstr ""
+"El servidor de correu rebutja la connexió. Comprova l'amfitrió i el port."
 
 msgid ""
 "The mail server did not answer. Check the host, the port and the encryption."
 msgstr ""
+"El servidor de correu no ha respost. Comprova l'amfitrió, el port i el "
+"xifratge."
 
 msgid "Wizarr cannot reach the mail server. Check the host."
-msgstr ""
+msgstr "Wizarr no pot accedir al servidor de correu. Comprova l'amfitrió."
 
 msgid "Wizarr does not connect to a cloud metadata address."
-msgstr ""
+msgstr "Wizarr no es connecta a adreces de metadades del núvol."
 
 msgid ""
 "The secure connection failed. Check that the port and the encryption belong "
 "together."
 msgstr ""
+"Ha fallat la connexió segura. Comprova que el port i el xifratge es "
+"corresponguin."
 
 msgid ""
 "The certificate of the mail server is not valid for this host. Use the host "
 "name of the certificate. For a server of your own with a self-signed "
 "certificate, turn off the check of the certificate."
 msgstr ""
+"El certificat del servidor de correu no és vàlid per a aquest amfitrió. Fes "
+"servir el nom d'amfitrió del certificat. Si és un servidor propi amb un "
+"certificat autosignat, desactiva la comprovació del certificat."
 
 msgid ""
 "The mail server does not offer STARTTLS on this port. Wizarr did not sign in."
 msgstr ""
+"El servidor de correu no ofereix STARTTLS en aquest port. Wizarr no ha "
+"iniciat sessió."
 
 msgid ""
 "The mail server does not accept a username on this connection. Turn on the "
 "encryption, or remove the username."
 msgstr ""
+"El servidor de correu no accepta cap nom d'usuari en aquesta connexió. "
+"Activa el xifratge o elimina el nom d'usuari."
 
 msgid ""
 "The mail server refused the username or the password. Some providers need an "
 "app password."
 msgstr ""
+"El servidor de correu ha rebutjat el nom d'usuari o la contrasenya. Alguns "
+"proveïdors necessiten una contrasenya d'aplicació."
 
 msgid ""
 "The username or the password has a special letter that Wizarr cannot send, "
 "for example ü. Use another password."
 msgstr ""
+"El nom d'usuari o la contrasenya contenen un caràcter especial que Wizarr no "
+"pot enviar, per exemple ü. Fes servir una altra contrasenya."
 
 msgid "Wizarr cannot read the saved password. Type it again."
-msgstr ""
+msgstr "Wizarr no pot llegir la contrasenya guardada. Torna-la a escriure."
 
 msgid "The mail server refused the sender address."
-msgstr ""
+msgstr "El servidor de correu ha rebutjat l'adreça del remitent."
 
 msgid "The mail server refused the address of the recipient."
-msgstr ""
+msgstr "El servidor de correu ha rebutjat l'adreça del destinatari."
 
 msgid "The mail server refused the email."
-msgstr ""
+msgstr "El servidor de correu ha rebutjat el correu electrònic."
 
 msgid "The mail server did not take the email."
-msgstr ""
+msgstr "El servidor de correu no ha acceptat el correu electrònic."
 
 msgid "Welcome to the new Wizarr"
 msgstr "Et donem la benvinguda al nou Wizarr"
@@ -2292,25 +2322,27 @@ msgstr "Mostra la contrasenya"
 
 #, python-brace-format
 msgid "Sent by Wizarr on {sent_at}."
-msgstr ""
+msgstr "Enviat per Wizarr el {sent_at}."
 
 msgid "The mail settings of Wizarr work."
-msgstr ""
+msgstr "La configuració de correu de Wizarr funciona."
 
 msgid ""
 "Your guests can now get an email when their account is active, expires or is "
 "deleted."
 msgstr ""
+"Ara els teus convidats poden rebre un correu electrònic quan el seu compte "
+"s'activi, caduqui o s'elimini."
 
 #, python-brace-format
 msgid "Hello {username},"
-msgstr ""
+msgstr "Hola, {username},"
 
 msgid "Hello,"
-msgstr ""
+msgstr "Hola,"
 
 msgid "Expiry Date"
-msgstr ""
+msgstr "Data de caducitat"
 
 #, python-format
 msgid "Open %(server_type)s"
@@ -3115,8 +3147,9 @@ msgstr "Auxiliar"
 msgid "Alerts"
 msgstr "Alertes"
 
+#, fuzzy
 msgid "Mailing"
-msgstr ""
+msgstr "Enviament de correu"
 
 msgid "Access"
 msgstr "Accés"
@@ -3264,75 +3297,85 @@ msgstr ""
 "d'aquest grup LDAP poden iniciar sessió com a administradors"
 
 msgid "An email did not go out"
-msgstr ""
+msgstr "No s'ha enviat un correu electrònic"
 
 #, python-format
 msgid "\"%(subject)s\" to %(username)s, %(date)s."
-msgstr ""
+msgstr "\"%(subject)s\" a %(username)s, %(date)s."
 
 #, python-format
 msgid "Answer of the mail server: %(answer)s"
-msgstr ""
+msgstr "Resposta del servidor de correu: %(answer)s"
 
 msgid "Emails to guests"
-msgstr ""
+msgstr "Correus electrònics als convidats"
 
 msgid "Wizarr sends an email when an account is active, expires or is deleted."
 msgstr ""
+"Wizarr envia un correu electrònic quan un compte s'activa, caduca o "
+"s'elimina."
 
 msgid ""
 "Language used for outgoing emails. Missing translations fall back to English."
 msgstr ""
+"Idioma dels correus electrònics sortints. Si falta alguna traducció, es fa "
+"servir l'anglès."
 
 msgid "SMTP Server"
-msgstr ""
+msgstr "Servidor SMTP"
 
 msgid "Connection and authentication settings"
-msgstr ""
+msgstr "Configuració de la connexió i de l'autenticació"
 
 msgid "Leave blank to keep the current password"
-msgstr ""
+msgstr "Deixa-ho en blanc per mantenir la contrasenya actual"
 
 msgid "A password is already stored securely."
-msgstr ""
+msgstr "Ja hi ha una contrasenya emmagatzemada de manera segura."
 
 msgid "Remove the saved password"
-msgstr ""
+msgstr "Elimina la contrasenya guardada"
 
 msgid "Recommended for port 587 connections."
-msgstr ""
+msgstr "Recomanat per a connexions pel port 587."
 
 msgid "Use this instead of STARTTLS for implicit TLS servers."
 msgstr ""
+"Fes servir aquesta opció en lloc de STARTTLS per a servidors amb TLS "
+"implícit."
 
 msgid "Check the certificate"
-msgstr ""
+msgstr "Comprova el certificat"
 
 msgid ""
 "Turn this off only for a mail server of your own with a self-signed "
 "certificate."
 msgstr ""
+"Desactiva-ho només si és un servidor de correu propi amb un certificat "
+"autosignat."
 
 msgid "Sender"
-msgstr ""
+msgstr "Remitent"
 
 msgid "How outgoing emails appear to recipients"
-msgstr ""
+msgstr "Com veuen els destinataris els correus electrònics sortints"
 
 msgid "Save Mailing Settings"
-msgstr ""
+msgstr "Guarda la configuració del correu"
 
+#, fuzzy
 msgid "Test Email"
-msgstr ""
+msgstr "Correu electrònic de prova"
 
 msgid "Uses the settings on this page, also before you save them"
 msgstr ""
+"Fa servir la configuració d'aquesta pàgina, encara que no l'hagis guardada"
 
 msgid "Send to"
-msgstr ""
+msgstr "Envia a"
 
 msgid "Send a test email"
-msgstr ""
+msgstr "Envia un correu electrònic de prova"
 
 msgid "Notification Agents"
 msgstr "Agents de notificació"
