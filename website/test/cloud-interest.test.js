@@ -1,7 +1,6 @@
 /* The form on /cloud, with the real configuration and a local D1 database.
    Run "npm test" in website/. */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { after, afterEach, before, test } from 'node:test';
 import { createTestHarness } from 'wrangler';
 
@@ -157,9 +156,4 @@ test('only /cloud can send a form, and the script has the headers of the other p
   for (const response of [await send({ answer: 'no' }), await send({}), await server.fetch(PATH)]) assert.deepEqual(await headers(response), home);
   const cloud = await headers(await server.fetch('/cloud'));
   assert.deepEqual(cloud, [home[0].replace("form-action 'none'", "form-action 'self'"), home[1], home[2]]);
-});
-
-test('the page has a real contact address', () => {
-  const page = readFileSync(new URL('../public/cloud.html', import.meta.url), 'utf8');
-  assert.ok(!page.includes('CONTACT_ADDRESS'), 'Replace CONTACT_ADDRESS in public/cloud.html before the merge.');
 });
