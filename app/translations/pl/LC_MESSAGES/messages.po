@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 10:58+0000\n"
+"POT-Creation-Date: 2026-12-30 10:45+0000\n"
 "PO-Revision-Date: 2026-04-21 05:35+0000\n"
 "Last-Translator: Jurek <jurrer1234@gmail.com>\n"
 "Language-Team: Polish <https://hosted.weblate.org/projects/wizarr/wizarr-"
@@ -945,6 +945,13 @@ msgstr "Nowe Hasło"
 msgid "Please confirm the new password."
 msgstr "Proszę potwierdzić nowe hasło."
 
+#, python-format
+msgid "%(field)s: use a text of %(max)d characters or fewer."
+msgstr ""
+
+msgid "Welcome message"
+msgstr ""
+
 msgid "Enter only a host name or an IP address, without a port."
 msgstr ""
 
@@ -1013,6 +1020,33 @@ msgstr ""
 #, python-format
 msgid "Too many attempts. Wait %(seconds)s seconds and try again."
 msgstr "Zbyt wiele prób. Odczekaj %(seconds)s s i spróbuj ponownie."
+
+msgid "Phone and tablet"
+msgstr ""
+
+msgid "Android phone or tablet"
+msgstr ""
+
+msgid "TV"
+msgstr ""
+
+msgid "Samsung TV"
+msgstr ""
+
+msgid "LG TV"
+msgstr ""
+
+msgid "Google TV or Android TV"
+msgstr ""
+
+msgid "Computer"
+msgstr ""
+
+msgid "Windows computer"
+msgstr ""
+
+msgid "Linux computer"
+msgstr ""
 
 msgid "Test email from Wizarr"
 msgstr ""
@@ -1095,6 +1129,9 @@ msgstr "Otwórz ponownie link z zaproszeniem, aby zalogować się przez Plex."
 msgid "Enter a number of days from 1 to %(max)d, or leave the field empty."
 msgstr ""
 
+msgid "Set up your account to get started."
+msgstr ""
+
 msgid "Label"
 msgstr ""
 
@@ -1102,10 +1139,6 @@ msgid "Name of the guest"
 msgstr ""
 
 msgid "Message for the guest"
-msgstr ""
-
-#, python-format
-msgid "%(field)s: use a text of %(max)d characters or fewer."
 msgstr ""
 
 #, python-format
@@ -1117,6 +1150,14 @@ msgstr ""
 
 msgid "This username is already taken. Choose another username."
 msgstr "Ta nazwa użytkownika jest już zajęta. Wybierz inną."
+
+#, python-format
+msgid "You've been invited to join %(name)s!"
+msgstr ""
+
+#, python-format
+msgid "You've been invited to join the %(name)s server!"
+msgstr "Zaproszono Cię do dołączenia do serwera %(name)s!"
 
 msgid ""
 "Wizarr does not connect to link-local or cloud metadata addresses "
@@ -1175,12 +1216,42 @@ msgid "External URL must start with http:// or https://"
 msgstr "Zewnętrzny URL musi zaczynać się od http:// lub https://"
 
 #, python-format
+msgid ""
+"The server did not accept the API key (status code %(status_code)s). Check "
+"the key, or create a new key on the server and enter it in Wizarr."
+msgstr ""
+
+#, python-format
+msgid ""
+"The server did not accept the Plex token (status code %(status_code)s). "
+"Enter a new Plex token."
+msgstr ""
+
+#, python-format
+msgid ""
+"The server did not accept the username and password (status code "
+"%(status_code)s). Check them and enter them again."
+msgstr ""
+
+#, python-format
+msgid ""
+"The server did not accept the sign-in as the Navidrome account 'admin' "
+"(status code %(status_code)s). Enter the password of this account again. If "
+"you use a reverse proxy, let it pass /rest."
+msgstr ""
+
+#, python-format
 msgid "Server returned status code %(status_code)s"
 msgstr "Serwer zwrócił kod błędu %(status_code)s"
 
 #, python-format
 msgid "%(server_type)s server returned an error: %(error)s"
 msgstr "%(server_type)s serwer zwrócił błąd: %(error)s"
+
+msgid ""
+"The API key has a character that cannot be sent, for example a line break. "
+"Copy the key again."
+msgstr ""
 
 #, python-format
 msgid ""
@@ -1404,9 +1475,110 @@ msgstr ""
 "Twoi użytkownicy, zaproszenia i ustawienia nie zmieniły się, a stare linki "
 "nadal otwierają właściwą stronę."
 
+msgid "Watch Anywhere"
+msgstr "Oglądaj wszędzie"
+
+msgid ""
+"Plex works almost everywhere — install the app on your favourite devices:"
+msgstr ""
+"Plex działa prawie wszędzie — zainstaluj aplikację na ulubionych "
+"urządzeniach:"
+
+msgid ""
+"Jellyfin works almost everywhere — install the app on your favourite devices:"
+msgstr ""
+"Jellyfin działa prawie wszędzie — zainstaluj aplikację na ulubionych "
+"urządzeniach:"
+
+msgid ""
+"Emby works almost everywhere — install the app on your favourite devices:"
+msgstr ""
+"Emby działa prawie wszędzie — zainstaluj aplikację na ulubionych "
+"urządzeniach:"
+
+msgid "Mobile"
+msgstr "Mobilne"
+
+msgid "iOS & Android phones/tablets"
+msgstr "Telefony i tablety z iOS i Androidem"
+
+msgid "Desktop"
+msgstr "Komputer"
+
+msgid "Windows, macOS, Linux"
+msgstr "Windows, macOS, Linux"
+
+msgid "Smart TVs & Streaming Devices"
+msgstr "Telewizory Smart i urządzenia strumieniowe"
+
+msgid "Apple TV, Fire TV, Roku, Chromecast"
+msgstr "Apple TV, Fire TV, Roku, Chromecast"
+
+msgid "Apple TV, Fire TV, Roku, Chromecast, Android TV"
+msgstr "Apple TV, Fire TV, Roku, Chromecast, Android TV"
+
+msgid "Consoles"
+msgstr "Konsole"
+
+msgid "PlayStation & Xbox"
+msgstr "PlayStation i Xbox"
+
+msgid "Web App"
+msgstr "Aplikacja webowa"
+
+msgid "Watch instantly in your browser"
+msgstr "Oglądaj od razu w przeglądarce"
+
+msgid "⬇️ Download Plex Clients"
+msgstr "⬇️ Pobierz klienty Plex"
+
+msgid "⬇️ Download Jellyfin Clients"
+msgstr "⬇️ Pobierz klienty Jellyfin"
+
+msgid "⬇️ Download Emby Clients"
+msgstr "⬇️ Pobierz klienty Emby"
+
 #, python-brace-format
 msgid "No default steps found for server type: {}"
 msgstr "Brak domyślnych kroków dla serwera typu: {}"
+
+msgid "Wizarr cannot show this block now."
+msgstr ""
+
+msgid "This button has no text."
+msgstr ""
+
+msgid "Wizarr has no list of apps for this type of media server."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(picture)s: the address must start with http:// or https:// and have no "
+"spaces or quotes."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(picture)s: write a caption or an alt text. Guests who cannot see the "
+"picture need it."
+msgstr ""
+
+msgid "Image"
+msgstr ""
+
+#, python-format
+msgid "Picture %(num)d"
+msgstr ""
+
+msgid "This slideshow has no pictures."
+msgstr ""
+
+msgid "This card has no content."
+msgstr ""
+
+#, python-format
+msgid "Wizarr does not know the block \"%(name)s\"."
+msgstr ""
 
 msgid "Please correct the highlighted fields."
 msgstr "Popraw zaznaczone pola."
@@ -1587,15 +1759,8 @@ msgstr "Poproś osobę, która Cię zaprosiła, o nowe zaproszenie."
 msgid "Accept Invitation"
 msgstr "Zaakceptuj zaproszenie"
 
-#, python-format
-msgid "You've been invited to join the %(name)s server!"
-msgstr "Zaproszono Cię do dołączenia do serwera %(name)s!"
-
 msgid "You've been invited!"
 msgstr "Masz zaproszenie!"
-
-msgid "Join the ultimate media server experience."
-msgstr "Dołącz do najlepszego serwera mediów."
 
 msgid "To join"
 msgstr "żeby dołączyć na"
@@ -1636,8 +1801,8 @@ msgstr "Wstecz"
 msgid "Create Account"
 msgstr "Utwórz konto"
 
-msgid "Set up your magical account"
-msgstr "Załóż swoje magiczne konto"
+msgid "Choose a username and password."
+msgstr ""
 
 msgid "Creating account..."
 msgstr "Tworzenie konta..."
@@ -2908,6 +3073,11 @@ msgid ""
 "in your browser."
 msgstr ""
 
+msgid ""
+"Guests see this text under the title of the invite page. Leave it empty for "
+"the default text. Plain text, 200 characters or fewer."
+msgstr ""
+
 msgid "Join Page Posters"
 msgstr "Plakaty na stronie dołączania"
 
@@ -3506,6 +3676,18 @@ msgstr "Karta"
 msgid "Add a styled content card"
 msgstr "Dodaj stylizowaną kartę z zawartością"
 
+msgid "Add a picture with a caption"
+msgstr ""
+
+msgid "Slideshow"
+msgstr ""
+
+msgid "Add pictures that the guest moves through"
+msgstr ""
+
+msgid "Show the right app for the device of the guest"
+msgstr ""
+
 msgid "Before Invite Acceptance"
 msgstr "Przed akceptacją zaproszenia"
 
@@ -4059,6 +4241,28 @@ msgstr "Zakończ"
 msgid "Click the link in this step to be able to continue"
 msgstr "Kliknij link w tym kroku, aby móc kontynuować"
 
+msgid "Only admins see this note."
+msgstr ""
+
+msgid "On this device"
+msgstr ""
+
+msgid "Open in your browser"
+msgstr ""
+
+#, python-format
+msgid "On the TV, open the app store and look for %(app)s."
+msgstr ""
+
+msgid "See all apps"
+msgstr ""
+
+msgid "Previous picture"
+msgstr ""
+
+msgid "Next picture"
+msgstr ""
+
 msgid "What is Audiobookshelf?"
 msgstr "Czym jest Audiobookshelf?"
 
@@ -4111,9 +4315,6 @@ msgid ""
 msgstr ""
 "Audiobookshelf działa prawie wszędzie — zainstaluj aplikację na ulubionych "
 "urządzeniach:"
-
-msgid "Web App"
-msgstr "Aplikacja webowa"
 
 msgid "Tips for the best experience"
 msgstr "Wskazówki dla najlepszego doświadczenia"
@@ -4243,45 +4444,6 @@ msgstr "Pobierz klienty Emby"
 msgid "Emby has many clients from which you can view our media!"
 msgstr "Emby ma wiele klientów, z których można oglądać nasze media!"
 
-msgid "Watch Anywhere"
-msgstr "Oglądaj wszędzie"
-
-msgid ""
-"Emby works almost everywhere — install the app on your favourite devices:"
-msgstr ""
-"Emby działa prawie wszędzie — zainstaluj aplikację na ulubionych "
-"urządzeniach:"
-
-msgid "Mobile"
-msgstr "Mobilne"
-
-msgid "iOS & Android phones/tablets"
-msgstr "Telefony i tablety z iOS i Androidem"
-
-msgid "Desktop"
-msgstr "Komputer"
-
-msgid "Windows, macOS, Linux"
-msgstr "Windows, macOS, Linux"
-
-msgid "Smart TVs & Streaming Devices"
-msgstr "Telewizory Smart i urządzenia strumieniowe"
-
-msgid "Apple TV, Fire TV, Roku, Chromecast, Android TV"
-msgstr "Apple TV, Fire TV, Roku, Chromecast, Android TV"
-
-msgid "Consoles"
-msgstr "Konsole"
-
-msgid "PlayStation & Xbox"
-msgstr "PlayStation i Xbox"
-
-msgid "Watch instantly in your browser"
-msgstr "Oglądaj od razu w przeglądarce"
-
-msgid "⬇️ Download Emby Clients"
-msgstr "⬇️ Pobierz klienty Emby"
-
 msgid "Get the best quality"
 msgstr "Zadbaj o najlepszą jakość"
 
@@ -4348,15 +4510,6 @@ msgstr "Pobierz klienty Jellyfin"
 
 msgid "Jellyfin has many clients from which you can view our media!"
 msgstr "Jellyfin ma wiele klientów, z których można oglądać nasze media!"
-
-msgid ""
-"Jellyfin works almost everywhere — install the app on your favourite devices:"
-msgstr ""
-"Jellyfin działa prawie wszędzie — zainstaluj aplikację na ulubionych "
-"urządzeniach:"
-
-msgid "⬇️ Download Jellyfin Clients"
-msgstr "⬇️ Pobierz klienty Jellyfin"
 
 msgid ""
 "Jellyfin offers great quality, but here's how to make sure you get the best "
@@ -4741,18 +4894,6 @@ msgid "Plex has many clients from which you can view our media!"
 msgstr "Plex ma wiele klientów, przez które można oglądać nasze media!"
 
 msgid ""
-"Plex works almost everywhere — install the app on your favourite devices:"
-msgstr ""
-"Plex działa prawie wszędzie — zainstaluj aplikację na ulubionych "
-"urządzeniach:"
-
-msgid "Apple TV, Fire TV, Roku, Chromecast"
-msgstr "Apple TV, Fire TV, Roku, Chromecast"
-
-msgid "⬇️ Download Plex Clients"
-msgstr "⬇️ Pobierz klienty Plex"
-
-msgid ""
 "Plex sometimes defaults to low quality or shows its own adverts first. "
 "Here's how to fix that:"
 msgstr ""
@@ -4782,6 +4923,12 @@ msgstr "Świetna wiadomość! Masz teraz dostęp do naszej kolekcji gier."
 
 msgid "Open RomM"
 msgstr "Otwórz RomM"
+
+#~ msgid "Join the ultimate media server experience."
+#~ msgstr "Dołącz do najlepszego serwera mediów."
+
+#~ msgid "Set up your magical account"
+#~ msgstr "Załóż swoje magiczne konto"
 
 #~ msgid ""
 #~ "When set, invited user(s) will be removed from the Plex server after a "
