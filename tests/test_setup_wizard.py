@@ -758,6 +758,8 @@ def test_the_cloud_page_is_only_an_idea_and_goes_on_to_done(setup_admin, session
         "We're thinking about Wizarr Cloud: one secure address for your guests, "
         "with no open ports, no domain and no VPN. It isn't built yet.",
         "It could also include",
+        "The invite, which app to install, and a reminder before their access ends. "
+        "No mail server needed.",
         "It would cost about €40 a year. Wizarr itself stays free and open source.",
         "The link opens wizarr.dev. Wizarr sends nothing by itself.",
     ):
