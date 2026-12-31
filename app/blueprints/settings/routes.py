@@ -481,3 +481,79 @@ def sync_all_ldap_users():
         skipped_count=skipped_count,
         errors=errors,
     )
+
+
+# ────────────────────────────────────────────────────────────────────────────
+# Authentik Settings Routes
+# ────────────────────────────────────────────────────────────────────────────
+
+
+def _authentik_page(form):
+    from app.services.public_url import browser_base, public_link
+
+    return render_template(
+        "settings/authentik.html",
+        form=form,
+        return_url=public_link(url_for("public.authentik_return"), browser_base()),
+    )
+
+
+@settings_bp.route("/authentik", methods=["GET", "POST"])
+@login_required
+def authentik_settings():
+    """The Authentik server where invited guests make their account."""
+    from app.forms.authentik import AuthentikSettingsForm
+    from app.models import AuthentikConfiguration
+    from app.services.ldap.encryption import encrypt_credential
+
+    config = AuthentikConfiguration.query.first()
+    form = AuthentikSettingsForm()
+
+    if form.validate_on_submit():
+        if not config:
+            config = AuthentikConfiguration()
+            db.session.add(config)
+        new_address = (config.base_url or "") != form.base_url.data
+        config.enabled = form.enabled.data
+        config.base_url = form.base_url.data
+        config.enrollment_flow = form.enrollment_flow.data
+        if form.api_token.data:
+            config.api_token_encrypted = encrypt_credential(form.api_token.data)
+        elif new_address:
+            # A stored token never goes to an address it was not typed for.
+            config.api_token_encrypted = None
+        db.session.commit()
+        flash(_("Authentik settings saved"), "success")
+    elif config and request.method == "GET":
+        form.enabled.data = config.enabled
+        form.base_url.data = config.base_url
+        form.enrollment_flow.data = config.enrollment_flow
+
+    return _authentik_page(form)
+
+
+@settings_bp.route("/authentik/test", methods=["POST"])
+@login_required
+def test_authentik_connection():
+    """Test the values of the form (HTMX endpoint)."""
+    from app.forms.authentik import AuthentikSettingsForm
+    from app.models import AuthentikConfiguration
+    from app.services.authentik.client import AuthentikClient, AuthentikError
+    from app.services.ldap.encryption import decrypt_credential
+
+    form = AuthentikSettingsForm()
+    level, message = "error", _("Fill in the address and the enrollment flow.")
+    if form.validate():
+        token = form.api_token.data or ""
+        config = AuthentikConfiguration.query.first()
+        if not token and config and config.base_url == form.base_url.data:
+            token = decrypt_credential(config.api_token_encrypted or "")
+        try:
+            AuthentikClient(form.base_url.data or "", token).check(
+                form.enrollment_flow.data or ""
+            )
+        except AuthentikError as e:
+            message = str(e)
+        else:
+            level, message = "success", _("Authentik answers and the flow exists.")
+    return render_template("_partials/ldap_alert.html", level=level, message=message)

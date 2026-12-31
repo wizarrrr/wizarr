@@ -204,6 +204,9 @@
           {% if ldap_enabled %}
             {{ toggle("create_ldap_user", _("Create LDAP User"), checked=True, value="true", id="create_ldap_user", help=_("Automatically create an LDAP user when this invitation is accepted")) }}
           {% endif %}
+          {% if authentik_enabled %}
+            {{ toggle("create_authentik_user", _("Authentik account first"), checked=True, value="true", id="create_authentik_user", help=_("The guest makes an account in Authentik before the accounts on your servers. Not for any number of people.")) }}
+          {% endif %}
         </div>
       </div>
     </div>

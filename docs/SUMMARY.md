@@ -12,6 +12,7 @@
 
 * [Invitations](using-wizarr/invitations.md)
 * [Emails to Guests](using-wizarr/emails-to-guests.md)
+* [Authentik Accounts for Guests](using-wizarr/authentik-accounts.md)
 * [Single-Sign-On (SSO)](using-wizarr/single-sign-on-sso.md)
 * [Discord Integration](using-wizarr/discord-integration.md)
 * [Customise The Wizard](using-wizarr/customise-steps.md)

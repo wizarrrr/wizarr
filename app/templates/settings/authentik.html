@@ -1,0 +1,29 @@
+{#- Settings > Authentik (loads into #tab-body of settings/index.html). -#}
+{% from "components/alert.html" import alert %}
+{% from "components/button.html" import button %}
+{% from "components/card.html" import card %}
+{% from "components/form.html" import field, form as html_form, toggle %}
+{% macro text_field(name, label, help=None, type="text") -%}
+  {% set wtf = form[name] %}
+  {{ field(name, label, type=type, value=wtf.data if type != "password" else None, required=wtf.flags.required, placeholder=wtf.render_kw.placeholder if wtf.render_kw else None, help=help, error=wtf.errors|first, autocomplete="new-password" if type == "password" else None) }}
+{%- endmacro %}
+{% call html_form(url_for('settings.authentik_settings'), class="space-y-6", attrs={"hx-post": url_for('settings.authentik_settings'), "hx-target": "#tab-body", "hx-swap": "innerHTML"}) %}
+  {% call card(_("Authentik"), _("Guests make their account in Authentik before they join your servers.")) %}
+    <div class="space-y-4">
+      {{ toggle("enabled", _("Enable Authentik"), checked=form.enabled.data, help=_("Each new invitation then has a switch for it.")) }}
+      {{ text_field("base_url", _("Authentik address"), help=_("The address that your guests open.")) }}
+      {{ text_field("api_token", _("API token"), help=_("Encrypted before storage. It needs only these permissions: view flows, view invitations, add invitations. Leave it empty to keep the token."), type="password") }}
+      {{ text_field("enrollment_flow", _("Enrollment flow"), help=_("The slug of the flow. The flow decides the group of the guest.")) }}
+      {{ alert(_("In the flow, put the invitation stage after the prompt stage. Authentik deletes the invitation when that stage runs, so before the prompt an opened page would already use it.")) }}
+      <p class="text-meta text-fg-muted">
+        {{ _("At the end of the flow, a redirect stage sends the guest back to:") }}
+        <code class="break-all">{{ return_url }}</code>
+      </p>
+      <div class="space-y-3 border-t border-line pt-4">
+        {{ button(_("Test Connection"), "secondary", icon="bolt", attrs={"hx-post": url_for('settings.test_authentik_connection'), "hx-target": "#test-connection-result", "hx-swap": "innerHTML", "hx-disabled-elt": "this"}) }}
+        <div id="test-connection-result" aria-live="polite"></div>
+      </div>
+    </div>
+  {% endcall %}
+  <div class="flex justify-end">{{ button(_("Save Settings"), type="submit", icon="check") }}</div>
+{% endcall %}

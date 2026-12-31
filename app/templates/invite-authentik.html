@@ -1,0 +1,25 @@
+{# Before the invite page: the guest makes the Authentik account.
+   The button sends the browser to Authentik, which sends it back to
+   /join/authentik. "Continue" is for a guest who comes back another way. #}
+{% extends "public/layout.html" %}
+{% from "components/alert.html" import alert %}
+{% from "components/button.html" import button, link_button %}
+{% block title %}
+  {{ _("Create your account") }}
+{% endblock title %}
+{% block card %}
+  <div class="text-center">
+    <h1 class="text-title font-bold text-balance text-fg">{{ _("Create your account") }}</h1>
+    <p class="mt-2 text-body text-pretty text-fg-muted">
+      {{ _("First you make one account for %(name)s. Then you come back here for the next step.", name=server_name) }}
+    </p>
+  </div>
+  {% if error %}<div class="mt-5">{{ alert(error, "danger") }}</div>{% endif %}
+  <form class="mt-6"
+        action="{{ url_for('public.authentik_start', code=code) }}"
+        method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ button(_("Create your account"), type="submit", class="w-full", icon_end="arrow-right") }}
+  </form>
+  {{ link_button(_("I have made my account"), url_for("public.invite", code=code), "secondary", class="mt-3 w-full") }}
+{% endblock card %}

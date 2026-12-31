@@ -124,6 +124,31 @@ def invite(code):
     return result.to_flask_response()
 
 
+# ─── Authentik account  /j/<code>/authentik and /join/authentik ─────────────
+@public_bp.route("/j/<code>/authentik", methods=["POST"])
+@limiter.limit("10 per minute")
+def authentik_start(code):
+    """The guest continues: get the single-use Authentik invitation."""
+    from app.services.invitation_flow import InvitationFlowManager
+
+    return InvitationFlowManager().start_authentik(code).to_flask_response()
+
+
+@public_bp.route("/join/authentik")
+@limiter.limit("20 per minute")
+def authentik_return():
+    """Authentik sends the browser here at the end of the enrollment flow.
+
+    This proves nothing: the invite page asks Authentik.
+    """
+    from app.services.invite_code_manager import InviteCodeManager
+
+    code = InviteCodeManager.get_invite_code()
+    if not code:
+        return redirect(url_for("public.enter_invite_code"))
+    return redirect(url_for("public.invite", code=code))
+
+
 # ─── Plex OAuth return target  /plex/callback ───────────────────────────────
 @public_bp.route("/plex/callback")
 @limiter.limit("50 per minute")
@@ -268,6 +293,12 @@ def join():
             ),
             404,
         )
+
+    # A Plex sign-in does not go past the Authentik account.
+    from app.services.invitation_flow import InvitationFlowManager
+
+    if invitation and InvitationFlowManager().needs_authentik(invitation):
+        return redirect(url_for("public.invite", code=code))
 
     # Get the appropriate server for this invitation
     server = None

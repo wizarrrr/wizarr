@@ -27,6 +27,7 @@
     (_("Access"), [
         ("admins", url_for('admin_accounts.list_admins'), _("Admins"), "shield-check"),
         ("ldap", url_for('settings.ldap_settings'), _("LDAP"), "users"),
+        ("authentik", url_for('settings.authentik_settings'), _("Authentik"), "user-plus"),
         ("api-keys", url_for('api_keys.list_api_keys'), _("API Keys"), "key"),
       ] + ([("audit", "/plus/audit/", _("Audit"), "document-text")] if is_plus_enabled else [])),
   ] %}

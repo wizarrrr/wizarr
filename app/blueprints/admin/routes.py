@@ -37,6 +37,7 @@ from app.models import (
     invitation_users,
 )
 from app.services import admin_identity, whats_new
+from app.services.authentik.enrollment import configuration as authentik_configuration
 from app.services.expiry import (
     ENABLE_SERVER_TYPES,
     EnableAccountError,
@@ -200,6 +201,7 @@ def invite():
     # Check LDAP configuration
     ldap_config = LDAPConfiguration.query.first()
     ldap_enabled = ldap_config and ldap_config.enabled
+    authentik_enabled = authentik_configuration() is not None
 
     if request.method == "POST":
         from app.models import WizardBundle
@@ -221,6 +223,7 @@ def invite():
                 chosen_server_id=target_server.id if target_server else None,
                 bundles=bundles,
                 ldap_enabled=ldap_enabled,
+                authentik_enabled=authentik_enabled,
                 values=sheet_values(),
             ), 400
 
@@ -239,6 +242,7 @@ def invite():
                 chosen_server_id=target_server.id if target_server else None,
                 bundles=bundles,
                 ldap_enabled=ldap_enabled,
+                authentik_enabled=authentik_enabled,
             )
         )
         # The invitations table of People loads again on this event.
@@ -258,6 +262,7 @@ def invite():
         chosen_server_id=target_server.id if target_server else None,
         bundles=bundles,
         ldap_enabled=ldap_enabled,
+        authentik_enabled=authentik_enabled,
         values=sheet_values(),
     )
 

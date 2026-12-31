@@ -137,6 +137,10 @@ class InvitationFlowManager:
                     },
                 )
 
+            authentik_result = self._authentik_step(invitation, servers)
+            if authentik_result is not None:
+                return authentik_result
+
             # Create appropriate workflow and show initial template
             # (Requirements 7.4, 7.5: Allow access if pre-wizard complete or no pre-invite steps)
             workflow = WorkflowFactory.create_workflow(servers)
@@ -208,6 +212,10 @@ class InvitationFlowManager:
             servers = self._get_invitation_servers(invitation)
             server_ids = [server.id for server in servers]
 
+            authentik_result = self._authentik_step(invitation, servers)
+            if authentik_result is not None:
+                return authentik_result
+
             if needs_plex_sign_in(invitation):
                 return WorkflowFactory.create_workflow(servers).show_initial_form(
                     invitation, servers
@@ -244,6 +252,90 @@ class InvitationFlowManager:
         except Exception as e:
             self.logger.error(f"Error processing invitation submission: {e}")
             return self._create_error_result(str(e))
+
+    def _authentik_step(
+        self,
+        invitation: Invitation,
+        servers: list[MediaServer],
+        error: str | None = None,
+    ) -> InvitationResult | None:
+        """The page before the invite page, or None when the guest is past it."""
+        from app.services.authentik import enrollment
+        from app.services.authentik.client import AuthentikError
+
+        if not enrollment.is_required(invitation):
+            return None
+        try:
+            if enrollment.is_done(invitation):
+                return None
+        except AuthentikError as e:
+            # The guest gets a general text, the admin the reason in the log.
+            self.logger.error("Authentik step of invitation: %s", e)
+            error = _("The sign-in service does not answer. Try again later.")
+        return InvitationResult(
+            status=ProcessingStatus.AUTHENTICATION_REQUIRED,
+            message="Authentik account required",
+            successful_servers=[],
+            failed_servers=[],
+            template_data={
+                "template_name": "invite-authentik.html",
+                "code": invitation.code,
+                "server_name": resolve_invitation_server_name(servers),
+                "error": error,
+            },
+            session_data={"invitation_in_progress": True},
+        )
+
+    def needs_authentik(self, invitation: Invitation) -> bool:
+        servers = self._get_invitation_servers(invitation)
+        return self._authentik_step(invitation, servers) is not None
+
+    def start_authentik(self, code: str) -> InvitationResult:
+        """Send the guest to Authentik with a single-use invitation."""
+        from app.services.authentik import enrollment
+        from app.services.authentik.client import AuthentikError
+
+        valid, message = is_invite_valid(code)
+        if not valid:
+            return self._create_error_result(
+                message, ProcessingStatus.INVALID_INVITATION
+            )
+        invitation = Invitation.query.filter(
+            func.lower(Invitation.code) == code.lower()
+        ).first()
+        servers = self._get_invitation_servers(invitation)
+        back = InvitationResult(
+            status=ProcessingStatus.REDIRECT_REQUIRED,
+            message="Back to the invitation",
+            successful_servers=[],
+            failed_servers=[],
+            redirect_url=url_for("public.invite", code=code),
+        )
+        # The steps before the invite page come first, also without the button.
+        if (
+            self._check_pre_invite_steps_exist(invitation, servers)[0]
+            and not InviteCodeManager.is_pre_wizard_complete()
+        ):
+            return back
+        if self._authentik_step(invitation, servers) is None:
+            return back
+        # A late request of a page that was open before can put the code of
+        # another invitation back in the session. This is the one to return to.
+        InviteCodeManager.store_invite_code(code)
+        try:
+            back.redirect_url = enrollment.start(invitation)
+        except enrollment.NoPlaceLeft:
+            return self._create_error_result(
+                _("This invitation has already been used.")
+            )
+        except enrollment.InProgress:
+            error = _("This invitation is being used right now. Try again later.")
+        except AuthentikError as e:
+            self.logger.error("Cannot make an Authentik invitation: %s", e)
+            error = _("The sign-in service does not answer. Try again later.")
+        else:
+            return back
+        return self._authentik_step(invitation, servers, error) or back
 
     def _get_invitation_servers(self, invitation: Invitation) -> list[MediaServer]:
         """Get servers associated with invitation (same logic as existing system)."""

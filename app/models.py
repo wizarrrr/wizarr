@@ -194,6 +194,9 @@ class Invitation(db.Model):
     # LDAP integration (2025-12)
     create_ldap_user = db.Column(db.Boolean, default=False, nullable=True)
 
+    # The guest makes an Authentik account first (AuthentikConfiguration)
+    create_authentik_user = db.Column(db.Boolean, default=False, nullable=True)
+
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
 
@@ -1281,6 +1284,41 @@ class LDAPConfiguration(db.Model):
         onupdate=lambda: datetime.now(UTC),
         nullable=False,
     )
+
+
+class AuthentikConfiguration(db.Model):
+    """The Authentik server where invited guests make their account."""
+
+    __tablename__ = "authentik_configuration"
+
+    id = db.Column(db.Integer, primary_key=True)
+    enabled = db.Column(db.Boolean, default=False, nullable=False)
+    base_url = db.Column(db.String, nullable=False)
+    api_token_encrypted = db.Column(db.String, nullable=True)
+    enrollment_flow = db.Column(db.String, nullable=False)  # its slug
+
+
+class AuthentikEnrollment(db.Model):
+    """One Authentik invitation of a guest. See app/services/authentik."""
+
+    __tablename__ = "authentik_enrollment"
+    __table_args__ = (
+        db.UniqueConstraint(
+            "invite_id", "browser", name="uq_authentik_enrollment_browser"
+        ),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    invite_id = db.Column(
+        db.Integer, db.ForeignKey("invitation.id", ondelete="CASCADE"), nullable=False
+    )
+    # The browser of the guest (app/services/browser_id.py), or "" when the
+    # invitation is for one person.
+    browser = db.Column(db.String, nullable=False, default="")
+    authentik_id = db.Column(db.String, nullable=True)
+    started = db.Column(db.DateTime, nullable=False)
+    expires = db.Column(db.DateTime, nullable=True)
+    done = db.Column(db.Boolean, nullable=False, default=False)
 
 
 class LDAPGroup(db.Model):
