@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 10:45+0000\n"
+"POT-Creation-Date: 2026-12-31 10:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -70,7 +70,7 @@ msgstr ""
 msgid "Choose one of the listed periods."
 msgstr ""
 
-#: app/activity/api/blueprint.py:668 app/blueprints/settings/routes.py:143
+#: app/activity/api/blueprint.py:668 app/blueprints/settings/routes.py:150
 msgid "Settings saved successfully!"
 msgstr ""
 
@@ -744,8 +744,8 @@ msgstr ""
 #: app/templates/settings/general.html:8 app/templates/setup/invite.html:53
 #: app/templates/tables/invite_card.html:61
 #: app/templates/tables/invite_card.html:93
-#: app/templates/tables/user_card.html:57
-#: app/templates/tables/user_card.html:76
+#: app/templates/tables/user_card.html:60
+#: app/templates/tables/user_card.html:84
 msgid "Never"
 msgstr ""
 
@@ -785,7 +785,7 @@ msgid "Enter a valid email address, or leave the field empty."
 msgstr ""
 
 #: app/blueprints/admin/routes.py:1134 app/templates/admin/user.html:128
-#: app/templates/admin/user.html:228 app/templates/tables/user_card.html:69
+#: app/templates/admin/user.html:228 app/templates/tables/user_card.html:77
 msgid "Local"
 msgstr ""
 
@@ -972,93 +972,93 @@ msgstr ""
 msgid "Wizarr could not create your account on %(servers)s. Try again."
 msgstr ""
 
-#: app/blueprints/settings/routes.py:83 app/blueprints/setup/routes.py:232
+#: app/blueprints/settings/routes.py:90 app/blueprints/setup/routes.py:238
 msgid "Server URL"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:86
+#: app/blueprints/settings/routes.py:93
 #: app/templates/servers/_server_form.html:59
 #: app/templates/settings/connections/_fields.html:36
 #: app/templates/setup/server.html:91
 msgid "API Key"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:86
+#: app/blueprints/settings/routes.py:93
 msgid "Username/Password"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:89 app/blueprints/setup/routes.py:235
+#: app/blueprints/settings/routes.py:96 app/blueprints/setup/routes.py:241
 #, python-brace-format
 msgid "Missing required fields: {fields}"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:92 app/blueprints/settings/routes.py:95
-#: app/blueprints/settings/routes.py:107
+#: app/blueprints/settings/routes.py:99 app/blueprints/settings/routes.py:102
+#: app/blueprints/settings/routes.py:114
 #: app/templates/settings/passkeys/passkey_error.html:6
 #: app/templates/settings/passkeys/passkey_register.html:24
 msgid "Error"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:106 app/blueprints/setup/routes.py:330
+#: app/blueprints/settings/routes.py:113 app/blueprints/setup/routes.py:336
 msgid "Library scan failed"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:166
+#: app/blueprints/settings/routes.py:173
 msgid "Mailing settings saved successfully!"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:193
+#: app/blueprints/settings/routes.py:200
 msgid "Enter one email address for the test."
 msgstr ""
 
-#: app/blueprints/settings/routes.py:220
+#: app/blueprints/settings/routes.py:227
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
 msgid_plural "Successfully cleaned %(num)d expired users."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/blueprints/settings/routes.py:227
+#: app/blueprints/settings/routes.py:234
 msgid "No expired users found to clean."
 msgstr ""
 
-#: app/blueprints/settings/routes.py:231
+#: app/blueprints/settings/routes.py:238
 #, python-brace-format
 msgid "Failed to clean expired users: {error}"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:291
+#: app/blueprints/settings/routes.py:298
 msgid "LDAP configuration saved successfully"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:366
+#: app/blueprints/settings/routes.py:373
 msgid "LDAP not configured or disabled"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:376
+#: app/blueprints/settings/routes.py:383
 msgid "No groups found in LDAP"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:436
+#: app/blueprints/settings/routes.py:443
 msgid "LDAP is not configured"
 msgstr ""
 
-#: app/blueprints/settings/routes.py:445
+#: app/blueprints/settings/routes.py:452
 #, python-format
 msgid "Failed to list LDAP users: %(error)s"
 msgstr ""
 
-#: app/blueprints/setup/routes.py:124
+#: app/blueprints/setup/routes.py:130
 msgid ""
 "This Wizarr instance has no admin account. On the server, run the "
 "recovery tool and choose option 4 to create one."
 msgstr ""
 
-#: app/blueprints/setup/routes.py:208
+#: app/blueprints/setup/routes.py:214
 msgid "Admin account created – welcome!"
 msgstr ""
 
-#: app/blueprints/setup/routes.py:230
+#: app/blueprints/setup/routes.py:236
 #: app/templates/servers/_server_form.html:47
 #: app/templates/settings/wizard/_macros.html:118
 #: app/templates/settings/wizard/_macros.html:145
@@ -1066,7 +1066,7 @@ msgstr ""
 msgid "Server Type"
 msgstr ""
 
-#: app/blueprints/setup/routes.py:304
+#: app/blueprints/setup/routes.py:310
 msgid "Choose at least one library."
 msgstr ""
 
@@ -1859,61 +1859,125 @@ msgstr ""
 msgid "The mail server did not take the email."
 msgstr ""
 
-#: app/services/whats_new.py:61
+#: app/services/whats_new.py:34
+msgid "Show me"
+msgstr ""
+
+#: app/services/whats_new.py:80
 msgid "Welcome to the new Wizarr"
 msgstr ""
 
-#: app/services/whats_new.py:62
+#: app/services/whats_new.py:81
 msgid "Wizarr has a new look. Here is what changed."
 msgstr ""
 
-#: app/services/whats_new.py:66
+#: app/services/whats_new.py:85
 msgid "Home and Needs you"
 msgstr ""
 
-#: app/services/whats_new.py:68
+#: app/services/whats_new.py:87
 msgid "Home starts with Needs you, a list of the items that need your attention."
 msgstr ""
 
-#: app/services/whats_new.py:76 app/templates/admin.html:17
+#: app/services/whats_new.py:95 app/templates/admin.html:17
 #: app/templates/admin/_people.html:13 app/templates/admin/_people.html:22
 #: app/templates/admin/needs_you_card.html:110
 #: app/templates/admin/needs_you_card.html:125 app/templates/admin/user.html:37
 msgid "People"
 msgstr ""
 
-#: app/services/whats_new.py:78
+#: app/services/whats_new.py:97
 msgid ""
 "People shows users and invitations together, and each person has one page"
 " with all their details."
 msgstr ""
 
-#: app/services/whats_new.py:87
+#: app/services/whats_new.py:106
 msgid "New invitations"
 msgstr ""
 
-#: app/services/whats_new.py:89
+#: app/services/whats_new.py:108
 msgid ""
 "Create invitations in a side panel, with a live preview of what your "
 "guest sees."
 msgstr ""
 
-#: app/services/whats_new.py:98
+#: app/services/whats_new.py:117
 msgid "Servers and Settings"
 msgstr ""
 
-#: app/services/whats_new.py:99
+#: app/services/whats_new.py:118
 msgid "Servers have their own page, and Settings are now in groups."
 msgstr ""
 
-#: app/services/whats_new.py:106
+#: app/services/whats_new.py:125
 msgid "Everything you had still works"
 msgstr ""
 
-#: app/services/whats_new.py:108
+#: app/services/whats_new.py:127
 msgid ""
 "Your users, invitations and settings did not change, and old links still "
 "open the right page."
+msgstr ""
+
+#: app/services/whats_new.py:138
+msgid "New in Wizarr"
+msgstr ""
+
+#: app/services/whats_new.py:139
+msgid "More ways to invite, and more help for your guests."
+msgstr ""
+
+#: app/services/whats_new.py:143
+msgid "One link for several people"
+msgstr ""
+
+#: app/services/whats_new.py:145
+msgid ""
+"Let a set number of people use one invitation, and add a label so that "
+"you know who it is for."
+msgstr ""
+
+#: app/services/whats_new.py:154 app/templates/setup/cloud.html:41
+msgid "Emails to your guests"
+msgstr ""
+
+#: app/services/whats_new.py:156
+msgid ""
+"Connect your mail server, and Wizarr can tell guests when their account "
+"is active, expired or deleted."
+msgstr ""
+
+#: app/services/whats_new.py:165
+msgid "A better guide"
+msgstr ""
+
+#: app/services/whats_new.py:169
+msgid ""
+"Guests can see the app for their own device first, and you can add images"
+" and slideshows to the steps."
+msgstr ""
+
+#: app/services/whats_new.py:178
+msgid "Two more servers"
+msgstr ""
+
+#: app/services/whats_new.py:180
+msgid "You can now invite people to Navidrome and Calibre-Web NextGen."
+msgstr ""
+
+#: app/services/whats_new.py:188
+msgid "An idea: Wizarr Cloud"
+msgstr ""
+
+#: app/services/whats_new.py:190
+msgid ""
+"One secure address for your server, with no open ports. It isn't built "
+"yet. Would you use it?"
+msgstr ""
+
+#: app/services/whats_new.py:196
+msgid "Tell us"
 msgstr ""
 
 #: app/services/wizard_migration.py:60
@@ -2094,7 +2158,7 @@ msgstr ""
 #: app/templates/tables/invite_card.html:33
 #: app/templates/tables/invite_card.html:78
 #: app/templates/tables/user_card.html:24
-#: app/templates/tables/user_card.html:63
+#: app/templates/tables/user_card.html:71
 msgid "Servers"
 msgstr ""
 
@@ -2253,8 +2317,9 @@ msgid "Generate a strong random password instead"
 msgstr ""
 
 #: app/templates/choose-password.html:63 app/templates/components/modal.html:53
-#: app/templates/enter-invite-code.html:16 app/templates/setup/invite.html:40
-#: app/templates/setup/passkey.html:35 app/templates/setup/server.html:53
+#: app/templates/enter-invite-code.html:16 app/templates/setup/cloud.html:50
+#: app/templates/setup/invite.html:40 app/templates/setup/passkey.html:35
+#: app/templates/setup/server.html:53
 msgid "Continue"
 msgstr ""
 
@@ -2323,8 +2388,8 @@ msgstr[1] ""
 #: app/templates/tables/invite_card.html:61
 #: app/templates/tables/invite_card.html:88
 #: app/templates/tables/user_card.html:24
-#: app/templates/tables/user_card.html:57
-#: app/templates/tables/user_card.html:75
+#: app/templates/tables/user_card.html:60
+#: app/templates/tables/user_card.html:83
 msgid "Expires"
 msgstr ""
 
@@ -2344,8 +2409,8 @@ msgstr ""
 msgid "Join Server"
 msgstr ""
 
-#: app/templates/invite.html:142 app/templates/whats_new/dialog.html:63
-#: app/templates/whats_new/dialog.html:64 app/templates/wizard/steps.html:44
+#: app/templates/invite.html:142 app/templates/whats_new/dialog.html:75
+#: app/templates/whats_new/dialog.html:76 app/templates/wizard/steps.html:44
 #: app/templates/wizard/steps.html:47
 msgid "Previous"
 msgstr ""
@@ -2699,8 +2764,8 @@ msgstr ""
 
 #: app/templates/admin/accepted_invites_card.html:50
 #: app/templates/tables/_pagination.html:33
-#: app/templates/whats_new/dialog.html:79
-#: app/templates/whats_new/dialog.html:80 app/templates/wizard/steps.html:57
+#: app/templates/whats_new/dialog.html:91
+#: app/templates/whats_new/dialog.html:92 app/templates/wizard/steps.html:57
 #: app/templates/wizard/steps.html:62
 msgid "Next"
 msgstr ""
@@ -4589,7 +4654,7 @@ msgstr ""
 #: app/templates/tables/expired_user_card.html:29
 #: app/templates/tables/expired_user_card.html:52
 #: app/templates/tables/user_card.html:24
-#: app/templates/tables/user_card.html:78
+#: app/templates/tables/user_card.html:86
 msgid "Status"
 msgstr ""
 
@@ -5257,7 +5322,7 @@ msgstr ""
 msgid "Step %(num)d of %(total)d"
 msgstr ""
 
-#: app/templates/setup/_macros.html:38
+#: app/templates/setup/_macros.html:39
 msgid "Do this later"
 msgstr ""
 
@@ -5273,6 +5338,83 @@ msgstr ""
 
 #: app/templates/setup/admin_account.html:24
 msgid "Create an account"
+msgstr ""
+
+#: app/templates/setup/cloud.html:23
+msgid "Wizarr Cloud"
+msgstr ""
+
+#: app/templates/setup/cloud.html:27
+#, python-format
+msgid "Share %(server)s outside your home?"
+msgstr ""
+
+#: app/templates/setup/cloud.html:27
+msgid ""
+"We're thinking about Wizarr Cloud: one secure address for your guests, "
+"with no open ports, no domain and no VPN. It isn't built yet."
+msgstr ""
+
+#: app/templates/setup/cloud.html:27
+msgid "Just an idea"
+msgstr ""
+
+#: app/templates/setup/cloud.html:34
+msgid "Guests"
+msgstr ""
+
+#: app/templates/setup/cloud.html:35
+msgid "Secure tunnel"
+msgstr ""
+
+#: app/templates/setup/cloud.html:36
+msgid "Your server"
+msgstr ""
+
+#: app/templates/setup/cloud.html:39
+msgid "It could also include"
+msgstr ""
+
+#: app/templates/setup/cloud.html:41
+msgid ""
+"The invite, which app to install, and a reminder before their access "
+"ends. No mail server needed."
+msgstr ""
+
+#: app/templates/setup/cloud.html:42
+msgid "Password resets"
+msgstr ""
+
+#: app/templates/setup/cloud.html:42
+msgid "Guests set a new password themselves, without asking you."
+msgstr ""
+
+#: app/templates/setup/cloud.html:43
+msgid "Status page and alerts"
+msgstr ""
+
+#: app/templates/setup/cloud.html:43
+msgid "Guests see when something is down, even if your whole server is offline."
+msgstr ""
+
+#: app/templates/setup/cloud.html:44
+msgid "Off-site backup"
+msgstr ""
+
+#: app/templates/setup/cloud.html:44
+msgid "A copy of your Wizarr users, invitations and settings."
+msgstr ""
+
+#: app/templates/setup/cloud.html:47
+msgid "It would cost about €40 a year. Wizarr itself stays free and open source."
+msgstr ""
+
+#: app/templates/setup/cloud.html:51
+msgid "I'd use this"
+msgstr ""
+
+#: app/templates/setup/cloud.html:55
+msgid "The link opens wizarr.dev. Wizarr sends nothing by itself."
 msgstr ""
 
 #: app/templates/setup/done.html:31
@@ -5521,43 +5663,38 @@ msgstr ""
 msgid "There are currently no invitations."
 msgstr ""
 
-#: app/templates/tables/user_card.html:40
+#: app/templates/tables/user_card.html:41
 #, python-format
 msgid "Select %(name)s"
 msgstr ""
 
-#: app/templates/tables/user_card.html:54
+#: app/templates/tables/user_card.html:55
 msgid "Home User"
 msgstr ""
 
-#: app/templates/tables/user_card.html:54
+#: app/templates/tables/user_card.html:55
 msgid "No email"
 msgstr ""
 
-#: app/templates/tables/user_card.html:88
+#: app/templates/tables/user_card.html:96
 #: app/templates/wizard/no_access.html:31
 #, python-format
 msgid "Open %(name)s"
 msgstr ""
 
-#: app/templates/tables/user_card.html:89
+#: app/templates/tables/user_card.html:97
 msgid "View details"
 msgstr ""
 
-#: app/templates/tables/user_card.html:93
+#: app/templates/tables/user_card.html:101
 msgid "There are currently no users."
 msgstr ""
 
-#: app/templates/whats_new/dialog.html:47
-#: app/templates/whats_new/dialog.html:52
-msgid "Show me"
-msgstr ""
-
-#: app/templates/whats_new/dialog.html:89
+#: app/templates/whats_new/dialog.html:101
 msgid "Release notes"
 msgstr ""
 
-#: app/templates/whats_new/dialog.html:96
+#: app/templates/whats_new/dialog.html:108
 msgid "Got it"
 msgstr ""
 
