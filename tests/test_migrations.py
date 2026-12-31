@@ -1,6 +1,6 @@
 import pytest
 from flask_migrate import downgrade, upgrade
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.exc import IntegrityError
 
 from app import create_app
@@ -515,7 +515,7 @@ def test_invitation_texts_migration_up_and_down(migration_app, temp_db):
                 conn.execute(text(statement))
             before = {table: rows(conn, table) for table in tables}
 
-        upgrade()
+        upgrade(revision="20261224_invitation_texts")
 
         with engine.begin() as conn:
             after = {table: rows(conn, table) for table in tables}
@@ -529,7 +529,43 @@ def test_invitation_texts_migration_up_and_down(migration_app, temp_db):
             assert {table: rows(conn, table) for table in tables} == before
 
         # And up again.
-        upgrade()
+        upgrade(revision="20261224_invitation_texts")
         with engine.connect() as conn:
             after = rows(conn, "invitation")
             assert after == [row | new for row in before["invitation"]]
+
+
+def test_authentik_migration_keeps_the_invitations(migration_app, temp_db):
+    """An invitation of before has no Authentik account, and stays the same."""
+    with migration_app.app_context():
+        upgrade(revision="20261224_invitation_texts")
+        engine = create_engine(temp_db)
+        with engine.begin() as conn:
+            conn.execute(
+                text(
+                    "INSERT INTO invitation (id, code, used, created)"
+                    " VALUES (1, 'OPEN01', 0, '2026-12-01 00:00:00')"
+                )
+            )
+            before = dict(
+                conn.execute(text("SELECT * FROM invitation")).mappings().one()
+            )
+
+        upgrade(revision="20261230_authentik")
+        with engine.begin() as conn:
+            row = dict(conn.execute(text("SELECT * FROM invitation")).mappings().one())
+            assert row == before | {"create_authentik_user": None}
+            conn.execute(
+                text(
+                    "INSERT INTO authentik_enrollment (invite_id, browser, started, done)"
+                    " VALUES (1, '', '2026-12-01 00:00:00', 0)"
+                )
+            )
+
+        downgrade(revision="20261224_invitation_texts")
+        with engine.connect() as conn:
+            row = dict(conn.execute(text("SELECT * FROM invitation")).mappings().one())
+            assert row == before
+        assert not {"authentik_enrollment", "authentik_configuration"} & set(
+            inspect(engine).get_table_names()
+        )

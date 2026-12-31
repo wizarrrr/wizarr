@@ -85,6 +85,27 @@ def parse_max_people(value: Any) -> int | None:
     raise ValueError(_("Enter a number of people from 2 to %(max)d.", max=MAX_PEOPLE))
 
 
+def _check_authentik(unlimited: bool) -> None:
+    """Tell the admin now what would stop the guest later."""
+    from app.services.authentik import enrollment
+    from app.services.authentik.client import AuthentikError
+
+    if unlimited:
+        # Each person who has the link could make accounts without end.
+        raise ValueError(
+            _("An invitation with an Authentik account needs a number of people.")
+        )
+    config = enrollment.configuration()
+    if config is None:
+        raise ValueError(_("Authentik is not turned on in Settings."))
+    try:
+        enrollment.client_for(config).check(config.enrollment_flow)
+    except AuthentikError as e:
+        raise ValueError(
+            _("Wizarr cannot use Authentik: %(error)s.", error=str(e))
+        ) from e
+
+
 def create_invite(form: Any) -> Invitation:
     """Takes a WTForms or dict-like `form` with the same keys as your old version."""
     # generate or validate provided code
@@ -106,6 +127,10 @@ def create_invite(form: Any) -> Invitation:
         "month": now + datetime.timedelta(days=30),
         "never": None,
     }
+
+    create_authentik_user = bool(form.get("create_authentik_user"))
+    if create_authentik_user:
+        _check_authentik(unlimited)
 
     # ── servers ────────────────────────────────────────────────────────────
     # Get selected server IDs from checkboxes
@@ -233,6 +258,7 @@ def create_invite(form: Any) -> Invitation:
 
     # Wire up LDAP user creation flag
     invite.create_ldap_user = bool(form.get("create_ldap_user"))
+    invite.create_authentik_user = create_authentik_user
 
     db.session.commit()
     return invite
