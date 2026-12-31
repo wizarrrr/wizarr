@@ -592,6 +592,7 @@ def get_expiring_this_week_users() -> list[dict]:
     users = (
         User.query.options(db.joinedload(User.server), db.joinedload(User.identity))
         .filter(
+            User.is_disabled.is_(False),
             User.expires.is_not(None),  # Has an expiry date
             User.expires > now,  # Not already expired
             User.expires <= one_week_from_now,  # Expires within a week
