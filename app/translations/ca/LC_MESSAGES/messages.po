@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-12-30 10:45+0000\n"
-"PO-Revision-Date: 2026-12-30 10:47+0000\n"
+"PO-Revision-Date: 2026-12-31 10:56+0000\n"
 "Last-Translator: Kisnov <kisnov@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/wizarr/wizarr-"
 "universal/ca/>\n"
@@ -968,7 +968,7 @@ msgid "%(field)s: use a text of %(max)d characters or fewer."
 msgstr "%(field)s: fes servir un text de %(max)d caràcters com a màxim."
 
 msgid "Welcome message"
-msgstr ""
+msgstr "Missatge de benvinguda"
 
 msgid "Enter only a host name or an IP address, without a port."
 msgstr "Introdueix només un nom d'amfitrió o una adreça IP, sense port."
@@ -1043,31 +1043,31 @@ msgid "Too many attempts. Wait %(seconds)s seconds and try again."
 msgstr "Massa intents. Espera %(seconds)s segons i torna-ho a provar."
 
 msgid "Phone and tablet"
-msgstr ""
+msgstr "Telèfon i tauleta"
 
 msgid "Android phone or tablet"
-msgstr ""
+msgstr "Telèfon o tauleta Android"
 
 msgid "TV"
-msgstr ""
+msgstr "TV"
 
 msgid "Samsung TV"
-msgstr ""
+msgstr "TV Samsung"
 
 msgid "LG TV"
-msgstr ""
+msgstr "TV LG"
 
 msgid "Google TV or Android TV"
-msgstr ""
+msgstr "Google TV o Android TV"
 
 msgid "Computer"
-msgstr ""
+msgstr "Ordinador"
 
 msgid "Windows computer"
-msgstr ""
+msgstr "Ordinador amb Windows"
 
 msgid "Linux computer"
-msgstr ""
+msgstr "Ordinador amb Linux"
 
 msgid "Test email from Wizarr"
 msgstr "Correu electrònic de prova de Wizarr"
@@ -1164,7 +1164,7 @@ msgid "Enter a number of days from 1 to %(max)d, or leave the field empty."
 msgstr "Introdueix un nombre de dies entre 1 i %(max)d, o deixa el camp buit."
 
 msgid "Set up your account to get started."
-msgstr ""
+msgstr "Configura el teu compte per començar."
 
 msgid "Label"
 msgstr "Etiqueta"
@@ -1187,7 +1187,7 @@ msgstr "Aquest nom d'usuari ja està en ús. Tria un altre nom d'usuari."
 
 #, python-format
 msgid "You've been invited to join %(name)s!"
-msgstr ""
+msgstr "T'han convidat a unir-te a %(name)s!"
 
 #, python-format
 msgid "You've been invited to join the %(name)s server!"
@@ -1261,25 +1261,35 @@ msgid ""
 "The server did not accept the API key (status code %(status_code)s). Check "
 "the key, or create a new key on the server and enter it in Wizarr."
 msgstr ""
+"El servidor no ha acceptat la clau API (codi d'estat %(status_code)s). "
+"Comprova la clau o crea'n una de nova al servidor i introdueix-la a Wizarr."
 
 #, python-format
 msgid ""
 "The server did not accept the Plex token (status code %(status_code)s). "
 "Enter a new Plex token."
 msgstr ""
+"El servidor no ha acceptat el testimoni de Plex (codi d'estat %(status_code)"
+"s). Introdueix un testimoni de Plex nou."
 
 #, python-format
 msgid ""
 "The server did not accept the username and password (status code "
 "%(status_code)s). Check them and enter them again."
 msgstr ""
+"El servidor no ha acceptat el nom d'usuari i la contrasenya (codi d'estat %"
+"(status_code)s). Comprova'ls i torna'ls a introduir."
 
-#, python-format
+#, fuzzy, python-format
 msgid ""
 "The server did not accept the sign-in as the Navidrome account 'admin' "
 "(status code %(status_code)s). Enter the password of this account again. If "
 "you use a reverse proxy, let it pass /rest."
 msgstr ""
+"El servidor no ha acceptat l'inici de sessió amb el compte de Navidrome "
+"'admin' (codi d'estat %(status_code)s). Torna a introduir la contrasenya "
+"d'aquest compte. Si fas servir un proxy invers, configura'l perquè deixi "
+"passar /rest."
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
@@ -1293,6 +1303,8 @@ msgid ""
 "The API key has a character that cannot be sent, for example a line break. "
 "Copy the key again."
 msgstr ""
+"La clau API conté un caràcter que no es pot enviar, per exemple un salt de "
+"línia. Torna a copiar la clau."
 
 #, python-format
 msgid ""
@@ -1617,42 +1629,48 @@ msgstr ""
 "No s'ha trobat cap etapa predeterminada per al tipus de servidor següent: {}"
 
 msgid "Wizarr cannot show this block now."
-msgstr ""
+msgstr "Ara mateix Wizarr no pot mostrar aquest bloc."
 
 msgid "This button has no text."
-msgstr ""
+msgstr "Aquest botó no té text."
 
 msgid "Wizarr has no list of apps for this type of media server."
 msgstr ""
+"Wizarr no té cap llista d'aplicacions per a aquest tipus de servidor "
+"multimèdia."
 
 #, python-format
 msgid ""
 "%(picture)s: the address must start with http:// or https:// and have no "
 "spaces or quotes."
 msgstr ""
+"%(picture)s: l'adreça ha de començar per http:// o https:// i no pot tenir "
+"espais ni cometes."
 
 #, python-format
 msgid ""
 "%(picture)s: write a caption or an alt text. Guests who cannot see the "
 "picture need it."
 msgstr ""
+"%(picture)s: escriu un peu d'imatge o un text alternatiu. Els convidats que "
+"no poden veure la imatge el necessiten."
 
 msgid "Image"
-msgstr ""
+msgstr "Imatge"
 
 #, python-format
 msgid "Picture %(num)d"
-msgstr ""
+msgstr "Imatge %(num)d"
 
 msgid "This slideshow has no pictures."
-msgstr ""
+msgstr "Aquesta presentació no té cap imatge."
 
 msgid "This card has no content."
-msgstr ""
+msgstr "Aquesta targeta no té contingut."
 
 #, python-format
 msgid "Wizarr does not know the block \"%(name)s\"."
-msgstr ""
+msgstr "Wizarr no reconeix el bloc \"%(name)s\"."
 
 msgid "Please correct the highlighted fields."
 msgstr "Si us plau, corregeix els camps ressaltats."
@@ -1879,7 +1897,7 @@ msgid "Create Account"
 msgstr "Crea un compte"
 
 msgid "Choose a username and password."
-msgstr ""
+msgstr "Tria un nom d'usuari i una contrasenya."
 
 msgid "Creating account..."
 msgstr "S'està creant el compte..."
@@ -3197,6 +3215,9 @@ msgid ""
 "Guests see this text under the title of the invite page. Leave it empty for "
 "the default text. Plain text, 200 characters or fewer."
 msgstr ""
+"Els convidats veuen aquest text sota el títol de la pàgina d'invitació. "
+"Deixa-ho buit per fer servir el text per defecte. Text sense format, 200 "
+"caràcters com a màxim."
 
 msgid "Join Page Posters"
 msgstr "Pòsters de la pàgina d'unió"
@@ -3818,16 +3839,17 @@ msgid "Add a styled content card"
 msgstr "Afegeix una targeta de contingut amb estil"
 
 msgid "Add a picture with a caption"
-msgstr ""
+msgstr "Afegeix una imatge amb un peu d'imatge"
 
+#, fuzzy
 msgid "Slideshow"
-msgstr ""
+msgstr "Presentació"
 
 msgid "Add pictures that the guest moves through"
-msgstr ""
+msgstr "Afegeix imatges que el convidat pot anar passant"
 
 msgid "Show the right app for the device of the guest"
-msgstr ""
+msgstr "Mostra l'aplicació adequada per al dispositiu del convidat"
 
 msgid "Before Invite Acceptance"
 msgstr "Abans d'acceptar la invitació"
@@ -4398,26 +4420,26 @@ msgid "Click the link in this step to be able to continue"
 msgstr "Fes clic a l'enllaç d'aquesta etapa per poder continuar"
 
 msgid "Only admins see this note."
-msgstr ""
+msgstr "Només els administradors veuen aquesta nota."
 
 msgid "On this device"
-msgstr ""
+msgstr "En aquest dispositiu"
 
 msgid "Open in your browser"
-msgstr ""
+msgstr "Obre-ho al navegador"
 
 #, python-format
 msgid "On the TV, open the app store and look for %(app)s."
-msgstr ""
+msgstr "Al televisor, obre la botiga d'aplicacions i cerca %(app)s."
 
 msgid "See all apps"
-msgstr ""
+msgstr "Mostra totes les aplicacions"
 
 msgid "Previous picture"
-msgstr ""
+msgstr "Imatge anterior"
 
 msgid "Next picture"
-msgstr ""
+msgstr "Imatge següent"
 
 msgid "What is Audiobookshelf?"
 msgstr "Què és Audiobookshelf?"
