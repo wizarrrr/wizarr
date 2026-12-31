@@ -139,6 +139,15 @@ def test_the_guest_goes_to_authentik_and_comes_back(client, authentik, joined):
     assert "join-form" in client.get(f"/j/{code}").text
 
 
+def test_the_guest_comes_back_to_the_invitation_that_they_continued(client, authentik):
+    first, second = invite().code, invite().code
+    client.get(f"/j/{second}")
+    client.get(f"/j/{first}")  # as a late request of an older page does
+    start(client, second)
+    back = client.get("/join/authentik")
+    assert back.headers["Location"].endswith(f"/j/{second}")
+
+
 def test_a_direct_form_does_not_skip_authentik(client, authentik, joined):
     code = invite().code
     response = client.post("/invitation/process", data={"code": code, **JOIN})

@@ -319,6 +319,9 @@ class InvitationFlowManager:
             return back
         if self._authentik_step(invitation, servers) is None:
             return back
+        # A late request of a page that was open before can put the code of
+        # another invitation back in the session. This is the one to return to.
+        InviteCodeManager.store_invite_code(code)
         try:
             back.redirect_url = enrollment.start(invitation)
         except enrollment.NoPlaceLeft:
