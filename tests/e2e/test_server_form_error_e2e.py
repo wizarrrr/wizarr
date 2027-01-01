@@ -137,6 +137,16 @@ def test_add_server_shows_the_error_and_the_fields_of_the_type(servers_page, ref
     _expect_parts(page, {"key", "navidrome help"})
 
 
+def test_the_example_address_fits_the_server_type(servers_page):
+    page = servers_page()
+    page.get_by_role("button", name="Add Server").first.click()
+    address = page.locator("#server_url")
+    expect(address).to_have_attribute("placeholder", "http://192.168.1.10:32400")
+
+    page.select_option("#server_type", "jellyfin")
+    expect(address).to_have_attribute("placeholder", "http://192.168.1.10:8096")
+
+
 def test_enter_in_a_field_shows_the_error_too(servers_page, refusing):
     """htmx gives the focus back to the field. The error gets it after that."""
     page = servers_page()

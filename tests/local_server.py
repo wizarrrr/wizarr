@@ -1,5 +1,6 @@
 """A small HTTP server on this computer, for tests that send real requests."""
 
+import ssl
 import threading
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
@@ -11,8 +12,8 @@ Answer = Callable[[str, str, Message, str], tuple[int, dict[str, str], str]]
 
 
 @contextmanager
-def local_server(answer: Answer) -> Generator[str]:
-    """Serve *answer* and give the URL of the server."""
+def local_server(answer: Answer, tls: ssl.SSLContext | None = None) -> Generator[str]:
+    """Serve *answer* and give the URL of the server: https:// with *tls*."""
 
     class Handler(BaseHTTPRequestHandler):
         def _any(self):
@@ -33,9 +34,11 @@ def local_server(answer: Answer) -> Generator[str]:
             pass
 
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    if tls:
+        httpd.socket = tls.wrap_socket(httpd.socket, server_side=True)
     threading.Thread(target=httpd.serve_forever, args=(0.01,), daemon=True).start()
     try:
-        yield f"http://127.0.0.1:{httpd.server_port}"
+        yield f"{'https' if tls else 'http'}://127.0.0.1:{httpd.server_port}"
     finally:
         httpd.shutdown()
         httpd.server_close()

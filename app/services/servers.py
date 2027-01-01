@@ -1,5 +1,6 @@
 import logging
 import re
+import ssl
 from collections.abc import Callable
 
 from flask_babel import _
@@ -71,6 +72,25 @@ class ServerResponseError(Exception):
         super().__init__(message)
 
 
+def _certificate_refused(e: BaseException) -> bool:
+    """Tell if *e* comes from a failed check of the server certificate.
+
+    requests and urllib3 wrap the error of the ssl module, so look at the
+    errors behind *e* too.
+    """
+    pending: list[BaseException | None] = [e]
+    seen: set[int] = set()
+    while pending:
+        error = pending.pop()
+        if error is None or id(error) in seen:
+            continue
+        if isinstance(error, ssl.SSLCertVerificationError):
+            return True
+        seen.add(id(error))
+        pending += [error.__cause__, error.__context__]
+    return False
+
+
 # Handle connection errors for both Plex and Jellyfin servers.
 def handle_connection_error(e: Exception, server_type: str) -> tuple[bool, str]:
     # Remove the user info, query and fragment of each URL from the error
@@ -107,6 +127,19 @@ def handle_connection_error(e: Exception, server_type: str) -> tuple[bool, str]:
             "break. Copy the key again."
         )
         logging.error("%s check failed: %s", server_type, type(e).__name__)
+    elif isinstance(e, req_exc.SSLError):
+        if _certificate_refused(e):
+            # Also for an expired or a self-signed certificate.
+            error_msg = _(
+                "Wizarr does not trust the certificate of the %(server_type)s server at this address. On your own network, use http:// instead of https://. Otherwise use the name that is in the certificate. The certificate must not be expired or self-signed.",
+                server_type=server_type,
+            )
+        else:
+            error_msg = _(
+                "The %(server_type)s server did not accept a secure connection at this address. If the server uses plain HTTP, use http:// instead of https://.",
+                server_type=server_type,
+            )
+        logging.error("%s connection error: %s", server_type, str(e))
     elif isinstance(e, req_exc.ConnectionError):
         error_msg = _(
             "Could not connect to the %(server_type)s server. Please check if the server is running and the URL is correct.",

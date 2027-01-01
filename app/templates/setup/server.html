@@ -13,23 +13,11 @@
 {% from "components/form.html" import field, form, toggle %}
 {% from "components/icon.html" import icon %}
 {% from "public/macros.html" import server_label, server_logo %}
+{% from "servers/_url_examples.html" import url_examples %}
 {% from "setup/_macros.html" import progress, step_header, actions %}
 {% set card_width = "lg" %}
 {% set card_id = "setup-wizard" %}
 {% set typed = values or {} %}
-{# An example of the address of each server type, with its usual port. #}
-{% set url_examples = {
-  "plex": "http://192.168.1.10:32400",
-  "jellyfin": "http://192.168.1.10:8096",
-  "emby": "http://192.168.1.10:8096",
-  "audiobookshelf": "http://192.168.1.10:13378",
-  "romm": "http://192.168.1.10:8080",
-  "komga": "http://192.168.1.10:25600",
-  "kavita": "http://192.168.1.10:5000",
-  "navidrome": "http://192.168.1.10:4533",
-  "drop": "http://192.168.1.10:3000",
-  "cwng": "http://192.168.1.10:8083"
-} %}
 {% block title %}
   {{ _("Connect your media server") }}
 {% endblock title %}

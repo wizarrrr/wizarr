@@ -205,8 +205,14 @@ def html_of(message: EmailMessage) -> str:
     return part.get_content()
 
 
-def self_signed_context(folder: Path) -> ssl.SSLContext:
-    """A server context with a new certificate that no authority signed."""
+def self_signed_context(
+    folder: Path, *, host_name: str | None = None, expired: bool = False
+) -> ssl.SSLContext:
+    """A server context with a new certificate that no authority signed.
+
+    The certificate is for HOST, or for *host_name*. A client that has the
+    file ``mail.pem`` of *folder* as its list of authorities trusts it.
+    """
     from cryptography import x509
     from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.asymmetric import ec
@@ -214,6 +220,12 @@ def self_signed_context(folder: Path) -> ssl.SSLContext:
     key = ec.generate_private_key(ec.SECP256R1())
     name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, HOST)])
     now = datetime.datetime.now(datetime.UTC)
+    end = now - datetime.timedelta(hours=1) if expired else now + datetime.timedelta(1)
+    valid_for = (
+        x509.DNSName(host_name)
+        if host_name
+        else x509.IPAddress(ipaddress.ip_address(HOST))
+    )
     certificate = (
         x509.CertificateBuilder()
         .subject_name(name)
@@ -221,11 +233,8 @@ def self_signed_context(folder: Path) -> ssl.SSLContext:
         .public_key(key.public_key())
         .serial_number(x509.random_serial_number())
         .not_valid_before(now - datetime.timedelta(days=1))
-        .not_valid_after(now + datetime.timedelta(days=1))
-        .add_extension(
-            x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address(HOST))]),
-            critical=False,
-        )
+        .not_valid_after(end)
+        .add_extension(x509.SubjectAlternativeName([valid_for]), critical=False)
         .sign(key, hashes.SHA256())
     )
     file = folder / "mail.pem"

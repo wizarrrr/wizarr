@@ -29,6 +29,8 @@ https://<server>:32400/library/metadata/12345?X-Plex-Token=abcd1234efgh5678
 
 The part after `X-Plex-Token=` is your **Plex token**.
 
+The address in this URL is not the one for Wizarr: in **URL (Internal)**, type `http://` and the LAN address of your Plex server, for example `http://192.168.1.10:32400`. In Plex, keep **Settings → Network → Secure connections** on **Preferred** (the default), because **Required** refuses `http://`.
+
 ### 4. Keep It Safe
 
 * Do **not** share this token publicly — it grants access to your Plex server.
