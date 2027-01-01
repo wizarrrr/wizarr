@@ -12,6 +12,7 @@
 {% from "components/form.html" import field %}
 {% from "components/icon.html" import icon %}
 {% from "components/modal.html" import modal_actions %}
+{% from "servers/_url_examples.html" import url_examples %}
 {# A switch. The attribute order (name, type, value, checked) is the one
    that tests/test_server_modal_values.py reads. #}
 {% macro switch(name, label, checked, show=None) -%}
@@ -52,7 +53,7 @@
       {% endfor %}
     </select>
   </div>
-  {{ field("server_url", _("URL (Internal)"), value=typed.server_url, id="server_url", required=True, placeholder=None if edit else "https://plex.local") }}
+  {{ field("server_url", _("URL (Internal)"), value=typed.server_url, id="server_url", required=True, placeholder=None if edit else url_examples.plex, attrs={} if edit else {":placeholder": (url_examples|tojson|forceescape) ~ "[type]"}) }}
   {{ field("external_url", _("External URL (Optional)"), value=typed.external_url, id="external_url", placeholder=None if edit else "https://media.example.com") }}
   {{ field("external_urls_by_address", _("Other external URLs (Optional)"), type="textarea", rows=2, value=typed.external_urls_by_address, id="external_urls_by_address", placeholder="join.example.com = https://media.example.com", help=_("For users who open Wizarr on another address, for example at home or on a VPN. One on each line: the address of Wizarr, =, the external URL that they get."), attrs={"autocapitalize": "none", "spellcheck": "false"}) }}
   <div id="api-key-div" x-show="type !== 'romm'">
