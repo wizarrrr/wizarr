@@ -296,12 +296,14 @@ def test_needs_you_lists_users_that_expire_this_week(admin_client, session, no_h
     server = _server(session)
     _user(session, server, "leaving", days=3)
     _user(session, server, "staying", days=30)
+    _user(session, server, "disabled-soon", days=2, is_disabled=True)
 
     body = _needs_you(admin_client)
 
     assert 'data-needs-you="expiring-users"' in body
     assert "1 user expiring within the next week" in body
     assert "leaving" in body and "staying" not in body
+    assert "disabled-soon" not in body
 
 
 def test_needs_you_lists_unused_invitations_that_end_or_ended(
