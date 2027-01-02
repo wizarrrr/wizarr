@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2027-01-01 11:05+0000\n"
-"PO-Revision-Date: 2026-12-02 13:54+0000\n"
+"PO-Revision-Date: 2027-01-02 10:29+0000\n"
 "Last-Translator: 万玉玺 "
 "<wanyuxi88d6d13adf3f084cd6@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.12.1.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 "Generated-By: Babel 2.17.0\n"
 
 msgid "Failed to load settings"
@@ -59,7 +59,7 @@ msgid "Activity tracking is {state}. The change can take up to 15 seconds."
 msgstr "活动跟踪{state}。更改最多可能需要 15 秒才能生效。"
 
 msgid "Choose one of the listed periods."
-msgstr ""
+msgstr "请从列出的时间段中选择一项。"
 
 msgid "Settings saved successfully!"
 msgstr "设置保存成功！"
@@ -424,26 +424,26 @@ msgid "Apply"
 msgstr "应用"
 
 msgid "Activity History"
-msgstr ""
+msgstr "活动历史"
 
 msgid "Keep activity history for"
-msgstr ""
+msgstr "活动历史保留时长"
 
 msgid "90 days"
-msgstr ""
+msgstr "90 天"
 
 msgid "1 year"
-msgstr ""
+msgstr "1 年"
 
 msgid "2 years"
-msgstr ""
+msgstr "2 年"
 
 msgid "Keep forever"
-msgstr ""
+msgstr "永久保留"
 
 msgid ""
 "Wizarr deletes older history once a day. This includes imported history."
-msgstr ""
+msgstr "Wizarr 每天会删除一次更早的历史记录，包括导入的历史记录。"
 
 msgid "Data Management"
 msgstr "数据管理"
@@ -550,7 +550,7 @@ msgid "Local"
 msgstr "本地"
 
 msgid "Choose an expiry date, or select \"No expiry date\"."
-msgstr ""
+msgstr "请选择到期日期，或选择“永不过期”。"
 
 msgid "Admin created"
 msgstr "管理员创建"
@@ -704,10 +704,10 @@ msgid "Library scan failed"
 msgstr "媒体库扫描失败"
 
 msgid "Mailing settings saved successfully!"
-msgstr ""
+msgstr "邮件设置保存成功！"
 
 msgid "Enter one email address for the test."
-msgstr ""
+msgstr "请输入一个用于测试的电子邮箱地址。"
 
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
@@ -896,52 +896,52 @@ msgstr "请确认新密码。"
 
 #, python-format
 msgid "%(field)s: use a text of %(max)d characters or fewer."
-msgstr ""
+msgstr "%(field)s：文本长度不能超过 %(max)d 个字符。"
 
 msgid "Welcome message"
-msgstr ""
+msgstr "欢迎语"
 
 msgid "Enter only a host name or an IP address, without a port."
-msgstr ""
+msgstr "仅输入主机名或 IP 地址，不要包含端口。"
 
 msgid "Send emails to guests"
-msgstr ""
+msgstr "向访客发送邮件"
 
 msgid "SMTP Host"
-msgstr ""
+msgstr "SMTP 主机"
 
 msgid "SMTP Port"
-msgstr ""
+msgstr "SMTP 端口"
 
 msgid "SMTP Username"
-msgstr ""
+msgstr "SMTP 用户名"
 
 msgid "SMTP Password"
-msgstr ""
+msgstr "SMTP 密码"
 
 msgid "Sender Email Address"
-msgstr ""
+msgstr "发件人电子邮箱地址"
 
 msgid "Sender Name"
-msgstr ""
+msgstr "发件人名称"
 
 msgid "Use STARTTLS"
-msgstr ""
+msgstr "使用 STARTTLS"
 
 msgid "Use SSL/TLS"
-msgstr ""
+msgstr "使用 SSL/TLS"
 
 msgid "Email Language"
-msgstr ""
+msgstr "邮件语言"
 
 msgid "The mail server changed. Type the password again."
-msgstr ""
+msgstr "邮件服务器已更改。请重新输入密码。"
 
 msgid "This field is required when SMTP emails are enabled."
-msgstr ""
+msgstr "启用 SMTP 邮件时，此项为必填项。"
 
 msgid "Choose either STARTTLS or SSL/TLS, not both."
-msgstr ""
+msgstr "请在 STARTTLS 和 SSL/TLS 中二选一，不要同时开启。"
 
 #, python-format
 msgid ""
@@ -965,138 +965,140 @@ msgid "Too many attempts. Wait %(seconds)s seconds and try again."
 msgstr "尝试次数过多。请等待 %(seconds)s 秒后重试。"
 
 msgid "Phone and tablet"
-msgstr ""
+msgstr "手机和平板"
 
 msgid "Android phone or tablet"
-msgstr ""
+msgstr "Android 手机或平板"
 
 msgid "TV"
-msgstr ""
+msgstr "电视"
 
 msgid "Samsung TV"
-msgstr ""
+msgstr "Samsung TV"
 
 msgid "LG TV"
-msgstr ""
+msgstr "LG TV"
 
 msgid "Google TV or Android TV"
-msgstr ""
+msgstr "Google TV 或 Android TV"
 
 msgid "Computer"
-msgstr ""
+msgstr "电脑"
 
 msgid "Windows computer"
-msgstr ""
+msgstr "Windows 电脑"
 
 msgid "Linux computer"
-msgstr ""
+msgstr "Linux 电脑"
 
 msgid "Test email from Wizarr"
-msgstr ""
+msgstr "来自 Wizarr 的测试邮件"
 
 msgid "Your account is now active"
-msgstr ""
+msgstr "您的账户现已激活"
 
 msgid "Your access has expired"
-msgstr ""
+msgstr "您的访问权限已过期"
 
 msgid "Your account has expired"
-msgstr ""
+msgstr "您的账户已过期"
 
 msgid "Your access has been removed"
-msgstr ""
+msgstr "您的访问权限已被移除"
 
 msgid "Your account has been deleted"
-msgstr ""
+msgstr "您的账户已被删除"
 
 #, python-brace-format
 msgid "Your access to {server} has been activated."
-msgstr ""
+msgstr "您对 {server} 的访问权限已激活。"
 
 msgid "You can now sign in and start using your media access."
-msgstr ""
+msgstr "您现在可以登录并开始使用您的媒体访问权限。"
 
 #, python-brace-format
 msgid "Your access to {server} has expired."
-msgstr ""
+msgstr "您对 {server} 的访问权限已过期。"
 
 msgid ""
 "Your access has reached its end date. Your own Plex account does not change."
-msgstr ""
+msgstr "您的访问权限已到期。您自己的 Plex 账户不受影响。"
 
 #, python-brace-format
 msgid ""
 "Your access has reached its end date and your account has been {action}."
-msgstr ""
+msgstr "您的访问权限已到期，您的账户{action}。"
 
 msgid "deleted"
-msgstr ""
+msgstr "已删除"
 
 msgid "Your access has reached its end date."
-msgstr ""
+msgstr "您的访问权限已到期。"
 
 #, python-brace-format
 msgid "Your access to {server} has been removed."
-msgstr ""
+msgstr "您对 {server} 的访问权限已被移除。"
 
 msgid ""
 "Your own Plex account does not change. If you believe this was a mistake, "
 "please contact your administrator."
-msgstr ""
+msgstr "您自己的 Plex 账户不受影响。如果您认为这是误操作，请联系您的管理员。"
 
 msgid ""
 "Your account has been removed. If you believe this was a mistake, please "
 "contact your administrator."
-msgstr ""
+msgstr "您的账户已被移除。如果您认为这是误操作，请联系您的管理员。"
 
 #, python-brace-format
 msgid "{headline} · {server}"
-msgstr ""
+msgstr "{headline} · {server}"
 
 msgid "Wizarr cannot enable this account now. Load the page again."
-msgstr ""
+msgstr "Wizarr 目前无法启用此账户。请重新加载页面。"
 
 msgid "This date is in the past. Choose a later date."
-msgstr ""
+msgstr "该日期已过去。请选择较晚的日期。"
 
 #, python-format
 msgid ""
 "%(server)s refused the request or did not answer. Nothing changed in Wizarr. "
 "Check the server, and then try again."
 msgstr ""
+"%(server)s 拒绝了请求或未响应。Wizarr 中的内容未发生任何更改。请检查服务器，"
+"然后重试。"
 
 msgid "Open your invitation link again to sign in with Plex."
 msgstr "再次打开你的邀请链接，使用 Plex 登录。"
 
 #, python-format
 msgid "Enter a number of days from 1 to %(max)d, or leave the field empty."
-msgstr ""
+msgstr "请输入 1 到 %(max)d 之间的天数，或将此项留空。"
 
 msgid "Set up your account to get started."
-msgstr ""
+msgstr "设置您的账户以开始使用。"
 
 msgid "Label"
-msgstr ""
+msgstr "标签"
 
 msgid "Name of the guest"
-msgstr ""
+msgstr "访客名称"
 
 msgid "Message for the guest"
-msgstr ""
+msgstr "给访客的留言"
 
 #, python-format
 msgid "Enter a number of people from 2 to %(max)d."
-msgstr ""
+msgstr "请输入 2 到 %(max)d 之间的人数。"
 
 msgid "This e-mail address has already been used with this invitation."
-msgstr ""
+msgstr "此电子邮箱地址已在该邀请中使用过。"
 
 msgid "This username is already taken. Choose another username."
 msgstr "该用户名已被占用。请选择其他用户名。"
 
 #, python-format
 msgid "You've been invited to join %(name)s!"
-msgstr ""
+msgstr "您已受邀加入 %(name)s！"
 
 #, python-format
 msgid "You've been invited to join the %(name)s server!"
@@ -1129,30 +1131,30 @@ msgstr ""
 msgid ""
 "Password must contain at least one uppercase letter, one lowercase letter, "
 "one number, and one special character."
-msgstr ""
+msgstr "密码必须至少包含一个大写字母、一个小写字母、一个数字和一个特殊字符。"
 
 #, python-format
 msgid "This address is not correct. Use an address like %(example)s."
-msgstr ""
+msgstr "此地址不正确。请使用类似 %(example)s 的地址。"
 
 msgid "Remove the user name and the password from the address."
-msgstr ""
+msgstr "请从地址中移除用户名和密码。"
 
 msgid "The port must be a number from 1 to 65535."
-msgstr ""
+msgstr "端口必须是 1 到 65535 之间的数字。"
 
 #, python-format
 msgid ""
 "Give only the address, not a full link. Use an address like %(example)s."
-msgstr ""
+msgstr "只填写地址，不要填写完整链接。请使用类似 %(example)s 的地址。"
 
 #, python-format
 msgid "This line is not correct: %(line)s. Use a line like %(example)s."
-msgstr ""
+msgstr "此行不正确：%(line)s。请使用类似 %(example)s 的行。"
 
 #, python-format
 msgid "The address %(address)s is there more than once."
-msgstr ""
+msgstr "地址 %(address)s 出现了多次。"
 
 msgid "External URL must start with http:// or https://"
 msgstr "外部 URL 必须以 http:// 或 https:// 开头"
@@ -1162,18 +1164,20 @@ msgid ""
 "The server did not accept the API key (status code %(status_code)s). Check "
 "the key, or create a new key on the server and enter it in Wizarr."
 msgstr ""
+"服务器未接受该 API 密钥（状态码 %(status_code)s）。请检查密钥，或在服务器上创"
+"建新密钥后填入 Wizarr。"
 
 #, python-format
 msgid ""
 "The server did not accept the Plex token (status code %(status_code)s). "
 "Enter a new Plex token."
-msgstr ""
+msgstr "服务器未接受该 Plex 令牌（状态码 %(status_code)s）。请输入新的 Plex 令牌。"
 
 #, python-format
 msgid ""
 "The server did not accept the username and password (status code "
 "%(status_code)s). Check them and enter them again."
-msgstr ""
+msgstr "服务器未接受该用户名和密码（状态码 %(status_code)s）。请检查后重新输入。"
 
 #, python-format
 msgid ""
@@ -1181,6 +1185,8 @@ msgid ""
 "(status code %(status_code)s). Enter the password of this account again. If "
 "you use a reverse proxy, let it pass /rest."
 msgstr ""
+"服务器未接受以 Navidrome 账户“admin”进行的登录（状态码 %(status_code)s）。请"
+"重新输入该账户的密码。如果您使用了反向代理，请让其放行 /rest。"
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
@@ -1193,7 +1199,7 @@ msgstr "%(server_type)s 服务器返回错误：%(error)s"
 msgid ""
 "The API key has a character that cannot be sent, for example a line break. "
 "Copy the key again."
-msgstr ""
+msgstr "该 API 密钥包含无法发送的字符（例如换行符）。请重新复制密钥。"
 
 #, python-format
 msgid ""
@@ -1245,18 +1251,23 @@ msgid "Navidrome"
 msgstr "Navidrome"
 
 msgid "The Navidrome account 'admin' is not an administrator."
-msgstr ""
+msgstr "Navidrome 账户“admin”不是管理员。"
 
 msgid ""
 "Navidrome answers on /rest, but Wizarr could not sign in on /auth/login. "
 "Wizarr needs /auth/login and /api of Navidrome to manage users. If you use a "
 "reverse proxy, let it pass these paths."
 msgstr ""
+"Navidrome 在 /rest 上有响应，但 Wizarr 无法通过 /auth/login 登录。Wizarr 需要"
+"访问 Navidrome 的 /auth/login 和 /api 才能管理用户。如果您使用了反向代理，请"
+"让其放行这些路径。"
 
 msgid ""
 "Navidrome refused the password. Wizarr signs in as the Navidrome account "
 "'admin': enter the password of this account."
 msgstr ""
+"Navidrome 拒绝了这个密码。Wizarr 会以 Navidrome 账户“admin”的身份登录：请输入"
+"该账户的密码。"
 
 msgid "Invalid API token, or the token does not have the 'user:read' ACL."
 msgstr "API 令牌无效，或该令牌没有 'user:read' ACL 权限。"
@@ -1277,89 +1288,97 @@ msgid ""
 "Enter a Calibre-Web NextGen service token (starts with cwng_st_). Create one "
 "in CWNG under Admin → Service tokens. This needs CWNG v4.1.87 or later."
 msgstr ""
+"请输入 Calibre-Web NextGen 服务令牌（以 cwng_st_ 开头）。请在 CWNG 的“管理 → "
+"服务令牌”中创建一个。需要 CWNG v4.1.87 或更高版本。"
 
 msgid "Invalid or revoked Calibre-Web NextGen service token."
-msgstr ""
+msgstr "Calibre-Web NextGen 服务令牌无效或已被撤销。"
 
 msgid ""
 "Calibre-Web NextGen user API not found. Use CWNG v4.1.87 or later; upstream "
 "Calibre-Web is not supported."
 msgstr ""
+"未找到 Calibre-Web NextGen 用户 API。请使用 CWNG v4.1.87 或更高版本；不支持原"
+"版 Calibre-Web。"
 
 msgid ""
 "The server did not answer as Calibre-Web NextGen. Check the URL, and use "
 "CWNG v4.1.87 or later."
 msgstr ""
+"服务器未以 Calibre-Web NextGen 的身份响应。请检查 URL，并使用 CWNG v4.1.87 或"
+"更高版本。"
 
 msgid "Could not connect to Calibre-Web NextGen."
-msgstr ""
+msgstr "无法连接到 Calibre-Web NextGen。"
 
 msgid "Connection to Calibre-Web NextGen timed out."
-msgstr ""
+msgstr "连接到 Calibre-Web NextGen 超时。"
 
 msgid "Calibre-Web NextGen"
-msgstr ""
+msgstr "Calibre-Web NextGen"
 
 msgid "Wizarr cannot find the mail server. Check the host."
-msgstr ""
+msgstr "Wizarr 无法找到邮件服务器。请检查主机。"
 
 msgid "The mail server refuses the connection. Check the host and the port."
-msgstr ""
+msgstr "邮件服务器拒绝连接。请检查主机和端口。"
 
 msgid ""
 "The mail server did not answer. Check the host, the port and the encryption."
-msgstr ""
+msgstr "邮件服务器未响应。请检查主机、端口和加密方式。"
 
 msgid "Wizarr cannot reach the mail server. Check the host."
-msgstr ""
+msgstr "Wizarr 无法连接到邮件服务器。请检查主机。"
 
 msgid "Wizarr does not connect to a cloud metadata address."
-msgstr ""
+msgstr "Wizarr 不会连接到云元数据地址。"
 
 msgid ""
 "The secure connection failed. Check that the port and the encryption belong "
 "together."
-msgstr ""
+msgstr "安全连接失败。请检查端口与加密方式是否匹配。"
 
 msgid ""
 "The certificate of the mail server is not valid for this host. Use the host "
 "name of the certificate. For a server of your own with a self-signed "
 "certificate, turn off the check of the certificate."
 msgstr ""
+"邮件服务器的证书不适用于此主机。请使用证书中的主机名。对于使用自签名证书的自"
+"有服务器，请关闭证书检查。"
 
 msgid ""
 "The mail server does not offer STARTTLS on this port. Wizarr did not sign in."
-msgstr ""
+msgstr "邮件服务器未在此端口上提供 STARTTLS。Wizarr 未登录。"
 
 msgid ""
 "The mail server does not accept a username on this connection. Turn on the "
 "encryption, or remove the username."
-msgstr ""
+msgstr "邮件服务器不接受通过此连接使用用户名。请开启加密，或移除用户名。"
 
 msgid ""
 "The mail server refused the username or the password. Some providers need an "
 "app password."
-msgstr ""
+msgstr "邮件服务器拒绝了用户名或密码。部分服务商需要使用应用专用密码。"
 
 msgid ""
 "The username or the password has a special letter that Wizarr cannot send, "
 "for example ü. Use another password."
-msgstr ""
+msgstr "用户名或密码中包含 Wizarr 无法发送的特殊字符（例如 ü）。请使用其他密码。"
 
 msgid "Wizarr cannot read the saved password. Type it again."
-msgstr ""
+msgstr "Wizarr 无法读取已保存的密码。请重新输入。"
 
 msgid "The mail server refused the sender address."
-msgstr ""
+msgstr "邮件服务器拒绝了发件人地址。"
 
 msgid "The mail server refused the address of the recipient."
-msgstr ""
+msgstr "邮件服务器拒绝了收件人地址。"
 
 msgid "The mail server refused the email."
-msgstr ""
+msgstr "邮件服务器拒绝了该邮件。"
 
 msgid "The mail server did not take the email."
-msgstr ""
+msgstr "邮件服务器未接收该邮件。"
 
 msgid "Show me"
 msgstr "让我看看"
@@ -1409,51 +1428,51 @@ msgid ""
 msgstr "您的用户、邀请和设置没有任何改变，旧链接仍会打开正确的页面。"
 
 msgid "New in Wizarr"
-msgstr ""
+msgstr "Wizarr 新功能"
 
 msgid "More ways to invite, and more help for your guests."
-msgstr ""
+msgstr "更多邀请方式，为您的访客提供更多帮助。"
 
 msgid "One link for several people"
-msgstr ""
+msgstr "一个链接可供多人使用"
 
 msgid ""
 "Let a set number of people use one invitation, and add a label so that you "
 "know who it is for."
-msgstr ""
+msgstr "让固定数量的人共用一个邀请，并可添加标签，方便您了解邀请对象。"
 
 msgid "Emails to your guests"
-msgstr ""
+msgstr "向访客发送邮件"
 
 msgid ""
 "Connect your mail server, and Wizarr can tell guests when their account is "
 "active, expired or deleted."
-msgstr ""
+msgstr "连接您的邮件服务器，Wizarr 便可在访客的账户激活、过期或删除时通知他们。"
 
 msgid "A better guide"
-msgstr ""
+msgstr "更完善的指南"
 
 msgid ""
 "Guests can see the app for their own device first, and you can add images "
 "and slideshows to the steps."
-msgstr ""
+msgstr "访客会优先看到适合自己设备的应用，您还可以在步骤中添加图片和幻灯片。"
 
 msgid "Two more servers"
-msgstr ""
+msgstr "新增两款服务器"
 
 msgid "You can now invite people to Navidrome and Calibre-Web NextGen."
-msgstr ""
+msgstr "您现在可以邀请他人加入 Navidrome 和 Calibre-Web NextGen。"
 
 msgid "An idea: Wizarr Cloud"
-msgstr ""
+msgstr "一个构想：Wizarr Cloud"
 
 msgid ""
 "One secure address for your server, with no open ports. It isn't built yet. "
 "Would you use it?"
-msgstr ""
+msgstr "为您的服务器提供一个安全地址，无需开放端口。该功能尚未开发。您会使用吗？"
 
 msgid "Tell us"
-msgstr ""
+msgstr "告诉我们"
 
 msgid "Watch Anywhere"
 msgstr "随时随地观看"
@@ -1517,67 +1536,67 @@ msgid "No default steps found for server type: {}"
 msgstr "没有找到服务器类型 {} 的默认步骤"
 
 msgid "Wizarr cannot show this block now."
-msgstr ""
+msgstr "Wizarr 目前无法显示此区块。"
 
 msgid "This button has no text."
-msgstr ""
+msgstr "此按钮没有文字。"
 
 msgid "Wizarr has no list of apps for this type of media server."
-msgstr ""
+msgstr "Wizarr 没有适用于此类媒体服务器的应用列表。"
 
 #, python-format
 msgid ""
 "%(picture)s: the address must start with http:// or https:// and have no "
 "spaces or quotes."
-msgstr ""
+msgstr "%(picture)s：地址必须以 http:// 或 https:// 开头，且不能包含空格或引号。"
 
 #, python-format
 msgid ""
 "%(picture)s: write a caption or an alt text. Guests who cannot see the "
 "picture need it."
-msgstr ""
+msgstr "%(picture)s：请填写说明文字或替代文本。无法看到图片的访客需要它。"
 
 msgid "Image"
-msgstr ""
+msgstr "图片"
 
 #, python-format
 msgid "Picture %(num)d"
-msgstr ""
+msgstr "图片 %(num)d"
 
 msgid "This slideshow has no pictures."
-msgstr ""
+msgstr "此幻灯片中没有图片。"
 
 msgid "This card has no content."
-msgstr ""
+msgstr "此卡片没有内容。"
 
 #, python-format
 msgid "Wizarr does not know the block \"%(name)s\"."
-msgstr ""
+msgstr "Wizarr 无法识别区块“%(name)s”。"
 
 msgid "Please correct the highlighted fields."
 msgstr "请更正高亮的字段。"
 
 msgid "Calibre-Web NextGen returned an error"
-msgstr ""
+msgstr "Calibre-Web NextGen 返回了错误"
 
 #, python-format
 msgid "Calibre-Web NextGen returned HTTP %(status)s"
-msgstr ""
+msgstr "Calibre-Web NextGen 返回了 HTTP %(status)s"
 
 msgid "Wizarr could not reach the server."
-msgstr ""
+msgstr "Wizarr 无法连接到服务器。"
 
 msgid "This account is an administrator on the server. Remove it there."
-msgstr ""
+msgstr "此账户是服务器上的管理员。请在服务器上移除它。"
 
 msgid "Wizarr could not save the change."
-msgstr ""
+msgstr "Wizarr 无法保存更改。"
 
 msgid "The server refused the request. Check its API key in Wizarr."
-msgstr ""
+msgstr "服务器拒绝了请求。请在 Wizarr 中检查其 API 密钥。"
 
 msgid "The server did not confirm that it removed the account."
-msgstr ""
+msgstr "服务器未确认已移除该账户。"
 
 msgid "Admin"
 msgstr "管理员"
@@ -1764,7 +1783,7 @@ msgid "Create Account"
 msgstr "创建账户"
 
 msgid "Choose a username and password."
-msgstr ""
+msgstr "请选择用户名和密码。"
 
 msgid "Creating account..."
 msgstr "正在创建账户..."
@@ -2037,13 +2056,16 @@ msgstr "反向代理"
 #, python-format
 msgid "%(num)d Calibre-Web NextGen guest needs a check"
 msgid_plural "%(num)d Calibre-Web NextGen guests need a check"
-msgstr[0] ""
+msgstr[0] "%(num)d 位 Calibre-Web NextGen 访客需要检查"
 
 msgid ""
 "The service token cannot see these accounts. They may have upload, edit, "
 "delete or admin rights in Calibre-Web NextGen, or they may already be gone. "
 "Check the server, then remove the guest from Wizarr if they should leave."
 msgstr ""
+"该服务令牌无法查看这些账户。它们可能在 Calibre-Web NextGen 中拥有上传、编辑、"
+"删除或管理员权限，也可能已经不存在。请检查服务器；如果该访客应当离开，请将其"
+"从 Wizarr 中移除。"
 
 #, python-format
 msgid "%(num)d user expiring within the next week"
@@ -2200,7 +2222,7 @@ msgstr "重置密码"
 
 #, python-format
 msgid "Reset password (%(server)s)"
-msgstr ""
+msgstr "重置密码（%(server)s）"
 
 msgid "Recent activity"
 msgstr "最近活动"
@@ -2215,7 +2237,7 @@ msgid "Account Details"
 msgstr "账户详情"
 
 msgid "Enable account"
-msgstr ""
+msgstr "启用账户"
 
 msgid "Allow Downloads"
 msgstr "允许下载"
@@ -2341,25 +2363,25 @@ msgstr "显示密码"
 
 #, python-brace-format
 msgid "Sent by Wizarr on {sent_at}."
-msgstr ""
+msgstr "由 Wizarr 于 {sent_at} 发送。"
 
 msgid "The mail settings of Wizarr work."
-msgstr ""
+msgstr "Wizarr 的邮件设置工作正常。"
 
 msgid ""
 "Your guests can now get an email when their account is active, expires or is "
 "deleted."
-msgstr ""
+msgstr "现在，访客的账户激活、过期或删除时，他们可以收到邮件通知。"
 
 #, python-brace-format
 msgid "Hello {username},"
-msgstr ""
+msgstr "您好，{username}："
 
 msgid "Hello,"
-msgstr ""
+msgstr "您好："
 
 msgid "Expiry Date"
-msgstr ""
+msgstr "到期日期"
 
 #, python-format
 msgid "Open %(server_type)s"
@@ -2426,7 +2448,7 @@ msgid "Agent URL"
 msgstr "代理URL"
 
 msgid "For a webhook, enter json://host/path, or jsons://host/path for HTTPS."
-msgstr ""
+msgstr "对于 Webhook，请输入 json://host/path；如需 HTTPS，请输入 jsons://host/path。"
 
 msgid "Notification Events"
 msgstr "通知事件"
@@ -2576,9 +2598,11 @@ msgid ""
 "How long this link can be used to join. To limit how long people keep "
 "access, set a Duration under Advanced Options."
 msgstr ""
+"此链接可用于加入的有效时长。若要限制访客保留访问权限的时长，请在“高级选项”中"
+"设置“有效期”。"
 
 msgid "A note for you, for example who the link is for. Guests never see it."
-msgstr ""
+msgstr "给您自己的备注，例如说明此链接面向谁。访客永远看不到它。"
 
 msgid "Automatic"
 msgstr "自动"
@@ -2596,21 +2620,23 @@ msgid "E.g. XMFGEJIKNQ"
 msgstr "例如XMFGEJIKNQ"
 
 msgid "Who can use the link"
-msgstr ""
+msgstr "谁可以使用此链接"
 
 msgid "One person"
-msgstr ""
+msgstr "一个人"
 
 msgid "A number of people"
-msgstr ""
+msgstr "指定人数"
 
 msgid "Number of people"
-msgstr ""
+msgstr "人数"
 
 msgid ""
 "From 2 to 1000. Each person takes one place, on one server or on many. A "
 "place stays used when you delete the guest."
 msgstr ""
+"范围为 2 到 1000。每个人占用一个名额，无论加入一台还是多台服务器。删除访客后"
+"，该名额仍会被占用。"
 
 msgid "in days"
 msgstr "以天为单位"
@@ -2620,6 +2646,8 @@ msgid ""
 "deleted or disabled, depending on the Expiry Action in Settings. Leave empty "
 "for no limit. (1-999)"
 msgstr ""
+"每位加入者保留访问权限的天数。到期后，其账户将根据“设置”中的“到期操作”被删除"
+"或禁用。留空表示不限制。（1–999）"
 
 #, python-format
 msgid ""
@@ -2627,12 +2655,14 @@ msgid ""
 "the link can read it. When many people use the link, all of them see the "
 "same name."
 msgstr ""
+"在步骤中写入 %(variable)s 的位置会显示此名称。所有拥有链接的人都能看到。多人"
+"使用同一链接时，他们看到的都是同一个名称。"
 
 #, python-format
 msgid ""
 "Wizard steps show this message where you write %(variable)s. Everybody who "
 "has the link can read it."
-msgstr ""
+msgstr "在步骤中写入 %(variable)s 的位置会显示此留言。所有拥有链接的人都能看到。"
 
 msgid "Create LDAP User"
 msgstr "创建 LDAP 用户"
@@ -2845,23 +2875,27 @@ msgid "External URL (Optional)"
 msgstr "外部 URL（可选）"
 
 msgid "Other external URLs (Optional)"
-msgstr ""
+msgstr "其他外部 URL（可选）"
 
 msgid ""
 "For users who open Wizarr on another address, for example at home or on a "
 "VPN. One on each line: the address of Wizarr, =, the external URL that they "
 "get."
 msgstr ""
+"适用于通过其他地址（例如在家中或 VPN 环境下）打开 Wizarr 的用户。每行一条："
+"Wizarr 的地址、=、他们访问时使用的外部 URL。"
 
 msgid ""
 "Enter the password of the Navidrome account \"admin\". Navidrome has no API "
 "keys."
-msgstr ""
+msgstr "请输入 Navidrome 账户“admin”的密码。Navidrome 没有 API 密钥。"
 
 msgid ""
 "Paste a Calibre-Web NextGen service token (starts with cwng_st_). Create it "
 "in CWNG under Admin → Service tokens. Needs CWNG v4.1.87 or later."
 msgstr ""
+"请粘贴 Calibre-Web NextGen 服务令牌（以 cwng_st_ 开头）。请在 CWNG 的“管理 → "
+"服务令牌”中创建。需要 CWNG v4.1.87 或更高版本。"
 
 msgid "RomM Username"
 msgstr "RomM 用户名"
@@ -2969,13 +3003,13 @@ msgid "The server the invite is for"
 msgstr "此邀请所对应的服务器"
 
 msgid "Required"
-msgstr ""
+msgstr "必填"
 
 msgid "Optional"
-msgstr ""
+msgstr "可选"
 
 msgid "Hidden"
-msgstr ""
+msgstr "隐藏"
 
 msgid "Display"
 msgstr "显示设置"
@@ -2987,17 +3021,19 @@ msgid "Display Name"
 msgstr "显示名称"
 
 msgid "Public Address"
-msgstr ""
+msgstr "公开地址"
 
 msgid ""
 "Links for guests start with this address. Leave it empty to use the address "
 "in your browser."
-msgstr ""
+msgstr "发给访客的链接会以此地址开头。留空则使用您浏览器中的地址。"
 
 msgid ""
 "Guests see this text under the title of the invite page. Leave it empty for "
 "the default text. Plain text, 200 characters or fewer."
 msgstr ""
+"访客会在邀请页面标题下方看到这段文字。留空则使用默认文字。纯文本，不超过 200 "
+"个字符。"
 
 msgid "Join Page Posters"
 msgstr "加入页面海报"
@@ -3010,27 +3046,29 @@ msgstr ""
 "服务器”将不显示任何内容。"
 
 msgid "Email on the join form"
-msgstr ""
+msgstr "加入表单中的电子邮箱"
 
 msgid ""
 "Guests of Komga and Drop always need an email. Without an email, Wizarr "
 "cannot match the accounts of one person."
 msgstr ""
+"Komga 和 Drop 的访客始终需要提供电子邮箱。没有电子邮箱，Wizarr 就无法匹配同一"
+"个人的账户。"
 
 msgid "Invitation defaults"
-msgstr ""
+msgstr "邀请默认值"
 
 msgid ""
 "New invitations start with these values. You can change them for each "
 "invitation."
-msgstr ""
+msgstr "新邀请会采用这些默认值。您可以为每个邀请单独修改。"
 
 msgid "How long a new link can be used to join."
-msgstr ""
+msgstr "新链接可用于加入的有效时长。"
 
 msgid ""
 "How many days each person keeps access. Leave empty for no limit. (1-999)"
-msgstr ""
+msgstr "每个人保留访问权限的天数。留空表示不限制。（1–999）"
 
 msgid "Access Control"
 msgstr "访问控制"
@@ -3048,7 +3086,7 @@ msgid "User Management"
 msgstr "用户管理"
 
 msgid "Configure what happens to users when their access expires"
-msgstr ""
+msgstr "配置用户访问权限到期后的处理方式"
 
 msgid "Expiry Action"
 msgstr "到期操作"
@@ -3058,6 +3096,8 @@ msgid ""
 "an expiry date if they joined with an invitation that has a Duration, or if "
 "you set one for them."
 msgstr ""
+"选择用户的到期日期过后如何处理。只有当用户通过设置了“有效期”的邀请加入，或您"
+"为其手动设置了到期日期时，用户才会有到期日期。"
 
 msgid "Server Capabilities"
 msgstr "服务器功能"
@@ -3103,7 +3143,7 @@ msgid "Alerts"
 msgstr "提醒设置"
 
 msgid "Mailing"
-msgstr ""
+msgstr "邮件"
 
 msgid "Access"
 msgstr "访问"
@@ -3243,75 +3283,75 @@ msgstr ""
 "通过 LDAP 登录管理员账户时必填：只有该 LDAP 组的成员才能以管理员身份登录"
 
 msgid "An email did not go out"
-msgstr ""
+msgstr "一封邮件未能发出"
 
 #, python-format
 msgid "\"%(subject)s\" to %(username)s, %(date)s."
-msgstr ""
+msgstr "“%(subject)s”发送给 %(username)s，%(date)s。"
 
 #, python-format
 msgid "Answer of the mail server: %(answer)s"
-msgstr ""
+msgstr "邮件服务器的响应：%(answer)s"
 
 msgid "Emails to guests"
-msgstr ""
+msgstr "向访客发送邮件"
 
 msgid "Wizarr sends an email when an account is active, expires or is deleted."
-msgstr ""
+msgstr "当账户激活、过期或被删除时，Wizarr 会发送邮件。"
 
 msgid ""
 "Language used for outgoing emails. Missing translations fall back to English."
-msgstr ""
+msgstr "发送邮件时使用的语言。缺少译文时回退为英文。"
 
 msgid "SMTP Server"
-msgstr ""
+msgstr "SMTP 服务器"
 
 msgid "Connection and authentication settings"
-msgstr ""
+msgstr "连接和身份验证设置"
 
 msgid "Leave blank to keep the current password"
-msgstr ""
+msgstr "留空以保留当前密码"
 
 msgid "A password is already stored securely."
-msgstr ""
+msgstr "已安全保存了一个密码。"
 
 msgid "Remove the saved password"
-msgstr ""
+msgstr "移除已保存的密码"
 
 msgid "Recommended for port 587 connections."
-msgstr ""
+msgstr "推荐用于 587 端口的连接。"
 
 msgid "Use this instead of STARTTLS for implicit TLS servers."
-msgstr ""
+msgstr "对于隐式 TLS 服务器，请使用此项代替 STARTTLS。"
 
 msgid "Check the certificate"
-msgstr ""
+msgstr "检查证书"
 
 msgid ""
 "Turn this off only for a mail server of your own with a self-signed "
 "certificate."
-msgstr ""
+msgstr "仅当您使用带有自签名证书的自有邮件服务器时，才关闭此选项。"
 
 msgid "Sender"
-msgstr ""
+msgstr "发件人"
 
 msgid "How outgoing emails appear to recipients"
-msgstr ""
+msgstr "发出邮件在收件人眼中的显示方式"
 
 msgid "Save Mailing Settings"
-msgstr ""
+msgstr "保存邮件设置"
 
 msgid "Test Email"
-msgstr ""
+msgstr "测试邮件"
 
 msgid "Uses the settings on this page, also before you save them"
-msgstr ""
+msgstr "使用本页上的设置，即使尚未保存也会生效"
 
 msgid "Send to"
-msgstr ""
+msgstr "发送至"
 
 msgid "Send a test email"
-msgstr ""
+msgstr "发送测试邮件"
 
 msgid "Notification Agents"
 msgstr "通知代理设置"
@@ -3366,10 +3406,10 @@ msgstr "外部链接地址"
 #, python-format
 msgid "%(num)d account was removed from Wizarr only."
 msgid_plural "%(num)d accounts were removed from Wizarr only."
-msgstr[0] ""
+msgstr[0] "%(num)d 个账户仅从 Wizarr 中移除。"
 
 msgid "Add to Wizarr again"
-msgstr ""
+msgstr "重新添加到 Wizarr"
 
 #, python-format
 msgid ""
@@ -3568,16 +3608,16 @@ msgid "Add a styled content card"
 msgstr "添加一个带有样式的卡片内容"
 
 msgid "Add a picture with a caption"
-msgstr ""
+msgstr "添加带说明文字的图片"
 
 msgid "Slideshow"
-msgstr ""
+msgstr "幻灯片"
 
 msgid "Add pictures that the guest moves through"
-msgstr ""
+msgstr "添加图片，供访客逐张浏览"
 
 msgid "Show the right app for the device of the guest"
-msgstr ""
+msgstr "为访客的设备显示合适的应用"
 
 msgid "Before Invite Acceptance"
 msgstr "在接受邀请之前"
@@ -3602,17 +3642,17 @@ msgid "Description"
 msgstr "描述"
 
 msgid "Public guide"
-msgstr ""
+msgstr "公开指南"
 
 msgid ""
 "Everyone who has the link can read the steps of this bundle, without an "
 "invitation. The help page of the wizard lists this guide."
-msgstr ""
+msgstr "任何拥有链接的人无需邀请即可阅读此组合包的步骤。向导的帮助页面会列出本指南。"
 
 msgid ""
 "\"Protect Wizard Access\" is on. The public link works only after you turn "
 "that setting off (Settings > General)."
-msgstr ""
+msgstr "“保护向导访问”已开启。只有关闭该设置（设置 > 常规设置）后，公开链接才会生效。"
 
 msgid "Preset"
 msgstr "预设"
@@ -3678,13 +3718,13 @@ msgid "Steps that use custom categories keep their order here."
 msgstr "使用自定义类别的步骤会在这里保持其顺序。"
 
 msgid "Public"
-msgstr ""
+msgstr "公开"
 
 msgid "Add Step"
 msgstr "添加步骤"
 
 msgid "Copy the public link"
-msgstr ""
+msgstr "复制公开链接"
 
 msgid "Preview Wizard"
 msgstr "预览向导"
@@ -3837,65 +3877,67 @@ msgid "Create an account"
 msgstr "创建一个账号"
 
 msgid "Wizarr Cloud"
-msgstr ""
+msgstr "Wizarr Cloud"
 
 #, python-format
 msgid "Share %(server)s outside your home?"
-msgstr ""
+msgstr "要在家庭网络之外分享 %(server)s 吗？"
 
 msgid ""
 "We're thinking about Wizarr Cloud: one secure address for your guests, with "
 "no open ports, no domain and no VPN. It isn't built yet."
 msgstr ""
+"我们正在考虑 Wizarr Cloud：为您的访客提供一个安全地址，无需开放端口、无需域名"
+"，也无需 VPN。该功能尚未开发。"
 
 msgid "Just an idea"
-msgstr ""
+msgstr "只是一个构想"
 
 msgid "Guests"
-msgstr ""
+msgstr "访客"
 
 msgid "Secure tunnel"
-msgstr ""
+msgstr "安全隧道"
 
 msgid "Your server"
-msgstr ""
+msgstr "您的服务器"
 
 msgid "It could also include"
-msgstr ""
+msgstr "它还可能包括"
 
 msgid ""
 "The invite, which app to install, and a reminder before their access ends. "
 "No mail server needed."
-msgstr ""
+msgstr "邀请、应安装的应用，以及访问结束前的提醒。无需邮件服务器。"
 
 msgid "Password resets"
-msgstr ""
+msgstr "密码重置"
 
 msgid "Guests set a new password themselves, without asking you."
-msgstr ""
+msgstr "访客可以自行设置新密码，无需向您询问。"
 
 msgid "Status page and alerts"
-msgstr ""
+msgstr "状态页面和提醒"
 
 msgid ""
 "Guests see when something is down, even if your whole server is offline."
-msgstr ""
+msgstr "即使您的整个服务器离线，访客也能看到哪些服务不可用。"
 
 msgid "Off-site backup"
-msgstr ""
+msgstr "异地备份"
 
 msgid "A copy of your Wizarr users, invitations and settings."
-msgstr ""
+msgstr "Wizarr 用户、邀请和设置的备份副本。"
 
 msgid ""
 "It would cost about €40 a year. Wizarr itself stays free and open source."
-msgstr ""
+msgstr "费用约为每年 €40。Wizarr 本身仍保持免费开源。"
 
 msgid "I'd use this"
-msgstr ""
+msgstr "我会使用"
 
 msgid "The link opens wizarr.dev. Wizarr sends nothing by itself."
-msgstr ""
+msgstr "该链接会打开 wizarr.dev。Wizarr 不会自行发送任何数据。"
 
 msgid "Wizarr is ready"
 msgstr "Wizarr 已就绪"
@@ -4053,12 +4095,12 @@ msgid "No users expiring this week"
 msgstr "本周没有即将到期的用户"
 
 msgid "Show less"
-msgstr ""
+msgstr "收起"
 
 #, python-format
 msgid "Show all %(num)d name"
 msgid_plural "Show all %(num)d names"
-msgstr[0] ""
+msgstr[0] "显示全部 %(num)d 个名字"
 
 msgid "Used by"
 msgstr "使用者"
@@ -4066,7 +4108,7 @@ msgstr "使用者"
 #, python-format
 msgid "%(num)d of %(total)d used"
 msgid_plural "%(num)d of %(total)d used"
-msgstr[0] ""
+msgstr[0] "已使用 %(num)d/%(total)d"
 
 msgid "Bundle"
 msgstr "向导组合包"
@@ -4091,7 +4133,7 @@ msgid "Home User"
 msgstr "家庭用户"
 
 msgid "No email"
-msgstr ""
+msgstr "无电子邮箱"
 
 #, python-format
 msgid "Open %(name)s"
@@ -4134,7 +4176,7 @@ msgid "Select your server to open its setup guide."
 msgstr "选择你的服务器以打开其设置指南。"
 
 msgid "Select a setup guide to open it."
-msgstr ""
+msgstr "选择一个设置指南即可打开。"
 
 #, python-format
 msgid "Open the setup guide for %(name)s"
@@ -4156,26 +4198,26 @@ msgid "Click the link in this step to be able to continue"
 msgstr "点击此步骤中的链接以继续进行操作"
 
 msgid "Only admins see this note."
-msgstr ""
+msgstr "只有管理员能看到此备注。"
 
 msgid "On this device"
-msgstr ""
+msgstr "在此设备上"
 
 msgid "Open in your browser"
-msgstr ""
+msgstr "在浏览器中打开"
 
 #, python-format
 msgid "On the TV, open the app store and look for %(app)s."
-msgstr ""
+msgstr "在电视上打开应用商店，查找 %(app)s。"
 
 msgid "See all apps"
-msgstr ""
+msgstr "查看全部应用"
 
 msgid "Previous picture"
-msgstr ""
+msgstr "上一张图片"
 
 msgid "Next picture"
-msgstr ""
+msgstr "下一张图片"
 
 msgid "What is Audiobookshelf?"
 msgstr "什么是 Audiobookshelf？"
@@ -4260,61 +4302,63 @@ msgid "Go to Audiobookshelf"
 msgstr "前往 Audiobookshelf"
 
 msgid "What is Calibre-Web NextGen?"
-msgstr ""
+msgstr "什么是 Calibre-Web NextGen？"
 
 msgid "Welcome to Our Book Library"
-msgstr ""
+msgstr "欢迎访问我们的书库"
 
 msgid ""
 "Great news — you now have access to our **eBook library** through Calibre-"
 "Web NextGen!"
-msgstr ""
+msgstr "好消息——您现在可以通过 Calibre-Web NextGen 访问我们的**电子书库**！"
 
 msgid ""
 "Calibre-Web NextGen is a web app for browsing, reading, and downloading "
 "eBooks. Sign in with the username and password you just chose."
 msgstr ""
+"Calibre-Web NextGen 是一个用于浏览、阅读和下载电子书的 Web 应用。请使用您刚刚"
+"选择的用户名和密码登录。"
 
 msgid "Browse the library in your browser"
-msgstr ""
+msgstr "在浏览器中浏览书库"
 
 msgid "Read books online with the built-in viewer"
-msgstr ""
+msgstr "使用内置阅读器在线阅读图书"
 
 msgid "Download books when your invitation allows it"
-msgstr ""
+msgstr "在邀请允许时下载图书"
 
 msgid "Send books to an e-reader when the server is set up for that"
-msgstr ""
+msgstr "服务器已配置该功能时，可将图书发送到电子阅读器"
 
 msgid "Open the library"
-msgstr ""
+msgstr "打开书库"
 
 msgid ""
 "Open Calibre-Web NextGen in your browser and sign in with the account you "
 "just created."
-msgstr ""
+msgstr "在浏览器中打开 Calibre-Web NextGen，并使用您刚刚创建的账户登录。"
 
 msgid "Read on a phone or e-reader"
-msgstr ""
+msgstr "在手机或电子阅读器上阅读"
 
 msgid "Read instantly in your browser"
-msgstr ""
+msgstr "在浏览器中即时阅读"
 
 msgid "E-Readers"
 msgstr "电子阅读器"
 
 msgid "Use OPDS or Send to e-reader if the server offers it"
-msgstr ""
+msgstr "如果服务器提供，可使用 OPDS 或“发送到电子阅读器”"
 
 msgid "Apps"
-msgstr ""
+msgstr "应用"
 
 msgid "Any OPDS reader can browse the catalog"
-msgstr ""
+msgstr "任何兼容 OPDS 的阅读器都可以浏览目录"
 
 msgid "Go to Calibre-Web NextGen"
-msgstr ""
+msgstr "前往 Calibre-Web NextGen"
 
 msgid "What is Emby?"
 msgstr "什么是 Emby？"
@@ -4724,33 +4768,37 @@ msgid "Go to Komga"
 msgstr "前往 Komga"
 
 msgid "What is Navidrome?"
-msgstr ""
+msgstr "什么是 Navidrome？"
 
 msgid "Welcome to Our Navidrome Server"
-msgstr ""
+msgstr "欢迎使用我们的 Navidrome 服务器"
 
 msgid ""
 "Great news — you now have access to our **music library** through Navidrome!"
-msgstr ""
+msgstr "好消息——您现在可以通过 Navidrome 访问我们的**音乐库**！"
 
 msgid ""
 "Navidrome is a music server. You sign in with the account that you made a "
 "moment ago, and you listen in your browser or in an app."
 msgstr ""
+"Navidrome 是一个音乐服务器。您可以使用刚刚创建的账户登录，然后在浏览器或应用"
+"中收听。"
 
 msgid "Listen with an app"
-msgstr ""
+msgstr "使用应用收听"
 
 msgid ""
 "Navidrome works with the music apps that support Subsonic. In the app, enter "
 "the address of the server, your username and your password."
 msgstr ""
+"Navidrome 可与支持 Subsonic 的音乐应用配合使用。请在应用中输入服务器地址、用"
+"户名和密码。"
 
 msgid "Some apps"
-msgstr ""
+msgstr "一些应用"
 
 msgid "Go to Navidrome"
-msgstr ""
+msgstr "前往 Navidrome"
 
 msgid "What is Plex?"
 msgstr "什么是 Plex？"
