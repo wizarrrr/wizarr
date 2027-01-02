@@ -36,3 +36,20 @@ def link_user_accounts(user_ids: Sequence[int | str]) -> bool:
         user.identity = identity
     db.session.commit()
     return True
+
+
+def link_accounts_of_join(user_ids: Sequence[int]) -> None:
+    """Link the accounts that one join made for a guest who gave no email.
+
+    The automatic linker compares emails, so it cannot find these accounts.
+    Give only the accounts of one request: they are of one person.
+    """
+    if len(user_ids) > 1:
+        link_user_accounts(user_ids)
+
+
+def delete_empty_identities(identity_ids: Iterable[int]) -> None:
+    """Delete these identities when no account has them. Does not commit."""
+    Identity.query.filter(
+        Identity.id.in_(identity_ids), ~Identity.accounts.any()
+    ).delete(synchronize_session="fetch")

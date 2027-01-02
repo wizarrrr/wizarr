@@ -18,4 +18,4 @@ title: "{{ _('Download Komga Clients') }}"
 - 📖 **{{ _('E-Readers') }}**: {{ _('KOReader and other OPDS-compatible readers') }}
 |||
 
-{{ widget:button url="https://komga.org/guides/apps.html" text=_("📚 View Compatible Readers") }}
+{{ widget:button url="https://komga.org/docs/category/readers" text=_("📚 View Compatible Readers") }}

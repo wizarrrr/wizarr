@@ -10,6 +10,8 @@
 
 ## Using Wizarr
 
+* [Invitations](using-wizarr/invitations.md)
+* [Emails to Guests](using-wizarr/emails-to-guests.md)
 * [Single-Sign-On (SSO)](using-wizarr/single-sign-on-sso.md)
 * [Discord Integration](using-wizarr/discord-integration.md)
 * [Customise The Wizard](using-wizarr/customise-steps.md)
@@ -20,6 +22,7 @@
 * [Plex](plex/README.md)
   * [Obtain a Plex token](plex/obtain-a-plex-token.md)
 * [Navidrome](navidrome/README.md)
+* [Calibre-Web NextGen](cwng/README.md)
 
 ## Support
 

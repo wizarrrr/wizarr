@@ -119,7 +119,7 @@ h2 { font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.75rem); line-height: 1.1; lett
 /* ── Story text ─────────────────────────────────────────── */
 .copy { padding: 0 20px; }
 .hero .copy { padding-top: 24px; padding-bottom: 26px; }
-.hero p.lead { margin-top: 18px; font-size: clamp(1.125rem, 1.05rem + .3vw, 1.3125rem); line-height: 1.5; color: var(--muted); max-width: 34em; text-wrap: pretty; }
+.hero p.lead, .idea p.lead { margin-top: 18px; font-size: clamp(1.125rem, 1.05rem + .3vw, 1.3125rem); line-height: 1.5; color: var(--muted); max-width: 34em; text-wrap: pretty; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .works { margin-top: 28px; }
 .works p { font-size: .9375rem; color: var(--muted); }
@@ -447,3 +447,70 @@ footer .wrap { padding: 40px 20px 44px; }
 .lost { display: grid; align-content: center; justify-items: start; min-height: 100svh; padding: 32px clamp(20px, 5vw, 88px); }
 .lost .brand { margin: 0 0 40px; }
 .lost p { margin-top: 18px; max-width: 30em; font-size: 1.1875rem; line-height: 1.5; color: var(--muted); }
+
+/* ── Cloud page ─────────────────────────────────────────── */
+.idea { display: grid; gap: 34px; padding-top: 24px; }
+.idea > *, .split > * { min-width: 0; }
+.signed { margin: 14px 0 26px; font-weight: 600; }
+.split { display: grid; gap: 22px; }
+
+/* The drawing: guests, tunnel, server. */
+.tunnel { --on: light-dark(#16a34a, #22c55e); --room: light-dark(#d8dde6, #232935); padding: 26px 16px 20px; border-radius: 28px; background: var(--room); }
+.tunnel svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tunnel figcaption { display: grid; grid-template-columns: 28% 44% 28%; margin-top: 12px; font-weight: 600; font-size: .875rem; line-height: 1.3; text-align: center; }
+.t-ground { stroke: var(--line); }
+.t-foot { stroke: var(--subtle); }
+.t-frame { fill: var(--fg); }
+.t-phone { stroke: var(--room); }
+.t-chimney { fill: var(--subtle); }
+.t-wall { fill: var(--surface); }
+.t-edge { stroke: var(--surface-4); }
+.t-roof { stroke: var(--fg); }
+.t-server { fill: var(--surface-3); }
+.t-on { fill: var(--on); stroke: var(--surface); }
+.t-lock { fill: #16a34a; stroke: var(--surface); }
+.t-cloud { filter: drop-shadow(0 6px 8px rgb(16 19 26 / .18)); }
+
+/* The form */
+.ask { display: grid; gap: 26px; padding: 24px 20px; border-radius: 28px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); scroll-margin-top: 16px; }
+.ask h2 { font-size: clamp(1.5rem, 1.3rem + .8vw, 1.875rem); line-height: 1.2; letter-spacing: -.02em; }
+.ask fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.ask legend, .field > label { display: block; padding: 0; margin-bottom: 10px; font-weight: 600; }
+.ask .help { font-size: .9375rem; line-height: 1.5; font-weight: 400; color: var(--muted); }
+.if-yes { display: grid; gap: 26px; }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.picks label { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 16px 8px 12px; border: 1px solid var(--field-line); border-radius: 12px; background: var(--field); line-height: 1.3; cursor: pointer; }
+.picks label:hover { background: var(--surface-2); }
+.picks label:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--field)); }
+.picks label:has(:focus-visible) { outline: 3px solid var(--fg); outline-offset: 2px; }
+.picks input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--fill); }
+.picks input:focus-visible { outline: 0; }
+.picks.answer { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 6px; }
+.answer label { min-height: 56px; font-weight: 600; }
+.field input, .field textarea { display: block; width: 100%; min-height: 50px; padding: 11px 14px; border: 1px solid var(--field-line); border-radius: 12px; background: var(--field); color: var(--fg); font: inherit; }
+.field textarea { resize: vertical; }
+.field .help { margin-top: 8px; }
+.ask .btn { justify-self: start; }
+.error { color: light-dark(#b3132c, #ff8a96); font-weight: 600; }
+.error:empty { display: none; }
+.trap { display: none; }
+.done h2 { padding: 12px 0; }
+.done h2:focus { outline: 0; }
+/* The questions follow the answer, also without JavaScript. A browser without
+   :has() shows them all. */
+@supports selector(:has(*)) {
+  .ask:not(:has([value='yes']:checked, [value='maybe']:checked)) .if-yes,
+  .ask:not(:has([value='no']:checked)) .if-no { display: none; }
+}
+
+@media (max-width: 699px) { .picks { flex-direction: column; } }
+@media (min-width: 700px) {
+  .tunnel { padding: 40px 32px 28px; }
+  .tunnel figcaption { margin-top: 18px; font-size: 1.0625rem; }
+  .ask { padding: 36px; }
+}
+@media (min-width: 1000px) {
+  .cloud .site { position: static; width: auto; max-width: 1160px; margin: 0 auto; padding: 24px 48px 0; }
+  .idea, .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 64px; }
+  .idea { align-items: center; padding-top: 64px; }
+}

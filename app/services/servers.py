@@ -1,5 +1,7 @@
 import logging
 import re
+import ssl
+from collections.abc import Callable
 
 from flask_babel import _
 from plexapi.exceptions import PlexApiException
@@ -9,15 +11,84 @@ from requests import exceptions as req_exc
 from app.services import outbound
 from app.services.media.auth_headers import media_browser_auth_headers
 
+# The status codes of a server that refuses the key or the password.
+REFUSED = (401, 403)
+
+
+def _key_refused(status_code: int) -> str:
+    return _(
+        "The server did not accept the API key (status code %(status_code)s). "
+        "Check the key, or create a new key on the server and enter it in Wizarr.",
+        status_code=status_code,
+    )
+
+
+def _plex_token_refused(status_code: int) -> str:
+    return _(
+        "The server did not accept the Plex token (status code %(status_code)s). "
+        "Enter a new Plex token.",
+        status_code=status_code,
+    )
+
+
+def _romm_login_refused(status_code: int) -> str:
+    return _(
+        "The server did not accept the username and password "
+        "(status code %(status_code)s). Check them and enter them again.",
+        status_code=status_code,
+    )
+
+
+def _navidrome_login_refused(status_code: int) -> str:
+    return _(
+        "The server did not accept the sign-in as the Navidrome account 'admin' "
+        "(status code %(status_code)s). Enter the password of this account again. "
+        "If you use a reverse proxy, let it pass /rest.",
+        status_code=status_code,
+    )
+
 
 # Raised when a server returns a non-200 status code.
 class ServerResponseError(Exception):
-    def __init__(self, status_code: int, url: str):
+    """*refused* gives the text for a server that refuses the sign-in.
+
+    Leave it out for a request without the key: then the key is not the cause.
+    """
+
+    def __init__(
+        self,
+        status_code: int,
+        url: str,
+        refused: Callable[[int], str] | None = None,
+    ):
         self.status_code = status_code
         self.url = url
-        super().__init__(
-            _("Server returned status code %(status_code)s", status_code=status_code)
-        )
+        if refused and status_code in REFUSED:
+            message = refused(status_code)
+        else:
+            message = _(
+                "Server returned status code %(status_code)s", status_code=status_code
+            )
+        super().__init__(message)
+
+
+def _certificate_refused(e: BaseException) -> bool:
+    """Tell if *e* comes from a failed check of the server certificate.
+
+    requests and urllib3 wrap the error of the ssl module, so look at the
+    errors behind *e* too.
+    """
+    pending: list[BaseException | None] = [e]
+    seen: set[int] = set()
+    while pending:
+        error = pending.pop()
+        if error is None or id(error) in seen:
+            continue
+        if isinstance(error, ssl.SSLCertVerificationError):
+            return True
+        seen.add(id(error))
+        pending += [error.__cause__, error.__context__]
+    return False
 
 
 # Handle connection errors for both Plex and Jellyfin servers.
@@ -37,15 +108,38 @@ def handle_connection_error(e: Exception, server_type: str) -> tuple[bool, str]:
         # plexapi puts the body of the reply in the message. Show only the
         # status code, so that the admin never sees the body of a reply.
         status = re.match(r"\((\d{3})\)", str(e))
-        error_msg = _(
-            "%(server_type)s server returned an error: %(error)s",
-            server_type=server_type,
-            error=f"HTTP {status.group(1)}" if status else type(e).__name__,
-        )
+        if status and int(status.group(1)) in REFUSED:
+            error_msg = _plex_token_refused(int(status.group(1)))
+        else:
+            error_msg = _(
+                "%(server_type)s server returned an error: %(error)s",
+                server_type=server_type,
+                error=f"HTTP {status.group(1)}" if status else type(e).__name__,
+            )
         logging.error("%s API error: %s", server_type, str(e))
     elif isinstance(e, outbound.BlockedURLError):
         error_msg = str(e)
         logging.error("%s check refused: %s", server_type, str(e))
+    elif isinstance(e, req_exc.InvalidHeader | UnicodeEncodeError):
+        # Wizarr sends the key in a header.
+        error_msg = _(
+            "The API key has a character that cannot be sent, for example a line "
+            "break. Copy the key again."
+        )
+        logging.error("%s check failed: %s", server_type, type(e).__name__)
+    elif isinstance(e, req_exc.SSLError):
+        if _certificate_refused(e):
+            # Also for an expired or a self-signed certificate.
+            error_msg = _(
+                "Wizarr does not trust the certificate of the %(server_type)s server at this address. On your own network, use http:// instead of https://. Otherwise use the name that is in the certificate. The certificate must not be expired or self-signed.",
+                server_type=server_type,
+            )
+        else:
+            error_msg = _(
+                "The %(server_type)s server did not accept a secure connection at this address. If the server uses plain HTTP, use http:// instead of https://.",
+                server_type=server_type,
+            )
+        logging.error("%s connection error: %s", server_type, str(e))
     elif isinstance(e, req_exc.ConnectionError):
         error_msg = _(
             "Could not connect to the %(server_type)s server. Please check if the server is running and the URL is correct.",
@@ -103,7 +197,7 @@ def check_jellyfin_or_emby_internal(url: str, token: str) -> tuple[bool, str]:
         timeout=10,
     )
     if resp.status_code != 200:
-        raise ServerResponseError(resp.status_code, resp.url)
+        raise ServerResponseError(resp.status_code, resp.url, _key_refused)
     return True, ""
 
 
@@ -141,7 +235,9 @@ def check_audiobookshelf(url: str, token: str) -> tuple[bool, str]:
                 f"{url.rstrip('/')}/api/libraries", headers=headers, timeout=10
             )
             if lib_resp.status_code != 200:
-                raise ServerResponseError(lib_resp.status_code, lib_resp.url)
+                raise ServerResponseError(
+                    lib_resp.status_code, lib_resp.url, _key_refused
+                )
         return True, ""
     except Exception as e:
         return handle_connection_error(e, _("Audiobookshelf"))
@@ -168,7 +264,7 @@ def check_romm(url: str, token: str) -> tuple[bool, str]:
             f"{url.rstrip('/')}/api/platforms", headers=headers, timeout=10
         )
         if resp.status_code != 200:
-            raise ServerResponseError(resp.status_code, resp.url)
+            raise ServerResponseError(resp.status_code, resp.url, _romm_login_refused)
         # Basic sanity check – ensure response is JSON list
         if not isinstance(resp.json(), list):
             raise ValueError("Unexpected RomM response format")
@@ -193,7 +289,7 @@ def check_komga(url: str, token: str) -> tuple[bool, str]:
             f"{url.rstrip('/')}/api/v1/libraries", headers=headers, timeout=10
         )
         if resp.status_code != 200:
-            raise ServerResponseError(resp.status_code, resp.url)
+            raise ServerResponseError(resp.status_code, resp.url, _key_refused)
         # Basic sanity check – ensure response is JSON list
         if not isinstance(resp.json(), list):
             raise ValueError("Unexpected Komga response format")
@@ -228,7 +324,9 @@ def check_kavita(url: str, token: str) -> tuple[bool, str]:
                 auth_url, params=auth_params, headers=headers, timeout=10
             )
             if auth_resp.status_code != 200:
-                raise ServerResponseError(auth_resp.status_code, auth_resp.url)
+                raise ServerResponseError(
+                    auth_resp.status_code, auth_resp.url, _key_refused
+                )
 
             auth_data = auth_resp.json()
             jwt_token = auth_data.get("token", "")
@@ -243,7 +341,9 @@ def check_kavita(url: str, token: str) -> tuple[bool, str]:
                 timeout=10,
             )
             if lib_resp.status_code != 200:
-                raise ServerResponseError(lib_resp.status_code, lib_resp.url)
+                raise ServerResponseError(
+                    lib_resp.status_code, lib_resp.url, _key_refused
+                )
 
             # Basic sanity check – ensure response is JSON list
             if not isinstance(lib_resp.json(), list):
@@ -296,7 +396,9 @@ def check_navidrome(url: str, token: str) -> tuple[bool, str]:
 
         resp = outbound.get(f"{url.rstrip('/')}/rest/ping", params=params, timeout=10)
         if resp.status_code != 200:
-            raise ServerResponseError(resp.status_code, resp.url)
+            raise ServerResponseError(
+                resp.status_code, resp.url, _navidrome_login_refused
+            )
 
         # Check for Subsonic API errors in response
         data = resp.json()
@@ -412,3 +514,51 @@ def check_drop(url: str, token: str) -> tuple[bool, str]:
         return False, f"Drop API error: {e.response.status_code}"
     except Exception as e:
         return handle_connection_error(e, _("Drop"))
+
+
+def check_cwng(url: str, token: str) -> tuple[bool, str]:
+    """Check a Calibre-Web NextGen server with a service token.
+
+    ``GET /api/v1/admin/users`` needs a CWNG v4.1.87+ service token
+    (``cwng_st_...``). A wrong or revoked token answers 401. Upstream
+    Calibre-Web and Calibre-Web-Automated have no such endpoint.
+    """
+    try:
+        if not (token.startswith("cwng_st_") and token.isprintable()):
+            return False, _(
+                "Enter a Calibre-Web NextGen service token "
+                "(starts with cwng_st_). Create one in CWNG under "
+                "Admin → Service tokens. This needs CWNG v4.1.87 or later."
+            )
+
+        headers = {
+            "Accept": "application/json",
+            "Authorization": f"Bearer {token}",
+        }
+        response = outbound.get(
+            f"{url.rstrip('/')}/api/v1/admin/users", headers=headers, timeout=10
+        )
+        if response.status_code in (401, 403):
+            return False, _("Invalid or revoked Calibre-Web NextGen service token.")
+        if response.status_code == 404:
+            return False, _(
+                "Calibre-Web NextGen user API not found. Use CWNG v4.1.87 "
+                "or later; upstream Calibre-Web is not supported."
+            )
+        response.raise_for_status()
+        try:
+            payload = response.json()
+        except ValueError:  # for example a sign-in page
+            payload = None
+        if not isinstance(payload, dict) or not isinstance(payload.get("items"), list):
+            return False, _(
+                "The server did not answer as Calibre-Web NextGen. "
+                "Check the URL, and use CWNG v4.1.87 or later."
+            )
+        return True, ""
+    except req_exc.ConnectionError:
+        return False, _("Could not connect to Calibre-Web NextGen.")
+    except req_exc.Timeout:
+        return False, _("Connection to Calibre-Web NextGen timed out.")
+    except Exception as e:
+        return handle_connection_error(e, _("Calibre-Web NextGen"))

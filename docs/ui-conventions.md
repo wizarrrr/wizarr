@@ -42,8 +42,10 @@ Use these classes. They change with dark mode by themselves.
   it by default). Use `tabular-nums` for times and counts that must line up
   (tables have it).
 - Animations: `animate-rise` (an element appears; it plays again each time
-  `x-show` shows the element) and `animate-drift` (the slow move of the
-  poster wall). Always write them with `motion-safe:`, for example
+  `x-show` shows the element), `animate-drift` (the slow move of the
+  poster wall), and `animate-tunnel` and `animate-tunnel-fast` (the dashed
+  lines of the drawing on `/setup/cloud`). Always write them with
+  `motion-safe:`, for example
   `motion-safe:animate-rise`, so that the "reduce motion" setting stops
   them.
 
@@ -156,7 +158,12 @@ shows its column name: give each `cell()` its column label.
   `<form method="dialog">`: some tests expect pages without a form.
 - htmx: load content with `hx-get` and `hx-target="#<id>-body"`. The swap
   opens the dialog. To close it from the server, send the response header
-  `HX-Trigger: ui:close-dialog`.
+  `HX-Trigger: ui:close-dialog`. For a request from inside the dialog with
+  `hx-swap="none"`, use `HX-Trigger-After-Settle`: htmx sends its swap event
+  also for an empty swap, and that opens the dialog again.
+- To show an error in a dialog, send it with `HX-Retarget: #<id>-body` and
+  `HX-Reswap: innerHTML`. `tests/test_response_targets.py` fails for a
+  target that no template has.
 - A side sheet (a dialog at the end side, full height; full screen on
   phones): add the class `ui-sheet` to a `ui-dialog`. Example: the
   create-invite sheet in `modals/invite_sheet.html`.
@@ -180,7 +187,12 @@ To add an edition for a release:
    `templates/whats_new/_visuals.html` (tokens only, no text). Add one there
    for a new page.
 3. "Show me" loads the card `url` into its `target`: `#content` with a
-   `hash` for an admin section, or the body of a dialog.
+   `hash` for an admin section, or the body of a dialog. For a sub-page of
+   Settings, use `/settings?tab=<name>` (`LINKED_TABS` in
+   `app/blueprints/settings/routes.py`).
+4. For a page of another site, set `external=True` and the text of the button
+   (`action`). The `url` must start with `https://`. The link opens a new tab
+   without the referrer, and the dialog stays open.
 
 A new edition needs no migration. `js/pages/whats-new.js` loads only in
 `admin.html` (the dialog is not in the full `/settings/` page).
@@ -235,13 +247,15 @@ translates them. Put `x-cloak` on elements that start hidden.
 | Invite page | `#page-header` (with the `<h1>` text "You've been invited!"), `#welcome-screen`, `#form-screen`, `#accept-invite-btn`, `#submit-btn`, `#back-btn`, `#card-container`, `#plex-oauth-error`, field names `username`, `email`, `password`, `confirm_password`, `code` | `tests/e2e/test_invitation_e2e.py`, inline JS, `plex-oauth.js` |
 | Password step | field names `password`, `confirm`, `generate`; POST to `/j/<code>/password` | `tests/test_invite_password_step.py` |
 | Wizard | `#wizard-content`, `#wizard-next-btn-desktop`, `data-final-step`, the step `hx-get` URLs, `.htmx-indicator` | `tests/e2e/test_wizard_require_interaction_e2e.py`, `wizard-steps.js` |
+| Guide blocks | `[data-get-the-app]`, `[data-this-device]`, `[data-device-name]`, `[data-browser-link]`, `[data-app-link]`, `[data-device-groups]`, `[data-device-group]`, `li[data-device]`, `[data-label]`; `[data-slideshow]`, `[data-slides]`, `[data-slide-controls]`, `[data-slide-step]`, `[data-slide-position]`; `[data-admin-note]` | `js/pages/get-the-app.js`, `js/pages/slideshow.js`, `js/pages/wizard.js`, `js/wizard-steps.js`, `tests/e2e/test_guide_blocks_e2e.py` |
 | Admin shell | `#content`, `.nav-btn`, `.mobile-nav-btn`, `hx-push-url` hashes, the hash loaders | `highlightNav()` in `admin.html`, deep links |
 | Home | `#nowPlayingContent`, `#latestInvitesContainer`, `#serverHealthContainer` (+ their `hx-trigger` polling), `#newInviteBtn`, `#invite-modal` | `home.html` JS, `tests/test_now_playing_errors.py` |
 | What's new | `#whats-new` (and `#whats-new-body`), `#whats-new-loader`, `#whats-new-button`, `#account-menu-button`, `data-edition`, `data-seen-url`, `data-pending` | `js/pages/whats-new.js`, `tests/test_whats_new.py`, `tests/e2e/test_whats_new_e2e.py` |
-| Invitations | `#invite-dialog`, `#inviteModalContent`, the `HX-Target` switch in `modals/invite.html`, `/invite/table` filters | `tests/test_invite_table_*.py`, `tests/test_invite_library_*.py` |
-| Users | `#server_filter`, `#search_query`, `#order_sel`, `#users_page`, `refreshUserTable` trigger, `/hx/users/sync` | `users.html`, `tests/test_user_*.py` |
+| Invitations | `#invite-dialog`, `#inviteModalContent`, `#invite-error` (`js/pages/invite-sheet.js`), the `HX-Target` switch in `modals/invite.html`, `/invite/table` filters | `tests/test_invite_table_*.py`, `tests/test_invite_library_*.py` |
+| Users | `#server_filter`, `#search_query`, `#order_sel`, `#users_page`, `refreshUserTable` trigger, `/hx/users/sync`, `#delete-failed-dialog` | `users.html`, `tests/test_user_*.py` |
+| Person page | `#person-page`, `#enable-dialog`, `#enable-error`, `#delete-user-dialog`, `usersRemoved` trigger, `[data-kept-person]`, `[data-delete-problem]` | `js/pages/person.js`, `_partials/delete_failed.html`, `_partials/enable_user_modal.html`, `tests/e2e/test_delete_refused_e2e.py`, `tests/e2e/test_person_page_e2e.py` |
 | Settings | `#tab-body`, every tab `hx-get` URL, `#create-server-modal`, `#step-modal` | `tests/e2e/test_auth_flows_csrf_e2e.py`, settings JS |
-| Setup wizard | `#setup-progress`, `#setup-server-form`, the `server_type` radios, `#api_key`, `#api_key_plex`, `[data-plex-signin]`, `#plex-signin-status`, `#server_name`, `#connection-result`, `#setup-libraries`, `#link`, `#setup-summary`, the `#setup-*` buttons | `tests/test_setup_wizard.py`, `tests/e2e/test_setup_wizard_e2e.py`, `js/pages/setup.js` |
+| Setup wizard | `#setup-progress`, `#setup-server-form`, the `server_type` radios, `#api_key`, `#api_key_plex`, `[data-plex-signin]`, `#plex-signin-status`, `#server_name`, `#connection-result`, `#setup-libraries`, `#link`, `#setup-cloud-drawing`, `#setup-summary`, the `#setup-*` buttons (also `#setup-cloud-continue` and `#setup-cloud-link` of `/setup/cloud`) | `tests/test_setup_wizard.py`, `tests/e2e/test_setup_wizard_e2e.py`, `js/pages/setup.js` |
 | Login / profile | `#username`, `#password`, `#password-login`, `#passkey-login`, `#current-password`, `#new-password`, `#confirm-password`, `#password-result` | `tests/e2e/test_auth_flows_csrf_e2e.py`, `tests/test_passkey_2fa.py` |
 | Everywhere | `#request-guard-banner`, the `csrf-token` meta tag | `request-guard.js`, `tests/e2e/test_request_guard_e2e.py` |
 
@@ -285,6 +299,31 @@ translates them. Put `x-cloak` on elements that start hidden.
 - Dates: use the `localized_date` filter.
 - Layout uses logical properties (`ms-`, `pe-`, `start-`, `text-start`), so
   RTL languages (he, fa) work. `<html>` has `lang` and `dir`.
+
+## Emails
+
+The emails (`app/templates/email/`, sent by `app/services/email.py`) look like
+the public pages: `layout.html` is the card, `macros.html` has the button and
+the details. Mail clients know much less CSS than browsers:
+
+- The inline styles are the phone layout in the light theme, and must be
+  enough alone: some clients drop the `<style>` elements, which add the wide
+  layout (from 480 px) and the dark theme.
+- Use tables, not flex or grid. Before you use a CSS property, look it up on
+  caniemail.com (Gmail and Outlook are the strict ones).
+- The colours are copies of the tokens in `style.css`
+  (`tests/test_user_email_notifications.py` compares them). An element with a
+  colour also has the class of its token, for the dark theme.
+- Images are PNG files, only with `inline_image('img/...')`: the email then
+  carries the file. Clients block SVG files, and Wizarr often has no public
+  address. `scripts/render_email_images.py` makes the files in
+  `static/img/email/`. The email must also be clear without its images.
+- There is no request, so no `url_for()`. Never show the internal `url` of a
+  server; `server_url` is its public address, or nothing.
+- The guest chooses the username. Use it only after `_safe_name()`: mail
+  clients make a link of a name with a dot.
+- Each email has a text version (`.txt`) with the same content.
+- Check an email at 320 px, with a long username and address, in both themes.
 
 ## Accessibility and mobile
 

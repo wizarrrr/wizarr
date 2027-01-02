@@ -11,15 +11,21 @@ from sqlalchemy import func
 from sqlalchemy.orm import joinedload
 
 from app.models import Invitation, MediaServer, WizardBundleStep
+from app.services import browser_id
+from app.services.invite_code_manager import InviteCodeManager
 from app.services.invites import (
+    Guest,
     claim_invitation,
     is_invite_valid,
+    name_taken_message,
+    needs_plex_sign_in,
     release_invitation,
     unused_servers,
 )
+from app.services.server_name_resolver import resolve_invitation_server_name
 
 from .results import InvitationResult, ProcessingStatus
-from .workflows import WorkflowFactory
+from .workflows import FormBasedWorkflow, WorkflowFactory
 
 
 class InvitationFlowManager:
@@ -51,8 +57,6 @@ class InvitationFlowManager:
             # Store invite code in session (Requirement 7.1)
             # Only store if we're in a request context
             import contextlib
-
-            from app.services.invite_code_manager import InviteCodeManager
 
             with contextlib.suppress(RuntimeError):
                 # Not in request context (e.g., during testing without app context)
@@ -88,6 +92,10 @@ class InvitationFlowManager:
                         "error": "Invitation not found",
                     },
                 )
+
+            if invitation.max_people:
+                # Before the join: the place belongs to this browser.
+                browser_id.keep()
 
             # Track bundle selection in session for downstream routes
             bundle_id = getattr(invitation, "wizard_bundle_id", None)
@@ -147,6 +155,26 @@ class InvitationFlowManager:
             self.logger.error(f"Error displaying invitation {code}: {e}")
             return self._create_error_result(str(e))
 
+    def name_before_steps(self, code: str) -> str | None:
+        """The name on the invite page, when /j/<code> redirects to the steps.
+
+        None for a refused code, and when the invite page itself opens. This
+        only reads: no session, no cookie, no place of the invitation.
+        """
+        steps_done = (
+            InviteCodeManager.get_invite_code() == code
+            and InviteCodeManager.is_pre_wizard_complete()
+        )
+        if steps_done or not is_invite_valid(code)[0]:
+            return None
+        invitation = InviteCodeManager.validate_invite_code(code)[1]
+        if invitation is None:
+            return None
+        servers = self._get_invitation_servers(invitation)
+        if not self._check_pre_invite_steps_exist(invitation, servers)[0]:
+            return None
+        return resolve_invitation_server_name(servers)
+
     def process_invitation_submission(
         self, form_data: dict[str, Any]
     ) -> InvitationResult:
@@ -163,7 +191,9 @@ class InvitationFlowManager:
             # Validate invitation
             valid, message = is_invite_valid(code)
             if not valid:
-                return self._create_error_result(message)
+                return self._create_error_result(
+                    message, ProcessingStatus.INVALID_INVITATION
+                )
 
             # Get invitation and servers
             invitation = Invitation.query.filter(
@@ -171,16 +201,32 @@ class InvitationFlowManager:
             ).first()
 
             if not invitation:
-                return self._create_error_result("Invitation not found")
+                return self._create_error_result(
+                    "Invitation not found", ProcessingStatus.INVALID_INVITATION
+                )
 
             servers = self._get_invitation_servers(invitation)
             server_ids = [server.id for server in servers]
 
+            if needs_plex_sign_in(invitation):
+                return WorkflowFactory.create_workflow(servers).show_initial_form(
+                    invitation, servers
+                )
+
             # Only one redemption of a limited invitation may make accounts.
-            claim = claim_invitation(invitation, server_ids)
+            guest = Guest.of(form_data.get("username"), form_data.get("email"))
+            claim = claim_invitation(invitation, server_ids, guest)
             if claim is None:
+                name_taken = name_taken_message(invitation, guest)
+                workflow = WorkflowFactory.create_workflow(servers)
+                if name_taken and isinstance(workflow, FormBasedWorkflow):
+                    # The guest can correct the name in the form.
+                    return workflow._create_auth_error_result(
+                        invitation, servers, name_taken
+                    )
                 return self._create_error_result(
-                    _("This invitation is being used right now. Try again later.")
+                    name_taken
+                    or _("This invitation is being used right now. Try again later.")
                 )
             try:
                 # The workflow follows all servers of the invitation. Accounts
@@ -282,10 +328,12 @@ class InvitationFlowManager:
 
         return False, None
 
-    def _create_error_result(self, message: str) -> InvitationResult:
+    def _create_error_result(
+        self, message: str, status: ProcessingStatus = ProcessingStatus.FAILURE
+    ) -> InvitationResult:
         """Create generic error result."""
         return InvitationResult(
-            status=ProcessingStatus.FAILURE,
+            status=status,
             message=message,
             successful_servers=[],
             failed_servers=[],

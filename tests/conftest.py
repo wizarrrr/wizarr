@@ -209,6 +209,14 @@ def _forget_navidrome_logins():
 
 
 @pytest.fixture(autouse=True)
+def _forget_old_romms():
+    """Each test has its own RomM, but many of them have the same URL."""
+    from app.services.media.romm import forget_missing_activity_api
+
+    forget_missing_activity_api()
+
+
+@pytest.fixture(autouse=True)
 def _keep_loggers_enabled():
     """Enable the loggers again after a test that runs migrations."""
     yield

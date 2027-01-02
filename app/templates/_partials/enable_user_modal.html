@@ -1,0 +1,28 @@
+{# The body of the "Enable account" dialog of the person page
+   (GET /users/<id>/enable-modal). The admin also chooses a new expiry date:
+   with the old one, the expiry job would take the account again. An error
+   comes into #enable-error, and the form keeps its values. #}
+{% from "components/button.html" import button %}
+{% from "components/form.html" import checkbox, field %}
+{% from "components/modal.html" import modal_actions %}
+{% from "admin/_macros.html" import server_logo %}
+<form hx-post="{{ url_for('admin.enable_user_account', user_id=user.id) }}"
+      hx-swap="none"
+      hx-disabled-elt="find button[type='submit']"
+      class="group">
+  <div class="flex items-center gap-3 rounded-card bg-surface-2 p-3">
+    {{ server_logo(user.server.server_type) }}
+    <div class="min-w-0">
+      <p class="truncate font-semibold text-fg">{{ user.server.name }}</p>
+      <p class="truncate text-meta text-fg-muted">{{ user.username }}</p>
+    </div>
+  </div>
+  <p class="mt-4 text-body text-fg">{{ _("Wizarr enables the account on this server. Choose when the access ends.") }}</p>
+  {{ checkbox("no_expiry", _("No expiry date"), checked=no_expiry, id="enable-no-expiry", class="mt-2") }}
+  {{ field("expires", _("Expiry date"), type="datetime-local", id="enable-expires", value=expires|local_date("%Y-%m-%dT%H:%M"), class="mt-2 group-has-checked:hidden") }}
+  <div id="enable-error" class="mt-4 empty:hidden"></div>
+  {% call modal_actions() %}
+    {{ button(_("Cancel"), "secondary", attrs={"data-dialog-close": ""}) }}
+    {{ button(_("Enable account"), type="submit") }}
+  {% endcall %}
+</form>

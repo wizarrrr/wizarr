@@ -62,8 +62,8 @@ class FormBasedStrategy(AuthenticationStrategy):
         return True, "Form authentication successful", user_data
 
     def get_required_fields(self) -> list[str]:
-        """Get required form fields."""
-        return ["username", "email", "password", "confirm_password"]
+        """Get required form fields. The join form checks the email."""
+        return ["username", "password", "confirm_password"]
 
 
 class PlexOAuthStrategy(AuthenticationStrategy):
@@ -138,7 +138,7 @@ class HybridStrategy(AuthenticationStrategy):
 
     def get_required_fields(self) -> list[str]:
         """Required fields depend on authentication stage."""
-        return ["username", "email", "password", "confirm_password"]
+        return self.form_strategy.get_required_fields()
 
 
 class StrategyFactory:

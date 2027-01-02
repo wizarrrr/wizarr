@@ -14,6 +14,7 @@ from werkzeug.serving import make_server
 
 from app import create_app
 from app.models import Invitation, MediaServer
+from app.services import server_address
 from app.services.invite_code_manager import InviteCodeManager
 from tests.conftest import TestConfig
 
@@ -107,3 +108,30 @@ def test_tile_buttons_fit_one_line_on_a_phone(page: Page, finished_signup):
     counts = _line_counts(page)
     assert any("Télécharger" in label for label, _lines in counts)
     assert all(lines == 1 for _label, lines in counts), counts
+
+
+@pytest.mark.parametrize(
+    ("host", "expected"),
+    [
+        ("127.0.0.1", "https://jellyfin.example.com"),
+        ("localhost", "https://jellyfin.vpn.example.com"),
+    ],
+)
+def test_tile_opens_the_url_for_the_address_of_the_visitor(
+    page: Page, finished_signup, session, host, expected
+):
+    server = MediaServer.query.filter_by(server_type="jellyfin").one()
+    server_address.store(server.id, {"localhost": "https://jellyfin.vpn.example.com"})
+    session.commit()
+    url = finished_signup.replace("127.0.0.1", host)
+    page.context.add_cookies(
+        [
+            {"name": c["name"], "value": c["value"], "url": url}
+            for c in page.context.cookies()
+        ]
+    )
+
+    page.goto(f"{url}/wizard/complete")
+
+    tile = page.locator(TILES).filter(has_text="Family Jellyfin")
+    expect(tile.locator("a.btn").first).to_have_attribute("href", expected)

@@ -3,7 +3,7 @@
 1. Admin account (/setup/), with an optional passkey (/setup/passkey)
 2. Connect your media server (/setup/server)
 3. Libraries (/setup/libraries)
-4. First invite (/setup/invite)
+4. First invite (/setup/invite), then the page about Wizarr Cloud (/setup/cloud)
 5. Done (/setup/done)
 
 The tests make no network connections: the connection check, the library
@@ -13,6 +13,7 @@ scan and the user sync are patched, or the URL goes to a local listener.
 import contextlib
 import re
 import threading
+from html import unescape
 from unittest.mock import patch
 
 import pytest
@@ -144,6 +145,7 @@ STEP_PAGES = [
     "/setup/server",
     "/setup/libraries",
     "/setup/invite",
+    "/setup/cloud",
     "/setup/done",
 ]
 STEP_POSTS = [
@@ -321,7 +323,7 @@ def test_do_this_later_skips_a_step(setup_admin, session):
     libraries_page = setup_admin.get("/setup/libraries").get_data(as_text=True)
     invite_page = setup_admin.get("/setup/invite").get_data(as_text=True)
     assert re.search(r'href="/setup/invite"[^>]*data-setup-later', libraries_page)
-    assert re.search(r'href="/setup/done"[^>]*data-setup-later', invite_page)
+    assert re.search(r'href="/setup/cloud"[^>]*data-setup-later', invite_page)
 
     # A skipped step is not done: the wizard opens it again.
     done = setup_admin.get("/setup/done").get_data(as_text=True)
@@ -399,6 +401,26 @@ def test_step_2_offers_every_registered_server_type(setup_admin):
     assert 'data-url-example="http://192.168.1.10:32400"' in page
     assert "data-plex-signin" in page
     assert "js/plex-oauth.js" in page
+
+
+@pytest.mark.parametrize("page", ["/setup/server", "/settings/servers/create"])
+@pytest.mark.parametrize(
+    ("server_type", "text"),
+    [
+        ("navidrome", "the Navidrome account"),
+        ("cwng", "Paste a Calibre-Web NextGen service token"),
+    ],
+)
+def test_the_key_field_tells_what_a_server_needs(setup_admin, page, server_type, text):
+    html = setup_admin.get(page).get_data(as_text=True)
+
+    hint_id = f"api-key-{server_type}-help"
+    hint = re.search(rf'<p id="{hint_id}"(.*?)</p>', html, re.S)
+    assert hint
+    assert f"x-show=\"type === '{server_type}'\"" in hint.group(1)
+    assert text in hint.group(1)
+    [described_by] = re.findall(r':aria-describedby="(type[^"]*)"', unescape(html))
+    assert f"type === '{server_type}' ? '{hint_id}'" in described_by
 
 
 def test_test_connection_shows_the_result(setup_admin):
@@ -674,7 +696,7 @@ def test_step_4_creates_the_invitation_and_shows_the_link(setup_admin, session):
     page = setup_admin.get(_location(response)).get_data(as_text=True)
     assert f'value="http://localhost/j/{invitation.code}"' in page
     assert 'x-data="copyText"' in page
-    assert 'href="/setup/done"' in page
+    assert re.search(r'href="/setup/cloud"[^>]*id="setup-invite-continue"', page)
 
 
 def test_step_4_unlimited_invitation_with_a_bundle(setup_admin, session):
@@ -710,6 +732,111 @@ def test_step_4_ignores_unknown_choices(setup_admin, session):
     invitation = Invitation.query.one()
     assert invitation.wizard_bundle_id is None
     assert invitation.expires is not None
+
+
+# ── Between step 4 and step 5: the idea of Wizarr Cloud ──────────────────
+
+
+def _link(page: str, element_id: str) -> dict[str, str]:
+    """The attributes of the link with this ID."""
+    tag = re.search(rf'<a [^>]*id="{element_id}"[^>]*>', page)
+    assert tag, element_id
+    return dict(re.findall(r'([\w-]+)="([^"]*)"', unescape(tag[0])))
+
+
+def test_the_cloud_page_is_only_an_idea_and_goes_on_to_done(setup_admin, session):
+    _server(session)
+
+    page = setup_admin.get("/setup/cloud").get_data(as_text=True)
+
+    text = unescape(page)
+    # Not a step of its own: the progress stays at the invitation.
+    assert "Step 4 of 5" in text
+    for words in (
+        "Just an idea",
+        "Share Jellyfin outside your home?",
+        "We're thinking about Wizarr Cloud: one secure address for your guests, "
+        "with no open ports, no domain and no VPN. It isn't built yet.",
+        "It could also include",
+        "The invite, which app to install, and a reminder before their access ends. "
+        "No mail server needed.",
+        "It would cost about €40 a year. Wizarr itself stays free and open source.",
+        "The link opens wizarr.dev. Wizarr sends nothing by itself.",
+    ):
+        assert words in text, words
+    assert _link(page, "setup-cloud-continue")["href"] == "/setup/done"
+    # Nothing to fill in, and nothing to send.
+    assert not re.search(r"<(form|input|select|textarea)\b", page)
+
+
+def test_the_cloud_link_tells_the_other_site_nothing(setup_admin, session):
+    _server(session)
+
+    page = setup_admin.get("/setup/cloud").get_data(as_text=True)
+
+    link = _link(page, "setup-cloud-link")
+    assert link["href"] == "https://wizarr.dev/cloud?from=setup"
+    assert link["target"] == "_blank"
+    assert link["rel"] == "noopener noreferrer"
+    # The page loads nothing from there: the link is the only address.
+    assert re.findall(r"https?://[\w.]*wizarr\.dev[^\"'\s<]*", page) == [link["href"]]
+
+
+def test_the_cloud_page_opens_no_connection(
+    setup_admin,
+    session,
+    connections,  # noqa: F811 - the imported fixture
+):
+    _server(session)
+
+    assert setup_admin.get("/setup/cloud").status_code == 200
+
+    assert connections == []
+
+
+@pytest.mark.parametrize("server_type", sorted(CLIENTS))
+def test_the_cloud_page_names_the_product_of_the_server(
+    setup_admin, session, server_type
+):
+    _server(session, server_type=server_type, name="Den")
+
+    page = setup_admin.get("/setup/cloud").get_data(as_text=True)
+
+    names = {
+        "audiobookshelf": "Audiobookshelf",
+        "cwng": "Calibre-Web NextGen",
+        "romm": "RomM",
+    }
+    product = names.get(server_type, server_type.capitalize())
+    assert f"Share {product} outside your home?" in unescape(page)
+    assert "Den" not in page
+
+
+def test_the_cloud_page_needs_a_server(setup_admin):
+    assert _location(setup_admin.get("/setup/cloud")) == "/setup/server"
+    # "Do this later" at the server step goes to Done without this page.
+    server_page = setup_admin.get("/setup/server").get_data(as_text=True)
+    assert "/setup/cloud" not in server_page
+    assert "/setup/cloud" not in setup_admin.get("/setup/done").get_data(as_text=True)
+
+
+@pytest.mark.parametrize("invited", [True, False], ids=["invited", "later"])
+def test_the_cloud_page_does_not_change_where_the_wizard_resumes(
+    setup_admin, session, invited
+):
+    server = _server(session)
+    _library(session, server, "movies")
+    setup_admin.post("/setup/libraries", data={"libraries": ["movies"]})
+    if invited:
+        setup_admin.post("/setup/invite", data={"expires": "month"})
+    before = (_pending(), _location(setup_admin.get("/setup/")))
+
+    assert setup_admin.get("/setup/cloud").status_code == 200
+
+    # The admin closes the tab here and opens /setup/ again.
+    after = (_pending(), _location(setup_admin.get("/setup/")))
+    assert after == before
+    assert after == ("invite", "/setup/done" if invited else "/setup/invite")
 
 
 # ── Step 5: done ─────────────────────────────────────────────────────────

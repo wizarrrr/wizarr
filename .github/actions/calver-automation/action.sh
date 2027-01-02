@@ -142,7 +142,8 @@ generate_changelog() {
     echo "## What's Changed"
     echo ""
 
-    # Group commits by type with more comprehensive detection
+    # Group commits by type with more comprehensive detection. The lists have
+    # real line breaks, and printf shows a backslash in a subject as it is.
     local features=""
     local fixes=""
     local docs=""
@@ -162,112 +163,112 @@ generate_changelog() {
 
         # Check for breaking changes first (can be any type)
         if echo "$commit_full_msg" | grep -qE "(BREAKING CHANGE|!):"; then
-            breaking+="- $commit_full_msg\n"
+            breaking+="- $commit_full_msg"$'\n'
         # Features
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ feat(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* feat[^:]*: *//')
-            features+="- $commit_msg\n"
+            features+="- $commit_msg"$'\n'
         # Bug fixes
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ fix(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* fix[^:]*: *//')
-            fixes+="- $commit_msg\n"
+            fixes+="- $commit_msg"$'\n'
         # Documentation
         elif echo "$line" | grep -qE "^[a-f0-9]+ docs(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-f0-9]* docs[^:]*: *//')
-            docs+="- $commit_msg\n"
+            docs+="- $commit_msg"$'\n'
         # Performance improvements
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ perf(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* perf[^:]*: *//')
-            perf+="- $commit_msg\n"
+            perf+="- $commit_msg"$'\n'
         # Code refactoring
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ refactor(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* refactor[^:]*: *//')
-            refactor+="- $commit_msg\n"
+            refactor+="- $commit_msg"$'\n'
         # Testing
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ test(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* test[^:]*: *//')
-            test+="- $commit_msg\n"
+            test+="- $commit_msg"$'\n'
         # Build system / dependencies
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ (build|deps?)(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* \(build\|deps\?\)[^:]*: *//')
-            build+="- $commit_msg\n"
+            build+="- $commit_msg"$'\n'
         # CI/CD changes
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ ci(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* ci[^:]*: *//')
-            ci+="- $commit_msg\n"
+            ci+="- $commit_msg"$'\n'
         # Code style changes
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ style(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* style[^:]*: *//')
-            style+="- $commit_msg\n"
+            style+="- $commit_msg"$'\n'
         # Chores and maintenance
         elif echo "$line" | grep -qE "^[a-fA-F0-9]+ chore(\([^)]+\))?(!)?:"; then
             local commit_msg=$(echo "$line" | sed 's/^[a-fA-F0-9]* chore[^:]*: *//')
-            chore+="- $commit_msg\n"
+            chore+="- $commit_msg"$'\n'
         # Non-conventional commits
         else
-            other+="- $commit_full_msg\n"
+            other+="- $commit_full_msg"$'\n'
         fi
     done <<< "$commits"
 
     # Output sections in priority order
     if [[ -n "$breaking" ]]; then
         echo "### 💥 Breaking Changes"
-        echo -e "$breaking"
+        printf '%s\n' "$breaking"
     fi
 
     if [[ -n "$features" ]]; then
         echo "### 🚀 Features"
-        echo -e "$features"
+        printf '%s\n' "$features"
     fi
 
     if [[ -n "$fixes" ]]; then
         echo "### 🐛 Bug Fixes"
-        echo -e "$fixes"
+        printf '%s\n' "$fixes"
     fi
 
     if [[ -n "$perf" ]]; then
         echo "### ⚡ Performance Improvements"
-        echo -e "$perf"
+        printf '%s\n' "$perf"
     fi
 
     if [[ -n "$refactor" ]]; then
         echo "### ♻️ Code Refactoring"
-        echo -e "$refactor"
+        printf '%s\n' "$refactor"
     fi
 
     if [[ -n "$docs" ]]; then
         echo "### 📚 Documentation"
-        echo -e "$docs"
+        printf '%s\n' "$docs"
     fi
 
     if [[ -n "$test" ]]; then
         echo "### 🧪 Tests"
-        echo -e "$test"
+        printf '%s\n' "$test"
     fi
 
     if [[ -n "$build" ]]; then
         echo "### 🔧 Build System / Dependencies"
-        echo -e "$build"
+        printf '%s\n' "$build"
     fi
 
     if [[ -n "$ci" ]]; then
         echo "### 👷 CI/CD"
-        echo -e "$ci"
+        printf '%s\n' "$ci"
     fi
 
     if [[ -n "$style" ]]; then
         echo "### 💄 Styling"
-        echo -e "$style"
+        printf '%s\n' "$style"
     fi
 
     if [[ -n "$chore" ]]; then
         echo "### 🧹 Chores"
-        echo -e "$chore"
+        printf '%s\n' "$chore"
     fi
 
     if [[ -n "$other" ]]; then
         echo "### 📝 Other Changes"
-        echo -e "$other"
+        printf '%s\n' "$other"
     fi
 
     # Compare from the tag that the commit list starts at. On a release
@@ -308,57 +309,42 @@ update_version_files() {
     fi
 }
 
-# Check if release PR exists
-check_existing_pr() {
-    local search_term="$1"
-    local pr_number
-    pr_number=$(gh pr list --state open --search "$search_term" --json number --jq '.[0].number // empty' 2>/dev/null || echo "")
-    echo "$pr_number"
+# Print the open pull requests that the "gh pr list" options select, as JSON.
+# Only those from a branch of this repository: a fork can have a branch with the
+# same name. bash ignores "set -e" in a command substitution, so each error
+# needs its own "return 1".
+list_open_prs() {
+    if ! gh pr list --state open --limit 1000 \
+        --json number,headRefName,isCrossRepository "$@" |
+        jq -e '[.[] | select(.isCrossRepository == false)]'; then
+        log_error "Could not read the open pull requests from GitHub, so the script stops."
+        return 1
+    fi
 }
 
-# Create RC PR
-create_rc_pr() {
-    local version="$1"
-    local changelog="$2"
-    local existing_pr="$3"
+# Print the number of the open release PR of a branch, or "" if it has none
+find_release_pr() {
+    local branch="$1"
+    local prs
+    prs=$(list_open_prs --base main --head "$branch") || return 1
+    jq -r '.[0].number // empty' <<< "$prs"
+}
 
-    local rc_version="${version}-rc.1"
-    local pr_title="RC v$rc_version"
-    local commit_summary
-    commit_summary=$(generate_commit_summary)
+# Name the other open release PRs, for example the PR of last month. They have
+# an old version, and only a person can decide to close them.
+report_other_release_prs() {
+    local branch="$1"
+    local prs
+    local others
+    prs=$(list_open_prs) || return 1
+    others=$(jq -r --arg branch "$branch" '
+        map(select((.headRefName | startswith("release/v")) and .headRefName != $branch)
+            | "#\(.number) (\(.headRefName))") | join(", ")' <<< "$prs") || return 1
 
-    local pr_body="# 🧪 Release Candidate v$rc_version
-
-$changelog
-
-$commit_summary
-
----
-
-## Beta Testing Phase
-
-**Merge this PR when**: You're ~90% confident and ready for beta/staging deployment
-
-**This will**:
-- Create GitHub pre-release \`v$rc_version\`
-- Deploy to staging/beta environment
-- Build Docker images with \`:rc\` and \`:beta\` tags
-- Notify beta testers
-
-**Next steps**: After beta validation, merge the main Release PR for production
-
----
-
-🤖 Auto-generated by CalVer Automation"
-
-    if [[ -n "$existing_pr" ]]; then
-        log_info "Updating existing RC PR #$existing_pr"
-        gh pr edit "$existing_pr" --title "$pr_title" --body "$pr_body"
-        echo "$existing_pr"
-    else
-        log_info "Creating new RC PR"
-        gh pr create --title "$pr_title" --body "$pr_body" --base main --label "release-candidate"
-        gh pr list --state open --search "RC v" --json number --jq '.[0].number'
+    if [[ -n "$others" ]]; then
+        local message="Other release PRs are open: $others. Close them if you do not need them. The current release branch is $branch."
+        log_warning "$message"
+        echo "⚠️ $message" >> "$GITHUB_STEP_SUMMARY"
     fi
 }
 
@@ -389,7 +375,7 @@ generate_commit_summary() {
     echo ""
 }
 
-# Create or update release PR
+# Create or update release PR, and print its number
 create_release_pr() {
     local version="$1"
     local changelog="$2"
@@ -423,12 +409,12 @@ $commit_summary
 
     if [[ -n "$existing_pr" ]]; then
         log_info "Updating existing Release PR #$existing_pr"
-        gh pr edit "$existing_pr" --title "$pr_title" --body "$pr_body"
+        gh pr edit "$existing_pr" --title "$pr_title" --body "$pr_body" >&2 || return 1
         echo "$existing_pr"
     else
         log_info "Creating new Release PR"
-        gh pr create --title "$pr_title" --body "$pr_body" --base main --label "production-release"
-        gh pr list --state open --search "Release v" --json number --jq '.[0].number'
+        gh pr create --title "$pr_title" --body "$pr_body" --base main --label "production-release" >&2 || return 1
+        find_release_pr "release/v$version"
     fi
 }
 
@@ -436,15 +422,21 @@ $commit_summary
 update_existing_release_pr() {
     local branch_name="$1"
 
+    # A person can use another branch name that starts with "release/"
+    if [[ ! "$branch_name" =~ ^release/v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        log_warning "$branch_name is not a branch of a release PR"
+        echo "release-created=false" >> "$GITHUB_OUTPUT"
+        return 0
+    fi
+
     # Extract version from branch name (release/v2025.9.6 -> 2025.9.6)
-    local version
-    version=$(echo "$branch_name" | sed 's/release\/v//')
+    local version="${branch_name#release/v}"
 
     log_info "Updating Release PR for version: $version"
 
-    # Find the existing release PR for this version
+    # Find the existing release PR of this branch
     local existing_pr
-    existing_pr=$(check_existing_pr "Release v$version")
+    existing_pr=$(find_release_pr "$branch_name")
 
     if [[ -z "$existing_pr" ]]; then
         log_warning "No existing Release PR found for v$version"
@@ -457,7 +449,7 @@ update_existing_release_pr() {
     changelog=$(generate_changelog "$version")
 
     # Update the PR with fresh content
-    create_release_pr "$version" "$changelog" "$existing_pr"
+    create_release_pr "$version" "$changelog" "$existing_pr" > /dev/null
 
     log_success "Updated Release PR #$existing_pr with latest changelog"
 
@@ -523,12 +515,12 @@ main() {
     fi
     
     # Check for existing Release PR
-    local existing_release_pr
-    existing_release_pr=$(check_existing_pr "Release v")
-    
-    # Create Release branch and PR (stable release only)
     local release_branch_name="release/v$next_version"
-    
+    local existing_release_pr
+    existing_release_pr=$(find_release_pr "$release_branch_name")
+    report_other_release_prs "$release_branch_name"
+
+    # Create Release branch and PR (stable release only)
     git checkout main  # Start from main for release branch
     git pull origin main  # Ensure we have latest main
     
@@ -560,5 +552,7 @@ main() {
     echo "pr-number=$release_pr_number" >> "$GITHUB_OUTPUT"
 }
 
-# Run main function
-main "$@"
+# Run main, but not when another script sources this file (the tests do)
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    main "$@"
+fi

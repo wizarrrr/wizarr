@@ -19,9 +19,10 @@
     </ol>
   </div>
 {%- endmacro %}
-{# The title and the text of a step. #}
-{% macro step_header(title, text=None) -%}
+{# The title and the text of a step. label: a few words above the title. #}
+{% macro step_header(title, text=None, label=None) -%}
   <header class="mt-6">
+    {% if label %}<p class="mb-1 text-meta font-semibold text-accent-text">{{ label }}</p>{% endif %}
     <h1 class="text-title font-bold text-balance text-fg">{{ title }}</h1>
     {% if text %}<p class="mt-1.5 text-body text-fg-muted">{{ text }}</p>{% endif %}
   </header>

@@ -5,7 +5,10 @@
  *   field and save.
  * - deleteAccounts: the "Delete from ALL servers" box of the delete dialog.
  * - A permission switch that the server refuses goes back to its old state.
- * - After a delete, the page goes back to People.
+ * - The server sends "usersRemoved" when all accounts are gone: the page goes
+ *   back to People. When a server kept an account, the dialog stays open and
+ *   shows it (_partials/delete_failed.html). The page behind it can be old
+ *   then, so it loads again when that dialog closes.
  */
 function localInput(date) {
     const pad = (n) => String(n).padStart(2, '0');
@@ -46,10 +49,22 @@ document.addEventListener('htmx:responseError', (event) => {
     if (box) box.checked = !box.checked;
 });
 
-document.addEventListener('htmx:afterRequest', (event) => {
-    const form = event.detail.elt;
-    if (!event.detail.successful || !form.matches?.('form[data-person-delete]')) return;
-    form.closest('dialog')?.close();
+const keptPerson = () => document.querySelector('#delete-user-dialog [data-kept-person]');
+
+document.addEventListener('usersRemoved', () => {
+    if (!document.getElementById('person-page')) return;
+    // The dialog closes now: do not load the person again.
+    keptPerson()?.removeAttribute('data-kept-person');
     history.pushState(null, '', '#users');
     htmx.ajax('GET', '/users', { target: '#content', swap: 'innerHTML' });
 });
+
+// "close" does not bubble, so listen in the capture phase.
+document.addEventListener('close', (event) => {
+    if (event.target.id !== 'delete-user-dialog') return;
+    const id = keptPerson()?.dataset.keptPerson;
+    if (!id) return;
+    // The address can have the ID of an account that is gone.
+    history.replaceState(null, '', `#user/${id}`);
+    htmx.ajax('GET', `/user/${id}`, { target: '#content', swap: 'innerHTML' });
+}, true);

@@ -16,15 +16,16 @@ import os
 import re
 import threading
 from abc import ABC, abstractmethod
-from collections.abc import Collection
+from collections.abc import Callable, Collection
 from http.cookiejar import DefaultCookiePolicy
 from typing import TYPE_CHECKING, Any
 
 import requests
+from sqlalchemy import ColumnElement, or_
 
 from app.extensions import db
 from app.models import MediaServer, Settings, User
-from app.services import outbound
+from app.services import left_out_accounts, outbound
 from app.services.notifications import notify
 
 if TYPE_CHECKING:
@@ -116,6 +117,18 @@ def register_media_client(name: str):
     return decorator
 
 
+class NotConfirmedError(RuntimeError):
+    """The server did not confirm that it deleted the account.
+
+    It has no ``response``, so a caller does not read a 404 behind it as
+    "the account is gone". The error of the request is the ``__cause__``.
+    """
+
+
+class ProtectedAccountError(ValueError):
+    """Wizarr manages guests only: it does not touch this account."""
+
+
 def _traceback_worth_logging(exc: Exception) -> bool:
     """Return True if a failed user sync should log its traceback.
 
@@ -171,6 +184,10 @@ def store_joined_user(user_kwargs: dict, key_column: str = "token") -> User:
     row = None
     if server_id and key:
         lock_user_rows(server_id)
+        # Who joins with an invitation is in Wizarr again.
+        left_out = left_out_accounts.discard(server_id, [key])
+        if left_out.get(key, {}).get("ldap_user"):
+            user_kwargs = {**user_kwargs, "is_ldap_user": True}
         row = (
             User.query.filter_by(server_id=server_id, **{key_column: key})
             .order_by(User.id)
@@ -226,6 +243,14 @@ class MediaClient(ABC):
     # throttle reads this value, so that it does not count such a call as a
     # successful sync.
     remote_errors: int = 0
+
+    # True when a server of this type refuses an account without an e-mail.
+    # Then the join form always asks for it (``app.services.join_email``).
+    needs_email: bool = False
+
+    # True when a server of this type refuses a password without a special
+    # character. Then Wizarr asks for one (``app.services.password_rules``).
+    password_needs_special: bool = False
 
     # NOTE: keep *url_key* & *token_key* keyword arguments so older subclass
     # calls (e.g. super().__init__(url_key="server_url")) continue to work.
@@ -309,6 +334,10 @@ class MediaClient(ABC):
     # Most servers store their own user id in ``token``.
     _user_key: str = "token"
 
+    # True when ``delete_user`` found no account to delete. Then the guest gets
+    # no email about the delete.
+    account_was_gone: bool = False
+
     def _get_server_users(self) -> list[User]:
         """Return the stored users of this server."""
         server_id = getattr(self, "server_id", None)
@@ -352,6 +381,8 @@ class MediaClient(ABC):
           it, so a join cannot add a row between the read and the commit.
           A join that comes later finds the row of the sync
           (``store_joined_user``).
+        - An account that the admin removed from Wizarr only gets no row
+          (``left_out_accounts``).
         - A database error rolls back the whole sync.
 
         Do not override this method in a backend. A test in
@@ -413,6 +444,14 @@ class MediaClient(ABC):
         can_prune = True
         kept_keys: Collection[str] = ()
         not_listed = {key for key, _ in prunable.values()}
+        # The same question for a left out account: is it gone, or can the
+        # server only not list it now? An empty list says nothing.
+        left_out_not_listed = (
+            left_out_accounts.entries(server_id).keys() - remote_users.keys()
+            if remote_users
+            else set()
+        )
+        not_listed |= left_out_not_listed
         if not_listed:
             try:
                 kept_keys = self._keys_not_to_prune(not_listed)
@@ -428,6 +467,10 @@ class MediaClient(ABC):
 
         try:
             lock_user_rows(server_id)
+            # Read this before the first change of a row. A query writes the
+            # changes so far (autoflush), and then SQLite can give a new row
+            # the id of a row that is deleted here.
+            left_out = left_out_accounts.entries(server_id)
             known_users = self._get_server_users()
             # A row with an id from before the fetch and a different key is
             # a new row. A join that took the row gave it a new creation
@@ -455,7 +498,9 @@ class MediaClient(ABC):
 
             known_keys = {getattr(row, self._user_key) for row in synced_users}
             for key, remote_user in remote_users.items():
-                if key not in known_keys:
+                if key not in known_keys and (
+                    key not in left_out or left_out[key].get("add_again")
+                ):
                     row = self._new_user_row(remote_user)
                     setattr(row, self._user_key, key)
                     row.server_id = server_id
@@ -463,8 +508,22 @@ class MediaClient(ABC):
                     synced_users.append(row)
 
             for row in synced_users:
-                remote_user = remote_users[getattr(row, self._user_key)]
-                self._apply_remote_user(row, remote_user, context)
+                key = getattr(row, self._user_key)
+                self._apply_remote_user(row, remote_users[key], context)
+                if left_out.get(key, {}).get("ldap_user"):
+                    row.is_ldap_user = True
+
+            # A left out account that has a row is in Wizarr (it joined or was
+            # added again). One that the server does not list is gone, except
+            # when the backend keeps its key.
+            no_longer = left_out.keys() & {
+                getattr(row, self._user_key) for row in synced_users
+            }
+            if can_prune:
+                no_longer |= left_out_not_listed.difference(kept_keys)
+            if no_longer:
+                with db.session.no_autoflush:
+                    left_out_accounts.discard(server_id, no_longer)
 
             db.session.commit()
             logging.info("%s: synced %d users to the database", name, len(remote_users))
@@ -535,8 +594,9 @@ class MediaClient(ABC):
     def _keys_not_to_prune(self, keys: set[str]) -> Collection[str]:  # noqa: ARG002
         """Return the keys of ``keys`` whose rows ``list_users`` must keep.
 
-        Optional. ``keys`` are the keys of stored rows that the server does
-        not list, so ``list_users`` is about to delete these rows. It calls
+        Optional. ``keys`` are the keys of stored rows and of left out
+        accounts (``left_out_accounts``) that the server does not list, so
+        ``list_users`` is about to delete these rows and entries. It calls
         this only when there is such a row, after the other remote calls
         and before the first database write. A remote call is permitted
         here. Raise when the answer is not known: then the sync deletes no
@@ -582,6 +642,17 @@ class MediaClient(ABC):
         # Return proxy URL with token
         return f"/image-proxy?token={quote_plus(token)}"
 
+    @staticmethod
+    def _same_name_or_email(username: str, email: str) -> ColumnElement[bool]:
+        """Match the users that have this username or this e-mail.
+
+        The e-mail counts only when the guest gave one: two guests without
+        an e-mail are not one person.
+        """
+        if not email:
+            return User.username == username
+        return or_(User.username == username, User.email == email)
+
     def _create_user_with_identity_linking(self, user_kwargs: dict) -> User:
         """Create a User record with intelligent identity linking based on invitation type.
 
@@ -589,6 +660,7 @@ class MediaClient(ABC):
 
         - **Limited invitations**: Always link users with the same code (same person across servers)
         - **Unlimited invitations**: Only link users with same code AND same email (same person across servers)
+        - **Invitations for a number of people**: Only link the accounts that one person got from this invitation
 
         This prevents the bug where different people using the same unlimited invite
         would get incorrectly linked, while still allowing the same person to be
@@ -610,7 +682,17 @@ class MediaClient(ABC):
             invitation = Invitation.query.filter_by(code=code).first()
 
             if invitation:
-                if not invitation.unlimited:
+                if invitation.max_people:
+                    # Only the accounts that this person got from this invitation.
+                    from app.services.invites import accounts_of_guest
+
+                    existing_user = User.query.filter(
+                        User.id.in_(accounts_of_guest(invitation)),
+                        User.identity_id.is_not(None),
+                    ).first()
+                    if existing_user:
+                        user_kwargs["identity_id"] = existing_user.identity_id
+                elif not invitation.unlimited:
                     # LIMITED invites: Always link users with same code (same person across servers)
                     existing_user = User.query.filter_by(code=code).first()
                     if existing_user and existing_user.identity_id:
@@ -680,6 +762,13 @@ class MediaClient(ABC):
 
     @abstractmethod
     def delete_user(self, *args, **kwargs):
+        """Delete the account, or raise when the server does not confirm it.
+
+        The callers remove the Wizarr row when this returns, and also when
+        it raises an error with a 404 response. So do not log an error and
+        return, and do not raise a 404 for an account that can still be
+        there. Never delete an administrator of the server.
+        """
         raise NotImplementedError
 
     def reset_password(self, user_identifier: str, new_password: str) -> bool:  # noqa: ARG002
@@ -991,6 +1080,14 @@ class MediaClient(ABC):
 
         return success, message
 
+    def use_ldap_login(self, user_id: str, username: str, password: str) -> bool:  # noqa: ARG002
+        """Let the media server sign in this user with LDAP, if it can.
+
+        Called after a join that also made a directory user. Return True when
+        the server uses LDAP for the user from now on.
+        """
+        return False
+
     @abstractmethod
     def _do_join(
         self,
@@ -1085,12 +1182,21 @@ class RestApiMixin(MediaClient):
     # Thin wrappers around ``requests`` so subclasses never import it
     # ------------------------------------------------------------------
 
-    def _request(self, method: str, path: str, **kwargs):
+    def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        expected_error: Callable[[Any], bool] | None = None,
+        **kwargs,
+    ):
         """Make HTTP request with consistent error handling and logging.
 
         The call uses the shared pooled session, so it reuses TCP/TLS
         connections. A ``timeout`` keyword overrides ``self.timeout`` for this
-        call only.
+        call only. ``expected_error`` gets the response of a failed request.
+        When it returns True, the error is raised without the ERROR line,
+        because the caller handles it.
         """
         if self.url is None:
             raise ValueError("Media server URL is not configured")
@@ -1108,11 +1214,20 @@ class RestApiMixin(MediaClient):
             )
             logging.info("→ %s", response.status_code)
             response.raise_for_status()
+            # requests follows a 302 or a 303 with a GET. The answer can be
+            # 200 then (a sign-in page), but nothing was deleted.
+            if (
+                method.upper() == "DELETE"
+                and getattr(response, "history", None)
+                and response.request.method != "DELETE"
+            ):
+                raise NotConfirmedError("The server redirected the delete request")
             return response
         except Exception as e:
             self.remote_errors += 1
             self._redact_error(e)
-            logging.error("Request failed: %s", e)
+            if not (expected_error and expected_error(getattr(e, "response", None))):
+                logging.error("Request failed: %s", e)
             raise
 
     def _redact_error(self, exc: Exception) -> None:
@@ -1122,6 +1237,88 @@ class RestApiMixin(MediaClient):
         backend that sends a secret in another place can remove it here too.
         """
         outbound.redact_exception(exc)
+
+    def _confirms_state(
+        self, answer: Any, user_id: str, field: str, enabled: bool
+    ) -> bool:
+        """True when *answer* is the account *user_id* in the state asked for.
+
+        For ``enable_user`` and ``disable_user``. A status of 200 is not
+        sufficient: the sign-in page of a proxy before the server has it too,
+        and a server can answer 200 and change nothing.
+        """
+        confirmed = (
+            isinstance(answer, dict)
+            and str(answer.get("id")) == str(user_id)
+            and answer.get(field) is enabled
+        )
+        if not confirmed:
+            logging.warning(
+                "%s: the server did not confirm %s=%s for the account %s",
+                type(self).__name__,
+                field,
+                enabled,
+                user_id,
+            )
+        return confirmed
+
+    # Confirmed deletes ---------------------------------------------------
+
+    def _fetch_all_accounts(self) -> dict[str, Any]:
+        """Return each account of the server by id.
+
+        Optional. For a server whose ``_fetch_remote_users`` leaves accounts
+        out.
+        """
+        return self._fetch_remote_users()
+
+    def _complete_user_list(self) -> dict[str, Any]:
+        """Return all accounts of the server by id, or raise.
+
+        The error has no 404 response: a 404 for the list does not say that
+        one account is gone. An empty list is an error too, because the
+        account that Wizarr uses is always on it.
+        """
+        try:
+            accounts = self._fetch_all_accounts()
+        except requests.HTTPError as exc:
+            raise NotConfirmedError(f"Could not read the user list: {exc}") from exc
+        if not accounts:
+            raise NotConfirmedError("The server returned an empty user list")
+        return accounts
+
+    def _is_administrator(self, account: dict[str, Any]) -> bool:
+        """True when *account* of the user list is an administrator."""
+        raise NotImplementedError
+
+    def _refuse_administrator(self, account: dict[str, Any], user_id: str) -> None:
+        if self._is_administrator(account):
+            raise ProtectedAccountError(
+                f"Wizarr does not delete the account '{user_id}': "
+                "it is an administrator of the server"
+            )
+
+    def _delete_account(self, path: str, user_id: str) -> None:
+        """Delete the account *user_id* at *path*, for ``delete_user``.
+
+        A 404 means "the account is gone" only when the user list does not
+        have the account. A reverse proxy also answers 404 when the server
+        behind it is down.
+        """
+        account = self._complete_user_list().get(user_id)
+        if account is not None:
+            self._refuse_administrator(account, user_id)
+        try:
+            self.delete(path)
+        except requests.HTTPError as exc:
+            if getattr(exc.response, "status_code", None) != 404:
+                raise
+            if account is not None:
+                raise NotConfirmedError(
+                    f"404 for the account '{user_id}', but it is on the user list"
+                ) from exc
+            logging.info("The account %s is already gone on the server", user_id)
+            self.account_was_gone = True
 
     # Convenience helpers ------------------------------------------------
 

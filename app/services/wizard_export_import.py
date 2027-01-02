@@ -523,9 +523,12 @@ class WizardExportImportService:
                     f"Deleted existing bundle '{bundle_name}' for replacement"
                 )
 
-            # Create new bundle
+            # Create new bundle. It is always private: a file cannot make a
+            # bundle a public guide. Only the admin does that, in the form.
             new_bundle = WizardBundle(
-                name=bundle_name, description=bundle_data.get("description")
+                name=bundle_name,
+                description=bundle_data.get("description"),
+                is_public=False,
             )
             self.session.add(new_bundle)
             self.session.flush()  # Get the bundle ID

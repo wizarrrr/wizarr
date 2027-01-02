@@ -1,5 +1,4 @@
 # app/blueprints/settings/routes.py
-import base64
 import logging
 
 from flask import (
@@ -13,12 +12,13 @@ from flask import (
 from flask_babel import _, ngettext
 from flask_login import login_required
 
-from app.services import outbound
+from app.services import email as guest_email
+from app.services import outbound, server_form, smtp
 from app.services.expiry import disable_or_delete_user_if_expired
 from app.services.media.service import scan_libraries as scan_media
 
 from ...extensions import db
-from ...forms.general import GeneralSettingsForm
+from ...forms.general import GeneralSettingsForm, MailingSettingsForm
 from ...models import Library, Settings
 
 settings_bp = Blueprint("settings", __name__, url_prefix="/settings")
@@ -59,11 +59,18 @@ def _save_settings(data: dict) -> None:
         raise
 
 
+# The sub-pages that a link from another section can open: /settings?tab=<name>.
+LINKED_TABS = ("mailing", "wizard")
+
+
 @settings_bp.get("")
 @settings_bp.get("/")
 @login_required
 def page():
-    return render_template("settings/index.html")
+    tab = request.args.get("tab")
+    return render_template(
+        "settings/index.html", first_tab=tab if tab in LINKED_TABS else "general"
+    )
 
 
 @settings_bp.route("/scan-libraries", methods=["POST"])
@@ -72,14 +79,10 @@ def scan_libraries():
     # 1) credentials: prefer form → fallback to DB
     s = {r.key: r.value for r in Settings.query.all()}
     stype = request.form.get("server_type") or s.get("server_type")
-    url = request.form.get("server_url") or s.get("server_url")
-    key = request.form.get("api_key") or s.get("api_key")
-
-    if stype == "romm" and (not key):
-        username = request.form.get("server_username")
-        password = request.form.get("server_password")
-        if username and password:
-            key = base64.b64encode(f"{username}:{password}".encode()).decode()
+    typed = {**request.form.to_dict(), "server_type": stype}
+    server_form.read_connection(typed)
+    url = typed["server_url"] or s.get("server_url")
+    key = typed.get("api_key") or s.get("api_key")
 
     if not url or not key:
         missing_fields = []
@@ -147,7 +150,7 @@ def general_settings():
         flash(_("Settings saved successfully!"), "success")
         # Reload settings from database and create a fresh form to display updated values
         current = _load_settings()
-        form = GeneralSettingsForm(data=current)
+        form = GeneralSettingsForm(formdata=None, data=current)
 
     app_version = os.getenv("APP_VERSION", "dev")
 
@@ -156,6 +159,56 @@ def general_settings():
             "settings/general.html", form=form, app_version=app_version
         )
     return redirect(url_for("settings.page"))
+
+
+@settings_bp.route("/mailing", methods=["GET", "POST"])
+@login_required
+def mailing_settings():
+    form = MailingSettingsForm(
+        formdata=request.form if request.method == "POST" else None,
+        data=guest_email.get_smtp_settings(),
+    )
+    if form.validate_on_submit():
+        guest_email.save_smtp_settings(form.data)
+        flash(_("Mailing settings saved successfully!"), "success")
+        form = MailingSettingsForm(formdata=None, data=guest_email.get_smtp_settings())
+
+    if request.headers.get("HX-Request"):
+        return render_template(
+            "settings/mailing.html",
+            form=form,
+            has_saved_password=guest_email.has_smtp_password(),
+            failure=guest_email.last_failure(),
+        )
+    if request.method == "POST":
+        return redirect(url_for("settings.mailing_settings"))
+    return render_template("settings/index.html", first_tab="mailing")
+
+
+@settings_bp.route("/mailing/test", methods=["POST"])
+@login_required
+def send_test_email():
+    """Send a test email with the settings of the form, saved or not (htmx)."""
+    form = MailingSettingsForm()
+    form.smtp_enabled.data = True  # a test needs the host and the sender
+    address = request.form.get("test_address", "").strip()
+    error = None
+    if not form.validate():
+        name, [problem, *_others] = next(iter(form.errors.items()))
+        problem = f"{form[name].label.text}: {problem}"
+    elif not guest_email.is_address(address):
+        problem = _("Enter one email address for the test.")
+    else:
+        error = guest_email.send_test_email(form.data, address)
+        problem = smtp.REASONS[error.reason] if error else None
+        if error is None:
+            guest_email.clear_failure()
+    return render_template(
+        "_partials/test_email_result.html",
+        address=address,
+        problem=problem,
+        answer=error.answer if error else "",
+    )
 
 
 @settings_bp.route("/clean-expired-users", methods=["POST"])

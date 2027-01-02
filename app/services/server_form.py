@@ -16,11 +16,13 @@ from flask_babel import gettext as _
 
 from app.extensions import db
 from app.models import Library, MediaServer
+from app.services import left_out_accounts
 from app.services.media.service import (
     check_server_connection,
     invalidate_server_caches,
     list_users_for_server,
 )
+from app.services.server_address import parse_lines, store
 from app.utils.urls import http_url
 
 
@@ -35,8 +37,27 @@ def typed_values(form: Mapping[str, str]) -> dict[str, str]:
     return values
 
 
-def add_romm_token(data: dict) -> None:
-    """For RomM, put the token of server_username and server_password in api_key."""
+def _clean_key(server_type: str | None, key: str) -> str:
+    """*key* without the white space at its start and its end.
+
+    A server refuses a key that was copied with a space. The "key" of
+    Navidrome is the password of an account. A password can start or end with
+    a space, so it stays exactly as it is.
+    """
+    return key if server_type == "navidrome" else key.strip()
+
+
+def read_connection(data: dict) -> None:
+    """Put the address and the key that Wizarr uses in *data*.
+
+    Each form of a server uses this function. ``data["server_url"]`` and
+    ``data["api_key"]`` lose the white space at the start and the end
+    (``_clean_key``). Nothing inside them changes. For RomM, the key is the
+    token of server_username and server_password.
+    """
+    data["server_url"] = (data.get("server_url") or "").strip()
+    if key := data.get("api_key"):
+        data["api_key"] = _clean_key(data.get("server_type"), key)
     if data.get("server_type") != "romm":
         return
     username = (data.get("server_username") or "").strip()
@@ -54,17 +75,19 @@ def connection_unchanged(server: MediaServer, data: dict) -> bool:
     username and password: the form does not show the stored password, so
     an empty password field is a changed key.
 
-    The values are compared as the edit route stores them, with no change:
-    a space or a slash more in the URL is a new URL, and it is checked. Only
-    a key that is not there and an empty key are the same, because the
-    connection uses an empty key for both.
+    The values are compared as the edit route stores them: a slash more in
+    the URL is a new URL, and it is checked. The white space that
+    ``read_connection`` removes is not a change, also when the stored URL or
+    key still has it: the save removes it. A key that is not there is the
+    same as an empty key.
     """
     typed = dict(data)
-    add_romm_token(typed)
+    read_connection(typed)
     return (
         typed.get("server_type") == server.server_type
-        and typed.get("server_url") == server.url
-        and (typed.get("api_key") or "") == (server.api_key or "")
+        and typed["server_url"] == server.url.strip()
+        and (typed.get("api_key") or "")
+        == _clean_key(server.server_type, server.api_key or "")
     )
 
 
@@ -83,7 +106,11 @@ def check_connection(data: dict, *, connect: bool = True) -> tuple[bool, str]:
     external_url = (data.get("external_url") or "").strip()
     if external_url and not http_url(external_url):
         return False, _("External URL must start with http:// or https://")
-    add_romm_token(data)
+    try:
+        parse_lines(data.get("external_urls_by_address"))
+    except ValueError as exc:
+        return False, str(exc)
+    read_connection(data)
     if not connect:
         return True, ""
     return check_server_connection(
@@ -111,6 +138,10 @@ def create_server(data: dict, libraries: list[str] | None = None) -> MediaServer
     server.hide_users_from_login = bool(data.get("hide_users_from_login"))
     server.verified = True
     db.session.add(server)
+    db.session.flush()  # gives the server its ID
+    # Also without the field: a new server can reuse the ID of a deleted one.
+    left_out_accounts.clear(server.id)
+    store(server.id, parse_lines(data.get("external_urls_by_address")))
     db.session.commit()
 
     if libraries:

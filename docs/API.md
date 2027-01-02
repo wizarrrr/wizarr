@@ -68,8 +68,62 @@ response = requests.post(
 
 if response.status_code == 201:
     invitation = response.json()
-    print(f"Invitation URL: {invitation['invitation']['url']}")
+    # "url" is a path, for example /j/ABC123DEF4
+    print(f"Invitation URL: https://join.example.com{invitation['invitation']['url']}")
 ```
+
+### Make a Full Link
+
+The `url` of an invitation (`/j/<code>`) and of a password reset (`/reset/<code>`) is a path, without a host. To make a full link, put the address that your guests use before it, for example `https://join.example.com` + `/j/ABC123DEF4`. The **Public Address** setting does not change this value.
+
+### Invitations for a Number of People
+
+Add `max_people` to `POST /api/invitations` to make an invitation that a set number of people can use:
+
+```bash
+curl -X POST -H "X-API-Key: your_api_key_here" -H "Content-Type: application/json" \
+     -d '{"server_ids": [1], "expires_in_days": 7, "max_people": 5}' \
+     "http://your-wizarr-instance/api/invitations"
+```
+
+| Field | Description |
+| --- | --- |
+| `max_people` | Optional. The number of people, from 2 to 1000. Without it, or with `null`, `unlimited` works as before: `true` is the default, and `false` is for one person. |
+| `unlimited` | With `max_people`, the default is `false`. The two together (`"unlimited": true`) give the status `400`. |
+
+The answers of `GET /api/invitations` and `POST /api/invitations` have two fields for this:
+
+| Field | Description |
+| --- | --- |
+| `max_people` | The number of people, or `null` for an invitation for one person or an unlimited invitation. |
+| `places_used` | The number of people who joined, or `null` when `max_people` is `null`. |
+
+The `status` becomes `used` only when all places are used. One person takes one place, on one server or on many. When you delete a guest, the place stays used. See [Invitations](using-wizarr/invitations.md).
+
+### Label, Name and Message
+
+`POST /api/invitations` takes three optional texts, and the answers of `GET /api/invitations` and `POST /api/invitations` have them:
+
+| Field | Description |
+| --- | --- |
+| `label` | A note for the admins, 100 characters or fewer. Guests never see it. |
+| `guest_name` | The name of the guest for the [wizard steps](using-wizarr/customise-steps.md#variables-of-the-invitation), 100 characters or fewer. |
+| `guest_message` | The message for the guest for the wizard steps, 1000 characters or fewer. |
+
+Everybody who has the link can read `guest_name` and `guest_message`. Without a text, the value is `null`. A text that is too long gives the status `400`.
+
+The **Invitation defaults** in the settings have no effect on the API.
+
+### Delete or Disable a User
+
+- `DELETE /api/users/{id}` deletes the account on the media server, and then the user in Wizarr.
+- `POST /api/users/{id}/disable` disables the account on the media server. Plex, Navidrome, Drop and Calibre-Web NextGen cannot disable an account: there, Wizarr deletes the user.
+
+When the media server refuses the request or does not answer, the status is `502`, the JSON body has an `error`, and the user stays in Wizarr. Try again later. A disable that fails never deletes the user. An account that the server no longer has counts as deleted, but not on Calibre-Web NextGen: see [Calibre-Web NextGen](cwng/README.md).
+
+### Enable a User
+
+`POST /api/users/{id}/enable` enables the account on the media server, but keeps the expiry date. Wizarr disables an account with an expiry date in the past again (or deletes it, if **Expiry Action** is now **Delete User**), so change the date first with `PUT /api/users/{id}/update-expiry`.
 
 ### Activity Statistics
 

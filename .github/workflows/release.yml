@@ -39,18 +39,29 @@ jobs:
             
             -   name: Determine version
                 id: version
+                env:
+                  INPUT_VERSION: ${{ inputs.version }}
+                  RELEASE_TAG: ${{ github.event.release.tag_name }}
                 run: |
-                  if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-                    VERSION="${{ inputs.version }}"
+                  if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+                    VERSION="$INPUT_VERSION"
                     if [[ "$VERSION" == "latest" ]]; then
                       # Get version from pyproject.toml
                       VERSION=$(grep '^version = ' pyproject.toml | head -1 | sed 's/version = "\(.*\)"/\1/' || echo "latest")
                     fi
                   else
                     # From release event
-                    VERSION="${{ github.event.release.tag_name }}"
+                    VERSION="$RELEASE_TAG"
                   fi
-                  
+
+                  # Accept "latest" and the forms of all tags until now, for
+                  # example v2026.12.2, 2025.5b, 2025.8.4rc2 or v4.2.0-beta.1
+                  VERSION_FORMAT='^v?[0-9]+(\.[0-9a-z]+){1,2}(-[a-z]+(\.[0-9]+)?)?$'
+                  if [[ "$VERSION" != "latest" && ! "$VERSION" =~ $VERSION_FORMAT ]]; then
+                    echo "::error::The version must be a release tag such as v2025.9.1, or latest. No image was built."
+                    exit 1
+                  fi
+
                   echo "Building version: $VERSION"
                   echo "version=$VERSION" >> $GITHUB_OUTPUT
                   
@@ -76,6 +87,14 @@ jobs:
             - name: Set up Docker Buildx
               uses: docker/setup-buildx-action@v4
 
+            # The labels of this repository. Without them, the image keeps the
+            # labels of its uv base image.
+            -   name: Set the image labels
+                id: meta
+                uses: docker/metadata-action@v6
+                with:
+                    tags: type=raw,value=${{ steps.version.outputs.tag_name }}
+
             -   name: Build & push stable release image
                 uses: docker/build-push-action@v7
                 with:
@@ -85,5 +104,6 @@ jobs:
                     tags: |
                         ghcr.io/${{ github.repository_owner }}/wizarr:latest
                         ghcr.io/${{ github.repository_owner }}/wizarr:${{ steps.version.outputs.tag_name }}
+                    labels: ${{ steps.meta.outputs.labels }}
                     build-args: |
                         APP_VERSION=${{ steps.version.outputs.version }}

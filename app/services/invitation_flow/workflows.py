@@ -10,6 +10,7 @@ from flask import session, url_for
 from flask_babel import gettext as _
 
 from app.models import Invitation, MediaServer
+from app.services.identity_linking import link_accounts_of_join
 from app.services.media.service import get_client_for_media_server
 from app.services.ombi_client import invite_user_to_connections
 
@@ -30,11 +31,11 @@ def _create_join_form_template_data(
     error: str | None = None,
 ) -> dict[str, Any]:
     """Build the complete template context for form-based invite screens."""
-    from app.forms.join import JoinForm
+    from app.services.join_email import join_form
     from app.services.server_name_resolver import resolve_invitation_server_name
 
     if form is None:
-        form = JoinForm()
+        form = join_form(invitation, servers)
     form.code.data = invitation.code
 
     primary_server = servers[0] if servers else None
@@ -87,6 +88,7 @@ class InvitationWorkflow(ABC):
         """Process account creation for multiple servers."""
         successful = []
         failed = []
+        joined = set()  # the ids of the users of this join
 
         for server in servers:
             try:
@@ -108,7 +110,11 @@ class InvitationWorkflow(ABC):
 
                     # Mark invitation as used for this server
                     from app.models import Invitation
-                    from app.services.invites import find_joined_user, mark_server_used
+                    from app.services.invites import (
+                        accounts_of_guest,
+                        find_joined_user,
+                        mark_server_used,
+                    )
 
                     invitation = Invitation.query.filter_by(
                         code=invitation_code
@@ -130,10 +136,15 @@ class InvitationWorkflow(ABC):
                         # Only set used_by for unlimited invites if not already set
                         # For limited invites, used_by should track the single user
                         if user and (
-                            not invitation.unlimited or not invitation.used_by
+                            not (invitation.unlimited or invitation.max_people)
+                            or not invitation.used_by
                         ):
                             invitation.used_by = user  # type: ignore
+                        if user:
+                            joined.add(user.id)
                         mark_server_used(invitation, server.id, user)
+                        # With a number of people: also from an earlier request.
+                        joined |= accounts_of_guest(invitation)
 
                     # Invite user to connected external services (Ombi/Overseerr)
                     try:
@@ -174,17 +185,22 @@ class InvitationWorkflow(ABC):
                     )
                 )
 
+        if not form_data.get("email"):
+            link_accounts_of_join([*joined])
         return successful, failed
 
     def _validate_join_form(
-        self, form_data: dict[str, Any]
+        self,
+        invitation: Invitation,
+        servers: list[MediaServer],
+        form_data: dict[str, Any],
     ) -> tuple[bool, dict[str, Any], Any]:
         """Validate submitted account data using the public join form rules."""
         from werkzeug.datastructures import MultiDict
 
-        from app.forms.join import JoinForm
+        from app.services.join_email import join_form
 
-        form = JoinForm(formdata=MultiDict(form_data))
+        form = join_form(invitation, servers, formdata=MultiDict(form_data))
         if not form.validate():
             return False, form_data, form
 
@@ -192,7 +208,7 @@ class InvitationWorkflow(ABC):
         validated_data.update(
             {
                 "username": form.username.data or "",
-                "email": form.email.data or "",
+                "email": form.data.get("email") or "",
                 "password": form.password.data or "",
                 "confirm_password": form.confirm_password.data or "",
                 "code": form.code.data or "",
@@ -263,7 +279,9 @@ class FormBasedWorkflow(InvitationWorkflow):
         form_data: dict[str, Any],
     ) -> InvitationResult:
         """Process form submission."""
-        form_valid, validated_data, form = self._validate_join_form(form_data)
+        form_valid, validated_data, form = self._validate_join_form(
+            invitation, servers, form_data
+        )
         if not form_valid:
             return self._create_auth_error_result(
                 invitation,
@@ -340,10 +358,42 @@ class FormBasedWorkflow(InvitationWorkflow):
                 {"is_ldap_user": True}, synchronize_session=False
             )
             db.session.commit()
+            self._use_ldap_login(successful, form_data, invitation.code)
 
         if successful:
             return self._create_success_result(invitation, successful, failed)
         return self._create_server_error_result(invitation, servers, failed)
+
+    def _use_ldap_login(
+        self,
+        successful: list[ServerResult],
+        form_data: dict[str, Any],
+        invitation_code: str,
+    ) -> None:
+        """Connect the new media accounts to the new directory user.
+
+        The accounts work without it, so an error does not fail the join.
+        """
+        from app.services.invites import find_joined_user
+
+        username = form_data.get("username", "")
+        for result in successful:
+            try:
+                user = find_joined_user(
+                    invitation_code,
+                    result.server.id,
+                    username=username,
+                    email=form_data.get("email", ""),
+                )
+                if user:
+                    client = get_client_for_media_server(result.server)
+                    client.use_ldap_login(
+                        user.token, username, form_data.get("password", "")
+                    )
+            except Exception:
+                self.logger.exception(
+                    "Could not set the LDAP login on server %s", result.server.name
+                )
 
     def _create_auth_error_result(
         self,

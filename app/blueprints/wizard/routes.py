@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any, cast
 from uuid import uuid4
 
 import frontmatter
@@ -16,10 +17,11 @@ from flask import (
     url_for,
 )
 from flask_babel import _
-from flask_login import current_user, login_required
+from flask_login import current_user
 from sqlalchemy.orm import joinedload
 
 from app.extensions import db, login_manager
+from app.jinja_filters import localized_date
 from app.models import (
     Invitation,
     MediaServer,
@@ -28,9 +30,21 @@ from app.models import (
     WizardBundleStep,
     WizardStep,
 )
+from app.services import cwng_unseen, left_out_accounts, server_address
+from app.services.invitation_flow import InvitationFlowManager
+from app.services.invitation_flow.summary import InviteSummary
 from app.services.invite_code_manager import InviteCodeManager
 from app.services.ombi_client import run_all_importers
-from app.services.wizard_access import public_wizard_guides, wizard_acl_enabled
+from app.services.server_address import external_url_for_visitor
+from app.services.server_name_resolver import resolve_invitation_server_name
+from app.services.wizard_access import (
+    bundle_steps,
+    get_bundle,
+    public_bundle_steps,
+    public_wizard_bundles,
+    public_wizard_guides,
+    wizard_acl_enabled,
+)
 from app.utils.urls import http_url
 
 wizard_bp = Blueprint("wizard", __name__, url_prefix="/wizard")
@@ -91,36 +105,63 @@ def restrict_wizard():
 
 
 # ─── helpers ────────────────────────────────────────────────────
-def _get_server_context(server_type: str) -> dict[str, str | None]:
-    """Get server-specific context variables for a given server type"""
-    # Find the server for this specific server type
-    # Priority: 1) From invitation servers, 2) First server of this type
+def _session_invitation(phase: str | None = None) -> Invitation | None:
+    """The invitation of this visitor, or None.
 
-    server = None
+    After the join, ``wizard_access`` has its code. Before the join,
+    InviteCodeManager has the code of the link that the visitor opened; that
+    link must still be valid. A guest of one invitation can open the link of
+    a second one, so the steps before the join (phase "pre") use the open
+    link first.
+    """
 
-    # 1️⃣ Check if we have an invitation with specific servers
-    inv_code = session.get("wizard_access")
-    if inv_code:
-        inv = Invitation.query.filter_by(code=inv_code).first()
-        if inv and inv.servers:
-            # Find the server of the requested type
-            server = next(
-                (s for s in inv.servers if s.server_type == server_type), None
-            )
+    def joined() -> Invitation | None:
+        code = session.get("wizard_access")
+        if not code:
+            return None
+        return Invitation.query.filter(
+            db.func.lower(Invitation.code) == code.lower()
+        ).first()
 
-    # 2️⃣ Fallback to first server of this type
-    if server is None:
-        server = MediaServer.query.filter_by(server_type=server_type).first()
+    def opened() -> Invitation | None:
+        code = InviteCodeManager.get_invite_code()
+        return InviteCodeManager.validate_invite_code(code)[1]
 
-    # 3️⃣ Last resort: any server
-    if server is None:
-        server = MediaServer.query.first()
+    if phase == "pre":
+        return opened() or joined()
+    return joined() or opened()
 
-    context = {}
+
+def _get_server_context(
+    server_type: str, phase: str | None = None
+) -> dict[str, str | int | None]:
+    """The variables of a step: its server and the invitation of the visitor.
+
+    The server is the first of these: the server of this type of the
+    invitation, any server of this type, any server of the invitation (a
+    "custom" step has no server type), any server.
+    """
+    invitation = _session_invitation(phase)
+    invited: list[MediaServer] = []
+    if invitation:
+        invited = list(invitation.servers) or (
+            [invitation.server] if invitation.server else []
+        )
+    server = (
+        next((s for s in invited if s.server_type == server_type), None)
+        or MediaServer.query.filter_by(server_type=server_type).first()
+        or next(iter(invited), None)
+        or MediaServer.query.first()
+    )
+
+    context: dict[str, str | int | None] = _invitation_context(invitation, invited)
     if server:
         # Server-specific variables that steps can use
-        context["external_url"] = server.external_url or server.url or ""
-        context["server_url"] = server.url or ""
+        # Both names give the address for the users: the external URL when
+        # the server has one. The internal URL is for Wizarr only. _settings
+        # gives the same value for settings.server_url.
+        context["external_url"] = external_url_for_visitor(server) or server.url or ""
+        context["server_url"] = context["external_url"]
         context["server_name"] = getattr(server, "name", "") or ""
         context["server_type"] = server.server_type
     else:
@@ -133,12 +174,42 @@ def _get_server_context(server_type: str) -> dict[str, str | None]:
     return context
 
 
-def _step_server_name(server_type: str | None) -> str:
+def _invitation_context(
+    invitation: Invitation | None, servers: list[MediaServer]
+) -> dict[str, str | int | None]:
+    """The variables of the invitation. A variable without a value is empty.
+
+    The label is not here: only admins can see it.
+    """
+    summary = InviteSummary(invitation, servers) if invitation else None
+    return {
+        "guest_name": (invitation.guest_name if invitation else None) or "",
+        "guest_message": (invitation.guest_message if invitation else None) or "",
+        "invite_expires": (
+            localized_date(summary.expires) if summary and summary.expires else ""
+        ),
+        "access_days": (summary.duration_days if summary else None) or "",
+    }
+
+
+def _step_server_name(server_type: str | None, phase: str | None = None) -> str:
     """The name of the server of this type, for the line above the step."""
     if not server_type:
         return ""
-    context = _get_server_context(server_type)
-    return context["server_name"] if context["server_type"] == server_type else ""
+    context = _get_server_context(server_type, phase)
+    if context["server_type"] != server_type:
+        return ""
+    return str(context["server_name"])
+
+
+def _preview_name(phase: str) -> str | None:
+    """The name for the link preview of a step before the join, else None."""
+    code = InviteCodeManager.get_invite_code() if phase == "pre" else None
+    invitation = InviteCodeManager.validate_invite_code(code)[1]
+    if invitation is None:
+        return None
+    servers = InvitationFlowManager()._get_invitation_servers(invitation)
+    return resolve_invitation_server_name(servers)
 
 
 def _settings() -> dict[str, str | None]:
@@ -153,8 +224,18 @@ def _settings() -> dict[str, str | None]:
         "server_name",
     }
 
+    # Only Wizarr reads these lists of accounts and addresses. An imported step
+    # can show each value that it gets.
+    PRIVATE_KEYS = {
+        cwng_unseen.SETTING_KEY,
+        left_out_accounts.SETTING_KEY,
+        server_address.SETTING_KEY,
+    }
+
     data: dict[str, str | None] = {
-        s.key: s.value for s in Settings.query.all() if s.key not in LEGACY_KEYS
+        s.key: s.value
+        for s in Settings.query.all()
+        if s.key not in LEGACY_KEYS | PRIVATE_KEYS and not s.key.startswith("smtp_")
     }
 
     # ------------------------------------------------------------------
@@ -183,9 +264,10 @@ def _settings() -> dict[str, str | None]:
     # reference ``settings.server_*`` continue to work seamlessly.
     if srv is not None:
         data["server_type"] = srv.server_type
-        data["server_url"] = srv.external_url or srv.url
-        if srv.external_url:
-            data["external_url"] = srv.external_url
+        external_url = external_url_for_visitor(srv)
+        data["server_url"] = external_url or srv.url
+        if external_url:
+            data["external_url"] = external_url
         if getattr(srv, "name", None):
             data["server_name"] = srv.name
 
@@ -300,7 +382,11 @@ def _render(post, ctx: dict, server_type: str | None = None) -> str:
     Handles rendering errors gracefully by logging and returning error message.
     Requirement 13.6: Graceful degradation for missing/broken steps.
     """
-    from app.services.wizard_templates import render_wizard_template, wizard_context
+    from app.services.wizard_templates import (
+        render_wizard_template,
+        with_plain_guest_texts,
+        wizard_context,
+    )
     from app.services.wizard_widgets import (
         WIDGET_PATTERN,
         process_card_delimiters,
@@ -322,7 +408,9 @@ def _render(post, ctx: dict, server_type: str | None = None) -> str:
             return token
 
         source = WIDGET_PATTERN.sub(save_widget, post.content)
-        rendered_content = render_wizard_template(source, render_ctx)
+        rendered_content = render_wizard_template(
+            source, with_plain_guest_texts(render_ctx)
+        )
         for token, widget_source in widget_calls.items():
             widget_html = (
                 process_widget_placeholders(
@@ -387,7 +475,7 @@ def _serve_wizard(
     post = steps[idx]
 
     # Merge server-specific context (external_url, server_url, etc.) into config
-    server_ctx = _get_server_context(server)
+    server_ctx = _get_server_context(server, phase)
     html = _render(post, cfg | server_ctx | {"_": _}, server_type=server)
 
     # Determine if this step requires interaction
@@ -424,7 +512,8 @@ def _serve_wizard(
         max_idx=len(steps) - 1,
         server_type=server,
         current_server_type=server,
-        step_server_name=_step_server_name(server),
+        step_server_name=_step_server_name(server, phase),
+        preview_name=_preview_name(phase),
         direction=direction,
         require_interaction=require_interaction,
         phase=phase,  # NEW: Pass phase to template
@@ -805,7 +894,7 @@ def _done_servers(code: str | None) -> list[dict[str, str | None]]:
         {
             "name": server.name,
             "server_type": server.server_type,
-            "url": http_url(server.external_url),
+            "url": http_url(external_url_for_visitor(server)),
         }
         for server in servers
     ]
@@ -838,8 +927,8 @@ def complete():
                 [invitation.server] if invitation.server else []
             )
             if servers:
-                srv = servers[0]  # type: ignore
-                media_server_url = srv.external_url or srv.url
+                srv = cast(Any, servers)[0]
+                media_server_url = external_url_for_visitor(srv) or srv.url
 
     servers = _done_servers(invite_code or session.get("wizard_access"))
 
@@ -907,9 +996,14 @@ def no_access():
 
     It tells invited users to open the link from their invitation. If the
     wizard is public ("Protect Wizard Access" is off), it links to the wizard
-    steps of each server type. This page never redirects.
+    steps of each server type and to each bundle that is a public guide.
+    This page never redirects.
     """
-    return render_template("wizard/no_access.html", guides=public_wizard_guides())
+    return render_template(
+        "wizard/no_access.html",
+        guides=public_wizard_guides(),
+        bundles=public_wizard_bundles(),
+    )
 
 
 @wizard_bp.route("/<server>/<int:idx>")
@@ -1054,7 +1148,7 @@ def combo(category: str, idx: int = 0):
 
     post = steps[idx]
     # Merge server-specific context for the current step's server
-    server_ctx = _get_server_context(current_server_type)
+    server_ctx = _get_server_context(current_server_type, phase)
     html = _render(post, cfg | server_ctx | {"_": _}, server_type=current_server_type)
 
     require_interaction = False
@@ -1085,7 +1179,8 @@ def combo(category: str, idx: int = 0):
         step_phase=phase,  # Pass step_phase to enable phase badge display
         # Pass current server type for display
         current_server_type=current_server_type,
-        step_server_name=_step_server_name(current_server_type),
+        step_server_name=_step_server_name(current_server_type, phase),
+        preview_name=_preview_name(phase),
         completion_url=completion_url,
         completion_label=completion_label,
     )
@@ -1243,7 +1338,9 @@ def bundle_view(idx: int):
         settings = _settings()
         html = _render(
             post,
-            settings | {"_": _} | _get_server_context(current_server_type or ""),
+            settings
+            | {"_": _}
+            | _get_server_context(current_server_type or "", phase_context),
             server_type=current_server_type,
         )
     except Exception as e:
@@ -1294,7 +1391,8 @@ def bundle_view(idx: int):
         max_idx=len(steps) - 1,
         server_type="bundle",
         current_server_type=current_server_type,
-        step_server_name=_step_server_name(current_server_type),
+        step_server_name=_step_server_name(current_server_type, phase_context),
+        preview_name=_preview_name(phase_context),
         direction=request.values.get("dir", ""),
         require_interaction=require_interaction,
         phase=phase,  # Phase determined by current step's category
@@ -1318,156 +1416,127 @@ def bundle_view(idx: int):
     return response
 
 
-# ─── bundle preview route (admin) ──────────────────────────────
+# ─── bundle as a public guide, bundle preview (admin) ──────────
 
 
-@wizard_bp.route("/bundle-preview/<int:bundle_id>/<int:idx>")
-@login_required
-def bundle_preview(bundle_id: int, idx: int):
-    """Admin preview for custom bundles.
+class _StepRow:
+    """A WizardStep with the interface of frontmatter.Post that _render uses."""
 
-    Only admins can open it: an invitee sees the bundle of the invitation
-    through bundle_view.
+    __slots__ = ("_require", "content")
 
-    Displays all bundle steps (both pre_invite and post_invite) in sequence,
-    similar to how the regular wizard preview works for server-specific steps.
+    def __init__(self, row: WizardStep):
+        self.content = row.markdown
+        self._require = bool(getattr(row, "require_interaction", False))
+
+    def get(self, key, default=None):
+        if key == "require":
+            return self._require
+        return default
+
+
+def _serve_bundle_step(
+    bundle_id: int,
+    idx: int,
+    steps: list[WizardStep],
+    phases: list[str],
+    *,
+    public: bool,
+):
+    """Render one step of a bundle for bundle_preview or public_bundle.
+
+    ``public`` is for the public guide: the Previous / Next links stay on
+    /wizard/guide and the step has no labels of the admin preview.
     """
-    try:
-        bundle = db.session.get(WizardBundle, bundle_id)
-    except Exception as e:
-        current_app.logger.error(
-            f"Error loading wizard bundle {bundle_id} for preview: {e}", exc_info=True
-        )
-        abort(404)
-
-    if not bundle:
-        current_app.logger.warning(f"Bundle {bundle_id} not found for preview")
-        abort(404)
-
-    # Load all ordered steps (both pre and post) for preview
-    try:
-        ordered = (
-            WizardBundleStep.query.filter_by(bundle_id=bundle_id)
-            .options(joinedload(WizardBundleStep.step))  # type: ignore
-            .order_by(WizardBundleStep.position)
-            .all()
-        )
-    except Exception as e:
-        current_app.logger.error(
-            f"Error loading steps for bundle {bundle_id} preview: {e}", exc_info=True
-        )
-        abort(404)
-
-    # Get all steps with valid step references, ordered by position
-    # Group by category to show pre_invite first, then post_invite
-    pre_steps = [
-        assoc.step
-        for assoc in ordered
-        if assoc.step and assoc.step.category == "pre_invite"
-    ]
-    post_steps = [
-        assoc.step
-        for assoc in ordered
-        if assoc.step and assoc.step.category == "post_invite"
-    ]
-
-    # Combine: pre_invite first, then post_invite
-    steps_raw = pre_steps + post_steps
-
-    # Track which phase each step belongs to for display
-    phases = ["pre"] * len(pre_steps) + ["post"] * len(post_steps)
-
-    if not steps_raw:
-        flash(_("This bundle has no steps to preview."), "info")
-        return redirect(url_for("settings.settings_wizard"))
-
-    # Adapter for frontmatter-like interface
-    class _RowAdapter:
-        __slots__ = ("_require", "content")
-
-        def __init__(self, row: WizardStep):
-            self.content = row.markdown
-            self._require = bool(getattr(row, "require_interaction", False))
-
-        def get(self, key, default=None):
-            if key == "require":
-                return self._require
-            return default
-
-    steps = [_RowAdapter(s) for s in steps_raw]
     idx = max(0, min(idx, len(steps) - 1))
+    step = steps[idx]
+    post = _StepRow(step)
+    current_server_type = step.server_type
 
-    # Get the server type and category for the current step
-    current_server_type = steps_raw[idx].server_type if idx < len(steps_raw) else None
-    current_phase = phases[idx] if idx < len(phases) else "post"
+    context = _settings() | {"_": _} | _get_server_context(current_server_type or "")
+    html = _render(post, context, server_type=current_server_type)
 
-    post = steps[idx]
-
-    # Render with error handling
-    try:
-        settings = _settings()
-        html = _render(
-            post,
-            settings | {"_": _} | _get_server_context(current_server_type or ""),
-            server_type=current_server_type,
-        )
-    except Exception as e:
-        current_app.logger.error(
-            f"Error rendering bundle preview step {idx} for bundle {bundle_id}: {e}",
-            exc_info=True,
-        )
-        html = f"""
-        <div class="alert alert-error">
-            <h3>{_("Error Loading Step")}</h3>
-            <p>{
-            _(
-                "This step could not be loaded. Please contact the "
-                "administrator or skip to the next step."
-            )
-        }</p>
-        </div>
-        """
-
-    require_interaction = False
-    try:
-        require_interaction = bool(
-            getattr(post, "get", lambda _k, _d=None: None)("require", False)
-        )
-    except Exception:
-        require_interaction = False
-
-    # Determine which template to use based on request type
-    if not request.headers.get("HX-Request"):
-        page = "wizard/frame.html"
-    else:
-        page = "wizard/_content.html"
-
+    require_interaction = bool(post.get("require", False))
+    is_htmx = bool(request.headers.get("HX-Request"))
     response = render_template(
-        page,
+        "wizard/_content.html" if is_htmx else "wizard/frame.html",
         body_html=html,
         idx=idx,
         max_idx=len(steps) - 1,
         server_type="bundle",
         current_server_type=current_server_type,
         step_server_name=_step_server_name(current_server_type),
-        bundle_id=bundle_id,  # Pass bundle_id for navigation URLs
+        bundle_id=bundle_id,
+        # The endpoint of the Previous / Next links (wizard/steps.html).
+        bundle_step_endpoint=(
+            "wizard.public_bundle" if public else "wizard.bundle_preview"
+        ),
         direction=request.values.get("dir", ""),
         require_interaction=require_interaction,
-        phase="preview",  # Preview mode for admin
-        step_phase=current_phase,
+        phase="guide" if public else "preview",
+        step_phase=phases[idx],
         completion_url=None,
         completion_label=None,
-        is_bundle_preview=True,  # Flag to help template generate correct URLs
+        is_bundle_preview=not public,
     )
+    if not is_htmx:
+        return response
 
-    # Add custom headers for client-side updates (HTMX requests only)
-    if request.headers.get("HX-Request"):
-        resp = make_response(response)
-        resp.headers["X-Wizard-Idx"] = str(idx)
-        resp.headers["X-Require-Interaction"] = (
-            "true" if require_interaction else "false"
-        )
-        resp.headers["X-Wizard-Step-Phase"] = current_phase
-        return resp
+    # The state for js/pages/wizard.js.
+    resp = make_response(response)
+    resp.headers["X-Wizard-Idx"] = str(idx)
+    resp.headers["X-Require-Interaction"] = "true" if require_interaction else "false"
+    resp.headers["X-Wizard-Step-Phase"] = phases[idx]
+    return resp
 
-    return response
+
+@wizard_bp.route("/guide/<int:bundle_id>/<int:idx>")
+def public_bundle(bundle_id: int, idx: int):
+    """A bundle as a setup guide for everyone (#1579).
+
+    It opens only for a bundle with "Public guide" on, and for a visitor
+    only when "Protect Wizard Access" is off: the rule of the guides of the
+    server types in step(). A private bundle, a bundle without steps and an
+    ID that does not exist give the same answer, also to an admin: 404, or
+    the sign-in when the wizard is protected.
+    """
+    is_admin = current_user.is_authenticated
+    if not is_admin and wizard_acl_enabled():
+        return login_manager.unauthorized()
+    guide = public_bundle_steps(bundle_id, for_admin=is_admin)
+    if guide is None:
+        abort(404)
+    steps, phases = guide
+    return _serve_bundle_step(bundle_id, idx, steps, phases, public=True)
+
+
+@wizard_bp.route("/bundle-preview/<int:bundle_id>/<int:idx>")
+def bundle_preview(bundle_id: int, idx: int):
+    """Admin preview for custom bundles.
+
+    Only admins can open it: an invitee sees the bundle of the invitation
+    through bundle_view. Until v2026.12.1 everyone could open this address,
+    and admins shared it. So a visitor goes to the public guide, but only
+    for a bundle that is a public guide now. For all other bundles and IDs
+    the visitor gets the sign-in, as before.
+
+    Displays all bundle steps (both pre_invite and post_invite) in sequence,
+    similar to how the regular wizard preview works for server-specific steps.
+    """
+    if not current_user.is_authenticated:
+        if public_bundle_steps(bundle_id) is not None:
+            return redirect(
+                url_for("wizard.public_bundle", bundle_id=bundle_id, idx=idx)
+            )
+        return login_manager.unauthorized()
+
+    if get_bundle(bundle_id) is None:
+        current_app.logger.warning(f"Bundle {bundle_id} not found for preview")
+        abort(404)
+
+    steps, phases = bundle_steps(bundle_id)
+    if not steps:
+        flash(_("This bundle has no steps to preview."), "info")
+        # The bundle list shows the notice (settings/wizard/_sub_nav.html).
+        return redirect(url_for("wizard_admin.list_bundles"))
+
+    return _serve_bundle_step(bundle_id, idx, steps, phases, public=False)

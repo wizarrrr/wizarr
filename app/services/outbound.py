@@ -13,6 +13,9 @@ loopback and CGNAT addresses stay allowed. Wizarr refuses only:
   (IPv4-mapped, IPv4-compatible, NAT64 64:ff9b::/96, 6to4 2002::/16) is
   refused too.
 
+One link-local address is allowed: 169.254.1.2, the host machine under
+rootless Podman. An IPv6 address that carries it is still refused.
+
 ``url_error`` checks the text of a URL when an admin sends a form.
 ``guarded_session`` checks the address that each connection really goes to,
 so it also refuses a host name that resolves to a refused address. It follows
@@ -48,6 +51,11 @@ BLOCKED_NETWORKS = (
     ipaddress.ip_network("fd00:ec2::254/128"),
 )
 
+# Rootless Podman gives the host machine this address, so that the name
+# host.containers.internal works (--map-guest-addr, see --network pasta in
+# https://docs.podman.io/en/latest/markdown/podman-run.1.html).
+PODMAN_HOST_ADDRESS = ipaddress.IPv4Address("169.254.1.2")
+
 # IPv6 ranges whose last 32 bits are an IPv4 address. IPv4-mapped (::ffff:0:0/96)
 # and 6to4 (2002::/16) have their own properties on IPv6Address.
 _NAT64 = ipaddress.ip_network("64:ff9b::/96")
@@ -58,8 +66,8 @@ class BlockedURLError(requests.exceptions.InvalidURL):
     """Wizarr refused to send a request to this URL."""
 
 
-class _BlockedAddress(Exception):
-    """Raised inside urllib3 when a connection reaches a refused address.
+class BlockedAddress(Exception):
+    """Raised by ``check_peer`` when a connection reaches a refused address.
 
     It is not an OSError, so urllib3 does not retry it or wrap it.
     ``_GuardedAdapter.send`` changes it into a ``BlockedURLError``.
@@ -89,6 +97,7 @@ def _addresses_to_check(
 def _address_is_blocked(host: str) -> bool:
     """Return True when *host* is an IP address that ``BLOCKED_NETWORKS`` refuses.
 
+    ``PODMAN_HOST_ADDRESS`` is the only exception.
     A host name returns False: this function does not resolve names. Old IPv4
     forms such as ``2852039166`` or ``0xa9.0xfe.0xa9.0xfe`` are checked, because
     the system resolver accepts them as addresses.
@@ -102,6 +111,8 @@ def _address_is_blocked(host: str) -> bool:
             address = ipaddress.IPv4Address(socket.inet_aton(host))
         except OSError:
             return False
+    if address == PODMAN_HOST_ADDRESS:
+        return False
     return any(
         candidate in network
         for candidate in _addresses_to_check(address)
@@ -152,6 +163,13 @@ def url_error(url: str | None, *, check_scheme: bool = True) -> str | None:
     return None
 
 
+def host_error(host: str) -> str | None:
+    """As ``url_error``, for a host name or an IP address without a scheme."""
+    if _address_is_blocked(_ascii_host(host)):
+        return _blocked_message()
+    return None
+
+
 class OutboundURL:
     """WTForms validator that applies ``url_error``. An empty field passes."""
 
@@ -165,21 +183,22 @@ class OutboundURL:
 # ---------------------------------------------------------------------------
 
 
-def _check_peer(sock: socket.socket) -> socket.socket:
+def check_peer(sock: socket.socket) -> socket.socket:
+    """Return *sock*, or close it and raise when its other end is a refused address."""
     if _address_is_blocked(sock.getpeername()[0]):
         sock.close()
-        raise _BlockedAddress
+        raise BlockedAddress
     return sock
 
 
 class _GuardedHTTPConnection(HTTPConnection):
     def _new_conn(self) -> socket.socket:
-        return _check_peer(super()._new_conn())
+        return check_peer(super()._new_conn())
 
 
 class _GuardedHTTPSConnection(HTTPSConnection):
     def _new_conn(self) -> socket.socket:
-        return _check_peer(super()._new_conn())
+        return check_peer(super()._new_conn())
 
 
 class _GuardedHTTPConnectionPool(HTTPConnectionPool):
@@ -257,7 +276,7 @@ class _GuardedAdapter(HTTPAdapter):
     def send(self, request, *args, **kwargs):
         try:
             return super().send(request, *args, **kwargs)
-        except _BlockedAddress:
+        except BlockedAddress:
             raise BlockedURLError(_blocked_message(), request=request) from None
         except requests.RequestException as exc:
             redact_exception(exc)

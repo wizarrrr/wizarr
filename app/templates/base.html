@@ -62,13 +62,8 @@
     <title>
       {% block title %}
       {% endblock title %}
-    - {{ _(server_name) }}</title>
-    <meta property="og:title"
-          content="{% block og_title %}
-                   {% endblock og_title %}" />
-    <meta property="og:description"
-          content="{% block og_description %}
-                   {% endblock og_description %}" />
+    - {{ server_name }}</title>
+    {% include "public/_link_preview.html" %}
     <script>
         // On page load or when changing themes, best to add inline in `head` to avoid FOUC
         if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {

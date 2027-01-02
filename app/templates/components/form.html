@@ -10,7 +10,7 @@
 {% macro _messages(field_id, help, error) -%}
   {% if help %}<p id="{{ field_id }}-help" class="mt-1.5 text-meta text-fg-muted">{{ help }}</p>{% endif %}
   {% if error %}<p id="{{ field_id }}-error"
-   class="mt-1.5 text-meta font-medium text-danger">{{ error }}</p>{% endif %}
+                   class="mt-1.5 text-meta font-medium text-danger">{{ error }}</p>{% endif %}
 {%- endmacro %}
 {% macro _label(field_id, label, required) -%}
   <label for="{{ field_id }}" class="label">

@@ -1,0 +1,12 @@
+{# The "Image" block of a guide step (ImageWidget in
+   app/services/wizard_widgets.py). The texts are safe HTML already. #}
+<figure class="not-prose my-6">
+  <img src="{{ picture.url }}"
+       alt="{{ picture.alt }}"
+       loading="lazy"
+       decoding="async"
+       class="mx-auto max-h-[70svh] max-w-full rounded-control">
+  {% if picture.caption %}
+    <figcaption class="mt-2 text-center text-meta text-fg-muted">{{ picture.caption }}</figcaption>
+  {% endif %}
+</figure>

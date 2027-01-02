@@ -2,12 +2,17 @@
     modals/create-server.html and modals/edit-server.html set form_title,
     form_action, submit_label, typed (the values), scan_url, scan_include and
     edit, then include this file. The Alpine component serverForm
-    (js/ui/components.js) shows the options of the chosen server type. -#}
+    (js/ui/components.js) shows the options of the chosen server type.
+    A refused form replaces the old form in the dialog: the dialog scrolls to
+    its top, and the error gets the focus. With "settle:0ms", htmx puts its
+    attributes on the new elements before Alpine hides the options of other
+    types. -#}
 {% from "components/alert.html" import alert %}
 {% from "components/button.html" import button %}
 {% from "components/form.html" import field %}
 {% from "components/icon.html" import icon %}
 {% from "components/modal.html" import modal_actions %}
+{% from "servers/_url_examples.html" import url_examples %}
 {# A switch. The attribute order (name, type, value, checked) is the one
    that tests/test_server_modal_values.py reads. #}
 {% macro switch(name, label, checked, show=None) -%}
@@ -34,10 +39,10 @@
 <form class="space-y-5 p-5 sm:p-6"
       hx-post="{{ form_action }}"
       hx-target="#content"
-      hx-swap="innerHTML"
+      hx-swap="innerHTML settle:0ms scroll:#server-dialog:top"
       hx-disabled-elt="find button[type='submit']"
       x-data="serverForm">
-  {% if error %}{{ alert(error, "danger") }}{% endif %}
+  {% if error %}{{ alert(error, "danger", attrs={"tabindex": "-1", "autofocus": ""}) }}{% endif %}
   {{ field("server_name", _("Name"), value=typed.server_name, id="server_name", required=True, placeholder=None if edit else _("E.g. My Plex")) }}
   <div>
     <label for="server_type" class="label">{{ _("Server Type") }}</label>
@@ -48,10 +53,19 @@
       {% endfor %}
     </select>
   </div>
-  {{ field("server_url", _("URL (Internal)"), value=typed.server_url, id="server_url", required=True, placeholder=None if edit else "https://plex.local") }}
+  {{ field("server_url", _("URL (Internal)"), value=typed.server_url, id="server_url", required=True, placeholder=None if edit else url_examples.plex, attrs={} if edit else {":placeholder": (url_examples|tojson|forceescape) ~ "[type]"}) }}
   {{ field("external_url", _("External URL (Optional)"), value=typed.external_url, id="external_url", placeholder=None if edit else "https://media.example.com") }}
+  {{ field("external_urls_by_address", _("Other external URLs (Optional)"), type="textarea", rows=2, value=typed.external_urls_by_address, id="external_urls_by_address", placeholder="join.example.com = https://media.example.com", help=_("For users who open Wizarr on another address, for example at home or on a VPN. One on each line: the address of Wizarr, =, the external URL that they get."), attrs={"autocapitalize": "none", "spellcheck": "false"}) }}
   <div id="api-key-div" x-show="type !== 'romm'">
-    {{ field("api_key", _("API Key"), value=typed.api_key, id="api_key", autocomplete="off") }}
+    {{ field("api_key", _("API Key"), value=typed.api_key, id="api_key", autocomplete="off", attrs={":aria-describedby": "type === 'navidrome' ? 'api-key-navidrome-help' : type === 'cwng' ? 'api-key-cwng-help' : null"}) }}
+    <p id="api-key-navidrome-help"
+       class="mt-1.5 text-meta text-fg-muted"
+       x-show="type === 'navidrome'"
+       x-cloak>{{ _('Enter the password of the Navidrome account "admin". Navidrome has no API keys.') }}</p>
+    <p id="api-key-cwng-help"
+       class="mt-1.5 text-meta text-fg-muted"
+       x-show="type === 'cwng'"
+       x-cloak>{{ _("Paste a Calibre-Web NextGen service token (starts with cwng_st_). Create it in CWNG under Admin → Service tokens. Needs CWNG v4.1.87 or later.") }}</p>
   </div>
   <div id="romm-options" class="space-y-5" x-show="type === 'romm'" x-cloak>
     {{ field("server_username", _("RomM Username"), value=typed.server_username, id="server_username", autocomplete="off", placeholder="admin") }}
@@ -60,9 +74,9 @@
   </div>
   <div id="media-server-options"
        class="divide-y divide-line rounded-card bg-surface-2 px-4"
-       x-show="['plex', 'jellyfin', 'emby', 'audiobookshelf', 'komga'].includes(type)">
+       x-show="['plex', 'jellyfin', 'emby', 'audiobookshelf', 'komga', 'cwng'].includes(type)">
     {{ switch("allow_downloads", _("Allow Downloads"), typed.allow_downloads) }}
-    {{ switch("allow_live_tv", _("Allow Live TV"), typed.allow_live_tv, "!['audiobookshelf', 'komga'].includes(type)") }}
+    {{ switch("allow_live_tv", _("Allow Live TV"), typed.allow_live_tv, "!['audiobookshelf', 'komga', 'cwng'].includes(type)") }}
     {{ switch("allow_mobile_uploads", _("Allow Mobile Uploads"), typed.allow_mobile_uploads, "['plex', 'emby'].includes(type)") }}
     {{ switch("hide_users_from_login", _("Hide new users from login screens"), typed.hide_users_from_login if (values or edit) else True, "type === 'jellyfin'") }}
   </div>

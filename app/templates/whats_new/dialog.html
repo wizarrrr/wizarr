@@ -29,6 +29,7 @@
           </p>
           <h3 id="{{ title_id }}" class="mt-1 text-heading font-semibold text-fg">{{ card.title }}</h3>
           <p class="mt-1 text-body text-fg-muted">{{ card.text }}</p>
+          {% set action_class = "mt-2 -ms-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-body font-semibold text-accent-text hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring" %}
           {# "Show me" closes the dialog (data-dialog-close) and loads the page. #}
           {% set show_me = {
             "hx-get": card.url,
@@ -38,18 +39,29 @@
             "data-whats-new-show": card.target,
             "aria-describedby": title_id,
           } %}
-          {% set show_me_class = "mt-2 -ms-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-body font-semibold text-accent-text hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring" %}
-          {% if card.hash %}
+          {% if card.external %}
+            {# A page of another site. The dialog stays open: only its close
+               counts as "seen". noreferrer: the other site does not get the
+               address of this server. #}
+            <a href="{{ card.url }}"
+               target="_blank"
+               rel="noopener noreferrer"
+               aria-describedby="{{ title_id }}"
+               class="{{ action_class }}">
+              <span>{{ card.action }}</span>
+              {{ icon('external', 'size-4') }}
+            </a>
+          {% elif card.hash %}
             <a href="{{ card.hash }}"
                hx-push-url="{{ card.hash }}"
-               class="{{ show_me_class }}"
+               class="{{ action_class }}"
                {{ show_me|xmlattr }}>
-              <span>{{ _("Show me") }}</span>
+              <span>{{ card.action }}</span>
               {{ icon('arrow-right', 'size-4') }}
             </a>
           {% else %}
-            <button type="button" class="{{ show_me_class }}" {{ show_me|xmlattr }}>
-              <span>{{ _("Show me") }}</span>
+            <button type="button" class="{{ action_class }}" {{ show_me|xmlattr }}>
+              <span>{{ card.action }}</span>
               {{ icon('arrow-right', 'size-4') }}
             </button>
           {% endif %}

@@ -21,6 +21,9 @@
   systemDark.addEventListener('change', paintTheme);
   paintTheme();
 
+  /* The rest is for the home page. */
+  if (!$('.story')) return;
+
   /* ── The example invitation ends in 7 days, as in step 1 ──
      Without JavaScript, the page shows "1 week". */
   var expires = new Date();

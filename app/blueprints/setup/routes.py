@@ -7,6 +7,11 @@
 4. First invite (/setup/invite)
 5. Done (/setup/done)
 
+Between steps 4 and 5, one page shows an idea, Wizarr Cloud (/setup/cloud,
+app/services/wizarr_cloud.py). It is not a step: the progress stays at step
+4, nothing is saved, and /setup/ never resumes there. The invitation step
+opens it; "Do this later" at step 2 goes to Done without it.
+
 Step 1 is open only while no admin account exists. The other steps are for a
 signed-in admin. The admin can do steps 2 to 4 later ("Do this later").
 
@@ -59,6 +64,8 @@ from ...services.media.service import (
     server_type_choices,
     upsert_scanned_libraries,
 )
+from ...services.public_url import public_link
+from ...services.wizarr_cloud import cloud_link
 from ..auth.sessions import sign_in
 
 setup_bp = Blueprint("setup", __name__, url_prefix="/setup")
@@ -210,7 +217,7 @@ def onboarding():
 
     # The other steps are for a signed-in admin.
     if not current_user.is_authenticated:
-        return current_app.login_manager.unauthorized()  # ty: ignore[unresolved-attribute]
+        return current_app.login_manager.unauthorized()  # ty: ignore[missing-attribute]
     return redirect(_next_step_url())
 
 
@@ -250,7 +257,6 @@ def server():
     error = None
     if request.method == "POST":
         data = request.form.to_dict()
-        data["server_url"] = (data.get("server_url") or "").strip()
         error = _missing_server_fields(data)
         if error is None:
             ok, error = server_form.check_connection(data)
@@ -281,7 +287,6 @@ def server():
 def test_server():
     """The "Test connection" button of step 2: the result as a fragment."""
     data = request.form.to_dict()
-    data["server_url"] = (data.get("server_url") or "").strip()
     error = _missing_server_fields(data)
     ok = False
     if error is None:
@@ -338,6 +343,11 @@ def scan_libraries():
     return render_template("setup/_libraries.html", libs=libs, error=error)
 
 
+def _guest_link(invitation: Invitation) -> str:
+    """The link of *invitation* to copy and send."""
+    return public_link(url_for("public.invite", code=invitation.code), request.host_url)
+
+
 @setup_bp.route("/invite", methods=["GET", "POST"])
 @admin_step
 @limiter.limit("30 per minute", methods=["POST"])
@@ -379,11 +389,21 @@ def invite():
         bundles=bundles,
         expiry=request.form.get("expires", DEFAULT_EXPIRY),
         created=created,
-        link=url_for("public.invite", code=created.code, _external=True)
-        if created
-        else None,
+        link=_guest_link(created) if created else None,
         error=error,
     ), (400 if error else 200)
+
+
+@setup_bp.get("/cloud")
+@admin_step
+def cloud():
+    """After step 4: the idea of Wizarr Cloud, with a link. It saves nothing."""
+    media_server = _first_server()
+    if media_server is None:
+        return redirect(url_for(".server"))
+    return render_template(
+        "setup/cloud.html", server=media_server, cloud_url=cloud_link("setup")
+    )
 
 
 @setup_bp.get("/done")
@@ -403,9 +423,7 @@ def done():
         # The scan of step 3 adds the rows; the step is done when it is saved.
         libraries_done=bool(libs) and _resume_step() != RESUME_LIBRARIES,
         invitation=invitation,
-        link=url_for("public.invite", code=invitation.code, _external=True)
-        if invitation
-        else None,
+        link=_guest_link(invitation) if invitation else None,
     )
 
 

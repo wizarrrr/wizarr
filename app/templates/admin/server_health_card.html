@@ -45,7 +45,7 @@
               <div class="min-w-0 flex-1">
                 <h3 class="truncate text-body font-semibold text-fg">{{ server.name }}</h3>
                 <p class="text-meta text-fg-muted">
-                  {{ server.type|title }}
+                  {{ server.type|server_type_label }}
                   {% if server.version and server.version != "Unknown" %}· v{{ server.version }}{% endif %}
                 </p>
               </div>
@@ -56,7 +56,7 @@
               {% endif %}
             </div>
             {% if server.online %}
-              {%- set show_active = server.type in ['plex', 'emby', 'jellyfin', 'audiobookshelf'] -%}
+              {%- set show_active = server.type in ['plex', 'emby', 'jellyfin', 'audiobookshelf', 'romm'] -%}
               {%- set show_transcoding = server.type in ['plex', 'emby', 'jellyfin'] -%}
               <dl class="mt-3 flex gap-8 ps-[3.25rem]">
                 {% if show_active %}{{ stat(server.active_sessions or 0, _("Active")) }}{% endif %}

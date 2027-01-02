@@ -1,0 +1,40 @@
+{# The "Slideshow" block of a guide step (SlideshowWidget in
+   app/services/wizard_widgets.py): a row of pictures that scrolls from one
+   to the next. js/pages/slideshow.js shows the buttons. All pictures have the
+   same box, so the page does not move when one of them loads. The texts are
+   safe HTML already. #}
+{% from "components/button.html" import icon_button %}
+<section class="not-prose my-6"
+         aria-label="{{ _('Slideshow') }}"
+         data-slideshow>
+  <div class="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-card bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring"
+       role="group"
+       tabindex="0"
+       aria-label="{{ _('Slideshow') }}"
+       data-slides>
+    {% for picture in pictures %}
+      <figure class="w-full shrink-0 snap-center snap-always">
+        <img src="{{ picture.url }}"
+             alt="{{ picture.alt }}"
+             loading="lazy"
+             decoding="async"
+             class="aspect-square w-full object-contain sm:aspect-[4/3]">
+        {% if picture.caption %}
+          <figcaption class="px-4 py-3 text-center text-body text-fg">{{ picture.caption }}</figcaption>
+        {% endif %}
+      </figure>
+    {% endfor %}
+  </div>
+  {% if pictures|length > 1 %}
+    <div class="mt-2 flex items-center justify-center gap-3"
+         data-slide-controls
+         hidden>
+      {{ icon_button(_("Previous picture") , "arrow-left", "secondary", class="aria-disabled:opacity-40", attrs={"data-slide-step": "-1"}) }}
+      <p class="min-w-20 text-center text-meta text-fg-muted tabular-nums"
+         role="status"
+         data-slide-position
+         data-text="{{ _('%(current)d of %(total)d', current=987654321, total=123456789) }}">{{ _("%(current)d of %(total)d", current=1, total=pictures|length) }}</p>
+      {{ icon_button(_("Next picture") , "arrow-right", "secondary", class="aria-disabled:opacity-40", attrs={"data-slide-step": "1"}) }}
+    </div>
+  {% endif %}
+</section>

@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from flask_babel import format_date, format_time, get_locale
 from markupsafe import Markup, escape
 
+from app.services.link_preview import preview_text
 from app.utils.urls import http_url
 
 try:
@@ -108,7 +109,9 @@ def server_type_tag(server_type: str) -> Markup:
     """
     colour = _server_colour(server_type)
     # Always use black text for better contrast on these pastel backgrounds.
-    text = escape(server_type.title() if server_type else "Unknown")
+    from app.services.media.service import server_type_label
+
+    text = escape(server_type_label(server_type) if server_type else "Unknown")
     html = (
         f'<span class="text-xs inline-block font-medium px-2 py-0.5 rounded-lg" '
         f'style="background-color: {colour}; color: #000;">{text}</span>'
@@ -213,6 +216,8 @@ def local_date(date_value, format_str="%m/%d %H:%M") -> str:
 
     # Format datetime object
     if hasattr(date_value, "strftime"):
+        if os.name == "nt":
+            format_str = format_str.replace("%-", "%#")
         return to_local(date_value).strftime(format_str)
 
     return str(date_value)
@@ -277,6 +282,10 @@ def render_jinja(text: str) -> Markup:
 
 def register_filters(app):
     """Register the custom Jinja filters on the given Flask *app*."""
+    from app.services.app_links import all_apps_url
+    from app.services.media.service import server_type_label
+
+    app.jinja_env.filters.setdefault("server_type_label", server_type_label)
     app.jinja_env.filters.setdefault("server_type_tag", server_type_tag)
     app.jinja_env.filters.setdefault("server_name_tag", server_name_tag)
     app.jinja_env.filters.setdefault("server_colour", _server_colour)
@@ -285,8 +294,11 @@ def register_filters(app):
     app.jinja_env.filters.setdefault("localized_date", localized_date)
     app.jinja_env.filters.setdefault("localized_datetime", localized_datetime)
     app.jinja_env.filters.setdefault("nl2br", nl2br)
+    app.jinja_env.filters.setdefault("preview_text", preview_text)
     app.jinja_env.filters.setdefault("render_jinja", render_jinja)
     app.jinja_env.filters.setdefault("http_url", http_url)
+
+    app.jinja_env.globals.setdefault("all_apps_url", all_apps_url)
 
     # Add Python built-in functions to Jinja globals
     app.jinja_env.globals.setdefault("max", max)

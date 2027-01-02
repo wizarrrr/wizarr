@@ -239,7 +239,7 @@ class TestInviteLink:
 
         response = client.get(f"/j/{code}")
 
-        assert response.status_code == 200
+        assert response.status_code == 404
         body = response.get_data(as_text=True)
         assert error in body
         assert JOIN_FORM not in body

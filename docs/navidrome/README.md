@@ -39,6 +39,7 @@ Navidrome answers `501 Not Implemented` to the user calls of the Subsonic API, s
 - **Navidrome before 0.58.0**: these versions have one library, and each user gets it. Wizarr creates no account when this library is disabled in Wizarr.
 - **Downloads**: Navidrome has no download setting for each user. The Navidrome option `EnableDownloads` applies to all users. Wizarr does not show a download switch for Navidrome.
 - **Rename**: Wizarr stores the id of the Navidrome account, not its username. If you rename a user in Navidrome, the next user sync shows the new name in Wizarr, and the user keeps the expiry date and the notes.
+- **Password reset**: open the person in **People** and select **Reset password** to make a link. The user chooses a new password with it. This does not work for an administrator of Navidrome.
 - **Expiry**: Navidrome cannot disable a user. When the access of a user ends, Wizarr deletes the Navidrome account.
 
 Wizarr never changes or deletes an administrator of Navidrome. This includes the account `admin` that it signs in with. When the access of an administrator ends in Wizarr, the account stays, and the log of Wizarr says so.
@@ -52,5 +53,6 @@ Invitations are tested with Navidrome 0.57.0, 0.58.0 and 0.65.0.
 | Message | Cause |
 | --- | --- |
 | "Navidrome refused the password" | The password in Wizarr is not the password of the Navidrome account `admin`. |
+| "The server did not accept the sign-in as the Navidrome account 'admin'" | The server answers 401 or 403 on `/rest`. The password is wrong, or a reverse proxy asks for its own sign-in. |
 | "Navidrome answers on /rest, but Wizarr could not sign in on /auth/login" | A reverse proxy does not pass `/auth/login` and `/api`. |
 | "too many logins from this address" (in the log) | Navidrome allows 5 logins in 20 seconds from one address (`AuthRequestLimit`). Each Wizarr process signs in one time and keeps its token, also for the connection check on the Servers page, and signs in again only when Navidrome refuses the token. So Wizarr reaches the limit only with many worker processes that start together, or when other clients use the same address as Wizarr (for example behind one reverse proxy). Try again after one minute, or set `AuthRequestLimit` higher in Navidrome. |

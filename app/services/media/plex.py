@@ -22,7 +22,7 @@ from app.services.plex_restrictions import PlexRestrictions
 
 from .client_base import MediaClient, get_http_session, register_media_client
 from .plex_custom import accept_invite_v2, update_shared_server
-from .utils import library_name_selected, newest_first
+from .utils import enabled_library_names, library_name_selected, newest_first
 
 if TYPE_CHECKING:
     from app.services.media.user_details import MediaUserDetails
@@ -580,15 +580,23 @@ class PlexClient(MediaClient):
         )
 
     def get_movie_posters(self, limit: int = 10) -> list[str]:
-        """Get movie poster URLs for background display."""
+        """Get movie poster URLs for background display.
+
+        The background is shown before sign-in, so only libraries the admin
+        has enabled are used. A server that has never been scanned has no
+        library rows and uses every movie section.
+        """
         if not self.url:
             return []
 
+        enabled = enabled_library_names(self.server_id)
         poster_urls = []
         try:
             # Get movie libraries
             for library in self.server.library.sections():
-                if library.type == "movie":
+                if library.type == "movie" and library_name_selected(
+                    getattr(library, "title", None), enabled
+                ):
                     # Get recent movies from this library
                     movies = library.recentlyAdded(maxresults=limit)
                     for movie in movies[:limit]:
@@ -1262,8 +1270,10 @@ class PlexClient(MediaClient):
         plex_user = self._find_plex_user(email)
         if plex_user is None:
             logging.info("Plex user %s is already removed", email)
+            self.account_was_gone = True
             return
 
+        home_error: Exception | None = None
         try:
             if getattr(plex_user, "home", False):
                 try:
@@ -1272,12 +1282,17 @@ class PlexClient(MediaClient):
                 except NotFound:
                     raise
                 except Exception as exc:
+                    home_error = exc
                     logging.debug(
                         "Plex: could not remove %s as a home user (%s)", email, exc
                     )
             admin.removeFriend(plex_user)
         except NotFound:
+            if home_error is not None:
+                # "Not a friend" does not say that the Home user is removed.
+                raise home_error from None
             logging.info("Plex user %s is already removed", email)
+            self.account_was_gone = True
         finally:
             _remove_from_cached_plex_users(getattr(self, "token", None), plex_user)
 
@@ -1787,6 +1802,12 @@ def handle_oauth_token(app, token: str, code: str) -> list[int]:
             fallback_server = MediaServer.query.first()
             if fallback_server:
                 servers = [fallback_server]
+
+        if inv and inv.max_people:
+            # Share only the servers that this person does not have yet.
+            from app.services.invites import unused_servers
+
+            servers = unused_servers(inv, servers)
 
         if not servers:
             raise ValueError("No media server found")

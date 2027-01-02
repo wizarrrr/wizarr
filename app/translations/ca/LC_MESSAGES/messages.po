@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 10:14+0000\n"
-"PO-Revision-Date: 2026-12-22 10:16+0000\n"
+"POT-Creation-Date: 2027-01-01 11:05+0000\n"
+"PO-Revision-Date: 2027-01-01 11:05+0000\n"
 "Last-Translator: Kisnov <kisnov@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/wizarr/wizarr-"
 "universal/ca/>\n"
@@ -57,6 +57,12 @@ msgstr "desactivat"
 msgid "Activity tracking is {state}. The change can take up to 15 seconds."
 msgstr ""
 "El seguiment d'activitat està {state}. El canvi pot trigar fins a 15 segons."
+
+msgid "Choose one of the listed periods."
+msgstr "Tria un dels períodes de la llista."
+
+msgid "Settings saved successfully!"
+msgstr "Configuració guardada amb èxit!"
 
 msgid "Monitoring restarted"
 msgstr "S'ha reiniciat el monitoreig"
@@ -435,6 +441,30 @@ msgstr ""
 msgid "Apply"
 msgstr "Aplica"
 
+msgid "Activity History"
+msgstr "Historial d'activitat"
+
+msgid "Keep activity history for"
+msgstr "Conserva l'historial d'activitat durant"
+
+msgid "90 days"
+msgstr "90 dies"
+
+msgid "1 year"
+msgstr "1 any"
+
+msgid "2 years"
+msgstr "2 anys"
+
+msgid "Keep forever"
+msgstr "Conserva per sempre"
+
+msgid ""
+"Wizarr deletes older history once a day. This includes imported history."
+msgstr ""
+"Wizarr elimina l'historial més antic un cop al dia. Això inclou l'historial "
+"importat."
+
 msgid "Data Management"
 msgstr "Gestió de dades"
 
@@ -543,6 +573,12 @@ msgstr "aviat"
 
 msgid "Enter a valid email address, or leave the field empty."
 msgstr "Introdueix una adreça electrònica vàlida o deixa el camp buit."
+
+msgid "Local"
+msgstr "Local"
+
+msgid "Choose an expiry date, or select \"No expiry date\"."
+msgstr "Tria una data de caducitat o selecciona «Sense data de caducitat»."
 
 msgid "Admin created"
 msgstr "Admin creat"
@@ -715,8 +751,11 @@ msgstr "Error"
 msgid "Library scan failed"
 msgstr "Error en l'escaneig de la biblioteca"
 
-msgid "Settings saved successfully!"
-msgstr "Configuració guardada amb èxit!"
+msgid "Mailing settings saved successfully!"
+msgstr "Configuració del correu guardada amb èxit!"
+
+msgid "Enter one email address for the test."
+msgstr "Introdueix una adreça electrònica per a la prova."
 
 #, python-format
 msgid "Successfully cleaned %(num)d expired user."
@@ -925,6 +964,58 @@ msgid "Please confirm the new password."
 msgstr "Confirma la contrasenya nova."
 
 #, python-format
+msgid "%(field)s: use a text of %(max)d characters or fewer."
+msgstr "%(field)s: fes servir un text de %(max)d caràcters com a màxim."
+
+msgid "Welcome message"
+msgstr "Missatge de benvinguda"
+
+msgid "Enter only a host name or an IP address, without a port."
+msgstr "Introdueix només un nom d'amfitrió o una adreça IP, sense port."
+
+msgid "Send emails to guests"
+msgstr "Envia correus electrònics als convidats"
+
+#, fuzzy
+msgid "SMTP Host"
+msgstr "Amfitrió SMTP"
+
+msgid "SMTP Port"
+msgstr "Port SMTP"
+
+msgid "SMTP Username"
+msgstr "Nom d'usuari SMTP"
+
+msgid "SMTP Password"
+msgstr "Contrasenya SMTP"
+
+msgid "Sender Email Address"
+msgstr "Adreça electrònica del remitent"
+
+msgid "Sender Name"
+msgstr "Nom del remitent"
+
+msgid "Use STARTTLS"
+msgstr "Utilitza STARTTLS"
+
+msgid "Use SSL/TLS"
+msgstr "Utilitza SSL/TLS"
+
+#, fuzzy
+msgid "Email Language"
+msgstr "Idioma del correu electrònic"
+
+msgid "The mail server changed. Type the password again."
+msgstr "El servidor de correu ha canviat. Torna a escriure la contrasenya."
+
+msgid "This field is required when SMTP emails are enabled."
+msgstr ""
+"Aquest camp és obligatori quan els correus electrònics SMTP estan activats."
+
+msgid "Choose either STARTTLS or SSL/TLS, not both."
+msgstr "Tria STARTTLS o SSL/TLS, però no tots dos."
+
+#, python-format
 msgid ""
 "This LDAP filter is not valid. Enter one complete filter in parentheses, for "
 "example %(example)s."
@@ -951,6 +1042,157 @@ msgstr ""
 msgid "Too many attempts. Wait %(seconds)s seconds and try again."
 msgstr "Massa intents. Espera %(seconds)s segons i torna-ho a provar."
 
+msgid "Phone and tablet"
+msgstr "Telèfon i tauleta"
+
+msgid "Android phone or tablet"
+msgstr "Telèfon o tauleta Android"
+
+msgid "TV"
+msgstr "TV"
+
+msgid "Samsung TV"
+msgstr "TV Samsung"
+
+msgid "LG TV"
+msgstr "TV LG"
+
+msgid "Google TV or Android TV"
+msgstr "Google TV o Android TV"
+
+msgid "Computer"
+msgstr "Ordinador"
+
+msgid "Windows computer"
+msgstr "Ordinador amb Windows"
+
+msgid "Linux computer"
+msgstr "Ordinador amb Linux"
+
+msgid "Test email from Wizarr"
+msgstr "Correu electrònic de prova de Wizarr"
+
+msgid "Your account is now active"
+msgstr "El teu compte ja està actiu"
+
+msgid "Your access has expired"
+msgstr "El teu accés ha caducat"
+
+msgid "Your account has expired"
+msgstr "El teu compte ha caducat"
+
+msgid "Your access has been removed"
+msgstr "S'ha retirat el teu accés"
+
+msgid "Your account has been deleted"
+msgstr "El teu compte s'ha eliminat"
+
+#, python-brace-format
+msgid "Your access to {server} has been activated."
+msgstr "S'ha activat el teu accés a {server}."
+
+msgid "You can now sign in and start using your media access."
+msgstr ""
+"Ara ja pots iniciar la sessió i començar a fer servir el teu accés al "
+"contingut multimèdia."
+
+#, python-brace-format
+msgid "Your access to {server} has expired."
+msgstr "El teu accés a {server} ha caducat."
+
+msgid ""
+"Your access has reached its end date. Your own Plex account does not change."
+msgstr ""
+"El teu accés ha arribat a la data de finalització. El teu compte de Plex "
+"propi no canvia."
+
+#, python-brace-format
+msgid ""
+"Your access has reached its end date and your account has been {action}."
+msgstr ""
+"El teu accés ha arribat a la data de finalització i el teu compte s'ha "
+"{action}."
+
+#, fuzzy
+msgid "deleted"
+msgstr "eliminat"
+
+msgid "Your access has reached its end date."
+msgstr "El teu accés ha arribat a la data de finalització."
+
+#, python-brace-format
+msgid "Your access to {server} has been removed."
+msgstr "S'ha retirat el teu accés a {server}."
+
+msgid ""
+"Your own Plex account does not change. If you believe this was a mistake, "
+"please contact your administrator."
+msgstr ""
+"El teu compte de Plex propi no canvia. Si creus que és un error, contacta "
+"amb el teu administrador."
+
+msgid ""
+"Your account has been removed. If you believe this was a mistake, please "
+"contact your administrator."
+msgstr ""
+"El teu compte s'ha suprimit. Si creus que és un error, contacta amb el teu "
+"administrador."
+
+#, python-brace-format
+msgid "{headline} · {server}"
+msgstr "{headline} · {server}"
+
+msgid "Wizarr cannot enable this account now. Load the page again."
+msgstr "Wizarr no pot activar aquest compte ara. Torna a carregar la pàgina."
+
+msgid "This date is in the past. Choose a later date."
+msgstr "Aquesta data és en el passat. Tria una data posterior."
+
+#, python-format
+msgid ""
+"%(server)s refused the request or did not answer. Nothing changed in Wizarr. "
+"Check the server, and then try again."
+msgstr ""
+"%(server)s ha rebutjat la petició o no ha respost. No s'ha canviat res a "
+"Wizarr. Comprova el servidor i torna-ho a provar."
+
+msgid "Open your invitation link again to sign in with Plex."
+msgstr "Torna a obrir l'enllaç d'invitació per iniciar la sessió amb Plex."
+
+#, python-format
+msgid "Enter a number of days from 1 to %(max)d, or leave the field empty."
+msgstr "Introdueix un nombre de dies entre 1 i %(max)d, o deixa el camp buit."
+
+msgid "Set up your account to get started."
+msgstr "Configura el teu compte per començar."
+
+msgid "Label"
+msgstr "Etiqueta"
+
+msgid "Name of the guest"
+msgstr "Nom del convidat"
+
+msgid "Message for the guest"
+msgstr "Missatge per al convidat"
+
+#, python-format
+msgid "Enter a number of people from 2 to %(max)d."
+msgstr "Introdueix un nombre de persones entre 2 i %(max)d."
+
+msgid "This e-mail address has already been used with this invitation."
+msgstr "Aquesta adreça electrònica ja s'ha utilitzat amb aquesta invitació."
+
+msgid "This username is already taken. Choose another username."
+msgstr "Aquest nom d'usuari ja està en ús. Tria un altre nom d'usuari."
+
+#, python-format
+msgid "You've been invited to join %(name)s!"
+msgstr "T'han convidat a unir-te a %(name)s!"
+
+#, python-format
+msgid "You've been invited to join the %(name)s server!"
+msgstr "T'han convidat a unir-te al servidor %(name)s!"
+
 msgid ""
 "Wizarr does not connect to link-local or cloud metadata addresses "
 "(169.254.x.x, fe80::/10, fd00:ec2::254, 100.100.100.200). Use the LAN "
@@ -976,8 +1218,78 @@ msgstr ""
 "El servidor ha redirigit a un amfitrió o port diferent. Wizarr no segueix la "
 "redirecció. Introdueix l'adreça a la qual redirigeix el servidor."
 
+msgid ""
+"Password must contain at least one uppercase letter, one lowercase letter, "
+"one number, and one special character."
+msgstr ""
+"La contrasenya ha de contenir com a mínim una lletra majúscula, una "
+"minúscula, un número i un caràcter especial."
+
+#, python-format
+msgid "This address is not correct. Use an address like %(example)s."
+msgstr ""
+"Aquesta adreça no és correcta. Fes servir una adreça com ara %(example)s."
+
+msgid "Remove the user name and the password from the address."
+msgstr "Treu el nom d'usuari i la contrasenya de l'adreça."
+
+msgid "The port must be a number from 1 to 65535."
+msgstr "El port ha de ser un nombre entre 1 i 65535."
+
+#, python-format
+msgid ""
+"Give only the address, not a full link. Use an address like %(example)s."
+msgstr ""
+"Indica només l'adreça, no un enllaç complet. Fes servir una adreça com ara "
+"%(example)s."
+
+#, python-format
+msgid "This line is not correct: %(line)s. Use a line like %(example)s."
+msgstr ""
+"Aquesta línia no és correcta: %(line)s. Fes servir una línia com ara "
+"%(example)s."
+
+#, python-format
+msgid "The address %(address)s is there more than once."
+msgstr "L'adreça %(address)s hi apareix més d'una vegada."
+
 msgid "External URL must start with http:// or https://"
 msgstr "L'URL extern ha de començar per http:// o https://"
+
+#, python-format
+msgid ""
+"The server did not accept the API key (status code %(status_code)s). Check "
+"the key, or create a new key on the server and enter it in Wizarr."
+msgstr ""
+"El servidor no ha acceptat la clau API (codi d'estat %(status_code)s). "
+"Comprova la clau o crea'n una de nova al servidor i introdueix-la a Wizarr."
+
+#, python-format
+msgid ""
+"The server did not accept the Plex token (status code %(status_code)s). "
+"Enter a new Plex token."
+msgstr ""
+"El servidor no ha acceptat el testimoni de Plex (codi d'estat "
+"%(status_code)s). Introdueix un testimoni de Plex nou."
+
+#, python-format
+msgid ""
+"The server did not accept the username and password (status code "
+"%(status_code)s). Check them and enter them again."
+msgstr ""
+"El servidor no ha acceptat el nom d'usuari i la contrasenya (codi d'estat "
+"%(status_code)s). Comprova'ls i torna'ls a introduir."
+
+#, fuzzy, python-format
+msgid ""
+"The server did not accept the sign-in as the Navidrome account 'admin' "
+"(status code %(status_code)s). Enter the password of this account again. If "
+"you use a reverse proxy, let it pass /rest."
+msgstr ""
+"El servidor no ha acceptat l'inici de sessió amb el compte de Navidrome "
+"'admin' (codi d'estat %(status_code)s). Torna a introduir la contrasenya "
+"d'aquest compte. Si fas servir un proxy invers, configura'l perquè deixi "
+"passar /rest."
 
 #, python-format
 msgid "Server returned status code %(status_code)s"
@@ -986,6 +1298,13 @@ msgstr "El servidor ha retornat el codi d'estat %(status_code)s"
 #, python-format
 msgid "%(server_type)s server returned an error: %(error)s"
 msgstr "El servidor %(server_type)s ha retornat un error: %(error)s"
+
+msgid ""
+"The API key has a character that cannot be sent, for example a line break. "
+"Copy the key again."
+msgstr ""
+"La clau API conté un caràcter que no es pot enviar, per exemple un salt de "
+"línia. Torna a copiar la clau."
 
 #, python-format
 msgid ""
@@ -1041,6 +1360,26 @@ msgstr "Kavita"
 msgid "Navidrome"
 msgstr "Navidrome"
 
+msgid "The Navidrome account 'admin' is not an administrator."
+msgstr "El compte 'admin' de Navidrome no és administrador."
+
+#, fuzzy
+msgid ""
+"Navidrome answers on /rest, but Wizarr could not sign in on /auth/login. "
+"Wizarr needs /auth/login and /api of Navidrome to manage users. If you use a "
+"reverse proxy, let it pass these paths."
+msgstr ""
+"Navidrome respon a /rest, però Wizarr no ha pogut iniciar la sessió a /auth/"
+"login. Wizarr necessita /auth/login i /api de Navidrome per gestionar els "
+"usuaris. Si fas servir un proxy invers, deixa que hi passin aquests camins."
+
+msgid ""
+"Navidrome refused the password. Wizarr signs in as the Navidrome account "
+"'admin': enter the password of this account."
+msgstr ""
+"Navidrome ha rebutjat la contrasenya. Wizarr inicia la sessió amb el compte "
+"'admin' de Navidrome: introdueix la contrasenya d'aquest compte."
+
 msgid "Invalid API token, or the token does not have the 'user:read' ACL."
 msgstr "El testimoni de l'API no és vàlid o no té l'ACL 'user:read'."
 
@@ -1055,6 +1394,121 @@ msgstr "API de Drop no trobada. Comproveu l'URL del servidor."
 
 msgid "Drop"
 msgstr "Drop"
+
+msgid ""
+"Enter a Calibre-Web NextGen service token (starts with cwng_st_). Create one "
+"in CWNG under Admin → Service tokens. This needs CWNG v4.1.87 or later."
+msgstr ""
+"Introdueix un testimoni de servei de Calibre-Web NextGen (comença per "
+"cwng_st_). Crea'n un a CWNG, a Admin → Service tokens. Cal CWNG v4.1.87 o "
+"posterior."
+
+msgid "Invalid or revoked Calibre-Web NextGen service token."
+msgstr ""
+"El testimoni de servei de Calibre-Web NextGen no és vàlid o s'ha revocat."
+
+msgid ""
+"Calibre-Web NextGen user API not found. Use CWNG v4.1.87 or later; upstream "
+"Calibre-Web is not supported."
+msgstr ""
+"No s'ha trobat l'API d'usuaris de Calibre-Web NextGen. Fes servir CWNG "
+"v4.1.87 o posterior; el Calibre-Web original no és compatible."
+
+msgid ""
+"The server did not answer as Calibre-Web NextGen. Check the URL, and use "
+"CWNG v4.1.87 or later."
+msgstr ""
+"El servidor no ha respost com a Calibre-Web NextGen. Comprova l'URL i fes "
+"servir CWNG v4.1.87 o posterior."
+
+msgid "Could not connect to Calibre-Web NextGen."
+msgstr "No s'ha pogut connectar amb Calibre-Web NextGen."
+
+msgid "Connection to Calibre-Web NextGen timed out."
+msgstr "S'ha esgotat el temps d'espera de la connexió amb Calibre-Web NextGen."
+
+msgid "Calibre-Web NextGen"
+msgstr "Calibre-Web NextGen"
+
+msgid "Wizarr cannot find the mail server. Check the host."
+msgstr "Wizarr no troba el servidor de correu. Comprova l'amfitrió."
+
+msgid "The mail server refuses the connection. Check the host and the port."
+msgstr ""
+"El servidor de correu rebutja la connexió. Comprova l'amfitrió i el port."
+
+msgid ""
+"The mail server did not answer. Check the host, the port and the encryption."
+msgstr ""
+"El servidor de correu no ha respost. Comprova l'amfitrió, el port i el "
+"xifratge."
+
+msgid "Wizarr cannot reach the mail server. Check the host."
+msgstr "Wizarr no pot accedir al servidor de correu. Comprova l'amfitrió."
+
+msgid "Wizarr does not connect to a cloud metadata address."
+msgstr "Wizarr no es connecta a adreces de metadades del núvol."
+
+msgid ""
+"The secure connection failed. Check that the port and the encryption belong "
+"together."
+msgstr ""
+"Ha fallat la connexió segura. Comprova que el port i el xifratge es "
+"corresponguin."
+
+msgid ""
+"The certificate of the mail server is not valid for this host. Use the host "
+"name of the certificate. For a server of your own with a self-signed "
+"certificate, turn off the check of the certificate."
+msgstr ""
+"El certificat del servidor de correu no és vàlid per a aquest amfitrió. Fes "
+"servir el nom d'amfitrió del certificat. Si és un servidor propi amb un "
+"certificat autosignat, desactiva la comprovació del certificat."
+
+msgid ""
+"The mail server does not offer STARTTLS on this port. Wizarr did not sign in."
+msgstr ""
+"El servidor de correu no ofereix STARTTLS en aquest port. Wizarr no ha "
+"iniciat sessió."
+
+msgid ""
+"The mail server does not accept a username on this connection. Turn on the "
+"encryption, or remove the username."
+msgstr ""
+"El servidor de correu no accepta cap nom d'usuari en aquesta connexió. "
+"Activa el xifratge o elimina el nom d'usuari."
+
+msgid ""
+"The mail server refused the username or the password. Some providers need an "
+"app password."
+msgstr ""
+"El servidor de correu ha rebutjat el nom d'usuari o la contrasenya. Alguns "
+"proveïdors necessiten una contrasenya d'aplicació."
+
+msgid ""
+"The username or the password has a special letter that Wizarr cannot send, "
+"for example ü. Use another password."
+msgstr ""
+"El nom d'usuari o la contrasenya contenen un caràcter especial que Wizarr no "
+"pot enviar, per exemple ü. Fes servir una altra contrasenya."
+
+msgid "Wizarr cannot read the saved password. Type it again."
+msgstr "Wizarr no pot llegir la contrasenya guardada. Torna-la a escriure."
+
+msgid "The mail server refused the sender address."
+msgstr "El servidor de correu ha rebutjat l'adreça del remitent."
+
+msgid "The mail server refused the address of the recipient."
+msgstr "El servidor de correu ha rebutjat l'adreça del destinatari."
+
+msgid "The mail server refused the email."
+msgstr "El servidor de correu ha rebutjat el correu electrònic."
+
+msgid "The mail server did not take the email."
+msgstr "El servidor de correu no ha acceptat el correu electrònic."
+
+msgid "Show me"
+msgstr "Mostra-m'ho"
 
 msgid "Welcome to the new Wizarr"
 msgstr "Et donem la benvinguda al nou Wizarr"
@@ -1109,16 +1563,197 @@ msgstr ""
 "Els teus usuaris, invitacions i configuració no han canviat, i els enllaços "
 "antics continuen obrint la pàgina correcta."
 
+msgid "New in Wizarr"
+msgstr "Novetats de Wizarr"
+
+msgid "More ways to invite, and more help for your guests."
+msgstr "Més maneres de convidar i més ajuda per als teus convidats."
+
+msgid "One link for several people"
+msgstr "Un sol enllaç per a diverses persones"
+
+msgid ""
+"Let a set number of people use one invitation, and add a label so that you "
+"know who it is for."
+msgstr ""
+"Permet que un nombre determinat de persones facin servir una mateixa "
+"invitació i afegeix-hi una etiqueta per saber per a qui és."
+
+msgid "Emails to your guests"
+msgstr "Correus electrònics als teus convidats"
+
+msgid ""
+"Connect your mail server, and Wizarr can tell guests when their account is "
+"active, expired or deleted."
+msgstr ""
+"Connecta el teu servidor de correu i Wizarr podrà avisar els convidats quan "
+"el seu compte estigui actiu, caducat o eliminat."
+
+msgid "A better guide"
+msgstr "Una guia millor"
+
+msgid ""
+"Guests can see the app for their own device first, and you can add images "
+"and slideshows to the steps."
+msgstr ""
+"Els convidats poden veure primer l'aplicació per al seu dispositiu, i pots "
+"afegir imatges i presentacions de diapositives a les etapes."
+
+msgid "Two more servers"
+msgstr "Dos servidors més"
+
+msgid "You can now invite people to Navidrome and Calibre-Web NextGen."
+msgstr "Ara pots convidar gent a Navidrome i Calibre-Web NextGen."
+
+msgid "An idea: Wizarr Cloud"
+msgstr "Una idea: Wizarr Cloud"
+
+msgid ""
+"One secure address for your server, with no open ports. It isn't built yet. "
+"Would you use it?"
+msgstr ""
+"Una adreça segura per al teu servidor, sense ports oberts. Encara no "
+"existeix. El faries servir?"
+
+msgid "Tell us"
+msgstr "Digues-nos-ho"
+
+msgid "Watch Anywhere"
+msgstr "Mira-ho on vulguis"
+
+msgid ""
+"Plex works almost everywhere — install the app on your favourite devices:"
+msgstr ""
+"Plex funciona gairebé a tot arreu: instal·la l'aplicació als teus "
+"dispositius preferits:"
+
+msgid ""
+"Jellyfin works almost everywhere — install the app on your favourite devices:"
+msgstr ""
+"Jellyfin funciona gairebé a tot arreu: instal·la l'aplicació als teus "
+"dispositius preferits:"
+
+msgid ""
+"Emby works almost everywhere — install the app on your favourite devices:"
+msgstr ""
+"Emby funciona gairebé a tot arreu: instal·la l'aplicació als teus "
+"dispositius preferits:"
+
+msgid "Mobile"
+msgstr "Mòbil"
+
+msgid "iOS & Android phones/tablets"
+msgstr "Telèfons i tauletes iOS i Android"
+
+msgid "Desktop"
+msgstr "Escriptori"
+
+msgid "Windows, macOS, Linux"
+msgstr "Windows, macOS, Linux"
+
+msgid "Smart TVs & Streaming Devices"
+msgstr "Televisors intel·ligents i dispositius de streaming"
+
+msgid "Apple TV, Fire TV, Roku, Chromecast"
+msgstr "Apple TV, Fire TV, Roku, Chromecast"
+
+msgid "Apple TV, Fire TV, Roku, Chromecast, Android TV"
+msgstr "Apple TV, Fire TV, Roku, Chromecast, Android TV"
+
+msgid "Consoles"
+msgstr "Consoles"
+
+msgid "PlayStation & Xbox"
+msgstr "PlayStation i Xbox"
+
+msgid "Web App"
+msgstr "Aplicació web"
+
+msgid "Watch instantly in your browser"
+msgstr "Mira-ho a l'instant al navegador"
+
+msgid "⬇️ Download Plex Clients"
+msgstr "⬇️ Baixa els clients de Plex"
+
+msgid "⬇️ Download Jellyfin Clients"
+msgstr "⬇️ Baixa els clients de Jellyfin"
+
+msgid "⬇️ Download Emby Clients"
+msgstr "⬇️ Baixa els clients d'Emby"
+
 #, python-brace-format
 msgid "No default steps found for server type: {}"
 msgstr ""
 "No s'ha trobat cap etapa predeterminada per al tipus de servidor següent: {}"
 
-msgid "This username is already taken. Choose another username."
-msgstr "Aquest nom d'usuari ja està en ús. Tria un altre nom d'usuari."
+msgid "Wizarr cannot show this block now."
+msgstr "Ara mateix Wizarr no pot mostrar aquest bloc."
+
+msgid "This button has no text."
+msgstr "Aquest botó no té text."
+
+msgid "Wizarr has no list of apps for this type of media server."
+msgstr ""
+"Wizarr no té cap llista d'aplicacions per a aquest tipus de servidor "
+"multimèdia."
+
+#, python-format
+msgid ""
+"%(picture)s: the address must start with http:// or https:// and have no "
+"spaces or quotes."
+msgstr ""
+"%(picture)s: l'adreça ha de començar per http:// o https:// i no pot tenir "
+"espais ni cometes."
+
+#, python-format
+msgid ""
+"%(picture)s: write a caption or an alt text. Guests who cannot see the "
+"picture need it."
+msgstr ""
+"%(picture)s: escriu un peu d'imatge o un text alternatiu. Els convidats que "
+"no poden veure la imatge el necessiten."
+
+msgid "Image"
+msgstr "Imatge"
+
+#, python-format
+msgid "Picture %(num)d"
+msgstr "Imatge %(num)d"
+
+msgid "This slideshow has no pictures."
+msgstr "Aquesta presentació no té cap imatge."
+
+msgid "This card has no content."
+msgstr "Aquesta targeta no té contingut."
+
+#, python-format
+msgid "Wizarr does not know the block \"%(name)s\"."
+msgstr "Wizarr no reconeix el bloc \"%(name)s\"."
 
 msgid "Please correct the highlighted fields."
 msgstr "Si us plau, corregeix els camps ressaltats."
+
+msgid "Calibre-Web NextGen returned an error"
+msgstr "Calibre-Web NextGen ha retornat un error"
+
+#, python-format
+msgid "Calibre-Web NextGen returned HTTP %(status)s"
+msgstr "Calibre-Web NextGen ha retornat HTTP %(status)s"
+
+msgid "Wizarr could not reach the server."
+msgstr "Wizarr no ha pogut connectar amb el servidor."
+
+msgid "This account is an administrator on the server. Remove it there."
+msgstr "Aquest compte és administrador al servidor. Elimina'l des d'allà."
+
+msgid "Wizarr could not save the change."
+msgstr "Wizarr no ha pogut guardar el canvi."
+
+msgid "The server refused the request. Check its API key in Wizarr."
+msgstr "El servidor ha rebutjat la petició. Comprova'n la clau API a Wizarr."
+
+msgid "The server did not confirm that it removed the account."
+msgstr "El servidor no ha confirmat que hagi eliminat el compte."
 
 msgid "Admin"
 msgstr "Administrador"
@@ -1277,15 +1912,8 @@ msgstr "Demana una invitació nova a la persona que t'ha convidat."
 msgid "Accept Invitation"
 msgstr "Accepta la invitació"
 
-#, python-format
-msgid "You've been invited to join the %(name)s server!"
-msgstr "T'han convidat a unir-te al servidor %(name)s!"
-
 msgid "You've been invited!"
 msgstr "T'han convidat!"
-
-msgid "Join the ultimate media server experience."
-msgstr "Uneix-te a la millor experiència de servidor multimèdia."
 
 msgid "To join"
 msgstr "Per unir-te"
@@ -1326,8 +1954,8 @@ msgstr "Anterior"
 msgid "Create Account"
 msgstr "Crea un compte"
 
-msgid "Set up your magical account"
-msgstr "Configura el teu compte màgic"
+msgid "Choose a username and password."
+msgstr "Tria un nom d'usuari i una contrasenya."
 
 msgid "Creating account..."
 msgstr "S'està creant el compte..."
@@ -1337,6 +1965,9 @@ msgstr "Introdueix el teu nom d'usuari"
 
 msgid "Email"
 msgstr "Correu electrònic"
+
+msgid "optional"
+msgstr "opcional"
 
 msgid "Enter your email"
 msgstr "Introdueix el teu correu electrònic"
@@ -1462,11 +2093,11 @@ msgstr "Per a l'usuari:"
 msgid "This link expires on"
 msgstr "Aquest enllaç caduca el"
 
-msgid "Enter new password (8-128 characters)"
-msgstr "Introdueix la contrasenya nova (8-128 caràcters)"
-
 msgid "Between 8 and 128 characters"
 msgstr "Entre 8 i 128 caràcters"
+
+msgid "Enter new password (8-128 characters)"
+msgstr "Introdueix la contrasenya nova (8-128 caràcters)"
 
 msgid "Confirm new password"
 msgstr "Confirma la contrasenya nova"
@@ -1504,9 +2135,6 @@ msgstr "S'està iniciant la sessió"
 
 msgid "Nothing to finish"
 msgstr "No hi ha res per completar"
-
-msgid "Open your invitation link again to sign in with Plex."
-msgstr "Torna a obrir l'enllaç d'invitació per iniciar la sessió amb Plex."
 
 msgid "All set"
 msgstr "Tot a punt"
@@ -1606,6 +2234,22 @@ msgstr "Administradors"
 #, fuzzy
 msgid "Reverse proxy"
 msgstr "Proxy invers"
+
+#, python-format
+msgid "%(num)d Calibre-Web NextGen guest needs a check"
+msgid_plural "%(num)d Calibre-Web NextGen guests need a check"
+msgstr[0] "%(num)d convidat de Calibre-Web NextGen necessita una comprovació"
+msgstr[1] "%(num)d convidats de Calibre-Web NextGen necessiten una comprovació"
+
+msgid ""
+"The service token cannot see these accounts. They may have upload, edit, "
+"delete or admin rights in Calibre-Web NextGen, or they may already be gone. "
+"Check the server, then remove the guest from Wizarr if they should leave."
+msgstr ""
+"El testimoni de servei no pot veure aquests comptes. És possible que tinguin "
+"permisos de pujada, edició, supressió o administració a Calibre-Web NextGen, "
+"o que ja no existeixin. Comprova el servidor i, després, elimina el convidat "
+"de Wizarr si ha de marxar."
 
 #, python-format
 msgid "%(num)d user expiring within the next week"
@@ -1769,6 +2413,10 @@ msgstr "Veient %(title)s"
 msgid "Reset password"
 msgstr "Restableix la contrasenya"
 
+#, python-format
+msgid "Reset password (%(server)s)"
+msgstr "Restableix la contrasenya (%(server)s)"
+
 msgid "Recent activity"
 msgstr "Activitat recent"
 
@@ -1781,8 +2429,8 @@ msgstr "Aquí es mostra el que mira aquesta persona."
 msgid "Account Details"
 msgstr "Detalls del compte"
 
-msgid "Local"
-msgstr "Local"
+msgid "Enable account"
+msgstr "Activa el compte"
 
 msgid "Allow Downloads"
 msgstr "Permet les baixades"
@@ -1913,6 +2561,37 @@ msgstr "Utilitzat"
 msgid "Show password"
 msgstr "Mostra la contrasenya"
 
+#, python-brace-format
+msgid "Sent by Wizarr on {sent_at}."
+msgstr "Enviat per Wizarr el {sent_at}."
+
+msgid "The mail settings of Wizarr work."
+msgstr "La configuració de correu de Wizarr funciona."
+
+msgid ""
+"Your guests can now get an email when their account is active, expires or is "
+"deleted."
+msgstr ""
+"Ara els teus convidats poden rebre un correu electrònic quan el seu compte "
+"s'activi, caduqui o s'elimini."
+
+#, python-brace-format
+msgid "Hello {username},"
+msgstr "Hola, {username},"
+
+msgid "Hello,"
+msgstr "Hola,"
+
+msgid "Expiry Date"
+msgstr "Data de caducitat"
+
+#, python-format
+msgid "Open %(server_type)s"
+msgstr "Obre %(server_type)s"
+
+msgid "Get the app"
+msgstr "Obtén l'aplicació"
+
 msgid "Request refused."
 msgstr "Petició rebutjada."
 
@@ -1969,6 +2648,11 @@ msgstr "Contrasenya (opcional)"
 
 msgid "Agent URL"
 msgstr "URL de l'agent"
+
+msgid "For a webhook, enter json://host/path, or jsons://host/path for HTTPS."
+msgstr ""
+"Per a un webhook, introdueix json://host/path, o jsons://host/path per a "
+"HTTPS."
 
 msgid "Notification Events"
 msgstr "Esdeveniments de notificació"
@@ -2118,6 +2802,19 @@ msgstr "Selecciona com a mínim un servidor per a la invitació."
 msgid "Expiration"
 msgstr "Expiració"
 
+msgid ""
+"How long this link can be used to join. To limit how long people keep "
+"access, set a Duration under Advanced Options."
+msgstr ""
+"Durant quant de temps es pot fer servir aquest enllaç per unir-se. Per "
+"limitar quant de temps es manté l'accés, defineix una «Durada» a «Opcions "
+"avançades»."
+
+msgid "A note for you, for example who the link is for. Guests never see it."
+msgstr ""
+"Una nota per a tu, per exemple per indicar per a qui és l'enllaç. Els "
+"convidats no la veuen mai."
+
 msgid "Automatic"
 msgstr "Automàtic"
 
@@ -2130,24 +2827,57 @@ msgstr "Opcions avançades"
 msgid "Invite Code String"
 msgstr "Convida cadena de codi"
 
-msgid "optional"
-msgstr "opcional"
-
 msgid "E.g. XMFGEJIKNQ"
 msgstr "P. ex. XMFGEJIKNQ"
 
-msgid "Unlimited Usages"
-msgstr "Usos il·limitats"
+msgid "Who can use the link"
+msgstr "Qui pot fer servir l'enllaç"
+
+msgid "One person"
+msgstr "Una persona"
+
+msgid "A number of people"
+msgstr "Diverses persones"
+
+msgid "Number of people"
+msgstr "Nombre de persones"
+
+msgid ""
+"From 2 to 1000. Each person takes one place, on one server or on many. A "
+"place stays used when you delete the guest."
+msgstr ""
+"De 2 a 1000. Cada persona ocupa una plaça, tant si és en un servidor com en "
+"molts. La plaça continua ocupada encara que eliminis el convidat."
 
 msgid "in days"
 msgstr "en dies"
 
 msgid ""
-"When set, invited user(s) will be removed from the Plex server after a "
-"number of days. (1-999)"
+"Each person who joins keeps access for this many days. Then their account is "
+"deleted or disabled, depending on the Expiry Action in Settings. Leave empty "
+"for no limit. (1-999)"
 msgstr ""
-"Si s'estableix, els usuaris convidats s'eliminaran del servidor de Plex al "
-"cap d'uns quants dies. (1-999)"
+"Cada persona que s'uneixi manté l'accés durant aquest nombre de dies. "
+"Després, el seu compte s'elimina o es desactiva, segons l'«Acció de "
+"caducitat» de «Configuració». Deixa-ho buit per no posar cap límit. (1-999)"
+
+#, python-format
+msgid ""
+"Wizard steps show this name where you write %(variable)s. Everybody who has "
+"the link can read it. When many people use the link, all of them see the "
+"same name."
+msgstr ""
+"Les etapes de l'auxiliar mostren aquest nom on escriguis %(variable)s. "
+"Tothom qui tingui l'enllaç el pot llegir. Quan moltes persones fan servir "
+"l'enllaç, totes veuen el mateix nom."
+
+#, python-format
+msgid ""
+"Wizard steps show this message where you write %(variable)s. Everybody who "
+"has the link can read it."
+msgstr ""
+"Les etapes de l'auxiliar mostren aquest missatge on escriguis %(variable)s. "
+"Tothom qui tingui l'enllaç el pot llegir."
 
 msgid "Create LDAP User"
 msgstr "Crea un usuari LDAP"
@@ -2375,6 +3105,32 @@ msgstr "URL (intern)"
 msgid "External URL (Optional)"
 msgstr "URL extern (opcional)"
 
+msgid "Other external URLs (Optional)"
+msgstr "Altres URL externs (opcional)"
+
+msgid ""
+"For users who open Wizarr on another address, for example at home or on a "
+"VPN. One on each line: the address of Wizarr, =, the external URL that they "
+"get."
+msgstr ""
+"Per als usuaris que obren Wizarr en una altra adreça, per exemple a casa o "
+"en una VPN. Una per línia: l'adreça de Wizarr, =, l'URL extern que reben."
+
+msgid ""
+"Enter the password of the Navidrome account \"admin\". Navidrome has no API "
+"keys."
+msgstr ""
+"Introdueix la contrasenya del compte \"admin\" de Navidrome. Navidrome no té "
+"claus API."
+
+msgid ""
+"Paste a Calibre-Web NextGen service token (starts with cwng_st_). Create it "
+"in CWNG under Admin → Service tokens. Needs CWNG v4.1.87 or later."
+msgstr ""
+"Enganxa un testimoni de servei de Calibre-Web NextGen (comença per "
+"cwng_st_). Crea'l a CWNG, a Admin → Service tokens. Cal CWNG v4.1.87 o "
+"posterior."
+
 msgid "RomM Username"
 msgstr "Nom d'usuari de RomM"
 
@@ -2484,6 +3240,16 @@ msgstr "Primer servidor (predeterminat)"
 msgid "The server the invite is for"
 msgstr "El servidor al qual correspon la invitació"
 
+msgid "Required"
+msgstr "Obligatori"
+
+#, fuzzy
+msgid "Optional"
+msgstr "Opcional"
+
+msgid "Hidden"
+msgstr "Ocult"
+
 msgid "Display"
 msgstr "Visualització"
 
@@ -2492,6 +3258,24 @@ msgstr "Configura com veuen l'aplicació els usuaris"
 
 msgid "Display Name"
 msgstr "Nom visible"
+
+msgid "Public Address"
+msgstr "Adreça pública"
+
+msgid ""
+"Links for guests start with this address. Leave it empty to use the address "
+"in your browser."
+msgstr ""
+"Els enllaços per als convidats comencen amb aquesta adreça. Deixa-la buida "
+"per fer servir l'adreça del navegador."
+
+msgid ""
+"Guests see this text under the title of the invite page. Leave it empty for "
+"the default text. Plain text, 200 characters or fewer."
+msgstr ""
+"Els convidats veuen aquest text sota el títol de la pàgina d'invitació. "
+"Deixa-ho buit per fer servir el text per defecte. Text sense format, 200 "
+"caràcters com a màxim."
 
 msgid "Join Page Posters"
 msgstr "Pòsters de la pàgina d'unió"
@@ -2503,6 +3287,35 @@ msgstr ""
 "Tria de quin servidor són els pòsters que omplen el fons de la pàgina "
 "pública per unir-se. «El servidor de la invitació» no mostra res sense una "
 "invitació vàlida."
+
+msgid "Email on the join form"
+msgstr "Correu electrònic al formulari d'inscripció"
+
+msgid ""
+"Guests of Komga and Drop always need an email. Without an email, Wizarr "
+"cannot match the accounts of one person."
+msgstr ""
+"Els convidats de Komga i Drop sempre necessiten un correu electrònic. Sense "
+"correu electrònic, Wizarr no pot associar els comptes d'una mateixa persona."
+
+msgid "Invitation defaults"
+msgstr "Valors per defecte de les invitacions"
+
+msgid ""
+"New invitations start with these values. You can change them for each "
+"invitation."
+msgstr ""
+"Les invitacions noves comencen amb aquests valors. Els pots canviar per a "
+"cada invitació."
+
+msgid "How long a new link can be used to join."
+msgstr "Durant quant de temps es pot fer servir un enllaç nou per unir-se."
+
+msgid ""
+"How many days each person keeps access. Leave empty for no limit. (1-999)"
+msgstr ""
+"Quants dies manté l'accés cada persona. Deixa-ho buit per no posar cap "
+"límit. (1-999)"
 
 msgid "Access Control"
 msgstr "Control d'accés"
@@ -2519,14 +3332,20 @@ msgstr "Controla l'accés al procés de configuració de l'auxiliar"
 msgid "User Management"
 msgstr "Gestió d'usuaris"
 
-msgid "Configure how users are managed when invitations expire"
-msgstr "Configura com es gestionen els usuaris quan caduquen les invitacions"
+msgid "Configure what happens to users when their access expires"
+msgstr "Configura què passa amb els usuaris quan els caduca l'accés"
 
 msgid "Expiry Action"
 msgstr "Acció en caducar"
 
-msgid "Choose what happens to users when their invitation expires"
-msgstr "Tria què passa amb els usuaris quan caduca la seva invitació"
+msgid ""
+"Choose what happens to users when their expiry date passes. Users only have "
+"an expiry date if they joined with an invitation that has a Duration, or if "
+"you set one for them."
+msgstr ""
+"Tria què passa amb els usuaris quan arriba la seva data de caducitat. Els "
+"usuaris només tenen data de caducitat si s'han unit amb una invitació que té "
+"una «Durada» o si els n'has definit una."
 
 msgid "Server Capabilities"
 msgstr "Capacitats del servidor"
@@ -2576,6 +3395,10 @@ msgstr "Auxiliar"
 
 msgid "Alerts"
 msgstr "Alertes"
+
+#, fuzzy
+msgid "Mailing"
+msgstr "Enviament de correu"
 
 msgid "Access"
 msgstr "Accés"
@@ -2722,6 +3545,87 @@ msgstr ""
 "Necessari per iniciar sessió com a administrador via LDAP: només els membres "
 "d'aquest grup LDAP poden iniciar sessió com a administradors"
 
+msgid "An email did not go out"
+msgstr "No s'ha enviat un correu electrònic"
+
+#, python-format
+msgid "\"%(subject)s\" to %(username)s, %(date)s."
+msgstr "\"%(subject)s\" a %(username)s, %(date)s."
+
+#, python-format
+msgid "Answer of the mail server: %(answer)s"
+msgstr "Resposta del servidor de correu: %(answer)s"
+
+msgid "Emails to guests"
+msgstr "Correus electrònics als convidats"
+
+msgid "Wizarr sends an email when an account is active, expires or is deleted."
+msgstr ""
+"Wizarr envia un correu electrònic quan un compte s'activa, caduca o "
+"s'elimina."
+
+msgid ""
+"Language used for outgoing emails. Missing translations fall back to English."
+msgstr ""
+"Idioma dels correus electrònics sortints. Si falta alguna traducció, es fa "
+"servir l'anglès."
+
+msgid "SMTP Server"
+msgstr "Servidor SMTP"
+
+msgid "Connection and authentication settings"
+msgstr "Configuració de la connexió i de l'autenticació"
+
+msgid "Leave blank to keep the current password"
+msgstr "Deixa-ho en blanc per mantenir la contrasenya actual"
+
+msgid "A password is already stored securely."
+msgstr "Ja hi ha una contrasenya emmagatzemada de manera segura."
+
+msgid "Remove the saved password"
+msgstr "Elimina la contrasenya guardada"
+
+msgid "Recommended for port 587 connections."
+msgstr "Recomanat per a connexions pel port 587."
+
+msgid "Use this instead of STARTTLS for implicit TLS servers."
+msgstr ""
+"Fes servir aquesta opció en lloc de STARTTLS per a servidors amb TLS "
+"implícit."
+
+msgid "Check the certificate"
+msgstr "Comprova el certificat"
+
+msgid ""
+"Turn this off only for a mail server of your own with a self-signed "
+"certificate."
+msgstr ""
+"Desactiva-ho només si és un servidor de correu propi amb un certificat "
+"autosignat."
+
+msgid "Sender"
+msgstr "Remitent"
+
+msgid "How outgoing emails appear to recipients"
+msgstr "Com veuen els destinataris els correus electrònics sortints"
+
+msgid "Save Mailing Settings"
+msgstr "Guarda la configuració del correu"
+
+#, fuzzy
+msgid "Test Email"
+msgstr "Correu electrònic de prova"
+
+msgid "Uses the settings on this page, also before you save them"
+msgstr ""
+"Fa servir la configuració d'aquesta pàgina, encara que no l'hagis guardada"
+
+msgid "Send to"
+msgstr "Envia a"
+
+msgid "Send a test email"
+msgstr "Envia un correu electrònic de prova"
+
 msgid "Notification Agents"
 msgstr "Agents de notificació"
 
@@ -2774,6 +3678,15 @@ msgstr "S'està comprovant..."
 
 msgid "External URL"
 msgstr "URL extern"
+
+#, python-format
+msgid "%(num)d account was removed from Wizarr only."
+msgid_plural "%(num)d accounts were removed from Wizarr only."
+msgstr[0] "%(num)d compte s'ha eliminat només de Wizarr."
+msgstr[1] "%(num)d comptes s'han eliminat només de Wizarr."
+
+msgid "Add to Wizarr again"
+msgstr "Torna a afegir a Wizarr"
 
 #, python-format
 msgid ""
@@ -2983,6 +3896,19 @@ msgstr "Targeta"
 msgid "Add a styled content card"
 msgstr "Afegeix una targeta de contingut amb estil"
 
+msgid "Add a picture with a caption"
+msgstr "Afegeix una imatge amb un peu d'imatge"
+
+#, fuzzy
+msgid "Slideshow"
+msgstr "Presentació"
+
+msgid "Add pictures that the guest moves through"
+msgstr "Afegeix imatges que el convidat pot anar passant"
+
+msgid "Show the right app for the device of the guest"
+msgstr "Mostra l'aplicació adequada per al dispositiu del convidat"
+
 msgid "Before Invite Acceptance"
 msgstr "Abans d'acceptar la invitació"
 
@@ -3006,6 +3932,24 @@ msgstr ""
 
 msgid "Description"
 msgstr "Descripció"
+
+msgid "Public guide"
+msgstr "Guia pública"
+
+msgid ""
+"Everyone who has the link can read the steps of this bundle, without an "
+"invitation. The help page of the wizard lists this guide."
+msgstr ""
+"Tothom qui tingui l'enllaç pot llegir les etapes d'aquest paquet sense cap "
+"invitació. La pàgina d'ajuda de l'auxiliar mostra aquesta guia."
+
+#, fuzzy
+msgid ""
+"\"Protect Wizard Access\" is on. The public link works only after you turn "
+"that setting off (Settings > General)."
+msgstr ""
+"«Protegeix l'accés a l'auxiliar» està activat. L'enllaç públic només "
+"funciona després de desactivar aquesta opció (Configuració > General)."
 
 #, fuzzy
 msgid "Preset"
@@ -3073,8 +4017,15 @@ msgstr ""
 "Les etapes que utilitzen categories personalitzades conserven aquí el seu "
 "ordre."
 
+#, fuzzy
+msgid "Public"
+msgstr "Públic"
+
 msgid "Add Step"
 msgstr "Afegeix una etapa"
+
+msgid "Copy the public link"
+msgstr "Copia l'enllaç públic"
 
 msgid "Preview Wizard"
 msgstr "Previsualitza l'auxiliar"
@@ -3238,6 +4189,76 @@ msgstr "Crea el compte del primer administrador."
 msgid "Create an account"
 msgstr "Crea un compte"
 
+msgid "Wizarr Cloud"
+msgstr "Wizarr Cloud"
+
+#, python-format
+msgid "Share %(server)s outside your home?"
+msgstr "Vols compartir %(server)s fora de casa?"
+
+msgid ""
+"We're thinking about Wizarr Cloud: one secure address for your guests, with "
+"no open ports, no domain and no VPN. It isn't built yet."
+msgstr ""
+"Estem pensant en Wizarr Cloud: una adreça segura per als teus convidats, "
+"sense ports oberts, sense domini i sense VPN. Encara no existeix."
+
+msgid "Just an idea"
+msgstr "Només és una idea"
+
+msgid "Guests"
+msgstr "Convidats"
+
+msgid "Secure tunnel"
+msgstr "Túnel segur"
+
+msgid "Your server"
+msgstr "El teu servidor"
+
+msgid "It could also include"
+msgstr "També podria incloure"
+
+msgid ""
+"The invite, which app to install, and a reminder before their access ends. "
+"No mail server needed."
+msgstr ""
+"La invitació, quina aplicació cal instal·lar i un recordatori abans que "
+"se'ls acabi l'accés. No cal cap servidor de correu."
+
+msgid "Password resets"
+msgstr "Restabliment de contrasenyes"
+
+msgid "Guests set a new password themselves, without asking you."
+msgstr ""
+"Els convidats defineixen ells mateixos una contrasenya nova, sense haver-te-"
+"la de demanar."
+
+msgid "Status page and alerts"
+msgstr "Pàgina d'estat i alertes"
+
+msgid ""
+"Guests see when something is down, even if your whole server is offline."
+msgstr ""
+"Els convidats veuen quan alguna cosa no funciona, fins i tot si tot el teu "
+"servidor està fora de línia."
+
+msgid "Off-site backup"
+msgstr "Còpia de seguretat externa"
+
+msgid "A copy of your Wizarr users, invitations and settings."
+msgstr ""
+"Una còpia dels usuaris, les invitacions i la configuració del teu Wizarr."
+
+msgid ""
+"It would cost about €40 a year. Wizarr itself stays free and open source."
+msgstr "Costaria uns 40 € l'any. Wizarr continua sent gratuït i de codi obert."
+
+msgid "I'd use this"
+msgstr "Ho faria servir"
+
+msgid "The link opens wizarr.dev. Wizarr sends nothing by itself."
+msgstr "L'enllaç obre wizarr.dev. Wizarr no envia res pel seu compte."
+
 msgid "Wizarr is ready"
 msgstr "Wizarr està a punt"
 
@@ -3298,6 +4319,9 @@ msgstr "Crea un enllaç per convidar gent al teu servidor."
 
 msgid "After this time, nobody can use the link."
 msgstr "Després d'aquest temps, ningú no podrà fer servir l'enllaç."
+
+msgid "Unlimited Usages"
+msgstr "Usos il·limitats"
 
 msgid "Off: one person can use the link. On: any number of people can use it."
 msgstr ""
@@ -3412,8 +4436,23 @@ msgstr "Error en carregar els usuaris que caduquen: %(error)s"
 msgid "No users expiring this week"
 msgstr "Cap usuari no caduca aquesta setmana"
 
+msgid "Show less"
+msgstr "Mostra'n menys"
+
+#, python-format
+msgid "Show all %(num)d name"
+msgid_plural "Show all %(num)d names"
+msgstr[0] "Mostra %(num)d nom"
+msgstr[1] "Mostra tots els %(num)d noms"
+
 msgid "Used by"
 msgstr "Utilitzada per"
+
+#, fuzzy, python-format
+msgid "%(num)d of %(total)d used"
+msgid_plural "%(num)d of %(total)d used"
+msgstr[0] "%(num)d de %(total)d utilitzat"
+msgstr[1] "%(num)d de %(total)d utilitzats"
 
 msgid "Bundle"
 msgstr "Paquet"
@@ -3437,6 +4476,9 @@ msgstr "Selecciona %(name)s"
 msgid "Home User"
 msgstr "Usuari local"
 
+msgid "No email"
+msgstr "Sense correu electrònic"
+
 #, python-format
 msgid "Open %(name)s"
 msgstr "Obre %(name)s"
@@ -3446,9 +4488,6 @@ msgstr "Mostra els detalls"
 
 msgid "There are currently no users."
 msgstr "Actualment no hi ha cap usuari."
-
-msgid "Show me"
-msgstr "Mostra-m'ho"
 
 msgid "Release notes"
 msgstr "Notes de la versió"
@@ -3468,13 +4507,6 @@ msgstr "Tot a punt"
 msgid "Setup complete! Welcome to your media server."
 msgstr "Configuració completa! Benvingut al teu servidor de media."
 
-#, python-format
-msgid "Open %(server_type)s"
-msgstr "Obre %(server_type)s"
-
-msgid "Get the app"
-msgstr "Obtén l'aplicació"
-
 msgid "Open the app of your media server and sign in."
 msgstr "Obre l'aplicació del teu servidor multimèdia i inicia la sessió."
 
@@ -3486,6 +4518,9 @@ msgstr "Guia de configuració"
 
 msgid "Select your server to open its setup guide."
 msgstr "Selecciona el teu servidor per obrir-ne la guia de configuració."
+
+msgid "Select a setup guide to open it."
+msgstr "Selecciona una guia de configuració per obrir-la."
 
 #, python-format
 msgid "Open the setup guide for %(name)s"
@@ -3508,6 +4543,28 @@ msgstr "Acaba"
 
 msgid "Click the link in this step to be able to continue"
 msgstr "Fes clic a l'enllaç d'aquesta etapa per poder continuar"
+
+msgid "Only admins see this note."
+msgstr "Només els administradors veuen aquesta nota."
+
+msgid "On this device"
+msgstr "En aquest dispositiu"
+
+msgid "Open in your browser"
+msgstr "Obre-ho al navegador"
+
+#, python-format
+msgid "On the TV, open the app store and look for %(app)s."
+msgstr "Al televisor, obre la botiga d'aplicacions i cerca %(app)s."
+
+msgid "See all apps"
+msgstr "Mostra totes les aplicacions"
+
+msgid "Previous picture"
+msgstr "Imatge anterior"
+
+msgid "Next picture"
+msgstr "Imatge següent"
 
 msgid "What is Audiobookshelf?"
 msgstr "Què és Audiobookshelf?"
@@ -3562,9 +4619,6 @@ msgstr ""
 "Audiobookshelf funciona gairebé a tot arreu: instal·la l'aplicació als teus "
 "dispositius preferits:"
 
-msgid "Web App"
-msgstr "Aplicació web"
-
 msgid "Tips for the best experience"
 msgstr "Consells per treure'n el màxim partit"
 
@@ -3603,6 +4657,74 @@ msgstr "Bona escolta!"
 msgid "Go to Audiobookshelf"
 msgstr "Ves a Audiobookshelf"
 
+msgid "What is Calibre-Web NextGen?"
+msgstr "Què és Calibre-Web NextGen?"
+
+msgid "Welcome to Our Book Library"
+msgstr "Benvingut a la nostra biblioteca de llibres"
+
+msgid ""
+"Great news — you now have access to our **eBook library** through Calibre-"
+"Web NextGen!"
+msgstr ""
+"Bones notícies: ara tens accés a la nostra **biblioteca de llibres "
+"electrònics** a través de Calibre-Web NextGen!"
+
+msgid ""
+"Calibre-Web NextGen is a web app for browsing, reading, and downloading "
+"eBooks. Sign in with the username and password you just chose."
+msgstr ""
+"Calibre-Web NextGen és una aplicació web per explorar, llegir i baixar "
+"llibres electrònics. Inicia la sessió amb el nom d'usuari i la contrasenya "
+"que acabes de triar."
+
+msgid "Browse the library in your browser"
+msgstr "Explora la biblioteca al navegador"
+
+msgid "Read books online with the built-in viewer"
+msgstr "Llegeix llibres en línia amb el visualitzador integrat"
+
+msgid "Download books when your invitation allows it"
+msgstr "Baixa llibres quan la teva invitació ho permeti"
+
+msgid "Send books to an e-reader when the server is set up for that"
+msgstr ""
+"Envia llibres a un lector electrònic quan el servidor estigui configurat per "
+"fer-ho"
+
+msgid "Open the library"
+msgstr "Obre la biblioteca"
+
+msgid ""
+"Open Calibre-Web NextGen in your browser and sign in with the account you "
+"just created."
+msgstr ""
+"Obre Calibre-Web NextGen al navegador i inicia la sessió amb el compte que "
+"acabes de crear."
+
+msgid "Read on a phone or e-reader"
+msgstr "Llegeix en un telèfon o un lector electrònic"
+
+msgid "Read instantly in your browser"
+msgstr "Llegeix a l'instant al navegador"
+
+msgid "E-Readers"
+msgstr "Lectors electrònics"
+
+#, fuzzy
+msgid "Use OPDS or Send to e-reader if the server offers it"
+msgstr ""
+"Fes servir OPDS o l'enviament al lector electrònic si el servidor ho ofereix"
+
+msgid "Apps"
+msgstr "Aplicacions"
+
+msgid "Any OPDS reader can browse the catalog"
+msgstr "Qualsevol lector OPDS pot explorar el catàleg"
+
+msgid "Go to Calibre-Web NextGen"
+msgstr "Ves a Calibre-Web NextGen"
+
 msgid "What is Emby?"
 msgstr "Què és Emby?"
 
@@ -3638,45 +4760,6 @@ msgstr "Baixa els clients d'Emby"
 
 msgid "Emby has many clients from which you can view our media!"
 msgstr "Emby té molts clients des dels quals pots veure el nostre contingut!"
-
-msgid "Watch Anywhere"
-msgstr "Mira-ho on vulguis"
-
-msgid ""
-"Emby works almost everywhere — install the app on your favourite devices:"
-msgstr ""
-"Emby funciona gairebé a tot arreu: instal·la l'aplicació als teus "
-"dispositius preferits:"
-
-msgid "Mobile"
-msgstr "Mòbil"
-
-msgid "iOS & Android phones/tablets"
-msgstr "Telèfons i tauletes iOS i Android"
-
-msgid "Desktop"
-msgstr "Escriptori"
-
-msgid "Windows, macOS, Linux"
-msgstr "Windows, macOS, Linux"
-
-msgid "Smart TVs & Streaming Devices"
-msgstr "Televisors intel·ligents i dispositius de streaming"
-
-msgid "Apple TV, Fire TV, Roku, Chromecast, Android TV"
-msgstr "Apple TV, Fire TV, Roku, Chromecast, Android TV"
-
-msgid "Consoles"
-msgstr "Consoles"
-
-msgid "PlayStation & Xbox"
-msgstr "PlayStation i Xbox"
-
-msgid "Watch instantly in your browser"
-msgstr "Mira-ho a l'instant al navegador"
-
-msgid "⬇️ Download Emby Clients"
-msgstr "⬇️ Baixa els clients d'Emby"
 
 msgid "Get the best quality"
 msgstr "Aconsegueix la millor qualitat"
@@ -3745,15 +4828,6 @@ msgstr "Baixa els clients de Jellyfin"
 msgid "Jellyfin has many clients from which you can view our media!"
 msgstr ""
 "Jellyfin té molts clients des dels quals pots veure el nostre contingut!"
-
-msgid ""
-"Jellyfin works almost everywhere — install the app on your favourite devices:"
-msgstr ""
-"Jellyfin funciona gairebé a tot arreu: instal·la l'aplicació als teus "
-"dispositius preferits:"
-
-msgid "⬇️ Download Jellyfin Clients"
-msgstr "⬇️ Baixa els clients de Jellyfin"
 
 msgid ""
 "Jellyfin offers great quality, but here's how to make sure you get the best "
@@ -3951,9 +5025,6 @@ msgstr "iPad i tauletes Android amb aplicacions de lectura de còmics"
 msgid "Read instantly in your browser at"
 msgstr "Llegeix a l'instant al navegador a"
 
-msgid "E-Readers"
-msgstr "Lectors electrònics"
-
 msgid "KOReader and other OPDS-compatible readers"
 msgstr "KOReader i altres lectors compatibles amb OPDS"
 
@@ -4091,6 +5162,42 @@ msgstr "Bona lectura!"
 msgid "Go to Komga"
 msgstr "Ves a Komga"
 
+msgid "What is Navidrome?"
+msgstr "Què és Navidrome?"
+
+msgid "Welcome to Our Navidrome Server"
+msgstr "Benvingut al nostre servidor de Navidrome"
+
+msgid ""
+"Great news — you now have access to our **music library** through Navidrome!"
+msgstr ""
+"Bones notícies: ara tens accés a la nostra **biblioteca de música** a través "
+"de Navidrome!"
+
+msgid ""
+"Navidrome is a music server. You sign in with the account that you made a "
+"moment ago, and you listen in your browser or in an app."
+msgstr ""
+"Navidrome és un servidor de música. Inicies la sessió amb el compte que "
+"acabes de crear i escoltes la música al navegador o en una aplicació."
+
+msgid "Listen with an app"
+msgstr "Escolta amb una aplicació"
+
+msgid ""
+"Navidrome works with the music apps that support Subsonic. In the app, enter "
+"the address of the server, your username and your password."
+msgstr ""
+"Navidrome funciona amb les aplicacions de música compatibles amb Subsonic. A "
+"l'aplicació, introdueix l'adreça del servidor, el teu nom d'usuari i la teva "
+"contrasenya."
+
+msgid "Some apps"
+msgstr "Algunes aplicacions"
+
+msgid "Go to Navidrome"
+msgstr "Ves a Navidrome"
+
 msgid "What is Plex?"
 msgstr "Què és Plex?"
 
@@ -4114,18 +5221,6 @@ msgstr "Baixa els clients de Plex"
 
 msgid "Plex has many clients from which you can view our media!"
 msgstr "Plex té molts clients des dels quals pots veure el nostre contingut!"
-
-msgid ""
-"Plex works almost everywhere — install the app on your favourite devices:"
-msgstr ""
-"Plex funciona gairebé a tot arreu: instal·la l'aplicació als teus "
-"dispositius preferits:"
-
-msgid "Apple TV, Fire TV, Roku, Chromecast"
-msgstr "Apple TV, Fire TV, Roku, Chromecast"
-
-msgid "⬇️ Download Plex Clients"
-msgstr "⬇️ Baixa els clients de Plex"
 
 msgid ""
 "Plex sometimes defaults to low quality or shows its own adverts first. "
@@ -4157,6 +5252,26 @@ msgstr "Bones notícies! Ara tens accés a la nostra col·lecció de jocs."
 
 msgid "Open RomM"
 msgstr "Obre RomM"
+
+#~ msgid "Join the ultimate media server experience."
+#~ msgstr "Uneix-te a la millor experiència de servidor multimèdia."
+
+#~ msgid "Set up your magical account"
+#~ msgstr "Configura el teu compte màgic"
+
+#~ msgid ""
+#~ "When set, invited user(s) will be removed from the Plex server after a "
+#~ "number of days. (1-999)"
+#~ msgstr ""
+#~ "Si s'estableix, els usuaris convidats s'eliminaran del servidor de Plex "
+#~ "al cap d'uns quants dies. (1-999)"
+
+#~ msgid "Configure how users are managed when invitations expire"
+#~ msgstr ""
+#~ "Configura com es gestionen els usuaris quan caduquen les invitacions"
+
+#~ msgid "Choose what happens to users when their invitation expires"
+#~ msgstr "Tria què passa amb els usuaris quan caduca la seva invitació"
 
 #~ msgid "Server Name"
 #~ msgstr "Nom del servidor"

@@ -231,7 +231,7 @@ class LDAPClient:
     def create_user(
         self,
         username: str,
-        email: str,
+        email: str | None,
         password: str,
     ) -> tuple[bool, str]:
         """Create a new directory entry with this password.
@@ -271,15 +271,16 @@ class LDAPClient:
         conn: Connection,
         user_dn: str,
         username: str,
-        email: str,
+        email: str | None,
         password: str,
     ) -> tuple[bool, str]:
         attrs: dict[str, Any] = {
             "objectClass": [self.config.user_object_class],
             # LLDAP rejects a uid that is different from the uid in the DN.
             self.config.username_attribute: ldap_username(username),
-            self.config.email_attribute: email,
         }
+        if email:
+            attrs[self.config.email_attribute] = email
         # inetOrgPerson inherits cn and sn as MUST attributes from person.
         # Servers that enforce the schema (389 DS, OpenLDAP, FreeIPA) reject
         # the add without them, while LLDAP does not check. The username is
@@ -289,6 +290,12 @@ class LDAPClient:
         attrs.setdefault("sn", username)
 
         success = conn.add(user_dn, attributes=attrs)
+        if not success and not email:
+            # LLDAP keeps addresses unique and stores no address as an empty
+            # one, so it refuses the second entry without an address. Use the
+            # address that a conversion to LDAP also gives.
+            attrs[self.config.email_attribute] = f"{username}@ldap.local"
+            success = conn.add(user_dn, attributes=attrs)
         if not success:
             return False, f"Failed to create user: {conn.result}"
 

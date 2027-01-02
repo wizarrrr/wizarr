@@ -15,7 +15,7 @@
 
 ---
 
-Wizarr is a self-hosted invitation and user management system for Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita, RomM, Navidrome and Drop.  
+Wizarr is a self-hosted invitation and user management system for Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita, RomM, Navidrome, Drop and Calibre-Web NextGen.  
 Create an invite link and share it. Wizarr creates the account on your media server, then a short wizard shows your guest how to install the apps, request media and more.
 
 **The problem**: To invite friends and family to your media server, you do many manual steps. Your guests do not know what to do next.
@@ -26,7 +26,7 @@ Create an invite link and share it. Wizarr creates the account on your media ser
 
 ## ✨ Major Features
 
-- Invitations that create the account on Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita, RomM, Navidrome and Drop
+- Invitations that create the account on Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita, RomM, Navidrome, Drop and Calibre-Web NextGen
 - One invitation for one or more servers, with limits: link expiry, access duration, libraries, single or unlimited use
 - First-run setup wizard: admin account, media server, libraries and first invitation
 - Home with "Needs you": offline servers, access that ends soon, invitations without use and available updates

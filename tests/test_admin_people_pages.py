@@ -296,12 +296,14 @@ def test_needs_you_lists_users_that_expire_this_week(admin_client, session, no_h
     server = _server(session)
     _user(session, server, "leaving", days=3)
     _user(session, server, "staying", days=30)
+    _user(session, server, "disabled-soon", days=2, is_disabled=True)
 
     body = _needs_you(admin_client)
 
     assert 'data-needs-you="expiring-users"' in body
     assert "1 user expiring within the next week" in body
     assert "leaving" in body and "staying" not in body
+    assert "disabled-soon" not in body
 
 
 def test_needs_you_lists_unused_invitations_that_end_or_ended(
@@ -418,3 +420,33 @@ def test_needs_you_isolates_names_and_dates_for_right_to_left(
     body = _needs_you(admin_client)
 
     assert "<bdi>leaving</bdi> (<bdi>" in body
+
+
+@pytest.mark.parametrize(
+    ("accounts", "expected"),
+    [
+        ([("navidrome", False)], 0),
+        ([("navidrome", False), ("jellyfin", False)], 1),
+        ([("navidrome", True)], None),  # Wizarr never changes this account
+        ([("kavita", False)], None),
+    ],
+)
+def test_the_account_of_the_reset_button(admin_client, session, accounts, expected):
+    identity = Identity(primary_username="amy")
+    session.add(identity)
+    session.commit()
+    rows = [
+        _user(
+            session,
+            _server(session, kind, kind),
+            "amy",
+            identity_id=identity.id,
+            is_admin=is_admin,
+        )
+        for kind, is_admin in accounts
+    ]
+
+    body = admin_client.get(f"/user/{rows[0].id}", headers=HX).get_data(as_text=True)
+
+    shown = re.findall(r"/users/(\d+)/reset-password-modal", body)
+    assert shown == ([] if expected is None else [str(rows[expected].id)])

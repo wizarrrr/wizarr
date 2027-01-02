@@ -1,7 +1,9 @@
 {# /wizard/help: for a visitor who cannot open the wizard steps. With a
-   public wizard, it links to the setup guide of each server type. #}
+   public wizard, it links to the setup guide of each server type and to
+   each bundle that the admin made a public guide (bundles). #}
 {% extends "public/layout.html" %}
 {% from "components/button.html" import link_button %}
+{% from "components/icon.html" import icon %}
 {% from "public/macros.html" import server_logo %}
 {% block title %}
   {{ _("Setup Guide") }}
@@ -11,14 +13,22 @@
     <h1 class="text-title font-bold text-balance text-fg">{{ _("Setup Guide") }}</h1>
     {% if guides %}
       <p class="mt-1.5 text-body text-fg-muted">{{ _("Select your server to open its setup guide.") }}</p>
+    {% elif bundles %}
+      <p class="mt-1.5 text-body text-fg-muted">{{ _("Select a setup guide to open it.") }}</p>
     {% endif %}
   </header>
-  {% if guides %}
+  {% if guides or bundles %}
     <ul class="mt-6 space-y-3">
       {% for guide in guides %}
         <li class="flex items-center gap-3 rounded-card bg-surface-2 p-3">
           {{ server_logo(guide.server_type) }}
           {{ link_button(_("Open the setup guide for %(name)s", name=guide.server_name) , url_for('wizard.step', server=guide.server_type, idx=0) , "secondary", class="flex-1 justify-start text-start", icon_end="arrow-right") }}
+        </li>
+      {% endfor %}
+      {% for bundle in bundles %}
+        <li class="flex items-center gap-3 rounded-card bg-surface-2 p-3">
+          <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-surface-3 text-fg-muted">{{ icon('document-text', 'size-6') }}</span>
+          {{ link_button(_("Open %(name)s", name=bundle.name) , url_for('wizard.public_bundle', bundle_id=bundle.id, idx=0) , "secondary", class="min-w-0 flex-1 justify-start text-start wrap-anywhere [&>span]:min-w-0 [&>svg]:shrink-0", icon_end="arrow-right") }}
         </li>
       {% endfor %}
     </ul>

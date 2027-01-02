@@ -130,7 +130,7 @@ Plus features include:
     npm_env["NODE_ENV"] = "development"
 
     print("Compiling translations...")
-    run_command([uv_cmd, "run", "pybabel", "compile", "-d", "app/translations", "-f"])
+    run_command([uv_cmd, "run", "pybabel", "compile", "-d", "app/translations"])
 
     print("Running database setup...")
 

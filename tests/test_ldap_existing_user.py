@@ -11,7 +11,7 @@ from ldap3 import MOCK_SYNC, MODIFY_REPLACE, Connection, Server
 from ldap3.core.exceptions import LDAPBindError
 
 from app.extensions import db
-from app.models import Invitation, LDAPConfiguration, MediaServer, User
+from app.models import Invitation, LDAPConfiguration, MediaServer, Settings, User
 from app.services.invites import is_invite_valid
 from app.services.ldap.client import LDAPClient
 from app.services.ldap.encryption import encrypt_credential
@@ -196,6 +196,19 @@ def test_signup_with_a_new_username_creates_the_directory_user(
     assert response.status_code == 302
     assert directory.can_bind(f"uid=newperson,{BASE_DN}", NEW_PASSWORD)
     media_client.join.assert_called_once()
+
+
+def test_signup_without_an_email_creates_an_entry_without_mail(
+    client, session, ldap_config, ldap_invitation, directory, media_client
+):
+    session.add(Settings(key="join_email", value="hidden"))
+    session.commit()
+
+    response = _sign_up(client, "bob", email="ignored@example.com")
+
+    assert response.status_code == 302
+    assert directory.can_bind(f"uid=bob,{BASE_DN}", NEW_PASSWORD)
+    assert directory.mail(f"uid=bob,{BASE_DN}") == []
 
 
 def test_create_user_never_changes_an_existing_entry(ldap_config, directory):

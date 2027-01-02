@@ -18,14 +18,19 @@ from flask_babel import gettext as _
 
 from app.extensions import db, limiter
 from app.models import Invitation, MediaServer, Settings, User, invitation_servers
-from app.services import plex_join
+from app.services import email as guest_email
+from app.services import password_rules, plex_join
 from app.services.invitation_flow.summary import InviteSummary
 from app.services.invitation_flow.workflows import INVITE_TEMPLATE
 from app.services.invites import (
+    Guest,
     claim_invitation,
     is_invite_valid,
     release_invitation,
+    resume_place,
+    servers_done,
 )
+from app.services.link_preview import is_chat_app
 from app.services.media.jellyfin import login_screen_policy
 from app.services.media.plex import (
     PlexInvitationError,
@@ -109,6 +114,12 @@ def invite(code):
     from app.services.invitation_flow import InvitationFlowManager
 
     manager = InvitationFlowManager()
+    if is_chat_app(request.user_agent.string):
+        name = manager.name_before_steps(code)
+        if name is not None:
+            # The steps need the session cookie, which most chat apps drop.
+            page = render_template("link-preview.html", code=code, preview_name=name)
+            return page, {"Cache-Control": "private"}
     result = manager.process_invitation_display(code)
     return result.to_flask_response()
 
@@ -158,7 +169,7 @@ def enter_invite_code():
 
     valid, message = is_invite_valid(code)
     if not valid:
-        return render_template("enter-invite-code.html", code=code, error=message)
+        return render_template("enter-invite-code.html", code=code, error=message), 404
     return redirect(url_for("public.invite", code=code))
 
 
@@ -177,8 +188,15 @@ def _plex_login_error(code: str, message: str, status: int = 200):
     )
 
 
-def _plex_servers_used(invitation: Invitation, server_ids: list[int]) -> bool:
-    """True when a limited invitation is used on all these Plex servers."""
+def _plex_servers_used(
+    invitation: Invitation, server_ids: list[int], guest: Guest
+) -> bool:
+    """True when a limited invitation is used on all these Plex servers.
+
+    With a number of people: when *guest* has used it on all of them.
+    """
+    if invitation.max_people:
+        return servers_done(invitation, guest).issuperset(server_ids)
     if invitation.unlimited:
         return False
     used = (
@@ -240,12 +258,15 @@ def join():
 
         server_name = resolve_invitation_server_name(servers)
 
-        return render_template(
-            INVITE_TEMPLATE,
-            join_method="plex",
-            server_name=server_name,
-            code=code,
-            code_error=msg,
+        return (
+            render_template(
+                INVITE_TEMPLATE,
+                join_method="plex",
+                server_name=server_name,
+                code=code,
+                code_error=msg,
+            ),
+            404,
         )
 
     # Get the appropriate server for this invitation
@@ -280,7 +301,18 @@ def join():
                 "There was an issue setting up your access. Please contact your server admin."
             )
 
-            if _plex_servers_used(invitation, plex_server_ids):
+            guest = Guest.of(None, None)
+            if invitation.max_people:
+                try:
+                    username, email = oauth_account(token)
+                except Exception as e:
+                    structlog.get_logger().error(
+                        "Unexpected error during Plex OAuth", code=code, error=str(e)
+                    )
+                    return _plex_login_error(code, setup_error)
+                guest = Guest.of(username, email)
+
+            if _plex_servers_used(invitation, plex_server_ids, guest):
                 # The Plex step of this limited invite is done. The same Plex
                 # account can continue to the next step, also in a new browser.
                 try:
@@ -294,10 +326,14 @@ def join():
                     return _plex_login_error(
                         code, _("This invitation has already been used."), 409
                     )
+                if invitation.max_people:
+                    resume_place(invitation, guest)
             else:
                 # Only one redemption of a limited invitation may share the Plex
                 # servers. handle_oauth_token marks each server that it shares.
-                claim = claim_invitation(invitation, plex_server_ids)
+                claim = claim_invitation(
+                    invitation, plex_server_ids, guest, proven=True
+                )
                 if claim is None:
                     return _plex_login_error(
                         code,
@@ -355,7 +391,7 @@ def join():
         "kavita",
         "komga",
     ):
-        from app.forms.join import JoinForm
+        from app.services.join_email import join_form
 
         # Get server name for the invitation using the new resolver if available
         try:
@@ -375,7 +411,7 @@ def join():
             name_setting = Settings.query.filter_by(key="server_name").first()
             server_name = name_setting.value if name_setting else "Media Server"
 
-        form = JoinForm()
+        form = join_form(invitation, servers)
         form.code.data = code
         return render_template(
             INVITE_TEMPLATE,
@@ -483,7 +519,10 @@ def manifest():
 # ─── Password prompt for multi-server invites ───────────────────────────────
 
 
-def _server_used(invitation: Invitation, server: MediaServer) -> bool:
+def _server_used(invitation: Invitation, server: MediaServer, plex_user: User) -> bool:
+    if invitation.max_people:
+        guest = Guest.of(plex_user.username, plex_user.email)
+        return server.id in servers_done(invitation, guest)
     return bool(
         db.session.execute(
             db.select(invitation_servers.c.used).where(
@@ -531,7 +570,7 @@ def _password_step(
         for s in invitation.servers
         if s.server_type != "plex"
         and not _has_account(invitation, s, plex_user)
-        and (invitation.unlimited or not _server_used(invitation, s))
+        and (invitation.unlimited or not _server_used(invitation, s, plex_user))
     ]
     if not servers:
         return None, "No servers left to provision"
@@ -570,6 +609,7 @@ def _create_remaining_accounts(
     # The accounts use the name and email of this session's Plex user
     username = plex_user.username
     email = plex_user.email
+    guest_email.joined_with_plex(plex_user)
 
     # Create LDAP user if configured
     from app.services.ldap.invitation_ldap import InvitationLDAPHandler
@@ -629,12 +669,14 @@ def _create_remaining_accounts(
     from app.services.expiry import calculate_user_expiry
     from app.services.invites import mark_server_used
     from app.services.media.client_base import CLIENTS, store_joined_user
+    from app.services.media.cwng import CwngError
     from app.services.media.navidrome import NavidromeUsernameTaken
     from app.services.media.service import get_client_for_media_server
 
     # Calculate expiry will be done per-server to allow server-specific expiry
 
     failed = []
+    refused = []
     name_taken = False
     created = 0
     for srv in servers:
@@ -645,6 +687,7 @@ def _create_remaining_accounts(
             "kavita",
             "romm",
             "navidrome",
+            "cwng",
         ):
             continue  # unknown server type
 
@@ -653,8 +696,8 @@ def _create_remaining_accounts(
         if _has_account(invitation, srv, plex_user):
             continue
 
-        # The id of a Navidrome account that has no stored row yet.
-        new_navidrome_id = None
+        # The id of a Navidrome or CWNG account that has no stored row yet.
+        new_account_id = None
         client = None
         try:
             client = get_client_for_media_server(srv)
@@ -689,12 +732,24 @@ def _create_remaining_accounts(
                     library_ids=library_ids,
                     allow_downloads=allow_downloads,
                 )
+            elif srv.server_type == "cwng":
+                # Same rule as a CWNG-only invite (CwngClient._do_join): the
+                # invitation decides, not the default of the server.
+                allow_downloads = client._invite_allow_downloads(invitation)
+                permissions["allow_downloads"] = allow_downloads
+                uid = client.create_user(
+                    username,
+                    pw,
+                    email=email or "",
+                    allow_downloads=allow_downloads,
+                )
+                new_account_id = uid
             elif srv.server_type == "navidrome":
                 # The libraries of the invitation, as a Navidrome-only invite
                 # (NavidromeClient._do_join). Navidrome has no download
                 # setting for each user, so the invite flag has no effect.
                 uid = client.create_invited_user(username, pw, email or "", invitation)
-                new_navidrome_id = uid
+                new_account_id = uid
                 permissions["allow_downloads"] = True
             else:
                 uid = client.create_user(username, pw, email=email)
@@ -721,11 +776,20 @@ def _create_remaining_accounts(
                 CLIENTS[srv.server_type]._user_key,
             )
             db.session.commit()
-            new_navidrome_id = None
+            new_account_id = None
 
             invitation.used_by = invitation.used_by or new_user
             mark_server_used(invitation, srv.id, new_user)
             created += 1
+            if is_ldap_user:
+                # As in the join form. The account works without it.
+                try:
+                    client.use_ldap_login(uid, username, pw)
+                except Exception:
+                    structlog.get_logger().exception(
+                        "Invite password step: LDAP login not set",
+                        server=srv.name,
+                    )
         except Exception as exc:
             db.session.rollback()
             failed.append(srv.name)
@@ -735,11 +799,14 @@ def _create_remaining_accounts(
                 # The existing account stays as it is. The name comes from
                 # Plex, so the invitee cannot choose another one here.
                 name_taken = True
+            elif isinstance(exc, CwngError):
+                # CWNG tells the invitee why, for example its password rules.
+                refused.append(f"{srv.name}: {exc}")
             logging.error("Failed to provision user on %s: %s", srv.name, exc)
-            if new_navidrome_id and client is not None:
+            if new_account_id and client is not None:
                 # No row in Wizarr means no expiry, and a retry would find
                 # the username taken: do not keep the account.
-                client.delete_new_account(new_navidrome_id, username)
+                client.delete_new_account(new_account_id, username)
 
     if failed:
         # No media account was made: remove the directory user that this
@@ -757,6 +824,7 @@ def _create_remaining_accounts(
                 "Wizarr could not create your account on %(servers)s. Try again.",
                 servers=", ".join(failed),
             )
+            error = " ".join([error, *refused])
         return _password_page(code, invitation, plex_user, servers, error=error)
 
     # The Plex step allows one password step only
@@ -791,19 +859,24 @@ def password_prompt(code):
                 error="Passwords do not match or too short (8 chars).",
             )
 
+        needs_special = password_rules.special_needed(servers)
         # Fallback: generate strong password if checkbox ticked or blank
         if request.form.get("generate") or pw.strip() == "":
-            import secrets
-            import string
-
-            pw = "".join(
-                secrets.choice(string.ascii_letters + string.digits) for _ in range(16)
+            pw = password_rules.generate_password(special=needs_special)
+        elif needs_special and not password_rules.is_complete(pw):
+            return _password_page(
+                code,
+                invitation,
+                plex_user,
+                servers,
+                error=password_rules.special_message(),
             )
 
         # Only one redemption of a limited invitation may make accounts.
         invited = cast(Any, invitation.servers)
         server_ids = [s.id for s in invited if s.server_type != "plex"]
-        claim = claim_invitation(invitation, server_ids)
+        guest = Guest.of(plex_user.username, plex_user.email)
+        claim = claim_invitation(invitation, server_ids, guest, proven=True)
         if claim is None:
             return (
                 render_template(
@@ -949,14 +1022,21 @@ def reset_password(code):
     if not token:
         return render_template("password-reset-error.html", error=error, code=code)
 
-    # GET request - show the password reset form
-    if request.method == "GET":
+    needs_special = password_rules.special_needed([token.user.server])
+
+    def _reset_form(error=None):
         return render_template(
             "password-reset-form.html",
             code=code,
             username=token.user.username,
             expires_at=token.expires_at,
+            password_rule=password_rules.special_message() if needs_special else None,
+            error=error,
         )
+
+    # GET request - show the password reset form
+    if request.method == "GET":
+        return _reset_form()
 
     # POST request - process the password reset
     new_password = request.form.get("new_password", "").strip()
@@ -964,23 +1044,11 @@ def reset_password(code):
 
     # Validate passwords match
     if new_password != confirm_password:
-        return render_template(
-            "password-reset-form.html",
-            code=code,
-            username=token.user.username,
-            expires_at=token.expires_at,
-            error="Passwords do not match",
-        )
+        return _reset_form("Passwords do not match")
 
     # Validate password length
     if not (8 <= len(new_password) <= 128):
-        return render_template(
-            "password-reset-form.html",
-            code=code,
-            username=token.user.username,
-            expires_at=token.expires_at,
-            error="Password must be between 8 and 128 characters",
-        )
+        return _reset_form("Password must be between 8 and 128 characters")
 
     # Use the reset token to change the password
     success, message = use_reset_token(code, new_password)
@@ -989,10 +1057,4 @@ def reset_password(code):
         return render_template(
             "password-reset-success.html", username=token.user.username
         )
-    return render_template(
-        "password-reset-form.html",
-        code=code,
-        username=token.user.username,
-        expires_at=token.expires_at,
-        error=message,
-    )
+    return _reset_form(message)

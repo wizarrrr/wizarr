@@ -3,7 +3,8 @@
    data-insert-snippet buttons, data-preset-select and data-preset-fields. #}
 {% from "components/badge.html" import badge %}
 {% from "components/button.html" import icon_button %}
-{% from "components/form.html" import field, select, checkbox %}
+{% from "components/alert.html" import alert %}
+{% from "components/form.html" import field, select, checkbox, toggle %}
 {% from "components/icon.html" import icon %}
 {# The first error of a WTForms field, or None. #}
 {% macro _error(form_field) -%}
@@ -64,13 +65,13 @@
 {%- endmacro %}
 {# The Markdown field. js/init-tinymde.js turns the textarea into the tiny-mde
    editor. tiny-mde.min.css is not in a CSS layer, so the token classes for
-   the editor need "!". inserts: the "Add..." buttons for widgets and cards.
+   the editor need "!".
    The textarea has no ID: when htmx swaps a new form over an old one, it
    copies the style of an old element with the same ID to the new element
    until the settle, and the settle shows the hidden textarea again. It has
    no "required" either: the browser cannot show that error on a hidden
    textarea, so the server shows it. #}
-{% macro markdown_field(form, inserts=False) -%}
+{% macro markdown_field(form) -%}
   {% set error = _error(form.markdown) %}
   <div data-markdown-field
        data-label-id="markdown-label"
@@ -78,24 +79,25 @@
     <p id="markdown-label" class="label">
       {{ _("Markdown") }} <span class="text-danger" aria-hidden="true">*</span>
     </p>
-    {% if inserts %}
-      <div class="mb-2 flex flex-wrap items-center gap-2"
-           role="group"
-           aria-labelledby="markdown-inserts">
-        <span id="markdown-inserts" class="me-1 text-meta text-fg-muted">{{ _("Add...") }}</span>
-        {% for snippet, label, hint, name in [
-          ("recently_added_media", _("Recently Added Media"), _("Show recent content"), "clock"),
-          ("collection_media", _("Collection Media"), _("Show media from a Plex collection"), "photo"),
-          ("button", _("Button"), _("Add a clickable link button"), "link"),
-          ("card", _("Card"), _("Add a styled content card"), "rectangle-stack"),
-        ] %}
-          <button type="button"
-                  class="chip"
-                  title="{{ hint }}"
-                  data-insert-snippet="{{ snippet }}">{{ icon(name, "size-4") }}{{ label }}</button>
-        {% endfor %}
-      </div>
-    {% endif %}
+    <div class="mb-2 flex flex-wrap items-center gap-2"
+         role="group"
+         aria-labelledby="markdown-inserts">
+      <span id="markdown-inserts" class="me-1 text-meta text-fg-muted">{{ _("Add...") }}</span>
+      {% for snippet, label, hint, name in [
+        ("recently_added_media", _("Recently Added Media"), _("Show recent content"), "clock"),
+        ("collection_media", _("Collection Media"), _("Show media from a Plex collection"), "photo"),
+        ("button", _("Button"), _("Add a clickable link button"), "link"),
+        ("card", _("Card"), _("Add a styled content card"), "rectangle-stack"),
+        ("image", _("Image"), _("Add a picture with a caption"), "camera"),
+        ("slideshow", _("Slideshow"), _("Add pictures that the guest moves through"), "view-columns"),
+        ("get_the_app", _("Get the app"), _("Show the right app for the device of the guest"), "device-phone-mobile"),
+      ] %}
+        <button type="button"
+                class="chip"
+                title="{{ hint }}"
+                data-insert-snippet="{{ snippet }}">{{ icon(name, "size-4") }}{{ label }}</button>
+      {% endfor %}
+    </div>
     <textarea name="markdown"
               rows="10"
               class="field font-mono"
@@ -109,7 +111,7 @@
 {%- endmacro %}
 {# The fields of a step. A step of a bundle (SimpleWizardStepForm) has no
    server type. #}
-{% macro step_fields(form, inserts=False) -%}
+{% macro step_fields(form) -%}
   {% set categories = [("pre_invite", _("Before Invite Acceptance")), ("post_invite", _("After Invite Acceptance"))] %}
   <div class="grid gap-4 sm:grid-cols-2">
     {% if form.server_type is defined %}
@@ -118,13 +120,21 @@
     {{ select("category", _("Category"), categories, selected=form.category.data, required=True, error=_error(form.category), help=_("Choose when this step should be shown to users"), class="" if form.server_type is defined else "sm:col-span-2") }}
   </div>
   {{ field("title", _("Title"), value=form.title.data or "", error=_error(form.title)) }}
-  {{ markdown_field(form, inserts) }}
+  {{ markdown_field(form) }}
   {{ checkbox("require_interaction", _("Require User Interaction"), checked=form.require_interaction.data, help=_("Block the user continuing, until they click a button or link in this step.")) }}
 {%- endmacro %}
-{# The fields of a bundle. #}
-{% macro bundle_fields(form) -%}
+{# The fields of a bundle. "Public guide" makes the bundle a setup guide for
+   everyone (wizard.public_bundle). wizard_protected: "Protect Wizard Access"
+   is on, so the link does not work now. #}
+{% macro bundle_fields(form, wizard_protected=False) -%}
   {{ field("name", _("Name"), value=form.name.data or "", required=True, error=_error(form.name)) }}
   {{ field("description", _("Description"), value=form.description.data or "", error=_error(form.description)) }}
+  <div class="space-y-3">
+    {{ toggle("is_public", _("Public guide"), checked=form.is_public.data, help=_("Everyone who has the link can read the steps of this bundle, without an invitation. The help page of the wizard lists this guide.")) }}
+    {% if wizard_protected %}
+      {{ alert(_('"Protect Wizard Access" is on. The public link works only after you turn that setting off (Settings > General).'), "warning") }}
+    {% endif %}
+  </div>
 {%- endmacro %}
 {# The fields of a preset step. Only the fields and the description of the
    selected preset show; js/pages/wizard-admin.js changes them. #}

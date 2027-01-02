@@ -1,0 +1,58 @@
+{# The "Get the app" block of a guide step (GetTheAppWidget in
+   app/services/wizard_widgets.py): the official app for each device.
+   This is the full list: it is complete without JavaScript.
+   js/pages/get-the-app.js finds the device of the guest, shows it in
+   [data-this-device] and takes it out of the list. browser_url is the
+   external address of the server, or none. #}
+{% from "components/button.html" import link_button %}
+{% from "components/icon.html" import icon %}
+{% set group_icons = {"phone": "device-phone-mobile", "tv": "tv", "computer": "computer-desktop"} %}
+{% set new_tab = {"target": "_blank", "rel": "noopener noreferrer"} %}
+{% macro item(key, url, label, app_name=None) -%}
+  <li data-device="{{ key }}">
+    <a href="{{ url }}"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="btn btn-secondary size-full justify-between text-start"><span data-label>{{ label }}{% if app_name %} ({{ app_name }}){% endif %}</span>{{ icon('external', 'size-4 shrink-0 text-fg-subtle') }}</a>
+  </li>
+{%- endmacro %}
+<section class="not-prose my-6"
+         aria-label="{{ _('Get the app') }}"
+         data-get-the-app>
+  <div class="mb-6 rounded-card border-2 border-accent bg-surface p-5 text-center sm:p-6"
+       data-this-device
+       hidden>
+    <h3 class="text-body font-semibold text-fg-muted">{{ _("On this device") }}</h3>
+    <p class="mt-1 text-title font-bold text-balance text-fg"
+       data-device-name></p>
+    <div class="mt-4 grid gap-2">
+      {% if browser_url %}
+        {{ link_button(_("Open in your browser") , browser_url, "primary", icon="external", class="min-h-14 text-heading", attrs=dict(new_tab, **{"data-browser-link": ""})) }}
+      {% endif %}
+      {{ link_button(_("Get the app") , all_apps, "primary", icon="arrow-down-tray", class="min-h-14 text-heading", attrs=dict(new_tab, **{"data-app-link": ""})) }}
+    </div>
+  </div>
+  <div class="space-y-6" data-device-groups>
+    {% for group in groups %}
+      <div data-device-group="{{ group.key }}">
+        <h3 class="flex items-center gap-2 text-heading font-bold text-fg">
+          {{ icon(group_icons[group.key]) }}{{ group.label }}
+        </h3>
+        {% if group.key == "tv" %}
+          <p class="mt-1 text-meta text-fg-muted">
+            {{ _("On the TV, open the app store and look for %(app)s.", app=server_type|server_type_label) }}
+          </p>
+        {% endif %}
+        <ul class="mt-3 grid grid-cols-2 gap-2">
+          {% if group.key == "computer" and browser_url %}
+            {{ item("browser", browser_url, _("Open in your browser")) }}
+          {% endif %}
+          {% for device in group.devices %}{{ item(device.key, device.url, device.label, device.app_name) }}{% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+  </div>
+  <p class="{{ 'mt-4' if groups }} text-center">
+    {{ link_button(_("See all apps") if groups else _("Get the app") , all_apps, "ghost" if groups else "primary", attrs=new_tab) }}
+  </p>
+</section>

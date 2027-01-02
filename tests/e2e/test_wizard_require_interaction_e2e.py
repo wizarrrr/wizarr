@@ -3,10 +3,13 @@
 On such a step, the Next button stays blocked until the user clicks a link in
 the step. After that click, the Next button must open the next step. This must
 work when the step opens with a full page load and when htmx swaps it in.
+A step without a link and without a button has nothing to click, so its Next
+button is open.
 """
 
 import contextlib
 import multiprocessing
+import re
 from pathlib import Path
 
 import pytest
@@ -30,6 +33,7 @@ pytestmark = pytest.mark.skipif(
 # No seeded or bundled steps use this server type.
 SERVER_TYPE = "gatetest"
 TWO_GATES = "gatetwo"
+NO_LINK = "gatenolink"
 NEXT_BUTTON = "#wizard-next-btn-desktop"
 STEP_LINK = "#wizard-content .prose a"
 
@@ -104,6 +108,23 @@ def two_gated_wizard(live_server):
             ("# First step", False),
             ("# Gate one\n\n[Open the guide](#guide)", True),
             ("# Gate two\n\n[Open the guide](#guide)", True),
+            ("# Last step", False),
+        ],
+    )
+
+
+@pytest.fixture
+def no_link_wizard(live_server):
+    """Three steps. The middle step requires interaction but has no link.
+
+    The anchor is not a link: nobody can click it.
+    """
+    yield from _install_steps(
+        live_server,
+        NO_LINK,
+        [
+            ("# First step", False),
+            ('# Read this\n\n<a id="rules"></a>Be nice.', True),
             ("# Last step", False),
         ],
     )
@@ -184,3 +205,21 @@ def test_second_gated_step_blocks_next_until_its_own_interaction(
 
     expect(page.locator("#wizard-content")).to_contain_text("Last step")
     assert len(last_step_requests) == 1
+
+
+@pytest.mark.parametrize("full_page_load", [True, False])
+def test_step_without_a_link_does_not_block_next(
+    page: Page, no_link_wizard, live_server, full_page_load
+):
+    page.goto(f"{live_server.url()}/wizard/{NO_LINK}/{1 if full_page_load else 0}")
+    if not full_page_load:
+        page.click(NEXT_BUTTON)
+    expect(page.locator("#wizard-content")).to_contain_text("Read this")
+
+    next_button = page.locator(NEXT_BUTTON)
+    expect(next_button).not_to_have_attribute("aria-disabled", "true")
+    # "Click the link in this step to be able to continue": there is no link.
+    expect(next_button).not_to_have_attribute("title", re.compile("."))
+    next_button.click()
+
+    expect(page.locator("#wizard-content")).to_contain_text("Last step")
