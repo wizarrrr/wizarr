@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 11:05+0000\n"
+"POT-Creation-Date: 2027-01-02 10:23+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -373,7 +373,7 @@ msgstr ""
 #: app/templates/modals/invite_content.html:242
 #: app/templates/modals/password-reset-link.html:45
 #: app/templates/public/_inapp_escape.html:21
-#: app/templates/servers/_server_form.html:35
+#: app/templates/servers/_server_form.html:36
 #: app/templates/settings/passkeys/admin_passkeys.html:28
 #: app/templates/settings/passkeys/admin_passkeys.html:34
 #: app/templates/settings/passkeys/passkey_error.html:8
@@ -977,9 +977,9 @@ msgid "Server URL"
 msgstr ""
 
 #: app/blueprints/settings/routes.py:93
-#: app/templates/servers/_server_form.html:59
+#: app/templates/servers/_server_form.html:60
 #: app/templates/settings/connections/_fields.html:36
-#: app/templates/setup/server.html:91
+#: app/templates/setup/server.html:79
 msgid "API Key"
 msgstr ""
 
@@ -1059,10 +1059,10 @@ msgid "Admin account created – welcome!"
 msgstr ""
 
 #: app/blueprints/setup/routes.py:236
-#: app/templates/servers/_server_form.html:47
+#: app/templates/servers/_server_form.html:48
 #: app/templates/settings/wizard/_macros.html:118
 #: app/templates/settings/wizard/_macros.html:145
-#: app/templates/setup/server.html:59
+#: app/templates/setup/server.html:47
 msgid "Server Type"
 msgstr ""
 
@@ -1603,28 +1603,28 @@ msgstr ""
 msgid "External URL must start with http:// or https://"
 msgstr ""
 
-#: app/services/servers.py:19
+#: app/services/servers.py:20
 #, python-format
 msgid ""
 "The server did not accept the API key (status code %(status_code)s). "
 "Check the key, or create a new key on the server and enter it in Wizarr."
 msgstr ""
 
-#: app/services/servers.py:27
+#: app/services/servers.py:28
 #, python-format
 msgid ""
 "The server did not accept the Plex token (status code %(status_code)s). "
 "Enter a new Plex token."
 msgstr ""
 
-#: app/services/servers.py:35
+#: app/services/servers.py:36
 #, python-format
 msgid ""
 "The server did not accept the username and password (status code "
 "%(status_code)s). Check them and enter them again."
 msgstr ""
 
-#: app/services/servers.py:43
+#: app/services/servers.py:44
 #, python-format
 msgid ""
 "The server did not accept the sign-in as the Navidrome account 'admin' "
@@ -1632,151 +1632,167 @@ msgid ""
 "If you use a reverse proxy, let it pass /rest."
 msgstr ""
 
-#: app/services/servers.py:69
+#: app/services/servers.py:70
 #, python-format
 msgid "Server returned status code %(status_code)s"
 msgstr ""
 
-#: app/services/servers.py:95
+#: app/services/servers.py:115
 #, python-format
 msgid "%(server_type)s server returned an error: %(error)s"
 msgstr ""
 
-#: app/services/servers.py:106
+#: app/services/servers.py:126
 msgid ""
 "The API key has a character that cannot be sent, for example a line "
 "break. Copy the key again."
 msgstr ""
 
-#: app/services/servers.py:112
+#: app/services/servers.py:134
+#, python-format
+msgid ""
+"Wizarr does not trust the certificate of the %(server_type)s server at "
+"this address. On your own network, use http:// instead of https://. "
+"Otherwise use the name that is in the certificate. The certificate must "
+"not be expired or self-signed."
+msgstr ""
+
+#: app/services/servers.py:139
+#, python-format
+msgid ""
+"The %(server_type)s server did not accept a secure connection at this "
+"address. If the server uses plain HTTP, use http:// instead of https://."
+msgstr ""
+
+#: app/services/servers.py:145
 #, python-format
 msgid ""
 "Could not connect to the %(server_type)s server. Please check if the "
 "server is running and the URL is correct."
 msgstr ""
 
-#: app/services/servers.py:118
+#: app/services/servers.py:151
 #, python-format
 msgid ""
 "Connection to %(server_type)s server timed out. Please check if the "
 "server is running and accessible."
 msgstr ""
 
-#: app/services/servers.py:124
+#: app/services/servers.py:157
 #, python-format
 msgid ""
 "An error occurred while connecting to the %(server_type)s server: "
 "%(error)s"
 msgstr ""
 
-#: app/services/servers.py:131
+#: app/services/servers.py:164
 #, python-format
 msgid ""
 "An unexpected error occurred while connecting to the %(server_type)s "
 "server: %(error)s"
 msgstr ""
 
-#: app/services/servers.py:154
+#: app/services/servers.py:187
 msgid "Plex"
 msgstr ""
 
-#: app/services/servers.py:175
+#: app/services/servers.py:208
 msgid "Jellyfin"
 msgstr ""
 
-#: app/services/servers.py:182
+#: app/services/servers.py:215
 msgid "Emby"
 msgstr ""
 
-#: app/services/servers.py:210
+#: app/services/servers.py:243
 msgid "Audiobookshelf"
 msgstr ""
 
-#: app/services/servers.py:240
+#: app/services/servers.py:273
 msgid "RomM"
 msgstr ""
 
-#: app/services/servers.py:265
+#: app/services/servers.py:298
 msgid "Komga"
 msgstr ""
 
-#: app/services/servers.py:321
+#: app/services/servers.py:354
 msgid "Kavita"
 msgstr ""
 
-#: app/services/servers.py:383 app/services/servers.py:428
+#: app/services/servers.py:416 app/services/servers.py:461
 msgid "Navidrome"
 msgstr ""
 
-#: app/services/servers.py:434
+#: app/services/servers.py:467
 msgid "The Navidrome account 'admin' is not an administrator."
 msgstr ""
 
-#: app/services/servers.py:436
+#: app/services/servers.py:469
 msgid ""
 "Navidrome answers on /rest, but Wizarr could not sign in on /auth/login. "
 "Wizarr needs /auth/login and /api of Navidrome to manage users. If you "
 "use a reverse proxy, let it pass these paths."
 msgstr ""
 
-#: app/services/servers.py:444
+#: app/services/servers.py:477
 msgid ""
 "Navidrome refused the password. Wizarr signs in as the Navidrome account "
 "'admin': enter the password of this account."
 msgstr ""
 
-#: app/services/servers.py:469
+#: app/services/servers.py:502
 msgid "Invalid API token, or the token does not have the 'user:read' ACL."
 msgstr ""
 
-#: app/services/servers.py:475
+#: app/services/servers.py:508
 msgid "Could not connect to Drop server."
 msgstr ""
 
-#: app/services/servers.py:477
+#: app/services/servers.py:510
 msgid "Connection to Drop server timed out."
 msgstr ""
 
-#: app/services/servers.py:480
+#: app/services/servers.py:513
 msgid "Drop API not found. Check the server URL."
 msgstr ""
 
-#: app/services/servers.py:483
+#: app/services/servers.py:516
 msgid "Drop"
 msgstr ""
 
-#: app/services/servers.py:496
+#: app/services/servers.py:529
 msgid ""
 "Enter a Calibre-Web NextGen service token (starts with cwng_st_). Create "
 "one in CWNG under Admin → Service tokens. This needs CWNG v4.1.87 or "
 "later."
 msgstr ""
 
-#: app/services/servers.py:509
+#: app/services/servers.py:542
 msgid "Invalid or revoked Calibre-Web NextGen service token."
 msgstr ""
 
-#: app/services/servers.py:512
+#: app/services/servers.py:545
 msgid ""
 "Calibre-Web NextGen user API not found. Use CWNG v4.1.87 or later; "
 "upstream Calibre-Web is not supported."
 msgstr ""
 
-#: app/services/servers.py:522
+#: app/services/servers.py:555
 msgid ""
 "The server did not answer as Calibre-Web NextGen. Check the URL, and use "
 "CWNG v4.1.87 or later."
 msgstr ""
 
-#: app/services/servers.py:527
+#: app/services/servers.py:560
 msgid "Could not connect to Calibre-Web NextGen."
 msgstr ""
 
-#: app/services/servers.py:529
+#: app/services/servers.py:562
 msgid "Connection to Calibre-Web NextGen timed out."
 msgstr ""
 
-#: app/services/servers.py:531
+#: app/services/servers.py:564
 msgid "Calibre-Web NextGen"
 msgstr ""
 
@@ -2319,7 +2335,7 @@ msgstr ""
 #: app/templates/choose-password.html:63 app/templates/components/modal.html:53
 #: app/templates/enter-invite-code.html:16 app/templates/setup/cloud.html:50
 #: app/templates/setup/invite.html:40 app/templates/setup/passkey.html:35
-#: app/templates/setup/server.html:53
+#: app/templates/setup/server.html:41
 msgid "Continue"
 msgstr ""
 
@@ -2393,7 +2409,7 @@ msgstr[1] ""
 msgid "Expires"
 msgstr ""
 
-#: app/templates/invite.html:121 app/templates/setup/server.html:84
+#: app/templates/invite.html:121 app/templates/setup/server.html:72
 msgid "Pop-up blocked. Allow pop-ups for this site and try again."
 msgstr ""
 
@@ -2547,7 +2563,7 @@ msgstr ""
 #: app/templates/modals/wizard-preset-form.html:17
 #: app/templates/modals/wizard-simple-step-form.html:15
 #: app/templates/modals/wizard-step-form.html:16
-#: app/templates/servers/_server_form.html:97
+#: app/templates/servers/_server_form.html:98
 #: app/templates/settings/connections/form.html:38
 #: app/templates/settings/passkeys/passkey_add_form.html:9
 #: app/templates/settings/passkeys/passkey_register.html:29
@@ -3093,13 +3109,13 @@ msgstr ""
 #: app/templates/modals/invite_content.html:67
 #: app/templates/modals/invite_content.html:73
 #: app/templates/modals/invite_content.html:77
-#: app/templates/servers/_server_form.html:77
-#: app/templates/setup/server.html:112
+#: app/templates/servers/_server_form.html:78
+#: app/templates/setup/server.html:100
 msgid "Allow Downloads"
 msgstr ""
 
-#: app/templates/admin/user.html:144 app/templates/servers/_server_form.html:78
-#: app/templates/setup/server.html:114
+#: app/templates/admin/user.html:144 app/templates/servers/_server_form.html:79
+#: app/templates/setup/server.html:102
 msgid "Allow Live TV"
 msgstr ""
 
@@ -3345,9 +3361,9 @@ msgid " Something has gone wrong. Please try again later."
 msgstr ""
 
 #: app/templates/modals/_notification_agent_form.html:17
-#: app/templates/servers/_server_form.html:45
+#: app/templates/servers/_server_form.html:46
 #: app/templates/settings/wizard/_macros.html:130
-#: app/templates/setup/server.html:109
+#: app/templates/setup/server.html:97
 #: app/templates/tables/expired_user_card.html:13
 #: app/templates/tables/expired_user_card.html:52
 #: app/templates/tables/user_card.html:24
@@ -3437,12 +3453,12 @@ msgid "Add"
 msgstr ""
 
 #: app/templates/modals/connection-form.html:25
-#: app/templates/setup/server.html:128
+#: app/templates/setup/server.html:116
 msgid "Testing connection..."
 msgstr ""
 
 #: app/templates/modals/connection-form.html:29
-#: app/templates/settings/ldap.html:31 app/templates/setup/server.html:125
+#: app/templates/settings/ldap.html:31 app/templates/setup/server.html:113
 msgid "Test Connection"
 msgstr ""
 
@@ -3592,8 +3608,8 @@ msgstr ""
 
 #: app/templates/modals/invite_content.html:65
 #: app/templates/modals/invite_content.html:75
-#: app/templates/servers/_server_form.html:79
-#: app/templates/setup/server.html:117
+#: app/templates/servers/_server_form.html:80
+#: app/templates/setup/server.html:105
 msgid "Allow Mobile Uploads"
 msgstr ""
 
@@ -3997,65 +4013,65 @@ msgstr ""
 msgid "Connection Error"
 msgstr ""
 
-#: app/templates/servers/_server_form.html:45
+#: app/templates/servers/_server_form.html:46
 msgid "E.g. My Plex"
 msgstr ""
 
-#: app/templates/servers/_server_form.html:55
-#: app/templates/setup/server.html:79
+#: app/templates/servers/_server_form.html:56
+#: app/templates/setup/server.html:67
 msgid "URL (Internal)"
 msgstr ""
 
-#: app/templates/servers/_server_form.html:56
-#: app/templates/setup/server.html:108
+#: app/templates/servers/_server_form.html:57
+#: app/templates/setup/server.html:96
 msgid "External URL (Optional)"
 msgstr ""
 
-#: app/templates/servers/_server_form.html:57
+#: app/templates/servers/_server_form.html:58
 msgid "Other external URLs (Optional)"
 msgstr ""
 
-#: app/templates/servers/_server_form.html:57
+#: app/templates/servers/_server_form.html:58
 msgid ""
 "For users who open Wizarr on another address, for example at home or on a"
 " VPN. One on each line: the address of Wizarr, =, the external URL that "
 "they get."
 msgstr ""
 
-#: app/templates/servers/_server_form.html:63
-#: app/templates/setup/server.html:95
+#: app/templates/servers/_server_form.html:64
+#: app/templates/setup/server.html:83
 msgid ""
 "Enter the password of the Navidrome account \"admin\". Navidrome has no "
 "API keys."
 msgstr ""
 
-#: app/templates/servers/_server_form.html:67
-#: app/templates/setup/server.html:99
+#: app/templates/servers/_server_form.html:68
+#: app/templates/setup/server.html:87
 msgid ""
 "Paste a Calibre-Web NextGen service token (starts with cwng_st_). Create "
 "it in CWNG under Admin → Service tokens. Needs CWNG v4.1.87 or later."
 msgstr ""
 
-#: app/templates/servers/_server_form.html:70
-#: app/templates/setup/server.html:104
+#: app/templates/servers/_server_form.html:71
+#: app/templates/setup/server.html:92
 msgid "RomM Username"
 msgstr ""
 
-#: app/templates/servers/_server_form.html:72
-#: app/templates/setup/server.html:106
+#: app/templates/servers/_server_form.html:73
+#: app/templates/setup/server.html:94
 msgid "RomM Password"
 msgstr ""
 
-#: app/templates/servers/_server_form.html:80
-#: app/templates/setup/server.html:120
+#: app/templates/servers/_server_form.html:81
+#: app/templates/setup/server.html:108
 msgid "Hide new users from login screens"
 msgstr ""
 
-#: app/templates/servers/_server_form.html:84
+#: app/templates/servers/_server_form.html:85
 msgid "Scan Libraries"
 msgstr ""
 
-#: app/templates/servers/_server_form.html:87
+#: app/templates/servers/_server_form.html:88
 #: app/templates/setup/libraries.html:33
 msgid "Scanning..."
 msgstr ""
@@ -5504,7 +5520,7 @@ msgid ""
 "libraries of each invitation later."
 msgstr ""
 
-#: app/templates/setup/libraries.html:38 app/templates/setup/server.html:134
+#: app/templates/setup/libraries.html:38 app/templates/setup/server.html:122
 msgid "Save and continue"
 msgstr ""
 
@@ -5518,55 +5534,55 @@ msgid ""
 "of your device. You can also add one later in your profile."
 msgstr ""
 
-#: app/templates/setup/server.html:34 app/templates/setup/server.html:38
+#: app/templates/setup/server.html:22 app/templates/setup/server.html:26
 msgid "Connect your media server"
 msgstr ""
 
-#: app/templates/setup/server.html:38
+#: app/templates/setup/server.html:26
 msgid "Wizarr makes the accounts of your invited users on this server."
 msgstr ""
 
-#: app/templates/setup/server.html:51
+#: app/templates/setup/server.html:39
 msgid "To add more servers, open Servers on the dashboard."
 msgstr ""
 
-#: app/templates/setup/server.html:79
+#: app/templates/setup/server.html:67
 msgid ""
 "The address that Wizarr uses to reach the server, often on your local "
 "network."
 msgstr ""
 
-#: app/templates/setup/server.html:84
+#: app/templates/setup/server.html:72
 msgid "Sign in with Plex"
 msgstr ""
 
-#: app/templates/setup/server.html:84
+#: app/templates/setup/server.html:72
 msgid "Sign-in cancelled."
 msgstr ""
 
-#: app/templates/setup/server.html:84
+#: app/templates/setup/server.html:72
 msgid "Plex sign-in failed. Try again, or paste the token."
 msgstr ""
 
-#: app/templates/setup/server.html:84
+#: app/templates/setup/server.html:72
 msgid "Signed in. The Plex token is in the field."
 msgstr ""
 
-#: app/templates/setup/server.html:87
+#: app/templates/setup/server.html:75
 msgid "Plex token"
 msgstr ""
 
-#: app/templates/setup/server.html:87
+#: app/templates/setup/server.html:75
 msgid "Sign in with Plex to fill in the token, or paste it."
 msgstr ""
 
-#: app/templates/setup/server.html:108
+#: app/templates/setup/server.html:96
 msgid ""
 "The public address of the server. Invited users open it when they are "
 "done."
 msgstr ""
 
-#: app/templates/setup/server.html:109
+#: app/templates/setup/server.html:97
 msgid "Invited users see this name. Leave it empty to use the server type."
 msgstr ""
 
