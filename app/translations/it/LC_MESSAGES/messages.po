@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 11:05+0000\n"
+"POT-Creation-Date: 2027-01-02 10:23+0000\n"
 "PO-Revision-Date: 2025-11-03 20:07+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/wizarr/wizarr-"
@@ -1252,6 +1252,20 @@ msgstr "Il server %(server_type)s ha restituito un errore: %(error)s"
 msgid ""
 "The API key has a character that cannot be sent, for example a line break. "
 "Copy the key again."
+msgstr ""
+
+#, python-format
+msgid ""
+"Wizarr does not trust the certificate of the %(server_type)s server at this "
+"address. On your own network, use http:// instead of https://. Otherwise use "
+"the name that is in the certificate. The certificate must not be expired or "
+"self-signed."
+msgstr ""
+
+#, python-format
+msgid ""
+"The %(server_type)s server did not accept a secure connection at this "
+"address. If the server uses plain HTTP, use http:// instead of https://."
 msgstr ""
 
 #, python-format
